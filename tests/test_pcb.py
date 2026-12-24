@@ -89,6 +89,58 @@ class BoardTests(unittest.TestCase):
             other = "Y" if axis == "X" else "X"
             self.assertAlmostEqual(a[other], b[other], delta=.002, msg=net)
 
+    def test_compact_study_pad_envelopes(self):
+        # Paper study only. No board modification, copper routing or courtyard DRC.
+        rows = list(records())
+        refs = {v["parentId"]: v["value"] for k, _, v in rows
+                if k == "ATTR" and v["key"] == "Designator"}
+        fps = {v["parentId"]: v["value"] for k, _, v in rows
+               if k == "ATTR" and v["key"] == "Footprint"}
+        pads = {}
+        doc = None
+        for line in BOARD.read_text(encoding="utf-8-sig").splitlines():
+            if not line:
+                continue
+            h, b = line.removesuffix("|").split("||", 1)
+            kind = json.loads(h)["type"]
+            if kind == "DOCHEAD":
+                doc = json.loads(b)["uuid"]
+            elif kind == "PAD":
+                pads.setdefault(doc, []).append(json.loads(b))
+        fixed = {"J3": (10, 41.5), "J4": (6, 4), "J5": (25, 4), "R8": (36, 14)}
+        pll = {"U3", "R3", "C32", "C33", "C34"}
+        rx = {"U4", "R4", "C35", "C36", "C37"}
+        boxes = []
+        for kind, uid, v in rows:
+            if kind != "COMPONENT":
+                continue
+            ref = refs[uid]
+            dx, dy = (-50, -39) if ref in pll else (-45, -41) if ref in rx else (-50, -55)
+            x, y = fixed.get(ref, (v["x"] * .0254 + dx, v["y"] * .0254 + dy))
+            for pad in pads[fps[uid]]:
+                shape = pad["defaultPad"]
+                px, py = pad["centerX"], pad["centerY"]
+                if shape["padType"] == "POLYGON":
+                    self.assertEqual((ref, pad["num"]), ("FL1", "3"))
+                    # Conservative square around the entire local polygon, in mil.
+                    self.assertEqual(shape["path"][2], "L")
+                    radius = max(abs(z) for z in shape["path"] if z != "L")
+                    shape = {"width": 2 * radius, "height": 2 * radius}
+                    px, py = 0, 0
+                for _ in range(v["angle"] // 90):
+                    px, py = -py, px
+                cx, cy = x + px * .0254, y + py * .0254
+                w, h = shape["width"] * .0127, shape["height"] * .0127
+                if (v["angle"] + pad["padAngle"]) % 180:
+                    w, h = h, w
+                self.assertGreaterEqual(min(cx-w, cy-h, 50-cx-w, 45-cy-h), .4, ref)
+                for other, ox, oy, ow, oh in boxes:
+                    if other != ref:
+                        self.assertGreaterEqual(max(abs(cx-ox)-w-ow, abs(cy-oy)-h-oh), .15,
+                                                (ref, other))
+                boxes.append((ref, cx, cy, w, h))
+        self.assertEqual(len(boxes), 204)
+
     def test_locked_100_mm_square(self):
         shapes = [v for k, _, v in records() if v.get("layerId") == 11
                   and k in ("POLY", "LINE", "ARC", "CIRCLE", "RECT")]

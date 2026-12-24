@@ -1,5 +1,7 @@
 # A0 单信道接收板 · 工程预布局
 
+本目录保存 A0。下一版的[缩板与层数评审](../cost-review.md)独立记录，不覆盖原生工程。
+
 用嘉立创 EDA 专业版 4.1.140 官方 MCP 在本地创建。用[专业版](https://lceda.cn/page/download)打开 [SpaceLibre-LNB-RF-A0.eprj3](SpaceLibre-LNB-RF-A0/SpaceLibre-LNB-RF-A0.eprj3)，保留同级 sch、pcb、panel。选择 **Board1 / PCB1**。Board2 仅为独立试片空框。不要将两个板框合并下单。
 
 ## 设计基准与工程状态
