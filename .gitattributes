@@ -1,2 +1,3 @@
 * text=auto eol=lf
-channels.csv text eol=crlf
+data/reference/channels.csv text eol=crlf
+data/raw/** -text

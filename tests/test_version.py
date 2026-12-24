@@ -1,10 +1,8 @@
-import csv
 import datetime
 import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 import tomllib
 import unittest
 
@@ -57,30 +55,3 @@ class ProjectTests(unittest.TestCase):
         self.assertTrue(is_next(old, VERSION), f"{old} -> {VERSION}")
         history = previous("CHANGELOG.md").split("## ", 1)[1]
         self.assertTrue((ROOT / "CHANGELOG.md").read_text("utf8").endswith("## " + history))
-
-    def test_plan(self):
-        with tempfile.TemporaryDirectory() as temp:
-            output = Path(temp) / "plan.csv"
-            report = subprocess.check_output(
-                ["cargo", "run", "--locked", "--quiet", "--bin", "plan", "--", str(output)],
-                cwd=ROOT, text=True,
-            )
-            self.assertEqual(output.read_bytes(), (ROOT / "channels.csv").read_bytes())
-            self.assertEqual(report.splitlines()[0], "SpaceLibre-LNB " + VERSION)
-            self.assertIn("gain 40.60 dB, NF 1.75 dB", report)
-            self.assertIn("gain 46.60 dB, NF 1.74 dB", report)
-            with output.open(encoding="utf-8-sig", newline="") as stream:
-                rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 8)
-        for i, row in enumerate(rows):
-            lo = int(row["LO"])
-            self.assertEqual(lo, 8850 + i*250)
-            self.assertEqual(int(row["RF_mid"]) - lo, 1975)
-            self.assertEqual(lo - int(row["Image_low"]), 2100)
-            self.assertEqual(lo - int(row["Image_high"]), 1850)
-            n = int(row["INT_H_201"], 16)*256 + int(row["INT_L_200"], 16)
-            self.assertEqual(n*50, lo)
-
-
-if __name__ == "__main__":
-    unittest.main()

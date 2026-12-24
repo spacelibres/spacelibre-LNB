@@ -1,0 +1,8 @@
+kind = "calculated"
+file = "channels.csv"
+sha256 = "86e2d3a12463eb69fef0f40b552c4a0e5a3a1b066898fa4f6f872740b6a2d0f2"
+baseline = "f8c9fef:channels.csv"
+units = "MHz except CH, N and register bytes"
+model = "RF slot midpoint - 1975 MHz = LO = 2 * 25 MHz * N"
+design = "hardware/lnb-v1/design.md"
+sources = ["https://arxiv.org/pdf/2210.11578", "https://www.analog.com/media/en/technical-documentation/data-sheets/admv4640.pdf"]

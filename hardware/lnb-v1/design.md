@@ -25,7 +25,7 @@
 |7|12200～12450|12325|10350|207|0xCF|8250～8500|
 |8|12450～12700|12575|10600|212|0xD4|8500～8750|
 
-运行 cargo run --bin plan 重建 channels.csv。用 python -m unittest discover -s tests 校验八槽边界、分频和镜像。最后两列是按中点 ±120 MHz 设置的近边测试点。
+从仓库根目录运行 `cargo run --locked --bin plan -- --run check01`，结果见 target/plan/run-check01/。用 `python tests/verify.py` 校验八槽边界、分频和镜像。[参考表](../../data/reference/channels.csv)最后两列是按中点 ±120 MHz 设置的近边测试点，均为设计计算值。
 
 ## 3　原理图分页及物料
 

@@ -1,13 +1,15 @@
 # SpaceLibre-LNB
 
-[GitHub 仓库](https://github.com/spacelibres/spacelibre-LNB) · [设计说明](LNB-V1.md) · [频率表](channels.csv) · [变更记录](CHANGELOG.md)
+[GitHub 仓库](https://github.com/spacelibres/spacelibre-LNB) · [设计说明](hardware/lnb-v1/design.md) · [频率表](data/reference/channels.csv) · [变更记录](CHANGELOG.md)
 
 单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，25 MHz 参考，八个可选频槽，固定中频窗口 1850～2100 MHz。硬件方案代号 V1 与软件版本独立。
 
 ## 工程结构
 
-- `src/lib.rs` 是纯 Rust 的 no_std 固件核心，提供选台、寄存器写入序列、衰减编码和锁定状态解析。尚未绑定 MCU、SPI 外设、启动代码或引脚。
-- `src/main.rs` 是 Rust 主机程序，输出八信道 CSV 和增益、噪声预算。所有频率以 MHz 表示。
+[文件管理、数据来源及输入输出协议](docs/quality.md)
+
+- `firmware/src/lib.rs` 是纯 Rust 的 no_std 固件核心，提供选台、寄存器写入序列、衰减编码和锁定状态解析。尚未绑定 MCU、SPI 外设、启动代码或引脚。
+- `tools/plan/src/main.rs` 是 Rust 主机程序，输出八信道 CSV 和增益、噪声预算。所有频率以 MHz 表示。
 - `tests/` 只放 Python 测试与验证脚本。CI 调用 Cargo 和 Python，不在工作流中实现业务逻辑。
 
 ## 本地验证
@@ -15,13 +17,12 @@
 需要 Rust stable、Cargo、Python 3.11 及以上版本。仅使用标准库。命令在仓库根目录执行。
 
 ```text
-cargo run --locked --bin plan -- channels.csv
-python -m unittest discover -s tests -v
+cargo run --quiet --locked --bin plan -- --run check01
 rustup target add thumbv6m-none-eabi
-cargo build --locked --lib --target thumbv6m-none-eabi
+python tests/verify.py
 ```
 
-首条命令重建频率表，可改用其他输出路径。测试使用临时目录，不覆盖基准表。最后两条用于 Cortex-M0/M0+ 库的交叉构建，尚无可烧录镜像。
+首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。每次修改后暂存待提交文件并运行第三条，执行主机构建、Cortex-M0/M0+ 固件库交叉构建和 Python 验证。需有 Git 历史。尚无可烧录镜像和实测记录。
 
 ## 版本和变更记录
 
