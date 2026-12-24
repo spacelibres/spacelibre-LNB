@@ -69,4 +69,77 @@ theorem noise_power (density bandwidth factor gain : ℝ)
   rw [db_of_product _ _ (mul_pos (mul_pos hd hw) hf) hg,
       db_of_product _ _ (mul_pos hd hw) hf, db_of_product _ _ hd hw]
 
+-- Polynomial evaluation at a DFT twiddle. Valid for every complex z.
+noncomputable def dftAt (x : ℕ → ℂ) (n : ℕ) (z : ℂ) := ∑ i ∈ Finset.range n, x i * z^i
+
+theorem fft_split (x : ℕ → ℂ) (n : ℕ) (z : ℂ) :
+    dftAt x (2*n) z =
+    dftAt (fun i => x (2*i)) n (z^2) + z * dftAt (fun i => x (2*i+1)) n (z^2) := by
+  unfold dftAt
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.mul_succ, Finset.sum_range_succ, Finset.sum_range_succ, ih,
+      Finset.sum_range_succ, Finset.sum_range_succ]
+    simp only [pow_succ, pow_mul]
+    ring
+
+theorem iq_pair (i n : ℕ) (h : i < n) : 2*i+1 < 2*n ∧ (2*i+1)/2 = i := by omega
+
+theorem shift_index (i : ℕ) (h : i < 4096) :
+    ((i + 2048) % 4096 + 2048) % 4096 = i ∧
+    (i + 2048) % 4096 / 4 < 1024 := by omega
+
+theorem hann_nonnegative (c : ℝ) (h : -1 ≤ c ∧ c ≤ 1) :
+    0 ≤ (1-c)/2 ∧ (1-c)/2 ≤ 1 := by
+  constructor
+  · exact div_nonneg (sub_nonneg.mpr h.2) (by norm_num)
+  · rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2)]
+    have a := sub_le_sub_left h.1 1
+    exact a.trans (by norm_num)
+
+-- For the unnormalized DFT, assuming the Parseval identity tested on every run.
+theorem psd_integral (p e fs w n : ℝ) (hf : fs > 0) (hw : w > 0) (hn : n > 0)
+    (hp : p = n * e) : p / (fs * w) * (fs/n) = e/w := by
+  rw [hp]
+  field_simp
+  ring
+
+theorem waterfall_average (a b w v : ℝ) (hw : 0 < w) (hv : 0 < v) :
+    ((a/w)*w + (b/v)*v)/(w+v) = (a+b)/(w+v) := by
+  rw [div_mul_cancel₀ a hw.ne', div_mul_cancel₀ b hv.ne']
+
+theorem power_bounds (total left right : ℝ)
+    (hl : left ≤ total/200) (hr : right ≤ total/200) :
+    99 * total / 100 ≤ total - left - right := by
+  calc
+    _ = total - total/200 - total/200 := by ring
+    _ ≤ _ := sub_le_sub (sub_le_sub_left hl total) hr
+
+theorem peak_interval (k r : ℝ) (h : |k| ≤ r) (step : ℝ) (hs : 0 < step)
+    (bound : r * step ≤ 150000) : |k * step| ≤ 150000 := by
+  rw [abs_mul, abs_of_pos hs]
+  exact (mul_le_mul_of_nonneg_right h hs.le).trans bound
+
+theorem mixer_energy (i q c s : ℝ) (hu : c^2+s^2 = 1) :
+    (i*c-q*s)^2 + (i*s+q*c)^2 = i^2+q^2 := by
+  calc
+    _ = (i^2+q^2)*(c^2+s^2) := by ring
+    _ = _ := by rw [hu, mul_one]
+
+theorem mixer_phase (x y a b : ℂ) :
+    (x*a) * star x * star ((y*b) * star y) =
+    (x * star x) * (y * star y) * (a * star b) := by
+  simp only [star_mul, star_star]
+  ring
+
+theorem passband (f center lo ref : ℝ) :
+    |f + (center - (lo + ref))| ≤ 120000000 ↔
+      |(center + f - lo) - ref| ≤ 120000000 := by
+  rw [show f + (center - (lo + ref)) = (center + f - lo) - ref by ring]
+
+theorem doppler_residual (observed reference oscillator injected : ℝ)
+    (h : observed = reference + oscillator + injected) :
+    observed - reference - oscillator = injected := by rw [h]; ring
+
 end LNB

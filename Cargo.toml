@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-lnb"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2021"
 publish = false
 repository = "https://github.com/spacelibres/spacelibre-LNB"
@@ -17,8 +17,17 @@ name = "lnb-mcp"
 path = "tools/mcp/src/main.rs"
 required-features = ["mcp"]
 
+[[bin]]
+name = "iq"
+path = "tools/iq/src/main.rs"
+required-features = ["iq"]
+
 [features]
-mcp = ["dep:serde_json"]
+iq = ["dep:serde_json", "dep:rustfft", "dep:sha2", "dep:png"]
+mcp = ["iq"]
 
 [dependencies]
+rustfft = {version = "6.4", optional = true}
+sha2 = {version = "0.10", optional = true}
+png = {version = "0.17", optional = true}
 serde_json = { version = "1", optional = true }

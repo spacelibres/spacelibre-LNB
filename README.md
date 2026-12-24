@@ -6,6 +6,8 @@
 
 ## 工程结构
 
+[0.0.3 离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
+
 [算法证明、MCP 配置与调用](docs/verification.md) · [AI Skill](.agents/skills/spacelibre-lnb/SKILL.md)
 
 [文件管理、数据来源及输入输出协议](docs/quality.md)

@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import tomllib
 import unittest
 
@@ -45,10 +46,14 @@ class McpTests(unittest.TestCase):
             ("lnb_attenuation", {"db": 32}), ("lnb_attenuation", {"db": -1}),
             ("unknown", {}),
             ("lnb_budget", {"scenario": 7}),
+            ("lnb_iq", {"slot": 5}),
         ]:
             request("tools/call", dict(name=name, arguments=args))
-        run = subprocess.run([exe], input="".join(json.dumps(r)+"\n" for r in requests),
-                             text=True, capture_output=True, timeout=20, check=True)
+        request("tools/call", dict(name="lnb_iq", arguments={"slot": 4}))
+        with tempfile.TemporaryDirectory() as folder:
+            run = subprocess.run([exe], input="".join(json.dumps(r)+"\n" for r in requests),
+                                 cwd=folder, text=True, capture_output=True, timeout=20, check=True)
+            self.assertFalse(list(Path(folder).iterdir()))
         self.assertEqual(run.stderr, "")
         replies = list(map(json.loads, run.stdout.splitlines()))
         self.assertEqual([r["id"] for r in replies], [r["id"] for r in requests if "id" in r])
@@ -56,7 +61,7 @@ class McpTests(unittest.TestCase):
         version = tomllib.loads((ROOT/"Cargo.toml").read_text("utf8"))["package"]["version"]
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
-                         ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget"])
+                         ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))
@@ -71,5 +76,6 @@ class McpTests(unittest.TestCase):
             self.assertAlmostEqual(row["gain_dB"], [40.8,46.8,40.6,46.6,40.3,46.3][i])
             self.assertAlmostEqual(row["nf_dB"], [1.55,1.54,1.75,1.74,2.05,2.04][i], delta=0.005001)
             self.assertAlmostEqual(row["noise_240MHz_dBm"], [-47.84,-41.86][i%2], delta=0.005001)
-        for reply in replies[start+6:]:
+        for reply in replies[start+6:-1]:
             self.assertEqual(reply["error"]["code"], -32602)
+        self.assertTrue(replies[-1]["result"]["isError"])

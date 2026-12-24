@@ -1,9 +1,11 @@
 ---
 name: spacelibre-lnb
-description: 为 SpaceLibre-LNB 计算 ADMV4640 单信道频率、寄存器与衰减码，解释锁定状态，审查项目算法和 Lean 验证结果。用于该项目的离线设计与验证。
+description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑布图和候选频偏，计算 ADMV4640 寄存器与预算，审查项目算法和 Lean 验证结果。
 ---
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。以 Cargo.toml 为版本来源。
+
+- 实际录波按 docs/iq.md 操作。查询使用 lnb_iq，slot 仅支持 4 或 6。读取 kind=derived，先检查覆盖范围、来源与校验状态。返回 isError 时禁止编造结果。需要图表时运行 iq 并用新编号保存。不得把含噪功率宽度当作发射带宽、把强峰当作卫星多普勒或把注入测试当成观测。禁止上传原始录波。
 
 - 单槽计算优先调用 MCP 的 lnb_channel，slot 为 1～8 的整数。按原顺序列出十六进制地址和数据，0x200 最后写。CH4 校核点为 RF 11575 MHz、LO 9600 MHz、IF 1975 MHz。
 - 单组预算调用 lnb_budget，先核对 docs/verification.md 中的 scenario 及假设。报告输入损耗、增益档、NF 和 240 MHz 噪声功率，标明计算值。不得把不在模型中的条件套入最相近的情景。

@@ -18,6 +18,19 @@
 
 ## 重现
 
+### IQ 数学模型
+
+|定理|覆盖范围|
+|---|---|
+|`iq_pair`、`shift_index`|I/Q 分量配对索引、4096 点移频排列的可逆性与瀑布列边界|
+|`fft_split`、`hann_nonnegative`|复数 DFT 偶奇拆分等式与余弦在 [−1,1] 时的窗值范围|
+|`psd_integral`、`waterfall_average`|以 Parseval 等式为前提验证归一化，证明两块按窗能量合并的恒等式。回放另检验 Parseval 数值误差|
+|`power_bounds`、`peak_interval`|两侧舍弃功率各不超过 0.5% 时的保留功率下界，以及频偏候选搜索边界|
+|`mixer_energy`、`mixer_phase`|单位旋转能量守恒、有参考相位差乘积的展开|
+|`passband`、`doppler_residual`|理想接收窗的坐标等价与已知参考和振荡器偏置时的频移残差|
+
+这里只验证数学性质，未证明 rustfft、相位解缠、峰的物理身份或实际多普勒可辨识性。参见 [IQ 验证协议](iq.md)。
+
 安装 Rust、Python 3.11+、Git、elan，准备 thumbv6m-none-eabi 目标。首次在 proofs 目录运行以下命令获取所需 mathlib 编译缓存。
 
 ```text
@@ -36,6 +49,7 @@ lake env lean -DwarningAsError=true LNB.lean
 |lnb_channel|{"slot":4}|频槽、RF/LO/IF（MHz）、分频值和按顺序排列的十进制 [地址, 数据]|
 |lnb_attenuation|{"db":20}|db 和 0x300 的 code|
 |lnb_lock|{"status":1}|输入字节与 locked 布尔值|
+|lnb_iq|{"slot":6}|仅 4 或 6。特例返回 kind=derived、录波分析摘要、候选峰和受控注入结果。工作目录必须为仓库根目录。原始文件缺失或校验失败时返回 isError，绝不写文件。|
 |lnb_budget|{"scenario":3}|[共享预算模型](../tools/model/src/budget.rs)的六组计算情景。1/2、3/4、5/6 的输入损耗分别是 0.2、0.4、0.7 dB，奇数档芯片增益 21 dB，偶数档 27 dB。保留浮点精度，CSV 显示两位小数|
 
-解析 content[0].text 中的 JSON，检查 kind=calculated 和 version。输入必须为规定范围内的单个整数，附加字段被拒绝。服务不会读取仪器、修改硬件或推送仓库。仓库自带 [spacelibre-lnb Skill](../.agents/skills/spacelibre-lnb/SKILL.md)，需由支持项目 Skill 的客户端加载。
+先检查 isError，再解析 content[0].text 中的 JSON，核对 version 和 kind（录波为 derived，其他为 calculated）。输入必须为规定范围内的单个整数，附加字段被拒绝。服务不会读取仪器、修改硬件或推送仓库。仓库自带 [spacelibre-lnb Skill](../.agents/skills/spacelibre-lnb/SKILL.md)，需由支持项目 Skill 的客户端加载。
