@@ -27,3 +27,7 @@ if __name__ == "__main__":
     run("cargo", "build", "--locked", "--lib", "--target", "thumbv6m-none-eabi")
     run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v")
     run("git", "diff", "--check", "HEAD")
+    # Do not accept a stale binary, missing prover or unchecked proof as a pass.
+    subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "LNB.lean"],
+                   cwd=ROOT / "proofs", check=True)
+    print("Lean LNB.lean OK", flush=True)

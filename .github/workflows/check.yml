@@ -13,6 +13,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: rustup target add thumbv6m-none-eabi
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs
+          auto-config: "false"
+          build: "false"
+          use-mathlib-cache: "false"
+      - run: lake exe cache get Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring
+        working-directory: proofs
       - run: python tests/verify.py
         env:
           LNB_BASE: ${{ github.event.pull_request.base.sha || '' }}

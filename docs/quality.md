@@ -6,6 +6,9 @@
 |---|---|
 |firmware/src/|Rust no_std 固件核心。板级代码后续按板型分目录|
 |tools/plan/src/|Rust 规划工具。新工具独立建目录|
+|tools/mcp/src/、tools/model/src/|只读 MCP 和共享计算模型|
+|proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|
+|.agents/skills/|仓库级 AI 技能，每项技能独立目录|
 |hardware/lnb-v1/|设计说明；后续按 schematic、pcb、bom、fabrication 分类，制板输出按硬件修订号隔离|
 |docs/|工程规范、接口、方法说明|
 |data/reference/|经评审的计算基准与同名来源说明。改动应列出旧值、新值、依据及影响|

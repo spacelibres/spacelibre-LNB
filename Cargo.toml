@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-lnb"
-version = "0.0.1"
+version = "0.0.2"
 edition = "2021"
 publish = false
 repository = "https://github.com/spacelibres/spacelibre-LNB"
@@ -11,3 +11,14 @@ path = "firmware/src/lib.rs"
 [[bin]]
 name = "plan"
 path = "tools/plan/src/main.rs"
+
+[[bin]]
+name = "lnb-mcp"
+path = "tools/mcp/src/main.rs"
+required-features = ["mcp"]
+
+[features]
+mcp = ["dep:serde_json"]
+
+[dependencies]
+serde_json = { version = "1", optional = true }

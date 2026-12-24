@@ -9,7 +9,7 @@ class LayoutTests(unittest.TestCase):
     def test_tracked_files(self):
         top = {".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md",
                "Cargo.lock", "Cargo.toml", "README.md"}
-        folders = {".github", "firmware", "tools", "hardware", "docs", "tests", "data"}
+        folders = {".github", ".agents", "proofs", "firmware", "tools", "hardware", "docs", "tests", "data"}
         files = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
         for name in filter(None, files):
             with self.subTest(path=name):

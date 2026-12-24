@@ -6,6 +6,8 @@
 
 ## 工程结构
 
+[算法证明、MCP 配置与调用](docs/verification.md) · [AI Skill](.agents/skills/spacelibre-lnb/SKILL.md)
+
 [文件管理、数据来源及输入输出协议](docs/quality.md)
 
 - `firmware/src/lib.rs` 是纯 Rust 的 no_std 固件核心，提供选台、寄存器写入序列、衰减编码和锁定状态解析。尚未绑定 MCU、SPI 外设、启动代码或引脚。
@@ -14,7 +16,7 @@
 
 ## 本地验证
 
-需要 Rust stable、Cargo、Python 3.11 及以上版本。仅使用标准库。命令在仓库根目录执行。
+需要 Rust stable、Cargo、Python 3.11+、Git 和 elan。先按[验证说明](docs/verification.md)准备 mathlib 缓存。MCP 的 serde_json 仅在启用 mcp 特性时引入。命令在仓库根目录执行。
 
 ```text
 cargo run --quiet --locked --bin plan -- --run check01
