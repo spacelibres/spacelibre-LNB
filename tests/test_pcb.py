@@ -13,6 +13,7 @@ A1L = Path(str(BOARD).replace("RF-A0", "RF-A1L"))
 
 
 A2 = Path(str(BOARD).replace("RF-A0", "RF-A2"))
+A3 = Path(str(BOARD).replace("RF-A0", "RF-A3"))
 
 
 def records(board=BOARD):
@@ -22,7 +23,8 @@ def records(board=BOARD):
     for line in board.read_text(encoding="utf-8-sig").splitlines():
         if not line:
             continue
-        header, body = line.removesuffix("|").split("||", 1)
+        header, body = line.split("||", 1)
+        body = body.removesuffix("|")
         h = json.loads(header)
         if h["type"] == "DOCHEAD":
             active = json.loads(body)["docType"] == "PCB"
@@ -250,27 +252,40 @@ class BoardTests(unittest.TestCase):
         self.assertTrue({"RF IN", "IF OUT", "+5V  G", "1   CTRL    8"} <= legends)
 
     def test_a2_single_sheet_pin_endpoints(self):
-        project = A2.parents[1]
+        self.check_sheet(A2, "A2", 11)
+
+    def test_a3_single_sheet_pin_endpoints(self):
+        self.check_sheet(A3, "A3", 8)
+
+    def check_sheet(self, board, revision, nc_count):
+        project = board.parents[1]
         profile = json.loads((project / (project.name + ".eprj3")).read_text("utf8"))["profile"]
         pages = list((project / "sch").rglob("*.esch2"))
         self.assertEqual([p.name for p in pages], ["P1.esch2"])
         self.assertEqual(len(profile["sheets"]), 1)
         symbols, components, labels, pins, refs, nc, lines = {}, {}, {}, {}, {}, set(), []
         doc = None
+        current = {}
         for line in pages[0].read_text("utf-8-sig").splitlines():
             if not line:
                 continue
-            header, body = line.removesuffix("|").split("||", 1)
+            header, body = line.split("||", 1)
+            body = body.removesuffix("|")
             h = json.loads(header)
             kind, uid = h["type"], h.get("id")
             if kind == "DOCHEAD":
                 doc = json.loads(body)["docType"]
+                document = json.loads(body)["uuid"]
                 if doc == "SCH_PAGE":
                     self.assertIn(json.loads(body)["uuid"], profile["sheets"])
                 continue
-            if not body or doc not in ("SYMBOL", "SCH_PAGE"):
+            if doc not in ("SYMBOL", "SCH_PAGE"):
                 continue
-            v = json.loads(body)
+            if body:
+                current[document, doc, kind, uid] = json.loads(body)
+            else:
+                current.pop((document, doc, kind, uid), None)
+        for (_, doc, kind, uid), v in current.items():
             if doc == "SYMBOL":
                 if kind == "PIN":
                     pins[v["partId"], uid] = v
@@ -292,7 +307,7 @@ class BoardTests(unittest.TestCase):
             for end in ("start", "end"):
                 point = segment[end + "X"], segment[end + "Y"]
                 endpoints.setdefault(point, set()).add(labels[segment["lineGroup"]])
-        with (project.parent / "A2-pins.csv").open(encoding="utf8") as f:
+        with (project.parent / f"{revision}-pins.csv").open(encoding="utf8") as f:
             expected = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
         seen = set()
         for uid, ref in refs.items():
@@ -309,11 +324,17 @@ class BoardTests(unittest.TestCase):
                 self.assertEqual(uid + "-" + pin_id in nc, name == "-", key)
                 seen.add(key)
         self.assertEqual(seen, set(expected))
-        self.assertEqual(len(nc), 11)
+        self.assertEqual(len(nc), nc_count)
 
     def test_a2_netlist_and_placement(self):
         self.check_nets(A2, 50, 45)
-        rows = list(records(A2))
+        self.check_placement(A2, "A2", 222)
+
+    def test_a3_netlist_and_placement(self):
+        self.check_placement(A3, "A3", 260)
+
+    def check_placement(self, board, revision, count):
+        rows = list(records(board))
         refs = {v["parentId"]: v["value"] for k, _, v in rows
                 if k == "ATTR" and v["key"] == "Designator"}
         actual = {}
@@ -321,11 +342,11 @@ class BoardTests(unittest.TestCase):
             if k == "PAD_NET":
                 _, part, pin, _ = json.loads(uid)
                 actual[refs[part], pin] = v["padNet"] or "-"
-        with (A2.parents[2] / "A2-pins.csv").open(encoding="utf8") as f:
+        with (board.parents[2] / f"{revision}-pins.csv").open(encoding="utf8") as f:
             pins = list(csv.DictReader(f))
-        self.assertEqual(len(pins), 222)
+        self.assertEqual(len(pins), count)
         self.assertEqual(actual, {(r["ref"], r["pin"]): r["net"] for r in pins})
-        with (A2.parents[2] / "A2-placement.csv").open(encoding="utf8") as f:
+        with (board.parents[2] / f"{revision}-placement.csv").open(encoding="utf8") as f:
             placement = {r["ref"]: r for r in csv.DictReader(f)}
         self.assertEqual(set(placement), set(refs.values()))
         for k, uid, v in rows:
