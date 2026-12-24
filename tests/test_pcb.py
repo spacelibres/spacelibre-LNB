@@ -39,6 +39,40 @@ def records(board=BOARD):
 
 
 class BoardTests(unittest.TestCase):
+    def test_a4_review_source(self):
+        folder = A3.parents[2] / "A4-review"
+        rows = list(records(A3))
+        lines = [v for k, _, v in rows if k == "LINE"]
+        vias = [v for k, _, v in rows if k == "VIA"]
+        with (folder / "A3-net-audit.csv").open(encoding="utf8") as f:
+            nets = list(csv.DictReader(f))
+        self.assertEqual((len(nets), len(lines), len(vias)), (44, 739, 112))
+        self.assertEqual({r["net"] for r in nets}, {v["netName"] for v in lines})
+        with (folder / "A3-crossings.csv").open(encoding="utf8") as f:
+            points = list(csv.DictReader(f))
+        self.assertEqual(len(points), 82)
+        for row in nets:
+            net = row["net"]
+            wires = [v for v in lines if v["netName"] == net]
+            self.assertEqual(row["bench"], "UNMEASURED")
+            for layer, key in [(1, "top_segments"), (2, "bottom_segments")]:
+                self.assertEqual(sum(v["layerId"] == layer for v in wires), int(row[key]), net)
+            self.assertEqual(sum(v["netName"] == net for v in vias), int(row["vias"]), net)
+            self.assertAlmostEqual(min(v["width"] for v in wires)*.0254,
+                                   float(row["min_width_mm"]), delta=.000051)
+            self.assertEqual(sum(net in (p["top_net"], p["bottom_net"]) for p in points),
+                             int(row["crossings"]), net)
+        for p in points:
+            x, y = float(p["x_mm"]), float(p["y_mm"])
+            for layer, key in [(1, "top_net"), (2, "bottom_net")]:
+                def on_segment(v):
+                    a, b, c, d = (v[k]*.0254 for k in ("startX", "startY", "endX", "endY"))
+                    return (min(a,c)-.001 <= x <= max(a,c)+.001 and
+                            min(b,d)-.001 <= y <= max(b,d)+.001 and
+                            abs((x-a)*(d-b)-(y-b)*(c-a)) <= .001*(abs(d-b)+abs(c-a)))
+                self.assertTrue(any(on_segment(v) for v in lines
+                                    if v["layerId"] == layer and v["netName"] == p[key]), p)
+
     def test_design_and_placement(self):
         pcb = BOARD.parents[2]
         design = (pcb.parent / "design.md").read_text("utf8")
