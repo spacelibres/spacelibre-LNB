@@ -13,7 +13,7 @@ class ProofIndex(unittest.TestCase):
                          "db_roundtrip", "db_of_product", "noise_power", "fft_split",
                          "iq_pair", "shift_index", "hann_nonnegative", "psd_integral",
                          "waterfall_average", "power_bounds", "peak_interval", "mixer_energy",
-                         "mixer_phase", "passband", "doppler_residual"} <= names)
+                         "mixer_phase", "passband", "doppler_residual", "a4_interlock"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

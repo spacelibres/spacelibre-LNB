@@ -14,6 +14,7 @@ A1L = Path(str(BOARD).replace("RF-A0", "RF-A1L"))
 
 A2 = Path(str(BOARD).replace("RF-A0", "RF-A2"))
 A3 = Path(str(BOARD).replace("RF-A0", "RF-A3"))
+A4 = Path(str(BOARD).replace("RF-A0", "RF-A4"))
 
 
 def records(board=BOARD):
@@ -39,6 +40,137 @@ def records(board=BOARD):
 
 
 class BoardTests(unittest.TestCase):
+    def test_a4_schematic(self):
+        self.check_sheet(A4, "A4", 23)
+
+    def test_a4_audit_matches_saved_copper(self):
+        folder = A4.parents[2] / "A4-review"
+        with (folder / "A4-net-audit.csv").open(encoding="utf8") as f:
+            audit = list(csv.DictReader(f))
+        drc = json.loads((folder / "A4-drc.json").read_text("utf8"))
+        if drc["items"]:
+            self.assertEqual(drc["status"], "BLOCKED")
+        with (folder.parent / "A4-pins.csv").open(encoding="utf8") as f:
+            nets = {p["net"] for p in csv.DictReader(f)} - {"-"}
+        self.assertCountEqual([r["net"] for r in audit], nets)
+        board = list(records(A4))
+        # getAll() includes package vias. PCB1 stores those in PAD_NET.
+        embedded = [v["padNet"] for k, uid, v in board if k == "PAD_NET"
+                    and re.fullmatch(r"e\d+", json.loads(uid)[2])]
+        self.assertEqual(embedded, ["GND"] * 9)
+        with (folder / "A4-crossings.csv").open(encoding="utf8") as f:
+            crossings = list(csv.DictReader(f))
+        segments = {}
+        for k, _, v in board:
+            if k == "LINE":
+                segments.setdefault((v["layerId"], v["netName"]), []).append(
+                    tuple(v[p]*.0254 for p in ("startX", "startY", "endX", "endY")))
+        for point in crossings:
+            x, y = float(point["x_mm"]), float(point["y_mm"])
+            for layer, key in [(1, "top_net"), (2, "bottom_net")]:
+                self.assertTrue(any(
+                    min(a,c)-.001 <= x <= max(a,c)+.001 and min(b,d)-.001 <= y <= max(b,d)+.001
+                    and abs((x-a)*(d-b)-(y-b)*(c-a)) <= .001*(abs(d-b)+abs(c-a))
+                    for a,b,c,d in segments[layer, point[key]]), point)
+        for r in audit:
+            n = r["net"]
+            self.assertEqual(r["bench"], "UNMEASURED")
+            tracks = [v for k, _, v in board if k == "LINE" and v["netName"] == n]
+            for layer, key in [(1, "top_segments"), (2, "bottom_segments")]:
+                self.assertEqual(sum(t["layerId"] == layer for t in tracks), int(r[key]), n)
+            if tracks:
+                self.assertAlmostEqual(min(t["width"] for t in tracks)*.0254,
+                                       float(r["min_width_mm"]), delta=.000051, msg=n)
+            self.assertEqual(embedded.count(n) + sum(
+                k == "VIA" and v["netName"] == n for k, _, v in board),
+                             int(r["vias"]), n)
+            self.assertEqual(sum(i["group"] == "Connection Error" and i["rule"] == n
+                                 for i in drc["items"]), int(r["connection_errors"]), n)
+
+    def test_a4_board(self):
+        self.check_placement(A4, "A4", 605)
+        rows = list(records(A4))
+        outlines = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 11]
+        self.assertEqual(len(outlines), 1)
+        self.assertTrue(outlines[0]["locked"])
+        self.assertEqual([round(z*.0254, 3) for z in outlines[0]["path"] if z != "L"],
+                         [-15, -10, -15, 45, 50, 45, 50, -10, -15, -10])
+        self.assertEqual({v["layerId"] for k, _, v in rows if k == "LINE"}, {1, 2})
+        self.assertEqual({v["layerId"] for k, _, v in rows if k == "COMPONENT"}, {1})
+        labels = [v for k, _, v in rows if k == "ATTR" and v["key"] == "Designator"]
+        self.assertEqual(len(labels), 172)
+        self.assertTrue(all(v["valueVisible"] and v["layerId"] == 3 for v in labels))
+        for v in labels + [v for k, _, v in rows if k == "STRING"]:
+            self.assertGreaterEqual(v["fontSize"], 40)
+            self.assertGreaterEqual(v["strokeWidth"]*.0254, .14999)
+        self.assertCountEqual([v["layerId"] for k, _, v in rows
+                               if k == "FILL" and len(v["path"]) == 19], [3, 4])
+        back = " ".join(v["text"] for k, _, v in rows if k == "STRING" and v["layerId"] == 4)
+        for s in ("65x55", "10700-12700", "1850-2100", "1975", "8850-10600", "25 MHz", "5V"):
+            self.assertIn(s, back)
+        self.assertNotIn("50x45", back)
+
+    def test_a4_rf_reference(self):
+        rows = list(records(A4))
+        critical = {"RF_IN", "RF_AMP", "RF_BPF", "RF_MIX", "IF_OUT", "IF_PORT", "REF_IN"}
+        lines = [v for k, _, v in rows if k == "LINE"]
+        top = [v for v in lines if v["netName"] in critical]
+        self.assertEqual({v["netName"] for v in top}, critical)
+        self.assertTrue(all(v["layerId"] == 1 for v in top))
+        self.assertFalse(any(v["netName"] in critical for k, _, v in rows if k == "VIA"))
+        # Centreline audit only. Copper edge, return loss and fields require separate review.
+        def xy(v, end):
+            return (v[end + "X"], v[end + "Y"])
+
+        def side(a, b, c):
+            return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+
+        for upper in top:
+            a, b = xy(upper, "start"), xy(upper, "end")
+            for lower in lines:
+                if lower["layerId"] != 2 or lower["netName"] == "GND":
+                    continue
+                c, d = xy(lower, "start"), xy(lower, "end")
+                if any(max(a[i], b[i]) < min(c[i], d[i]) or
+                       max(c[i], d[i]) < min(a[i], b[i]) for i in (0, 1)):
+                    continue
+                self.assertTrue(side(a, b, c)*side(a, b, d) > 0 or
+                                side(c, d, a)*side(c, d, b) > 0,
+                                (upper["netName"], lower["netName"]))
+
+    def test_a4_interfaces(self):
+        folder = A4.parents[2]
+        with (folder / "A4-pins.csv").open(encoding="utf8") as f:
+            nets = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
+        with (folder / "A4-bom.csv").open(encoding="utf8") as f:
+            bom = list(csv.DictReader(f))
+        self.assertEqual(len(bom), 172)
+        self.assertIn({"ref": "U1", "mpn": "ADL8107ACPZN-R7", "lcsc": "C3190100"}, bom)
+        self.assertEqual({r["ref"] for r in bom}, {d for d, _ in nets})
+        for r in bom:
+            self.assertTrue(r["mpn"])
+            self.assertRegex(r["lcsc"], r"^C\d+$")
+        source = (folder.parents[2] / "firmware/src/a4.rs").read_text("utf8")
+        gpio = re.findall(r'"([A-Z0-9_]+)"', source.split("pub const GPIO")[1].split("];")[0])
+        self.assertEqual(gpio, [nets["U7", str(i)] for i in (*range(2, 10), *range(11, 19), 27, 28, 29)])
+        for ref, expected in {
+            "U1": "LNA_BIAS GND RF_IN GND GND RF_AMP GND V5_LNA GND",
+            "R1": "V5_LNA LNA_BIAS",
+            "R2": "V5 V5_LNA",
+            "FL1": "RF_AMP RF_BPF GND",
+            "U15": "CC_OK RF_REQ RXON GND ON_REQ WIN_OK RF_EN D3V3",
+            "U14": "CC1 CC2 GND VB_DET - - CC_OUT1 CC_OUT2 - GND GND D3V3",
+            "U19": "SYS5 GND RF_EN OC_N ILIM LIM5",
+            "U12": "LIM5 GND RF_EN RAMP V5 V5",
+            "U10": "WIN_OK GND UV_PLL OV_PLL D3V3 WIN_OK",
+            "U11": "WIN_OK GND UV_RX OV_RX D3V3 WIN_OK",
+            "J4": "GND EXT_CS SWCLK EXT_SCK GND EXT_SDI SDO_EXT SWDIO EXT_ON EXT_MUTE "
+                  "MUXOUT EXT_SEL GPIO1_EXT GPIO2_EXT GPIO3_EXT AGPIO GND CLK_25 GND "
+                  "PG_PLL PG_RX MON_PLL MON_RX GND - -",
+        }.items():
+            for i, name in enumerate(expected.split(), 1):
+                self.assertEqual(nets[ref, str(i)], name, (ref, i))
+
     def test_a4_review_source(self):
         folder = A3.parents[2] / "A4-review"
         rows = list(records(A3))
@@ -388,6 +520,10 @@ class BoardTests(unittest.TestCase):
             if k == "PAD_NET":
                 _, part, pin, _ = json.loads(uid)
                 actual[refs[part], pin] = v["padNet"] or "-"
+        if board == A4:
+            # Nine package vias in the exposed pad, separate from U7.57.
+            for i in range(184, 193):
+                self.assertEqual(actual.pop(("U7", f"e{i}")), "GND")
         with (board.parents[2] / f"{revision}-pins.csv").open(encoding="utf8") as f:
             pins = list(csv.DictReader(f))
         self.assertEqual(len(pins), count)

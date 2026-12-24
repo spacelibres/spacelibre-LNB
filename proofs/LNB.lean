@@ -142,4 +142,13 @@ theorem doppler_residual (observed reference oscillator injected : ℝ)
     (h : observed = reference + oscillator + injected) :
     observed - reference - oscillator = injected := by rw [h]; ring
 
+theorem a4_interlock (f : BitVec 8) :
+    let power := (f &&& 0x25) == 0x24
+    let rx := power && ((f &&& 0x58) == 0x48)
+    let mute := !rx || ((f &&& 0x80) == 0)
+    (power = (!f[0] && f[2] && f[5])) ∧
+    (rx = (power && f[3] && !f[4] && f[6])) ∧
+    (mute = (!(rx && f[7]))) := by
+  bv_decide
+
 end LNB

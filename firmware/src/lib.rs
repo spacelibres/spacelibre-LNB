@@ -2,6 +2,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod a4;
+
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const IF_MHZ: u16 = 1975;
 

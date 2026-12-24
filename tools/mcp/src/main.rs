@@ -11,12 +11,13 @@ mod model;
 mod analysis;
 
 const PROTOCOL: &str = "2025-06-18";
-const TOOLS: [(&str, &str, &str, u8, u8); 5] = [
+const TOOLS: [(&str, &str, &str, u8, u8); 6] = [
     ("lnb_channel", "Calculate ADMV4640 tuning writes, 25 MHz PFD; no hardware IO", "slot", 1, 8),
     ("lnb_attenuation", "Encode integer attenuation in dB for 0x300", "db", 0, 31),
     ("lnb_lock", "Decode supplied 0x24D status byte; no device read", "status", 0, 255),
     ("lnb_budget", "Design estimates only: loss 0.2/0.4/0.7 dB, each with 21 then 27 dB IC gain", "scenario", 1, 6),
     ("lnb_iq", "Read verified local CH4 or CH6 recording, return uncalibrated analysis and candidate offsets", "slot", 4, 6),
+    ("lnb_a4", "Local interlocks: OUT1 OUT2 OC_N WIN_OK EXT_SEL request configured lock, LSB first", "flags", 0, 255),
 ];
 
 fn error(id: &Value, code: i32, message: &str) -> Value {
@@ -33,6 +34,10 @@ fn call(params: &Value) -> Option<Value> {
         return None;
     }
     let result = match name {
+        "lnb_a4" => {
+            let s = spacelibre_lnb::a4::interlock(n);
+            json!({"rf_req":s.rf_req,"mcu_on":s.mcu_on,"mcu_mute":s.mcu_mute})
+        }
         "lnb_iq" if n != 5 => {
             let Ok(a) = analysis::load(n) else {
                 return Some(

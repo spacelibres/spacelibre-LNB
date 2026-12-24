@@ -13,3 +13,4 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 - 需要全表或噪声预算时，用 cargo run --quiet --locked --bin plan -- --run ID，选择新的合规编号，按 stdout 的 manifest.toml 定位输出。MCP 不可用时可从该表读取信道。发现数据冲突时保留原文件并报告。
 - 修改算法时同步更新 proofs/LNB.lean、独立 Python 测试和证明索引。运行 python tests/verify.py。分别报告 Lean、Rust、数值回归和实测状态。缺少验证证据时标为未验证，禁止用参考值替代实测值。
 - 不因查询、计算或验证操作推送代码、发布版本或写入硬件。
+- A4 本地联锁用 lnb_a4，按 docs/verification.md 的位序传入 flags。先核实供电授权和控制权。缺读数不推定安全，外控时不以本地输出代替板端电平。查阅 hardware/lnb-v1/pcb/A4.md 的打样限制。

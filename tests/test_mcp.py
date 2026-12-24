@@ -37,6 +37,13 @@ class McpTests(unittest.TestCase):
         for byte in range(256):
             request("tools/call", dict(name="lnb_lock", arguments={"status": byte}))
             expected.append(dict(status=byte, locked=bool(byte % 2)))
+        for flags in range(256):
+            request("tools/call", dict(name="lnb_a4", arguments={"flags": flags}))
+            cc1, cc2, ok, win, ext, req, configured, lock = [
+                bool(flags & 2**i) for i in range(8)]
+            power = (cc1, cc2) in [(False, True), (False, False)] and ok and req
+            on = power and win and not ext and configured
+            expected.append(dict(rf_req=power, mcu_on=on, mcu_mute=not (on and lock)))
         for n in range(1, 7):
             request("tools/call", dict(name="lnb_budget", arguments={"scenario": n}))
         for name, args in [
@@ -45,6 +52,7 @@ class McpTests(unittest.TestCase):
             ("lnb_channel", {"slot": 1, "write": True}), ("lnb_lock", {"status": 256}),
             ("lnb_attenuation", {"db": 32}), ("lnb_attenuation", {"db": -1}),
             ("unknown", {}),
+            ("lnb_a4", {"flags": 256}),
             ("lnb_budget", {"scenario": 7}),
             ("lnb_iq", {"slot": 5}),
         ]:
@@ -61,7 +69,7 @@ class McpTests(unittest.TestCase):
         version = tomllib.loads((ROOT/"Cargo.toml").read_text("utf8"))["package"]["version"]
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
-                         ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq"])
+                         ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq", "lnb_a4"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))
