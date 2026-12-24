@@ -1,0 +1,41 @@
+//! Board-independent ADMV4640 firmware core for a 25 MHz PFD.
+#![no_std]
+#![forbid(unsafe_code)]
+
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const IF_MHZ: u16 = 1975;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Channel(u8);
+
+impl Channel {
+    pub fn new(slot: u8) -> Option<Self> {
+        (1..=8).contains(&slot).then_some(Self(slot))
+    }
+
+    pub fn midpoint_mhz(self) -> u16 {
+        10825 + 250 * u16::from(self.0 - 1)
+    }
+
+    pub fn lo_mhz(self) -> u16 {
+        self.midpoint_mhz() - IF_MHZ
+    }
+
+    pub fn divider(self) -> u16 {
+        self.lo_mhz() / 50
+    }
+
+    /// Rev.B p.23. Write INT_L last to latch the divider and start calibration.
+    pub fn tuning_writes(self) -> [(u16, u8); 4] {
+        let [hi, lo] = self.divider().to_be_bytes();
+        [(0x20c, 1), (0x20e, 4), (0x201, hi), (0x200, lo)]
+    }
+}
+
+pub fn attenuation_code(db: u8) -> Option<u8> {
+    31u8.checked_sub(db)
+}
+
+pub fn locked(status_24d: u8) -> bool {
+    status_24d & 1 != 0
+}

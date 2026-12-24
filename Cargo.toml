@@ -1,0 +1,10 @@
+[package]
+name = "spacelibre-lnb"
+version = "0.0.0"
+edition = "2021"
+publish = false
+repository = "https://github.com/spacelibres/spacelibre-LNB"
+
+[[bin]]
+name = "plan"
+path = "src/main.rs"
