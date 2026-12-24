@@ -6,7 +6,7 @@
 
 ## 工程结构
 
-[当前 A1L 四层工程和锁扣线束](hardware/lnb-v1/pcb/A1L.md) · [历史 A0 与录波复评](hardware/lnb-v1/pcb/README.md)，尚未布线。
+[当前 A2 双层工程与验证状态](hardware/lnb-v1/pcb/A2.md) · [单张 A2 原理图](hardware/lnb-v1/pcb/A2.pdf) · [历史版本与录波复评](hardware/lnb-v1/pcb/README.md)。局部布线，禁止投产。
 
 [0.0.3 离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
 

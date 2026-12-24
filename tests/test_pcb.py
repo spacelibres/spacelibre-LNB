@@ -1,4 +1,5 @@
 """Read the saved JLC Pro PCB section, excluding embedded library drawings."""
+import csv
 import json
 import re
 from pathlib import Path
@@ -9,6 +10,9 @@ BOARD = (Path(__file__).resolve().parents[1] /
 
 
 A1L = Path(str(BOARD).replace("RF-A0", "RF-A1L"))
+
+
+A2 = Path(str(BOARD).replace("RF-A0", "RF-A2"))
 
 
 def records(board=BOARD):
@@ -222,6 +226,116 @@ class BoardTests(unittest.TestCase):
     def test_a0_pad_assignments(self):
         self.check_nets(BOARD, 100, 100)
 
+    def test_a2_two_layer_and_legend(self):
+        rows = list(records(A2))
+        self.assertEqual({v["layerId"] for k, _, v in rows if k == "LAYER"
+                          and v["use"] and v["layerType"] in ("TOP", "BOTTOM", "SIGNAL", "PLANE")},
+                         {1, 2})
+        outlines = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 11]
+        self.assertEqual(len(outlines), 1)
+        self.assertTrue(outlines[0]["locked"])
+        self.assertEqual([round(t * .0254, 4) for t in outlines[0]["path"] if t != "L"],
+                         [0, 0, 0, 45, 50, 45, 50, 0, 0, 0])
+        self.assertIn((2, "GND"), [(v["layerId"], v["netName"]) for k, _, v in rows if k == "POUR"])
+        self.assertFalse(any(k == "LINE" and v["layerId"] == 2 and v["netName"] != "GND"
+                             for k, _, v in rows))
+        marks = [v for k, _, v in rows if k == "FILL" and v["layerId"] == 3]
+        self.assertEqual(len(marks), 1)
+        self.assertEqual(len(marks[0]["path"]), 19)
+        for contour in marks[0]["path"]:
+            coords = [n * .0254 for n in contour if n != "L"]
+            self.assertTrue(all(2 < x < 18 for x in coords[0::2]))
+            self.assertTrue(all(36 < y < 43 for y in coords[1::2]))
+        legends = {v["text"] for k, _, v in rows if k == "STRING" and v["layerId"] == 3}
+        self.assertTrue({"RF IN", "IF OUT", "+5V  G", "1   CTRL    8"} <= legends)
+
+    def test_a2_single_sheet_pin_endpoints(self):
+        project = A2.parents[1]
+        profile = json.loads((project / (project.name + ".eprj3")).read_text("utf8"))["profile"]
+        pages = list((project / "sch").rglob("*.esch2"))
+        self.assertEqual([p.name for p in pages], ["P1.esch2"])
+        self.assertEqual(len(profile["sheets"]), 1)
+        symbols, components, labels, pins, refs, nc, lines = {}, {}, {}, {}, {}, set(), []
+        doc = None
+        for line in pages[0].read_text("utf-8-sig").splitlines():
+            if not line:
+                continue
+            header, body = line.removesuffix("|").split("||", 1)
+            h = json.loads(header)
+            kind, uid = h["type"], h.get("id")
+            if kind == "DOCHEAD":
+                doc = json.loads(body)["docType"]
+                if doc == "SCH_PAGE":
+                    self.assertIn(json.loads(body)["uuid"], profile["sheets"])
+                continue
+            if not body or doc not in ("SYMBOL", "SCH_PAGE"):
+                continue
+            v = json.loads(body)
+            if doc == "SYMBOL":
+                if kind == "PIN":
+                    pins[v["partId"], uid] = v
+                if kind == "ATTR" and v["key"] == "Pin Number":
+                    symbols[v["partId"], v["parentId"]] = str(v["value"])
+            elif kind == "COMPONENT":
+                components[uid] = v
+            elif kind == "ATTR":
+                if v["key"] == "Designator":
+                    refs[v["parentId"]] = v["value"]
+                elif v["key"] == "NET":
+                    labels[v["parentId"]] = v["value"]
+                elif v["key"] == "NO_CONNECT" and v["value"] == "yes":
+                    nc.add(v["parentId"])
+            elif kind == "LINE":
+                lines.append(v)
+        endpoints = {}
+        for segment in lines:
+            for end in ("start", "end"):
+                point = segment[end + "X"], segment[end + "Y"]
+                endpoints.setdefault(point, set()).add(labels[segment["lineGroup"]])
+        with (project.parent / "A2-pins.csv").open(encoding="utf8") as f:
+            expected = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
+        seen = set()
+        for uid, ref in refs.items():
+            c = components[uid]
+            self.assertFalse(c["isMirror"] or c["rotation"], ref)
+            for (part, pin_id), number in symbols.items():
+                if part != c["partId"]:
+                    continue
+                pin = pins[part, pin_id]
+                key = ref, number
+                point = (c["x"] + pin["x"], c["y"] + pin["y"])
+                name = expected[key]
+                self.assertEqual(endpoints.get(point, set()), set() if name == "-" else {name}, key)
+                self.assertEqual(uid + "-" + pin_id in nc, name == "-", key)
+                seen.add(key)
+        self.assertEqual(seen, set(expected))
+        self.assertEqual(len(nc), 11)
+
+    def test_a2_netlist_and_placement(self):
+        self.check_nets(A2, 50, 45)
+        rows = list(records(A2))
+        refs = {v["parentId"]: v["value"] for k, _, v in rows
+                if k == "ATTR" and v["key"] == "Designator"}
+        actual = {}
+        for k, uid, v in rows:
+            if k == "PAD_NET":
+                _, part, pin, _ = json.loads(uid)
+                actual[refs[part], pin] = v["padNet"] or "-"
+        with (A2.parents[2] / "A2-pins.csv").open(encoding="utf8") as f:
+            pins = list(csv.DictReader(f))
+        self.assertEqual(len(pins), 222)
+        self.assertEqual(actual, {(r["ref"], r["pin"]): r["net"] for r in pins})
+        with (A2.parents[2] / "A2-placement.csv").open(encoding="utf8") as f:
+            placement = {r["ref"]: r for r in csv.DictReader(f)}
+        self.assertEqual(set(placement), set(refs.values()))
+        for k, uid, v in rows:
+            if k == "COMPONENT":
+                p = placement[refs[uid]]
+                self.assertEqual(p["library_part"], json.loads(v["attrs"]["DeviceName"])["name"])
+                self.assertEqual(int(p["rotation_deg"]), v["angle"])
+                for axis in ("x", "y"):
+                    self.assertAlmostEqual(float(p[axis + "_mm"]), v[axis] * .0254, delta=.00051)
+
     def test_a1l_pad_assignments(self):
         self.check_nets(A1L, 50, 45)
 
@@ -288,7 +402,7 @@ class BoardTests(unittest.TestCase):
             "C39": "V5_LNA GND",
             "C40": "V5_LNA GND",
         }
-        if board == A1L:
+        if board in (A1L, A2):
             del expected["J3"]
             expected.update({
                 "C3": "REF_AC REF_IN",
@@ -302,6 +416,10 @@ class BoardTests(unittest.TestCase):
                 "C43": "V3_CLK GND",
                 "R14": "V3_CLK XO_EN",
             })
+        if board == A2:
+            del expected["R13"], expected["R14"]
+            expected.update({"Y1": "V3_RX GND XO_OUT V3_RX", "U5": "- XO_OUT GND CLK_BUF V3_RX",
+                             **{f"C{i}": "V3_RX GND" for i in (41, 42, 43)}})
         rows = list(records(board))
         refs = {v["parentId"]: v["value"] for k, _, v in rows
                 if k == "ATTR" and v["key"] == "Designator"}
