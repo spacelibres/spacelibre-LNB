@@ -1,5 +1,6 @@
 """Read the saved JLC Pro PCB section, excluding embedded library drawings."""
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -21,6 +22,73 @@ def records():
 
 
 class BoardTests(unittest.TestCase):
+    def test_design_and_placement(self):
+        pcb = BOARD.parents[2]
+        design = (pcb.parent / "design.md").read_text("utf8")
+        readme = (pcb / "README.md").read_text("utf8")
+        for text in (design, readme):
+            self.assertEqual(text.count("主板 PCB1 | 100.00 × 100.00 mm | 六层铜 | 板框已锁定"), 1)
+            self.assertNotRegex(text, r"60\s*[xX×*]\s*45|C_RF|3V3_(RX|PLL)")
+        rows = list(records())
+        refs = {v["parentId"]: v["value"] for k, _, v in rows
+                if k == "ATTR" and v["key"] == "Designator"}
+        parts = {refs[i]: v for k, i, v in rows if k == "COMPONENT"}
+        documented = re.findall(r"^\|([JUC]\d+|FL1)\|([\d.]+)\|([\d.]+)\|(\d+)\|([^|]+)\|([^|]+)\|$", design, re.M)
+        self.assertCountEqual([r[0] for r in documented],
+                              "J1 U1 FL1 C1 U2 C2 J2 J3 C3 U3 U4 J4 J5".split())
+        nets = {}
+        for kind, uid, obj in rows:
+            if kind == "PAD_NET":
+                _, part, pin, _ = json.loads(uid)
+                nets[f"{refs[part]}.{pin}"] = obj["padNet"]
+        for ref, x, y, angle, model, note in documented:
+            part = parts[ref]
+            self.assertEqual(part["layerId"], 1, ref)
+            self.assertEqual(part["angle"], int(angle), ref)
+            self.assertEqual(json.loads(part["attrs"]["DeviceName"])["name"], model, ref)
+            for axis, expected in zip("xy", (x, y)):
+                self.assertAlmostEqual(part[axis] * .0254, float(expected), delta=.0001, msg=ref)
+            if ref in ("J4", "J5"):
+                pins = [nets[f"{ref}.{n}"] for n in range(1, 3 if ref == "J4" else 9)]
+                self.assertEqual(note.split("依次为 ")[-1], "、".join(pins))
+
+        # Only A0 top-side, orthogonal components. Measure pad centres, never copper length.
+        by_ref = {refs[v["parentId"]]: v["value"] for k, _, v in rows
+                  if k == "ATTR" and v["key"] == "Footprint"}
+        footprints = set(by_ref.values())
+        pads = {}
+        doc = None
+        for line in BOARD.read_text(encoding="utf-8-sig").splitlines():
+            if not line:
+                continue
+            header, body = line.removesuffix("|").split("||", 1)
+            kind = json.loads(header)["type"]
+            if kind == "DOCHEAD":
+                doc = json.loads(body)["uuid"]
+            elif kind == "PAD" and doc in footprints:
+                pad = json.loads(body)
+                pads[doc, pad["num"]] = pad
+
+        def centre(endpoint):
+            ref, pin = endpoint.split(".")
+            part = parts[ref]
+            pad = pads[by_ref[ref], pin]
+            x, y = pad["centerX"], pad["centerY"]
+            self.assertEqual(part["angle"] % 90, 0)
+            for _ in range(part["angle"] // 90):
+                x, y = -y, x
+            return {"X": (x + part["x"]) * .0254, "Y": (y + part["y"]) * .0254}
+
+        spans = re.findall(r"^\|([A-Z]+\d+\.\d+)\|([A-Z]+\d+\.\d+)\|([XY])\|([\d.]+)\|(\w+)\|$", design, re.M)
+        self.assertCountEqual([s[-1] for s in spans],
+                              "RF_IN RF_AMP RF_BPF RF_MIX IF_OUT IF_PORT REF_IN".split())
+        for start, end, axis, distance, net in spans:
+            self.assertEqual((nets[start], nets[end]), (net, net))
+            a, b = centre(start), centre(end)
+            self.assertEqual(f"{abs(a[axis] - b[axis]):.2f}", distance, net)
+            other = "Y" if axis == "X" else "X"
+            self.assertAlmostEqual(a[other], b[other], delta=.002, msg=net)
+
     def test_locked_100_mm_square(self):
         shapes = [v for k, _, v in records() if v.get("layerId") == 11
                   and k in ("POLY", "LINE", "ARC", "CIRCLE", "RECT")]
