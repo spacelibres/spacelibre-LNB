@@ -333,6 +333,18 @@ class BoardTests(unittest.TestCase):
     def test_a3_netlist_and_placement(self):
         self.check_placement(A3, "A3", 260)
 
+    def test_a3_silkscreen(self):
+        rows = list(records(A3))
+        labels = [v for k, _, v in rows if k == "ATTR" and v["key"] == "Designator"]
+        self.assertEqual(len(labels), 78)
+        self.assertTrue(all(v["valueVisible"] and v["layerId"] == 3 for v in labels))
+        logos = [v for k, _, v in rows if k == "FILL" and len(v["path"]) == 19]
+        self.assertCountEqual([v["layerId"] for v in logos], [3, 4])
+        back = " ".join(v["text"] for k, _, v in rows if k == "STRING" and v["layerId"] == 4)
+        self.assertNotRegex(back, r"\b(?:C|R|U|FL|Y)\d+\b")
+        for token in ("10700-12700", "1850-2100", "1975", "8850-10600", "25 MHz", "+5V"):
+            self.assertIn(token, back)
+
     def check_placement(self, board, revision, count):
         rows = list(records(board))
         refs = {v["parentId"]: v["value"] for k, _, v in rows
