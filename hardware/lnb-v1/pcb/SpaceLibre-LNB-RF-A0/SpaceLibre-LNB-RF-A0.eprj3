@@ -1,0 +1,145 @@
+{
+  "name": "SpaceLibre-LNB-RF-A0",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-24 19:21:38",
+  "updated_at": "2026-12-24 19:21:38",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "Ku receiver | A0 engineering prototype | NOT FOR FAB",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "169bf76e23146a36",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "765facbdfe0abcb7": {
+        "uuid": "765facbdfe0abcb7",
+        "title": "Board1",
+        "zIndex": 1
+      },
+      "e602bb9868388cc1": {
+        "uuid": "e602bb9868388cc1",
+        "title": "Board2",
+        "zIndex": 2
+      }
+    },
+    "schematics": {
+      "c2862004651eb9b3": {
+        "uuid": "c2862004651eb9b3",
+        "name": "Schematic1",
+        "board": "765facbdfe0abcb7",
+        "source": "",
+        "version": "1798111835810",
+        "updateTime": 1798111835810
+      },
+      "5a60dcc3bb6dbe39": {
+        "uuid": "5a60dcc3bb6dbe39",
+        "name": "Schematic2",
+        "board": "e602bb9868388cc1",
+        "source": "",
+        "version": "1798111311931",
+        "updateTime": 1798111311931
+      }
+    },
+    "sheets": {
+      "5b27796dd3fb2df6": {
+        "uuid": "5b27796dd3fb2df6",
+        "title": "P1",
+        "schematic_uuid": "c2862004651eb9b3",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798111809314",
+        "updateTime": 1798111809314
+      },
+      "fe932896da2830fb": {
+        "uuid": "fe932896da2830fb",
+        "title": "P1",
+        "schematic_uuid": "5a60dcc3bb6dbe39",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798111308507",
+        "updateTime": 1798111308507
+      },
+      "aa74619dc980eca6": {
+        "uuid": "aa74619dc980eca6",
+        "title": "P2",
+        "schematic_uuid": "5a60dcc3bb6dbe39",
+        "zIndex": 2,
+        "source": "",
+        "version": "1798111310121",
+        "updateTime": 1798111310121
+      },
+      "54d5857ea32c7da9": {
+        "uuid": "54d5857ea32c7da9",
+        "title": "P2",
+        "schematic_uuid": "c2862004651eb9b3",
+        "zIndex": 2,
+        "source": "",
+        "version": "1798111835810",
+        "updateTime": 1798111835810
+      }
+    },
+    "pcbs": {
+      "68c878767dea3157": {
+        "uuid": "68c878767dea3157",
+        "title": "PCB1",
+        "board": "765facbdfe0abcb7",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798111971273",
+        "updateTime": 1798111971273
+      },
+      "65a191a8698cbe6d": {
+        "uuid": "65a191a8698cbe6d",
+        "title": "PCB2",
+        "board": "e602bb9868388cc1",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798111685797",
+        "updateTime": 1798111685797
+      }
+    },
+    "panels": {
+      "fb7cfe11e601a68e": {
+        "uuid": "fb7cfe11e601a68e",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "169bf76e23146a36",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+"""Read the saved JLC Pro PCB section, excluding embedded library drawings."""
+import json
+from pathlib import Path
+import unittest
+
+BOARD = (Path(__file__).resolve().parents[1] /
+         "hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-A0/pcb/PCB1.epcb2")
+
+
+def records():
+    active = False
+    for line in BOARD.read_text(encoding="utf-8-sig").splitlines():
+        if not line:
+            continue
+        header, body = line.removesuffix("|").split("||", 1)
+        h = json.loads(header)
+        if h["type"] == "DOCHEAD":
+            active = json.loads(body)["docType"] == "PCB"
+        elif active:
+            yield h["type"], h.get("id"), json.loads(body)
+
+
+class BoardTests(unittest.TestCase):
+    def test_locked_100_mm_square(self):
+        shapes = [v for k, _, v in records() if v.get("layerId") == 11
+                  and k in ("POLY", "LINE", "ARC", "CIRCLE", "RECT")]
+        self.assertEqual(len(shapes), 1)
+        self.assertTrue(shapes[0]["locked"])
+        path = shapes[0]["path"]
+        self.assertEqual(path[2], "L")
+        mm = [round(x * .0254, 4) for x in path if x != "L"]
+        self.assertEqual(mm, [0, 0, 0, 100, 100, 100, 100, 0, 0, 0])
+        copper = {v["layerId"] for k, _, v in records() if k == "LAYER"
+                  and v["use"] and v["layerType"] in ("TOP", "BOTTOM", "SIGNAL", "PLANE")}
+        self.assertEqual(copper, {1, 2, 15, 16, 17, 18})
+
+    def test_a0_pad_assignments(self):
+        expected = {
+            "U1": "LNA_BIAS GND RF_IN GND GND RF_AMP GND V5_LNA GND",
+            "FL1": "RF_AMP RF_BPF GND",
+            "U2": "RX_MUTE DECL_SDM V3_RX V3_PLL V3_PLL REF_IN DECL_REF CS_N SDO SDI SCLK V3_PLL CP_OUT GND MUXOUT V3_PLL VG_VCO VTUNE - - - RXON GND GND IF_OUT GND V3_RX V3_RX V3_RX GND GND GND RF_MIX GND V3_RX GND V3_RX GND GND - GND",
+            "U3": "V5 V5 V5 V5 - GND V5 SET_PLL GND V3_PLL V3_PLL V3_PLL GND",
+            "U4": "V5 V5 V5 V5 - GND V5 SET_RX GND V3_RX V3_RX V3_RX GND",
+            "J1": "RF_IN GND GND GND GND",
+            "J2": "IF_PORT GND GND GND GND",
+            "J3": "REF_PORT GND GND GND GND",
+            "J4": "V5 GND",
+            "J5": "GND CS_N SCLK SDI SDO_EXT RXON RX_MUTE MUXOUT",
+            "C1": "RF_BPF RF_MIX",
+            "C2": "IF_OUT IF_PORT",
+            "C3": "REF_PORT REF_IN",
+            "R1": "V5_LNA LNA_BIAS",
+            "R2": "V5 V5_LNA",
+            "R3": "SET_PLL GND",
+            "R4": "SET_RX GND",
+            "R5": "CP_OUT CP_RC",
+            "R6": "CP_OUT VTUNE",
+            "C4": "CP_OUT GND",
+            "C5": "CP_RC GND",
+            "C6": "VTUNE GND",
+            "R7": "CS_N V3_RX",
+            "R8": "RXON GND",
+            "R9": "RX_MUTE V3_RX",
+            "R10": "SDO SDO_EXT",
+            "C7": "V3_RX GND",
+            "C8": "V3_RX GND",
+            "C9": "V3_PLL GND",
+            "C10": "V3_PLL GND",
+            "C11": "V3_PLL GND",
+            "C12": "V3_PLL GND",
+            "C13": "V3_PLL GND",
+            "C14": "V3_PLL GND",
+            "C15": "V3_PLL GND",
+            "C16": "V3_PLL GND",
+            "C17": "V3_RX GND",
+            "C18": "V3_RX GND",
+            "C19": "V3_RX GND",
+            "C20": "V3_RX GND",
+            "C21": "V3_RX GND",
+            "C22": "V3_RX GND",
+            "C23": "V3_RX GND",
+            "C24": "V3_RX GND",
+            "C25": "V3_RX GND",
+            "C26": "V3_RX GND",
+            "C27": "DECL_SDM GND",
+            "C28": "DECL_SDM GND",
+            "C29": "DECL_REF GND",
+            "C30": "DECL_REF GND",
+            "C31": "VG_VCO GND",
+            "C32": "V5 GND",
+            "C33": "V3_PLL GND",
+            "C34": "SET_PLL GND",
+            "C35": "V5 GND",
+            "C36": "V3_RX GND",
+            "C37": "SET_RX GND",
+            "C38": "V5_LNA GND",
+            "C39": "V5_LNA GND",
+            "C40": "V5_LNA GND",
+        }
+        rows = list(records())
+        refs = {v["parentId"]: v["value"] for k, _, v in rows
+                if k == "ATTR" and v["key"] == "Designator"}
+        self.assertEqual(set(refs.values()), set(expected))
+        self.assertEqual(len(refs), len(expected))
+        actual = {}
+        for kind, uid, obj in rows:
+            if kind == "COMPONENT":
+                self.assertIn(uid, refs)
+                for axis in ("x", "y"):
+                    self.assertTrue(0 < obj[axis] * .0254 < 100)
+            if kind == "PAD_NET" and obj["padNet"]:
+                _, part, pin, _ = json.loads(uid)
+                actual[refs[part], int(pin)] = obj["padNet"]
+        self.assertEqual(actual, {(ref, i): net for ref, pins in expected.items()
+                                  for i, net in enumerate(pins.split(), 1) if net != "-"})

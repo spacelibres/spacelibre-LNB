@@ -6,6 +6,8 @@
 
 ## 工程结构
 
+[0.0.4 嘉立创 A0 原生工程和录波复评](hardware/lnb-v1/pcb/README.md) · 100 × 100 mm 六层主板，预布局，尚未布线。
+
 [0.0.3 离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
 
 [算法证明、MCP 配置与调用](docs/verification.md) · [AI Skill](.agents/skills/spacelibre-lnb/SKILL.md)
