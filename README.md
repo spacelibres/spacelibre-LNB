@@ -6,7 +6,7 @@
 
 ## 工程结构
 
-[嘉立创 A0 原生工程和录波复评](hardware/lnb-v1/pcb/README.md) · [主板尺寸、预布局与工艺基准](hardware/lnb-v1/design.md#a0-5)，尚未布线。
+[当前 A1L 四层工程和锁扣线束](hardware/lnb-v1/pcb/A1L.md) · [历史 A0 与录波复评](hardware/lnb-v1/pcb/README.md)，尚未布线。
 
 [0.0.3 离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
 

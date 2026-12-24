@@ -8,9 +8,14 @@ BOARD = (Path(__file__).resolve().parents[1] /
          "hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-A0/pcb/PCB1.epcb2")
 
 
-def records():
+A1L = Path(str(BOARD).replace("RF-A0", "RF-A1L"))
+
+
+def records(board=BOARD):
+    # JLC Pro appends revisions. Empty bodies delete the previous record.
+    current = {}
     active = False
-    for line in BOARD.read_text(encoding="utf-8-sig").splitlines():
+    for line in board.read_text(encoding="utf-8-sig").splitlines():
         if not line:
             continue
         header, body = line.removesuffix("|").split("||", 1)
@@ -18,7 +23,13 @@ def records():
         if h["type"] == "DOCHEAD":
             active = json.loads(body)["docType"] == "PCB"
         elif active:
-            yield h["type"], h.get("id"), json.loads(body)
+            key = h["type"], h.get("id")
+            if body:
+                current[key] = json.loads(body)
+            else:
+                current.pop(key, None)
+    for (kind, uid), value in current.items():
+        yield kind, uid, value
 
 
 class BoardTests(unittest.TestCase):
@@ -141,6 +152,60 @@ class BoardTests(unittest.TestCase):
                 boxes.append((ref, cx, cy, w, h))
         self.assertEqual(len(boxes), 204)
 
+    def test_a1l_connectors(self):
+        rows = list(records(A1L))
+        outlines = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 11]
+        self.assertEqual(len(outlines), 1)
+        self.assertTrue(outlines[0]["locked"])
+        self.assertEqual([round(z * .0254, 4) for z in outlines[0]["path"] if z != "L"],
+                         [0, 0, 0, 45, 50, 45, 50, 0, 0, 0])
+        self.assertEqual({v["layerId"] for k, _, v in rows if k == "LAYER"
+                          and v["use"] and v["layerType"] in ("TOP", "BOTTOM", "SIGNAL", "PLANE")},
+                         {1, 2, 15, 16})
+        attrs = {(v["parentId"], v["key"]): v["value"] for k, _, v in rows if k == "ATTR"}
+        parts = {attrs[i, "Designator"]: (i, v) for k, i, v in rows if k == "COMPONENT"}
+        self.assertEqual(len(parts), 68)
+        self.assertNotIn("J3", parts)
+        marks = [v for k, _, v in rows if k == "FILL" and v["layerId"] == 3]
+        self.assertEqual(len(marks), 1)
+        self.assertEqual(len(marks[0]["path"]), 19)
+        for contour in marks[0]["path"]:
+            coords = [n * .0254 for n in contour if n != "L"]
+            self.assertTrue(all(1 < x < 24 for x in coords[0::2]))
+            self.assertTrue(all(34 < y < 43 for y in coords[1::2]))
+        for ref, model in {"J1": "142-0701-801", "J2": "142-0701-801",
+                           "Y1": "ASTX-H11-25.000MHZ-T", "U5": "SN74LVC1G17DCKR"}.items():
+            self.assertEqual(json.loads(parts[ref][1]["attrs"]["DeviceName"])["name"], model)
+        pads = {}
+        doc = None
+        for line in A1L.read_text(encoding="utf-8-sig").splitlines():
+            h, b = line.removesuffix("|").split("||", 1)
+            kind = json.loads(h)["type"]
+            if kind == "DOCHEAD":
+                doc = json.loads(b)["uuid"]
+            elif kind == "PAD" and b:
+                pad = json.loads(b)
+                pads.setdefault(doc, []).append(pad)
+        for ref, n, x in (("J4", 2, 6), ("J5", 8, 24)):
+            uid, part = parts[ref]
+            self.assertEqual(json.loads(part["attrs"]["DeviceName"])["name"],
+                             f"SM0{n}B-GHS-TB(LF)(SN)")
+            self.assertEqual((part["layerId"], part["angle"]), (1, 0))
+            self.assertAlmostEqual(part["x"] * .0254, x, places=3)
+            self.assertAlmostEqual(part["y"] * .0254, 3.8, places=3)
+            contacts = pads[attrs[uid, "Footprint"]]
+            self.assertCountEqual([int(p["num"]) for p in contacts], range(1, n + 3))
+            for pad in contacts:
+                pin = int(pad["num"])
+                if pad["hole"] is not None:
+                    self.assertEqual((pad["hole"]["width"], pad["hole"]["height"]), (0, 0))
+                self.assertEqual(pad["layerId"], 1)
+                if pin <= n:
+                    self.assertAlmostEqual(pad["centerX"] * .0254, (2 * pin - n - 1) * .625, delta=.002)
+                    self.assertGreater(pad["centerY"], 0)
+                else:
+                    self.assertLess(pad["centerY"], 0)
+
     def test_locked_100_mm_square(self):
         shapes = [v for k, _, v in records() if v.get("layerId") == 11
                   and k in ("POLY", "LINE", "ARC", "CIRCLE", "RECT")]
@@ -155,6 +220,12 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(copper, {1, 2, 15, 16, 17, 18})
 
     def test_a0_pad_assignments(self):
+        self.check_nets(BOARD, 100, 100)
+
+    def test_a1l_pad_assignments(self):
+        self.check_nets(A1L, 50, 45)
+
+    def check_nets(self, board, width, height):
         expected = {
             "U1": "LNA_BIAS GND RF_IN GND GND RF_AMP GND V5_LNA GND",
             "FL1": "RF_AMP RF_BPF GND",
@@ -217,7 +288,21 @@ class BoardTests(unittest.TestCase):
             "C39": "V5_LNA GND",
             "C40": "V5_LNA GND",
         }
-        rows = list(records())
+        if board == A1L:
+            del expected["J3"]
+            expected.update({
+                "C3": "REF_AC REF_IN",
+                "Y1": "XO_EN GND XO_OUT V3_CLK",
+                "U5": "- XO_OUT GND CLK_BUF V3_CLK",
+                "R11": "CLK_BUF REF_AC",
+                "R12": "REF_AC GND",
+                "R13": "V3_RX V3_CLK",
+                "C41": "V3_CLK GND",
+                "C42": "V3_CLK GND",
+                "C43": "V3_CLK GND",
+                "R14": "V3_CLK XO_EN",
+            })
+        rows = list(records(board))
         refs = {v["parentId"]: v["value"] for k, _, v in rows
                 if k == "ATTR" and v["key"] == "Designator"}
         self.assertEqual(set(refs.values()), set(expected))
@@ -226,8 +311,8 @@ class BoardTests(unittest.TestCase):
         for kind, uid, obj in rows:
             if kind == "COMPONENT":
                 self.assertIn(uid, refs)
-                for axis in ("x", "y"):
-                    self.assertTrue(0 < obj[axis] * .0254 < 100)
+                for axis, limit in (("x", width), ("y", height)):
+                    self.assertTrue(0 < obj[axis] * .0254 < limit)
             if kind == "PAD_NET" and obj["padNet"]:
                 _, part, pin, _ = json.loads(uid)
                 actual[refs[part], int(pin)] = obj["padNet"]
