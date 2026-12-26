@@ -1,4 +1,4 @@
-//! A4 trace centre lines for the independent electrical/thermal test deck.
+//! V1 trace centre lines for the independent electrical/thermal test deck.
 //! No file names are accepted from clients. One network per named supply.
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 const ROOT: &str = "hardware/lnb-v1/pcb";
-const BOARD: &str = "83c9771035aedd2562a97fdcd79e2d24e22b37799f816f0b0ecb20e72563c921";
+const BOARD: &str = "3fd0227d568618032c3a66a82779c40c4fc4253ef34b6979482821e3c030c371";
 const RAILS: [&str; 8] = [
     "VBUS", "D3V3", "V5", "V5_LNA", "V3_RX", "V3_CP", "V3_VCO", "V3_CLK",
 ];
@@ -22,7 +22,7 @@ fn distance(a: Point, b: Point) -> i64 {
 
 fn circuit(board: &str) -> Option<Value> {
     let probe: Value =
-        serde_json::from_slice(&fs::read(format!("{ROOT}/A4-review/A4-probe.json")).ok()?).ok()?;
+        serde_json::from_slice(&fs::read(format!("{ROOT}/V1-review/V1-probe.json")).ok()?).ok()?;
     let mut live = BTreeMap::new();
     let mut active = false;
     for row in board.lines().filter(|s| !s.is_empty()) {
@@ -147,7 +147,7 @@ fn circuit(board: &str) -> Option<Value> {
         for (a, b, w, angle) in traces {
             let thick = if a.0 == 1 { 35.0 } else { 15.2 };
             if angle != 0.0 {
-                // A4 fillets have no interior taps. Use arc length, not the chord.
+                // V1 fillets have no interior taps. Use arc length, not the chord.
                 let theta = angle.abs().to_radians();
                 let chord = (distance(a, b) as f64).sqrt();
                 let length = chord * theta / (2.0 * (theta / 2.0).sin());
@@ -208,14 +208,14 @@ fn circuit(board: &str) -> Option<Value> {
 }
 
 pub fn load(case: u8) -> Option<Value> {
-    let raw = fs::read_to_string(format!("{ROOT}/SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2")).ok()?;
+    let raw = fs::read_to_string(format!("{ROOT}/SpaceLibre-LNB-RF-V1/pcb/PCB1.epcb2")).ok()?;
     if format!("{:x}", Sha256::digest(raw.as_bytes())) != BOARD {
         return None;
     }
     if case == 0 {
         return circuit(&raw);
     }
-    let file = fs::read(format!("{ROOT}/A4-review/simulation/heating/summary.json")).ok()?;
+    let file = fs::read(format!("{ROOT}/V1-review/simulation/heating/summary.json")).ok()?;
     let data: Value = serde_json::from_slice(&file).ok()?;
     if data["pcb_sha256"] != BOARD || data["hardware_run"] != false {
         return None;

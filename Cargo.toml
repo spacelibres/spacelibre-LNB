@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-lnb"
-version = "0.0.20"
+version = "0.0.21"
 edition = "2021"
 publish = false
 repository = "https://github.com/spacelibres/spacelibre-LNB"
@@ -23,8 +23,8 @@ path = "tools/iq/src/main.rs"
 required-features = ["iq"]
 
 [[bin]]
-name = "a4-clock"
-path = "firmware/board/a4_clock.rs"
+name = "v1-clock"
+path = "firmware/board/v1_clock.rs"
 required-features = ["u585"]
 test = false
 bench = false

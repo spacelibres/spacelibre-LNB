@@ -38,7 +38,18 @@ class ProjectTests(unittest.TestCase):
             for name in ("变更", "验证", "限制"):
                 self.assertRegex(body, rf"(?m)^### {name}\n- \S.+")
         if os.getenv("GITHUB_REF_TYPE") == "tag":
-            self.assertEqual(os.environ["GITHUB_REF_NAME"], "v" + VERSION)
+            tag = os.environ["GITHUB_REF_NAME"]
+            if tag == "V1":
+                # A hardware snapshot is distinct from a v0.0.x software tag.
+                import json
+                lock = json.loads((ROOT/"hardware/lnb-v1/V1.lock.json").read_bytes())
+                self.assertEqual(tag, lock["revision"])
+                self.assertEqual(VERSION, lock["software_at_freeze"])
+                self.assertEqual(subprocess.check_output(["git","rev-parse","refs/tags/V1^{commit}"],
+                                 cwd=ROOT,text=True).strip(), subprocess.check_output(
+                                     ["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip())
+            else:
+                self.assertEqual(tag, "v" + VERSION)
 
     def test_lock_and_increment(self):
         lock = tomllib.loads((ROOT / "Cargo.lock").read_text("utf8"))

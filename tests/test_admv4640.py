@@ -1,4 +1,4 @@
-"""Compare ADI production nets, reviewed pin mapping and the A4 electrical BOM."""
+"""Compare ADI production nets, reviewed pin mapping and the V1 electrical BOM."""
 import csv
 import hashlib
 import unittest
@@ -15,20 +15,20 @@ def rows(name):
 
 class Reference(unittest.TestCase):
     def setUp(self):
-        self.table = rows("A4-review/ADMV4640-pins.csv")
+        self.table = rows("V1-review/ADMV4640-pins.csv")
         self.assertEqual([int(r["pin"]) for r in self.table], list(range(1, 42)))
 
-    def test_a4_assembly(self):
-        pins = {(r["ref"], r["pin"]): r["net"] for r in rows("A4-pins.csv")}
-        bom = {r["ref"]: r["mpn"] for r in rows("A4-bom.csv")}
+    def test_v1_assembly(self):
+        pins = {(r["ref"], r["pin"]): r["net"] for r in rows("V1-pins.csv")}
+        bom = {r["ref"]: r["mpn"] for r in rows("V1-bom.csv")}
         self.assertEqual(bom["U2"], "ADMV4640BCPZN")
         for r in self.table:
-            self.assertEqual(pins["U2", r["pin"]], r["a4_U2"], r)
-            for ref in r["a4_parts"].split():
+            self.assertEqual(pins["U2", r["pin"]], r["v1_U2"], r)
+            for ref in r["v1_parts"].split():
                 self.assertIn(ref, bom)
             if r["review"] in {"RAIL", "REV_B", "BYPASS"}:
-                for ref in r["a4_parts"].split():
-                    self.assertEqual((pins[ref, "1"], pins[ref, "2"]), (r["a4_U2"], "GND"), ref)
+                for ref in r["v1_parts"].split():
+                    self.assertEqual((pins[ref, "1"], pins[ref, "2"]), (r["v1_U2"], "GND"), ref)
         for ref, a, b in [
                 ("R5", "CP_OUT", "CP_RC"), ("R6", "CP_OUT", "VTUNE"),
                 ("C4", "CP_OUT", "GND"), ("C5", "CP_RC", "GND"), ("C6", "VTUNE", "GND"),
@@ -60,7 +60,7 @@ class Reference(unittest.TestCase):
             self.assertEqual({nets[ref, "1"], nets[ref, "2"]}, {a, b}, ref)
 
         # UG-1644 Fig. 10. IPC preserves the 0-ohm sense links as separate nets.
-        a4 = {(r["ref"], r["pin"]): r["net"] for r in rows("A4-pins.csv")}
+        v1 = {(r["ref"], r["pin"]): r["net"] for r in rows("V1-pins.csv")}
         for src, dst, cin, jumper, first, ss, output in [
                 ("U3", "U3", 41, 28, 32, 34, "V3_VCO"),
                 ("U4", "U4", 46, 30, 35, 37, "V3_RX"),
@@ -69,16 +69,16 @@ class Reference(unittest.TestCase):
             self.assertEqual(nets[src, "1"], out)
             link(f"R{jumper}", nets[src, "3"], out)
             for pin in ("5", "7", "8"):
-                self.assertEqual((nets[src, pin], a4[dst, pin]), ("VCC_5V", "V5"))
+                self.assertEqual((nets[src, pin], v1[dst, pin]), ("VCC_5V", "V5"))
             for pin, pad in [("6", "6"), ("PAD", "0")]:
-                self.assertEqual((nets[src, pin], a4[dst, pad]), ("AGND", "GND"))
+                self.assertEqual((nets[src, pin], v1[dst, pad]), ("AGND", "GND"))
             for pin in ("1", "2", "3"):
-                self.assertEqual(a4[dst, pin], output)
+                self.assertEqual(v1[dst, pin], output)
             for offset, original, cap, rail in [
-                    (0, "VCC_5V", first, "V5"), (1, soft, ss, a4[dst, "4"]),
+                    (0, "VCC_5V", first, "V5"), (1, soft, ss, v1[dst, "4"]),
                     (2, out, first + 1, output)]:
                 link(f"C{cin+offset}", original, "AGND")
-                self.assertEqual((a4[f"C{cap}", "1"], a4[f"C{cap}", "2"]), (rail, "GND"))
+                self.assertEqual((v1[f"C{cap}", "1"], v1[f"C{cap}", "2"]), (rail, "GND"))
 
         for pin, local, feed in [(3, 11, 19), (4, 12, 18), (5, 13, 17), (27, 2, 15),
                                  (28, 4, 20), (29, 3, 21), (35, 16, 24), (37, 14, 23),

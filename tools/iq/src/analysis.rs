@@ -77,7 +77,7 @@ pub fn load(slot: u8) -> Result<Analysis, String> {
     let shift = result.meta["simulation"]["residual_Hz"]
         .as_f64()
         .ok_or("no shift")?;
-    result.meta["a4_replay"] = stress::run(&raw, rate as f64, center, shift, IF_MHZ as f64 * 1e6)?;
+    result.meta["v1_replay"] = stress::run(&raw, rate as f64, center, shift, IF_MHZ as f64 * 1e6)?;
     result.meta["source_id"] = json!(id);
     result.meta["source_sha256"] = json!(hash);
     result.meta["source_kind"] = json!("third_party_recording");

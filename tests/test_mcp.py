@@ -75,7 +75,7 @@ class McpTests(unittest.TestCase):
             request("tools/call", dict(name="lnb_lock", arguments={"status": byte}))
             expected.append(dict(status=byte, locked=bool(byte % 2)))
         for flags in range(256):
-            request("tools/call", dict(name="lnb_a4", arguments={"flags": flags}))
+            request("tools/call", dict(name="lnb_v1", arguments={"flags": flags}))
             cc1, cc2, reserved2, reserved3, ext, req, configured, lock = [
                 bool(flags & 2**i) for i in range(8)]
             power = (cc1, cc2) in [(False, True), (False, False)] and not (reserved2 or reserved3) and req
@@ -95,7 +95,7 @@ class McpTests(unittest.TestCase):
             ("lnb_continuity", {"blocks":[block(0, status=256)]}),
             ("lnb_continuity", {"blocks":[block(0)[:-1]]}),
             ("unknown", {}),
-            ("lnb_a4", {"flags": 256}),
+            ("lnb_v1", {"flags": 256}),
             ("lnb_window", {"edge": 4}),
             ("lnb_shunt", {"edge": 2}),
             ("lnb_wav", {"recording": 0}),
@@ -130,7 +130,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_a4", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_receiver"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_receiver"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))

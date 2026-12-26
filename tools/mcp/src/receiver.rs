@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 pub fn schema() -> Value {
     json!({"name":"lnb_receiver","annotations":{"readOnlyHint":true},
-    "description":"Simulate A4, no hardware. limits_us: startup,lock,settle,max_gap. Steps: time_us,op,slot,reserved,flags,24D?,sync_epoch?,fault_code?. clocks: same-length rows of 9 registers and sticky fault, or null. tim2: [wrap_before,CNT,wrap_after,pending_or_lost] per step. Missing evidence inhibits RF. See docs/receiver.md.",
+    "description":"Simulate V1, no hardware. limits_us: startup,lock,settle,max_gap. Steps: time_us,op,slot,reserved,flags,24D?,sync_epoch?,fault_code?. clocks: same-length rows of 9 registers and sticky fault, or null. tim2: [wrap_before,CNT,wrap_after,pending_or_lost] per step. Missing evidence inhibits RF. See docs/receiver.md.",
     "inputSchema":{"type":"object","additionalProperties":false,"required":["limits_us","steps"],
         "properties":{"last_epoch":{"type":"integer","minimum":0},"limits_us":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"integer","minimum":1}},
         "tim2":{"type":"array","minItems":1,"maxItems":128,

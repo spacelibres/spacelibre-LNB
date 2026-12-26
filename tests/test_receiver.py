@@ -1,4 +1,4 @@
-"""A4 control-path regression with synthetic signal observations, never bench data."""
+"""V1 control-path regression with synthetic signal observations, never bench data."""
 from pathlib import Path
 import json
 import subprocess
@@ -38,7 +38,7 @@ class ReceiverTests(unittest.TestCase):
             extra.setdefault("tim2", [[t >> 32,t % 2**32,t >> 32,0] for t in ticks])
         req = [
             dict(id=1,method="initialize",params=dict(protocolVersion="2025-06-18",
-                capabilities={},clientInfo=dict(name="a4",version="test"))),
+                capabilities={},clientInfo=dict(name="v1",version="test"))),
             dict(method="notifications/initialized"),
             dict(id=2,method="tools/call",params=dict(name="lnb_receiver",
                  arguments=dict(steps=steps,limits_us=limits,**extra)))]

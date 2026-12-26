@@ -68,7 +68,7 @@ fn render(a: &Analysis, dir: &Path) -> Result<(), Error> {
 <h2>离线数字仿真</h2><table><tr><th>独立工况</th><th>输出与原始功率之比</th></tr>
 <tr><td>理想频移 +62.5 kHz（离散频率环绕）</td><td>{}</td></tr>
 <tr><td>叠加 +62.5 kHz 单音，幅度为原始 RMS 的 10%</td><td>{}</td></tr>
-<tr><td>叠加 10% 共轭镜像</td><td>{}</td></tr></table><p>结果仅描述相对基带，不代表 A4 的 Ku 全带响应、增益或误码率。</p>
+<tr><td>叠加 10% 共轭镜像</td><td>{}</td></tr></table><p>结果仅描述相对基带，不代表 V1 的 Ku 全带响应、增益或误码率。</p>
 <a href="manifest.json">数据指纹与结果</a> · <a href="psd.csv">频谱</a> · <a href="offset.csv">分段峰值</a> · <a href="simulation.csv">频移检查</a></html>"##,
             ms / 1000.,
             m["samples"],
@@ -100,8 +100,8 @@ fn render(a: &Analysis, dir: &Path) -> Result<(), Error> {
         "覆盖标称信道，未扣除噪声与前端响应。"
     };
     let mut stress = String::new();
-    if let Some(cases) = m["a4_replay"]["cases"].as_array() {
-        stress.push_str("<h2>A4　干扰回放 <small>等效模型 · 未连接实板</small></h2><p>每项与同一份原始录波的无注入输出比较。差分功率包含人工干扰，不能解读为误码率或接收灵敏度。</p><table style='width:100%;text-align:left'><tr><th>工况</th><th>输出功率比</th><th>差分功率比</th><th>差分功率比（0～1.5）</th></tr>");
+    if let Some(cases) = m["v1_replay"]["cases"].as_array() {
+        stress.push_str("<h2>V1　干扰回放 <small>等效模型 · 未连接实板</small></h2><p>每项与同一份原始录波的无注入输出比较。差分功率包含人工干扰，不能解读为误码率或接收灵敏度。</p><table style='width:100%;text-align:left'><tr><th>工况</th><th>输出功率比</th><th>差分功率比</th><th>差分功率比（0～1.5）</th></tr>");
         for (row, label) in cases.iter().zip([
             "无注入",
             "单音",
@@ -123,7 +123,7 @@ fn render(a: &Analysis, dir: &Path) -> Result<(), Error> {
         }
         stress.push_str("</table><p>按 J1、J2 矩形焊盘和理想混频建模，未标定有源器件及供电耦合。量产放行冻结。</p>");
     }
-    let active = &m["a4_replay"]["nonlinear"];
+    let active = &m["v1_replay"]["nonlinear"];
     if let Some(rows) = active["replay"].as_array() {
         stress.push_str("<h2>有源链路压缩 <small>独立情景 · 输入功率为假设值</small></h2><p>采用典型参数。只要任一样本越过模型的 1 dB 压缩点，整项停止给出压缩估计。</p><table style='width:100%;text-align:left'><tr><th>U2 增益</th><th>U1 输入</th><th>对照压缩</th><th>组合压缩</th><th>越界样本（对照 / 组合）</th></tr>");
         for row in rows {

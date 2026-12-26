@@ -15,7 +15,7 @@ TARGET = "thumbv8m.main-none-eabihf"
 
 class U585(unittest.TestCase):
     def test_pins(self):
-        sch = (PCB / "SpaceLibre-LNB-RF-A4/sch/Schematic1/P1.esch2").read_text("utf8")
+        sch = (PCB / "SpaceLibre-LNB-RF-V1/sch/Schematic1/P1.esch2").read_text("utf8")
         part = defaultdict(dict)
         for line in sch.splitlines():
             if '"partId":"STM32U585CIU6.1"' in line and '"type":"ATTR"' in line:
@@ -23,7 +23,7 @@ class U585(unittest.TestCase):
                 if x["key"] in ("Pin Name","Pin Number"):
                     part[x["parentId"]][x["key"]] = x["value"]
         pads = {x["Pin Number"]:x["Pin Name"] for x in part.values()}
-        with (PCB / "A4-pins.csv").open(encoding="utf8") as f:
+        with (PCB / "V1-pins.csv").open(encoding="utf8") as f:
             nets = {r["pin"]:r["net"] for r in csv.DictReader(f) if r["ref"]=="U7"}
         with (ROOT/"firmware/board/u7-pins.csv").open(encoding="utf8") as f:
             table = list(csv.DictReader(f))
@@ -34,11 +34,11 @@ class U585(unittest.TestCase):
         self.assertEqual(list(nets.values()).count("-"),15)
 
     def test_arm_image(self):
-        subprocess.run(["cargo","rustc","--locked","--release","--bin","a4-clock",
+        subprocess.run(["cargo","rustc","--locked","--release","--bin","v1-clock",
                         "--features","u585","--target",TARGET,"--",
-                        "-C","link-arg=-Tfirmware/board/a4.ld"],cwd=ROOT,check=True)
+                        "-C","link-arg=-Tfirmware/board/v1.ld"],cwd=ROOT,check=True)
         target = ROOT / os.getenv("CARGO_TARGET_DIR","target")
-        raw = (target/TARGET/"release/a4-clock").read_bytes()
+        raw = (target/TARGET/"release/v1-clock").read_bytes()
         h = struct.unpack_from("<16sHHIIIIIHHHHHH",raw)
         self.assertEqual(h[0][:6],b"\x7fELF\x01\x01")
         self.assertEqual(h[1:3],(2,40))

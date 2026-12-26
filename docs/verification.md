@@ -1,10 +1,12 @@
 # 算法验证与 AI 接口
 
+[V1 冻结清单和放行结论](../hardware/lnb-v1/README.md)由 tests/test_baseline.py 核对文件散列、位号统计、网表、引用及放行阶段。板级接口采用 lnb_v1、v1_replay、v1-clock、V1_SIM_OUT 和 V1_CLOCK_FINE。命名迁移不改变联锁位、热模型方程、频率或 IQ 数值含义。旧调用端需同步更新名称。
+
 ## 整机时序与 USB 常电
 
 [lnb_receiver 的输入输出、状态、故障码与硬件边界](receiver.md) · [Rust 控制核心](../firmware/src/receiver.rs) · [Python 回归](../tests/test_receiver.py)。先执行整机检查，再解释局部结果。U7、U2 和 J4.18 共用 G1。U7 运行状态和外部采样时间线各自验证。
 
-[时钟负载回归](../hardware/lnb-v1/pcb/A4-review/simulation/README.md#共参考负载试算)由 ngspice 解算，Python 仅为测试。默认核对工况集合、过阈次数、脉宽、占空比边界和步长收敛。该电路近似不属于 Lean 证明范围。
+[时钟负载回归](../hardware/lnb-v1/pcb/V1-review/simulation/README.md#共参考负载试算)由 ngspice 解算，Python 仅为测试。默认核对工况集合、过阈次数、脉宽、占空比边界和步长收敛。该电路近似不属于 Lean 证明范围。
 
 [时钟判据](../firmware/src/clock.rs)与 `lnb_receiver.clocks` 共用一份掩码。Lean `hse_readback` 证明无粘滞故障且每个寄存器掩码匹配等价于读回检查成立。`hse_startup` 证明顺序启动成功要求各步均成功。`hse_epoch` 证明观测缺失或故障置位时禁止延续接收。`frame_ticks` 用有理数证明 25 MHz 对标称 750 帧每秒的三帧刻度，不假定实际帧到达具有恒定间隔。Python 对每个受约束位单独注错并检查失效锁存。证明不覆盖原厂位定义、真实定时器状态、异步中断或采样机固件。
 
@@ -18,23 +20,23 @@
 |`rx_block`、`rx_status`|采样许可与轮次、相位条件的合取，六位输出标志分解|
 |`rx_hold`、`pass_shutdown`|常供逻辑下内部参考关断不影响外送使能，仿真调整管耗散非负及负压差截止|
 
-以上是数学规格。Lean 不核验实际引脚、外部观测真实性或 Rust 二进制。Python 经 MCP 独立核对八槽写表、控制先后、超时、复位、旧事件、失锁和块级连续性。另用 test_heating 检查 RF 关闭时 G1 与 U5 的模拟电压和负载，test_pcb 检查 R40、U5 双使能、U19 缓冲及 R21 至 J4.18 的无分支路径，check_a4_artwork 复核实际 Gerber 接地覆盖和阻焊开窗。不能据此声称没有周跳。
+以上是数学规格。Lean 不核验实际引脚、外部观测真实性或 Rust 二进制。Python 经 MCP 独立核对八槽写表、控制先后、超时、复位、旧事件、失锁和块级连续性。另用 test_heating 检查 RF 关闭时 G1 与 U5 的模拟电压和负载，test_pcb 检查 R40、U5 双使能、U19 缓冲及 R21 至 J4.18 的无分支路径，check_v1_artwork 复核实际 Gerber 接地覆盖和阻焊开窗。不能据此声称没有周跳。
 
-## A4 MHF 7S 接口与顶层馈线
+## V1 MHF 7S 接口与顶层馈线
 
-`vertical_shunt` 证明归一化电纳 x 的理想并联端口反射与传输功率和为一。`trace_transmission` 验证无损均匀馈线的传输分母。与 `launch_power` 合用。tests/simulate_a4.py 对照 ABCD 与 scikit-rf，附加电容为假设。Rust 的 lnb_iq 回放采用 2.381 和 6.951 mm 的覆盖馈线，固定 connector_modeled=false。tests/check_a4_replay.py 从截面表独立构造矩阵。本次只改变输入长度和版图绑定，数学模型沿用以上证明。未求解按扣座、盲孔、L2 转接和线束的实际回波。
+`vertical_shunt` 证明归一化电纳 x 的理想并联端口反射与传输功率和为一。`trace_transmission` 验证无损均匀馈线的传输分母。与 `launch_power` 合用。tests/simulate_v1.py 对照 ABCD 与 scikit-rf，附加电容为假设。Rust 的 lnb_iq 回放采用 2.381 和 6.951 mm 的覆盖馈线，固定 connector_modeled=false。tests/check_v1_replay.py 从截面表独立构造矩阵。本次只改变输入长度和版图绑定，数学模型沿用以上证明。未求解按扣座、盲孔、L2 转接和线束的实际回波。
 
-## A4 上电和散热
+## V1 上电和散热
 
-在仓库根目录启动只读 MCP。`lnb_thermal` 接受唯一整数参数 `scenario`。0 返回指定 A4 的 947 个节点、947 条边、焊盘映射和板文件 SHA-256。边字段为电源网、节点起止索引、20 °C 电阻 Ω、线宽 µm，过孔线宽置零。1～7 依次为 pin_sum、typical、power_max、hot_still、low_supply、hot_cooled、rf_off。返回归档的 [仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)结果，不启动仿真器。外层是 calculated 响应，内层标记 simulation、hardware_run=false。焊盘区板温、最高网格温度、器件功率和板外环境温度单列。没有器件结温或实测通道。
+在仓库根目录启动只读 MCP。`lnb_thermal` 接受唯一整数参数 `scenario`。0 返回指定 V1 的 947 个节点、947 条边、焊盘映射和板文件 SHA-256。边字段为电源网、节点起止索引、20 °C 电阻 Ω、线宽 µm，过孔线宽置零。1～7 依次为 pin_sum、typical、power_max、hot_still、low_supply、hot_cooled、rf_off。返回归档的 [仿真](../hardware/lnb-v1/pcb/V1-review/simulation/heating/README.md)结果，不启动仿真器。外层是 calculated 响应，内层标记 simulation、hardware_run=false。焊盘区板温、最高网格温度、器件功率和板外环境温度单列。没有器件结温或实测通道。
 
-- `land_spread` 证明假设矩形导体的电阻乘截面积还原电阻率与长度之积。场景 0 的 `land_edges` 给出 41 个零基边索引，代表端点至焊盘或过孔中心的局部等效路径。按宽 128 µm、长不超过 200 µm 复算，额外运行 check_a4_artwork.py 核对正片铜图覆盖。未证明实际电流分布。
+- `land_spread` 证明假设矩形导体的电阻乘截面积还原电阻率与长度之积。场景 0 的 `land_edges` 给出 41 个零基边索引，代表端点至焊盘或过孔中心的局部等效路径。按宽 128 µm、长不超过 200 µm 复算，额外运行 check_v1_artwork.py 核对正片铜图覆盖。未证明实际电流分布。
 - `copper_arc_length` 在弦长等于 2R sin(θ/2)、半角正弦非零的前提下证明弦长乘 θ 再除以 2 sin(θ/2) 等于 Rθ。θ 为圆心角绝对值，单位 rad。场景 0 的 `arc_degrees` 用十进制边索引字符串映射到原生有符号角度，单位度。323 段电源圆弧按弧长求电阻，直线在分支处分段。Python 从 PCB 匹配每段圆弧并用余弦定理复核。证明不覆盖 CAD 坐标量化、浮点误差、局部电流拥挤或高频回波。
 - `copper_segment` 和 `copper_series` 对应直线内插和等截面导体分段串联。`copper_loss` 证明电位差做功等于 I²R。`pass_balance` 分开线性调整管、地脚和负载功率，`supply_shares` 证明功率划分守恒，`capacitor_work` 给出理想电容的储能差。
 - `heat_pair` 和 `heat_passive` 验证对称热导的内流抵消及耗散非负。`heat_step` 验证隐式欧拉的节点平衡式，邻居贡献并入源项。`heat_split` 验证热源的分配，`heat_reciprocity` 验证两点热网络的双线性对称性，`plate_balance` 验证底板热阻与共同温升的线性反馈解。
 - 证明限于实数恒等式。未证明 CAD 提取程序、网格等效导热精度、供应商动态或实物散热。独立回归 tests/test_heating.py 核对输入散列、网连通、铜阻、功率、热量、互热贡献与 MCP 场景。tests/simulate_heating.py 为可选的 ngspice 和数值热网络试验，必须单独运行。常规 verify 不重新求解。
 
-## A4 锁定、时间与载波连续性
+## V1 锁定、时间与载波连续性
 
 lnb_channel 的 before_tuning 按 ADMV4640 Rev B 表 14、29 设置 0x103=1、0x24E=1，保留 0x214 默认，之后执行 writes，0x200 最后写。读回配置后才能声明有效。切频、重启、控制权切换前静音并更新 epoch，清除上次资格。失锁沿须锁存，缺读数或漏观测立即作废。LockGate 连续两次同一 epoch 合格才允许 Receiver::service 采用锁定状态，仍受电源互锁约束。两次为工程防抖策略，不保证锁定时间。未接入实物 SPI、中断或采样机。实际重锁时间应从 0x200 写入至重新合格用同一时基测量，USB 到达时间不能代替硬件时间。
 
@@ -44,28 +46,28 @@ lnb_channel 的 before_tuning 按 ADMV4640 Rev B 表 14、29 设置 0x103=1、0x
 - `sample_progress` 证明两个计数同增正数后保持时间偏移。溢出作废，漏样、重叠、倒序或时间戳不符返回 Gap，当前块仅作新锚点。
 - `carrier_unique` 证明累计相位差减预测后的残差在小于半周的误差界内至多对应一个整数，并证明向下取整公式。无解或界过宽返回 Uncertain。非零整数返回 Slip 候选，断段并要求重新捕获。仅 Track 可连接前块。绝不写回原始 IQ。只有包裹相位时无法分辨整周，不能凭锁定位证明载波连续。
 
-Python 合成向量覆盖丢样、倒序、时间偏移、失锁、切频、误差边界及正负整周。CH4、CH6 和 WAV 没有配套的 A4 同步锁定记录，无法据此统计真实周跳率。
+Python 合成向量覆盖丢样、倒序、时间偏移、失锁、切频、误差边界及正负整周。CH4、CH6 和 WAV 没有配套的 V1 同步锁定记录，无法据此统计真实周跳率。
 
 ### 历史规格
 
-`isolation_budget`、`guard_error`、`guard_ready`、`guard_latch`、`trip_headroom`、`window_trip`、`screened_rails`、`active_set_window`、`set_range`、`ax33_window`、`window_ratio_infeasible`、`shunt_threshold` 保留此前电路的数学证明。当前 A4 已移除模拟监控、故障锁存、泄放及对应工具，这些结论不能用于当前板。
-- `lnb_iq` 的 result.a4_replay.nonlinear 将每次录波的对照与组合干扰分别输入两级无记忆模型。设 u=P/P1、r=P1/IP3、c=1−10^(−1/20)，均为线性量。相对幅度为 1−ru+(r−c)u²，超出 u=1 不外推。`compression_endpoints` 验证小信号和 1 dB 端点，`compression_cubic` 验证三次项系数，`im3_terms` 验证双音三次项基波与互调系数。输出能量复用 mixer_energy，频谱由 NumPy FFT 独立验证。规格限定于数学模型，不能保证硬件特性。
+`isolation_budget`、`guard_error`、`guard_ready`、`guard_latch`、`trip_headroom`、`window_trip`、`screened_rails`、`active_set_window`、`set_range`、`ax33_window`、`window_ratio_infeasible`、`shunt_threshold` 保留此前电路的数学证明。当前 V1 已移除模拟监控、故障锁存、泄放及对应工具，这些结论不能用于当前板。
+- `lnb_iq` 的 result.v1_replay.nonlinear 将每次录波的对照与组合干扰分别输入两级无记忆模型。设 u=P/P1、r=P1/IP3、c=1−10^(−1/20)，均为线性量。相对幅度为 1−ru+(r−c)u²，超出 u=1 不外推。`compression_endpoints` 验证小信号和 1 dB 端点，`compression_cubic` 验证三次项系数，`im3_terms` 验证双音三次项基波与互调系数。输出能量复用 mixer_energy，频谱由 NumPy FFT 独立验证。规格限定于数学模型，不能保证硬件特性。
 
-### A4 录波压力回归
+### V1 录波压力回归
 
-MCP `lnb_iq` 的 `result.a4_replay` 对 CH4 和 CH6 执行相同的离线压力测试。以 `line_det` 和 `cascade_det` 为基础，`launch_power` 给出归一化 ABCD 矩阵行列式为一时的理想端接功率传输范围。`replay_difference` 证明同权复频点的差分能量公式，`replay_normalization` 证明共同非零 RMS 缩放在功率比中抵消。`replay_sweep` 检查单个扫频周期内部相位差分，`replay_noise` 仅证明同余状态的范围，不承诺独立性或高斯分布。相位旋转、频移和通带复用 `mixer_energy`、`mixer_phase`、`passband`。证明不包含浮点误差、模拟器精度、录波身份或有源硬件。独立 NumPy 用矩阵连乘和逐块 FFT 重算两份完整录波的九组输出与差分。详见 [A4 回放记录](../hardware/lnb-v1/pcb/A4-review/replay.md)。
+MCP `lnb_iq` 的 `result.v1_replay` 对 CH4 和 CH6 执行相同的离线压力测试。以 `line_det` 和 `cascade_det` 为基础，`launch_power` 给出归一化 ABCD 矩阵行列式为一时的理想端接功率传输范围。`replay_difference` 证明同权复频点的差分能量公式，`replay_normalization` 证明共同非零 RMS 缩放在功率比中抵消。`replay_sweep` 检查单个扫频周期内部相位差分，`replay_noise` 仅证明同余状态的范围，不承诺独立性或高斯分布。相位旋转、频移和通带复用 `mixer_energy`、`mixer_phase`、`passband`。证明不包含浮点误差、模拟器精度、录波身份或有源硬件。独立 NumPy 用矩阵连乘和逐块 FFT 重算两份完整录波的九组输出与差分。详见 [V1 回放记录](../hardware/lnb-v1/pcb/V1-review/replay.md)。
 
 射频端接对照复用 MCP 的 `lnb_section` 截面结果。`line_det` 在特性阻抗非零且正弦、余弦满足平方和为一时证明理想线段 ABCD 行列式为一。`cascade_det` 证明两段级联的行列式乘法关系，非对角项均提取虚数单位。测试用 scikit-rf 的 S 参数级联独立复核并检查无损性。此代数性质不能证明实际接头的阻抗匹配。原理图回归另检查射频、时钟与上拉支路的十二对端点之间存在实际导线路径。
 
 `replay_ready` 证明三个有限实数越阈时间的最大值不晚于 t 等价于三路各自都不晚于 t。`lnb_iq` 读取 adm7170.csv 标称行的 t_vco、t_rx、t_cp，Python 独立复算。该判据仅用于离线录波。
 
-## A4 仿真
+## V1 仿真
 
-`section_impedance` 验证真空与介质截面单位长度电容均为正时准 TEM 阻抗平方及有效介电常数的代数恒等式。Rust `lnb_section` 输入全截面真空和介质电容，单位 fF/m，整数 1 ≤ vacuum_ff_m ≤ loaded_ff_m ≤ 10000000。输出 z_ohm、eps_eff。测试使用电容和相速度交叉核对。证明不涵盖场边界、数值求解器、有限元离散或实物。ngspice、scikit-fem、scikit-rf 是独立工程测试依赖，未在产品内实现这些求解器。噪声使用既有 `friis` 和 lnb_budget。另见[仿真记录](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)。
+`section_impedance` 验证真空与介质截面单位长度电容均为正时准 TEM 阻抗平方及有效介电常数的代数恒等式。Rust `lnb_section` 输入全截面真空和介质电容，单位 fF/m，整数 1 ≤ vacuum_ff_m ≤ loaded_ff_m ≤ 10000000。输出 z_ohm、eps_eff。测试使用电容和相速度交叉核对。证明不涵盖场边界、数值求解器、有限元离散或实物。ngspice、scikit-fem、scikit-rf 是独立工程测试依赖，未在产品内实现这些求解器。噪声使用既有 `friis` 和 lnb_budget。另见[仿真记录](../hardware/lnb-v1/pcb/V1-review/simulation/README.md)。
 
-## A4 本地联锁
+## V1 本地联锁
 
-`lnb_a4` 按低位到高位接收 OUT1、OUT2、保留零、保留零、EXT_SEL、请求、已配置、锁定。`a4_interlock` 用 BitVec 8 验证掩码。OUT1 低、请求有效、两个保留位为零时允许 RF_REQ。本地控制且配置完成允许 ON，再有锁定才解除静音。Python 枚举全部 256 种输入。无电压回读，配置位须由上层在电源稳定并完成初始化后提供。外控端须自行保证时序。
+`lnb_v1` 按低位到高位接收 OUT1、OUT2、保留零、保留零、EXT_SEL、请求、已配置、锁定。`v1_interlock` 用 BitVec 8 验证掩码。OUT1 低、请求有效、两个保留位为零时允许 RF_REQ。本地控制且配置完成允许 ON，再有锁定才解除静音。Python 枚举全部 256 种输入。无电压回读，配置位须由上层在电源稳定并完成初始化后提供。外控端须自行保证时序。
 
 ## 证明边界
 
@@ -98,7 +100,7 @@ MCP `lnb_iq` 的 `result.a4_replay` 对 CH4 和 CH6 执行相同的离线压力�
 
 这里只验证数学性质，未证明 rustfft、相位解缠、峰的物理身份或实际多普勒可辨识性。参见 [IQ 验证协议](iq.md)。
 
-安装 Rust、Python 3.11+、Git、elan，准备 thumbv6m-none-eabi 兼容目标和 A4 的 thumbv8m.main-none-eabihf 目标。首次在 proofs 目录运行以下命令获取所需 mathlib 编译缓存。
+安装 Rust、Python 3.11+、Git、elan，准备 thumbv6m-none-eabi 兼容目标和 V1 的 thumbv8m.main-none-eabihf 目标。首次在 proofs 目录运行以下命令获取所需 mathlib 编译缓存。
 
 ```text
 lake exe cache get Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring
@@ -118,7 +120,7 @@ lake env lean -DwarningAsError=true LNB.lean
 |lnb_lock|{"status":1}|输入字节与 locked 布尔值|
 |lnb_iq|{"slot":6}|仅 4 或 6。特例返回 kind=derived、录波分析摘要、候选峰和受控注入结果。工作目录必须为仓库根目录。原始文件缺失或校验失败时返回 isError，绝不写文件。|
 |lnb_receiver|[完整输入](receiver.md)，必填 limits_us 与 steps，接收还需 clocks 与 tim2 观测|每次从关闭状态开始，返回逻辑观测和总线替身的逐步记录。无实物输入输出。|
-|lnb_a4|{"flags":0}|0～255，返回 A4 本地联锁计算值。位序及使用限制见上文。|
+|lnb_v1|{"flags":0}|0～255，返回 V1 本地联锁计算值。位序及使用限制见上文。|
 |lnb_section|{"vacuum_ff_m":38614,"loaded_ff_m":111706}|3313 无阻焊截面模型输入，非实测。|
 |lnb_budget|{"scenario":3}|[共享预算模型](../tools/model/src/budget.rs)的六组计算情景。1/2、3/4、5/6 的输入损耗分别是 0.2、0.4、0.7 dB，奇数档芯片增益 21 dB，偶数档 27 dB。保留浮点精度，CSV 显示两位小数|
 
@@ -130,14 +132,14 @@ lake env lean -DwarningAsError=true LNB.lean
 
 ### ADMV4640 冷启动与调谐
 
-lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.B 第 23 页的 11 对地址和数据）及 after_cold_init（A4 初始 20 dB），每次调谐再执行 before_tuning、writes。保持静音并核对掩码、配置读回、供电与独立锁定观测。不得在热切频时重发复位。tests/test_mcp.py 校验八个槽位的静态写表，tests/test_admv4640.py 对照厂家 IPC 和 A4 连接。跳过 IPC 时不得报告官方对照通过。
+lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.B 第 23 页的 11 对地址和数据）及 after_cold_init（V1 初始 20 dB），每次调谐再执行 before_tuning、writes。保持静音并核对掩码、配置读回、供电与独立锁定观测。不得在热切频时重发复位。tests/test_mcp.py 校验八个槽位的静态写表，tests/test_admv4640.py 对照厂家 IPC 和 V1 连接。跳过 IPC 时不得报告官方对照通过。
 
-## A4 全装文件与独立铜图验证
+## V1 全装文件与独立铜图验证
 
-[HDI 全装 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 126 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。MHF 7S 版 J1、J2 的 Mid 与 Ref 重合，均以插合中心为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.251) mm。客户无后续补装工序。
+[HDI 全装 询价包](../hardware/lnb-v1/fabrication/V1/README.md)对应 126 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。MHF 7S 版 J1、J2 的 Mid 与 Ref 重合，均以插合中心为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.251) mm。客户无后续补装工序。
 
-额外运行 `python tests/check_a4_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_a4_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 470 个机械镀孔和 4 个镀槽中心连通四层，仅将 4 个激光孔连通 L1 与 L2。核对 483 个编号触点、环形地、信号岛、钢网及阻焊图形。该脚本检查二维拓扑，不证明生产公差或回流电感。
+额外运行 `python tests/check_v1_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_v1_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 470 个机械镀孔和 4 个镀槽中心连通四层，仅将 4 个激光孔连通 L1 与 L2。核对 483 个编号触点、环形地、信号岛、钢网及阻焊图形。该脚本检查二维拓扑，不证明生产公差或回流电感。
 
-对比单页 PDF 的独立文本对象与 126 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [A4-drc.json](../hardware/lnb-v1/pcb/A4-review/A4-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
+对比单页 PDF 的独立文本对象与 126 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [V1-drc.json](../hardware/lnb-v1/pcb/V1-review/V1-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
 
-A4 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)。
+V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/V1-review/simulation/README.md)。

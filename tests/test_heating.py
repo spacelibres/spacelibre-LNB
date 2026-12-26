@@ -1,4 +1,4 @@
-"""Independent replay of the archived A4 thermal run. No simulator required."""
+"""Independent replay of the archived V1 thermal run. No simulator required."""
 import csv
 import hashlib
 import json
@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT/'hardware/lnb-v1/pcb'
-OUT = PCB/'A4-review/simulation/heating'
+OUT = PCB/'V1-review/simulation/heating'
 NAMES = ['pin_sum', 'typical', 'power_max', 'hot_still', 'low_supply', 'hot_cooled', 'rf_off']
 
 
@@ -60,7 +60,7 @@ class Heating(unittest.TestCase):
         self.assertEqual([c['name'] for c in self.cases], NAMES)
         for path, sha in self.data['inputs'].items():
             self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(), sha, path)
-        pcb = PCB/'SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2'
+        pcb = PCB/'SpaceLibre-LNB-RF-V1/pcb/PCB1.epcb2'
         self.assertEqual(hashlib.sha256(pcb.read_bytes()).hexdigest(), self.data['pcb_sha256'])
         build = subprocess.check_output(['cargo', 'build', '--locked', '--features', 'mcp',
                                          '--bin', 'lnb-mcp', '--message-format=json'], cwd=ROOT, text=True)
@@ -128,7 +128,7 @@ class Heating(unittest.TestCase):
         groups = {(rail,root(i)) for rail,i,*_ in g['edges']}
         self.assertEqual(len(groups),8)
         self.assertEqual(len({root(i) for i in parent}),8)
-        probe = json.loads((PCB/'A4-review/A4-probe.json').read_text('utf8'))
+        probe = json.loads((PCB/'V1-review/V1-probe.json').read_text('utf8'))
         for row in probe['pins']['rows']:
             if row[6] in self.cases[1]['rail_W']:
                 j = g['pin_nodes'][row[1]]

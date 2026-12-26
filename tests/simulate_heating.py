@@ -1,6 +1,6 @@
-"""Optional independent electrothermal tests for the A4 PCBA. No hardware access.
+"""Optional independent electrothermal tests for the V1 PCBA. No hardware access.
 
-Use A4_SIM_OUT with a new directory. Inputs: Rust MCP copper model, CAD probe
+Use V1_SIM_OUT with a new directory. Inputs: Rust MCP copper model, CAD probe
 coordinates, ngspice deck and the actual fabrication archive. Outputs are only
 simulation data. Neither foundry stackup guarantees nor thermometry are inferred.
 """
@@ -20,8 +20,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT / 'hardware/lnb-v1/pcb'
-SIM = PCB / 'A4-review/simulation/heating'
-FAB = PCB.parent / 'fabrication/A4'
+SIM = PCB / 'V1-review/simulation/heating'
+FAB = PCB.parent / 'fabrication/V1'
 LAYERS = ['GTL','G1','G2','GBL']
 # Cases: board VBUS source, cable incl. return, U2 model, ambient, effective
 # heat transfer per face, copper reference, U7 mA, switch R, regulator setpoint.
@@ -50,8 +50,8 @@ def model():
     lines = subprocess.check_output([exe],cwd=ROOT,input=''.join(json.dumps(r)+'\n' for r in req),text=True)
     g = json.loads(json.loads(lines.splitlines()[-1])["result"]["content"][0]["text"])["result"]
     assert g["hardware_run"] is False
-    assert digest(PCB/'SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2') == g["pcb_sha256"]
-    assert digest(FAB/'A4-Gerber.zip') == json.loads((PCB/'A4-review/A4-drc.json').read_text('utf8'))['factory_files']['A4-Gerber.zip']
+    assert digest(PCB/'SpaceLibre-LNB-RF-V1/pcb/PCB1.epcb2') == g["pcb_sha256"]
+    assert digest(FAB/'V1-Gerber.zip') == json.loads((PCB/'V1-review/V1-drc.json').read_text('utf8'))['factory_files']['V1-Gerber.zip']
     assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (947, 947, 323)
     return g
 
@@ -193,7 +193,7 @@ from scipy.sparse.linalg import splu
 from functools import lru_cache
 
 POS = {r['ref']:(float(r['x_mm']),float(r['y_mm']))
-       for r in csv.DictReader((PCB/'A4-placement.csv').open(encoding='utf8'))}
+       for r in csv.DictReader((PCB/'V1-placement.csv').open(encoding='utf8'))}
 POS['digital_aux']=POS['U14']
 # Exposed pad dimensions in board axes, otherwise approximate contact area.
 FOOT = {'U1':(1.6,1),'U2':(4.6,4.6),'U3':(2.44,1.6),'U4':(2.44,1.6),
@@ -206,7 +206,7 @@ def contact(x,y,w):
 
 @lru_cache(maxsize=3)
 def geometry(dx):
-    import check_a4_copper as cam
+    import check_v1_copper as cam
     import shapely as sh
     nx,ny=round(65/dx),round(55/dx)
     assert nx*dx==65 and ny*dx==55
@@ -394,10 +394,10 @@ def metrics(r):
 def main():
     if not __debug__:
         raise RuntimeError('Run with assertions')
-    out=Path(os.environ['A4_SIM_OUT'])
+    out=Path(os.environ['V1_SIM_OUT'])
     out.mkdir(parents=True,exist_ok=False)
     g=model()
-    files=[PCB/'A4-placement.csv',PCB/'A4-review/A4-probe.json',FAB/'A4-Gerber.zip',
+    files=[PCB/'V1-placement.csv',PCB/'V1-review/V1-probe.json',FAB/'V1-Gerber.zip',
            SIM/'startup.cir',Path(__file__).resolve(),ROOT/'tools/mcp/src/thermal.rs']
     doc=dict(hardware_run=False,kind='simulation',pcb_sha256=g['pcb_sha256'],
              inputs={str(f.relative_to(ROOT).as_posix()):digest(f) for f in files},
@@ -479,7 +479,7 @@ def draw(out,maps,cases,typical,history):
                          'xtick.color':'#475975','ytick.color':'#475975','axes.edgecolor':'#adc0d4'})
     fig,axs=plt.subplots(1,2,figsize=(12.8,6.15))
     fig.subplots_adjust(left=.055,right=.89,top=.81,bottom=.14,wspace=.16)
-    fig.text(.052,.918,'A4    /    Steady-state PCB temperature',fontsize=19,weight='bold')
+    fig.text(.052,.918,'V1    /    Steady-state PCB temperature',fontsize=19,weight='bold')
     fig.text(.052,.864,'SIMULATION     •     Top view, J1 above and USB-C below     •     Surface model, not junction temperature',fontsize=11)
     for ax,i,title in zip(axs,(1,3),('25 °C ambient    /    5.00 V    /    h = 12','50 °C ambient    /    5.25 V    /    h = 7')):
         c=cases[i]
@@ -504,7 +504,7 @@ def draw(out,maps,cases,typical,history):
     plt.close(fig)
     fig,axs=plt.subplots(1,2,figsize=(12.8,5.3))
     fig.subplots_adjust(left=.07,right=.975,top=.78,bottom=.17,wspace=.23)
-    fig.text(.057,.905,'A4    /    Cold start and sustained load',fontsize=19,weight='bold')
+    fig.text(.057,.905,'V1    /    Cold start and sustained load',fontsize=19,weight='bold')
     fig.text(.057,.842,'SIMULATION     •     5 V supply, 25 °C ambient, U2 at 1.35 W     •     RF enable requested at 4 ms in this test only',fontsize=11)
     t,p=typical[:2]
     H=np.array([x[1:] for x in history if x[0]=='typical'])

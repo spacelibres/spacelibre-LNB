@@ -1,20 +1,24 @@
-# SpaceLibre-LNB
+# SpaceLibre-LNB V1
+
+**硬件 V1 已冻结，可询价和提交制造评审。首板下单待确认，上电与性能验收未完成。**
+
+[冻结结论和证据](hardware/lnb-v1/README.md) · [唯一嘉立创工程](hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-V1/SpaceLibre-LNB-RF-V1.eprj3) · [冻结文件清单](hardware/lnb-v1/V1.lock.json)
 
 [GitHub 仓库](https://github.com/spacelibres/spacelibre-LNB) · [设计说明](hardware/lnb-v1/design.md) · [频率表](data/reference/channels.csv) · [变更记录](CHANGELOG.md)
 
-单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，八个可选频槽，固定中频窗口 1850～2100 MHz。硬件方案代号 V1 与软件版本独立。
+单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，八个可选频槽，固定中频窗口 1850～2100 MHz。V1 是硬件版号，软件包独立按 Cargo 递增。
 
-**A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面贴装 I-PEX MHF 7S（20981-001E-02），分别接一根 8-22-0127 双头线。四层一阶 HDI，L2 在两个接口各走 1.15 mm，待板厂确认。在[正面图](hardware/lnb-v1/pcb/A4-review/front.png)找到同一行的 **25 MHz G1**，紧靠它右侧的四个大焊盘就是 [G1 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[图纸和制板文件核对结果](hardware/lnb-v1/pcb/A4-review/README.md#图纸与制板文件核对)
+**V1 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面贴装 I-PEX MHF 7S（20981-001E-02），分别接一根 8-22-0127 双头线。四层一阶 HDI，L2 在两个接口各走 1.15 mm，待板厂确认。在[正面图](hardware/lnb-v1/pcb/V1-review/front.png)找到同一行的 **25 MHz G1**，紧靠它右侧的四个大焊盘就是 [G1 温补晶振](hardware/lnb-v1/pcb/V1.md#板载-25-mhz-参考时钟)。[图纸和制板文件核对结果](hardware/lnb-v1/pcb/V1-review/README.md#图纸与制板文件核对)
 
-[四角 M2 安装孔](hardware/lnb-v1/pcb/A4.md#安装孔) · [按扣座与配线](hardware/lnb-v1/pcb/A4.md#微型同轴接口选型) · [分层走线与回流检查](hardware/lnb-v1/pcb/A4-review/README.md#布线核对)
+[四角 M2 安装孔](hardware/lnb-v1/pcb/V1.md#安装孔) · [按扣座与配线](hardware/lnb-v1/pcb/V1.md#微型同轴接口选型) · [分层走线与回流检查](hardware/lnb-v1/pcb/V1-review/README.md#布线核对)
 
-**[A4 整机时序、时钟与采样](docs/receiver.md)**　USB 常电域给 G1、U5 和 J4 输出缓冲 U19 供电。J4.18 是高阻负载用的常开 25 MHz 输出。关闭射频时只切断送往 U2 的时钟支路及射频电源。U7 的 PH0 通过 R63 接入同一 25 MHz，运行时检查 HSE 与 TIM2 读回。J4.20 预留同步，默认高阻。共用参考仍须由外部采样端提供同步时刻、计数和相位观测。
+**[V1 整机时序、时钟与采样](docs/receiver.md)**　USB 常电域给 G1、U5 和 J4 输出缓冲 U19 供电。J4.18 是高阻负载用的常开 25 MHz 输出。关闭射频时只切断送往 U2 的时钟支路及射频电源。U7 的 PH0 通过 R63 接入同一 25 MHz，运行时检查 HSE 与 TIM2 读回。J4.20 预留同步，默认高阻。共用参考仍须由外部采样端提供同步时刻、计数和相位观测。
 
 ## 工程结构
 
-[A4 全装交付包](hardware/lnb-v1/fabrication/A4-PCBA.zip) · [工厂要求](hardware/lnb-v1/fabrication/A4/README.md) · [A4 四层工程与验证状态](hardware/lnb-v1/pcb/A4.md) · [A4 单页原理图](hardware/lnb-v1/pcb/A4.pdf) · [工程入口与录波复评](hardware/lnb-v1/pcb/README.md)。工程验证中，禁止投产。
+[V1 全装询价包](hardware/lnb-v1/fabrication/V1-PCBA.zip) · [工厂要求](hardware/lnb-v1/fabrication/V1/README.md) · [V1 四层工程与验证状态](hardware/lnb-v1/pcb/V1.md) · [V1 单页原理图](hardware/lnb-v1/pcb/V1.pdf) · [工程入口与录波复评](hardware/lnb-v1/pcb/README.md)。工程验证中，禁止投产。
 
-[0.0.3 离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
+[离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
 
 [算法证明、MCP 配置与调用](docs/verification.md) · [AI Skill](.agents/skills/spacelibre-lnb/SKILL.md)
 
@@ -31,7 +35,7 @@
 ```text
 cargo run --quiet --locked --bin plan -- --run check01
 rustup target add thumbv6m-none-eabi thumbv8m.main-none-eabihf
-cargo rustc --locked --release --bin a4-clock --features u585 --target thumbv8m.main-none-eabihf -- -C link-arg=-Tfirmware/board/a4.ld
+cargo rustc --locked --release --bin v1-clock --features u585 --target thumbv8m.main-none-eabihf -- -C link-arg=-Tfirmware/board/v1.ld
 python tests/verify.py
 ```
 

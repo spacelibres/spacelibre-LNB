@@ -3,16 +3,16 @@ name: spacelibre-lnb
 description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑布图和候选频偏，计算 ADMV4640 寄存器与预算，审查项目算法和 Lean 验证结果。
 ---
 
-从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。以 Cargo.toml 为版本来源。
+从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。硬件版号读取 hardware/lnb-v1/V1.lock.json，见 hardware/lnb-v1/README.md。软件版本以 Cargo.toml 为准。先核对冻结清单，严格区分询价、首板下单、上电和整机验收。
 
 - 每次先读 docs/receiver.md，核对天线、时钟、电源、热、时序、采样、制造及失效传播。按文档用只读 lnb_receiver 回放 steps、同长度 clocks、tim2 与可选 blocks。按 docs/receiver.md 传每步九个寄存器和粘滞故障位。tim2 为更新高字前值、CNT、更新高字后值与 UIF/失续位。检查 docs/system.md 及 firmware/board/u7-pins.csv，分清实装布线、SWD 时钟程序、离线接收控制与外机职责。缺测用 null，绝不补正常值。核查 36 个 ngspice 负载工况时分别报告 HSE 零个、J4.18 四个边界偏离，不能推定 30 pF 是实测值或接收机上限。核验 HSE 切回、CSS、计时器异常时拒收并换轮次。分开报告本地频率、采样历元和空口载波，验证关射频前关闭 U2 参考，验证采样和周跳标志。硬件观测缺失时标未知，合成故障数据只作回归。不得把 USB 常电等同于实测 25 MHz 连续或 ADC 同步。
 
-- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 323 段电源弧，按弧长求电阻，另查 land_edges 的 41 条焊盘扩散假设与 Gerber 覆盖，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
-- 仅使用 A4 126 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 I-PEX MHF 7S 20981-001E-02 / C3172691，顶面 SMT，另配两根 8-22-0127。20449 仅为 3D 占位，禁止代用。lnb_iq 的 A4-3313-MHF7S-L1-traces-only 仅算 L1 均匀馈线 2.381/6.951 mm，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20 接 PA5，默认高阻，21～23 悬空。禁止沿用旧监控或保护接口。
+- 机械检查以 V1 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 323 段电源弧，按弧长求电阻，另查 land_edges 的 41 条焊盘扩散假设与 Gerber 覆盖，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
+- 仅使用 V1 126 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，V1 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/V1 全装，J1/J2 指定 I-PEX MHF 7S 20981-001E-02 / C3172691，顶面 SMT，另配两根 8-22-0127。20449 仅为 3D 占位，禁止代用。lnb_iq 的 V1-3313-MHF7S-L1-traces-only 仅算 L1 均匀馈线 2.381/6.951 mm，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_v1_copper.py 复查四层连通性。J4.20 接 PA5，默认高阻，21～23 悬空。禁止沿用旧监控或保护接口。
 
-- 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 运行目标为 PH0 数字旁路共用 G1，Y2 已移除，S1/S2 为 BOOT/RUN。
+- 正式 V1 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.v1_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 V1-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 运行目标为 PH0 数字旁路共用 G1，Y2 已移除，S1/S2 为 BOOT/RUN。
 
-- 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。检查标注时运行 tests/check_a4_artwork.py，核对原理图第 02 区、正面 25 MHz G1 一行右侧的四个大焊盘和背面 G1 REF。J4.18 是随 USB 常电运行的高阻负载用输出。对照 A4-review/README.md 记录两面丝印到开窗轮廓和外接矩形的距离。未见样机时只报告文件一致性。
+- 用 V1.pdf、P1.esch2 和 test_v1_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。检查标注时运行 tests/check_v1_artwork.py，核对原理图第 02 区、正面 25 MHz G1 一行右侧的四个大焊盘和背面 G1 REF。J4.18 是随 USB 常电运行的高阻负载用输出。对照 V1-review/README.md 记录两面丝印到开窗轮廓和外接矩形的距离。未见样机时只报告文件一致性。
 
 - 实际录波按 docs/iq.md 操作。查询使用 lnb_iq，slot 仅支持 4 或 6。读取 kind=derived，先检查覆盖范围、来源与校验状态。返回 isError 时禁止编造结果。需要图表时运行 iq 并用新编号保存。不得把含噪功率宽度当作发射带宽、把强峰当作卫星多普勒或把注入测试当成观测。禁止上传原始录波。
 
@@ -23,13 +23,13 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 - 需要全表或噪声预算时，用 cargo run --quiet --locked --bin plan -- --run ID，选择新的合规编号，按 stdout 的 manifest.toml 定位输出。MCP 不可用时可从该表读取信道。发现数据冲突时保留原文件并报告。
 - 修改算法时同步更新 proofs/LNB.lean、独立 Python 测试和证明索引。运行 python tests/verify.py。分别报告 Lean、Rust、数值回归和实测状态。缺少验证证据时标为未验证，禁止用参考值替代实测值。
 - 不因查询、计算或验证操作推送代码、发布版本或写入硬件。
-- lnb_a4 的位 2、3 必须为零。仅模拟 USB-C 请求和锁定联锁。lnb_iq 的 nominal_crossing_s 为 adm7170.csv 三路达到 3.2 V 的最晚时刻，不能据此决定实板上电延时。
-- 查 A4 热点时从仓库根目录调用 lnb_thermal，scenario=0 查铜线图，1～7 分别查引脚电流、典型、最大功耗、热环境弱散热、低输入、热环境加强散热和 RF 关断。用 hardware/lnb-v1/pcb/A4-review/simulation/heating/summary.json 核对输入散列与边界。先给环境、输入、负载和散热假设，再列启动功率和能量、稳态瓦数、焊盘区板温及峰值坐标。查 coupling.csv 区分自热与互热。禁止用板面温度替代壳温或结温，禁止把底板假设当实装。单独在新 A4_SIM_OUT 运行 tests/simulate_heating.py，tests/test_heating.py 仅复核归档。
+- lnb_v1 的位 2、3 必须为零。仅模拟 USB-C 请求和锁定联锁。lnb_iq 的 nominal_crossing_s 为 adm7170.csv 三路达到 3.2 V 的最晚时刻，不能据此决定实板上电延时。
+- 查 V1 热点时从仓库根目录调用 lnb_thermal，scenario=0 查铜线图，1～7 分别查引脚电流、典型、最大功耗、热环境弱散热、低输入、热环境加强散热和 RF 关断。用 hardware/lnb-v1/pcb/V1-review/simulation/heating/summary.json 核对输入散列与边界。先给环境、输入、负载和散热假设，再列启动功率和能量、稳态瓦数、焊盘区板温及峰值坐标。查 coupling.csv 区分自热与互热。禁止用板面温度替代壳温或结温，禁止把底板假设当实装。单独在新 V1_SIM_OUT 运行 tests/simulate_heating.py，tests/test_heating.py 仅复核归档。
 
-- 通电仿真先核对 A4-review/simulation/README.md 的 PCB 散列和模型适用范围。运行 tests/simulate_a4.py 需设置全新的 A4_SIM_OUT 目录。半截面求解电容须先还原为全截面 fF/m，再用 lnb_section。用 lnb_budget 查询噪声情景。分开说明结壳温差、结环境温差、走线与端口回波，严禁把假设的 PSRR 或仿真当实测。
+- 通电仿真先核对 V1-review/simulation/README.md 的 PCB 散列和模型适用范围。运行 tests/simulate_v1.py 需设置全新的 V1_SIM_OUT 目录。半截面求解电容须先还原为全截面 fF/m，再用 lnb_section。用 lnb_budget 查询噪声情景。分开说明结壳温差、结环境温差、走线与端口回波，严禁把假设的 PSRR 或仿真当实测。
 - 1204-17-18.wav 使用 lnb_wav，recording 为 1。先确认文件指纹，按左 + j 右假设解释相对频偏。不能通过文件名推断中心频率、绝对功率或卫星身份。单独运行 tests/check_wav.py 复核，不混入两份宽带回放。
-- A4 双路时钟采用 U5 74LVC2G125DP,125。U9 经 R40 供 G1 和 U5。U5.1 接地，U5.6 送 R63 到 PH0，另经 U19 单向缓冲、R21 到 J4.18。U5.7 由 R39 上拉，PC13 低有效，U5.3 送 R11。对照射频开关、外接负载与空载，记录外送边沿与内参影响。集成开关的波形对照用 Simulation.test_integrated_switch，不得把同一行为模型改斜率当作新器件的实测。
+- V1 双路时钟采用 U5 74LVC2G125DP,125。U9 经 R40 供 G1 和 U5。U5.1 接地，U5.6 送 R63 到 PH0，另经 U19 单向缓冲、R21 到 J4.18。U5.7 由 R39 上拉，PC13 低有效，U5.3 送 R11。对照射频开关、外接负载与空载，记录外送边沿与内参影响。旧集成开关对照仅在 simulation/history 归档。V1 用 tests/simulate_heating.py 验证 TPS22918 开关模型和射频关断，不能当实测。
 
 ### ADMV4640 冷启动与调谐
 
-lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.B 第 23 页的 11 对地址和数据）及 after_cold_init（A4 初始 20 dB），每次调谐再执行 before_tuning、writes。保持静音并核对掩码、配置读回、供电与独立锁定观测。不得在热切频时重发复位。tests/test_mcp.py 校验八个槽位的静态写表，tests/test_admv4640.py 对照厂家 IPC 和 A4 连接。跳过 IPC 时不得报告官方对照通过。
+lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.B 第 23 页的 11 对地址和数据）及 after_cold_init（V1 初始 20 dB），每次调谐再执行 before_tuning、writes。保持静音并核对掩码、配置读回、供电与独立锁定观测。不得在热切频时重发复位。tests/test_mcp.py 校验八个槽位的静态写表，tests/test_admv4640.py 对照厂家 IPC 和 V1 连接。跳过 IPC 时不得报告官方对照通过。

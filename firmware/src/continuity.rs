@@ -1,4 +1,4 @@
-//! A4 lock qualification and receiver block continuity. No register I/O.
+//! V1 lock qualification and receiver block continuity. No register I/O.
 use crate::locked;
 
 /// ADMV4640 Rev B tables 14 and 29. Verify both before trusting MUXOUT.

@@ -20,7 +20,7 @@ class ProofIndex(unittest.TestCase):
                          "db_roundtrip", "db_of_product", "noise_power", "fft_split",
                          "iq_pair", "shift_index", "hann_nonnegative", "psd_integral",
                          "waterfall_average", "power_bounds", "peak_interval", "mixer_energy",
-                         "mixer_phase", "passband", "doppler_residual", "a4_interlock",
+                         "mixer_phase", "passband", "doppler_residual", "v1_interlock",
                          "window_trip", "window_ratio_infeasible", "ax33_window", "set_range", "screened_rails", "active_set_window", "section_impedance"} <= names)
         self.assertTrue({"lock_pair", "sample_progress", "carrier_unique"} <= names)
         self.assertTrue({"copper_arc_length", "copper_series", "copper_segment", "copper_loss", "pass_balance",

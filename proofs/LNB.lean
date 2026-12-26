@@ -143,7 +143,7 @@ theorem doppler_residual (observed reference oscillator injected : ℝ)
     (h : observed = reference + oscillator + injected) :
     observed - reference - oscillator = injected := by rw [h]; ring
 
-theorem a4_interlock (f : BitVec 8) :
+theorem v1_interlock (f : BitVec 8) :
     let power := (f &&& 0x2d) == 0x20
     let rx := power && ((f &&& 0x50) == 0x40)
     let mute := !rx || ((f &&& 0x80) == 0)
@@ -340,7 +340,7 @@ theorem replay_ready (vco rx cp t : ℝ) :
     max (max vco rx) cp ≤ t ↔ vco ≤ t ∧ rx ≤ t ∧ cp ≤ t := by
   simp [max_le_iff, and_assoc]
 
-/- A4 supply network. SI units, positive dimensions, DC centre lines. -/
+/- V1 supply network. SI units, positive dimensions, DC centre lines. -/
 theorem copper_arc_length (chord radius θ : ℝ)
     (h : chord = 2 * radius * Real.sin (θ / 2)) (hs : Real.sin (θ / 2) ≠ 0) :
     chord * θ / (2 * Real.sin (θ / 2)) = radius * θ := by

@@ -1,5 +1,5 @@
 """Synthetic ngspice sweep of the two U5.6 branches. No hardware or IBIS.
-Use a fresh A4_SIM_OUT. The source impedance, edge and external capacitance
+Use a fresh V1_SIM_OUT. The source impedance, edge and external capacitance
 are deliberately varied hypotheses. No measured waveforms are inferred.
 """
 import csv
@@ -14,21 +14,21 @@ import subprocess
 import tempfile
 
 PCB = Path(__file__).resolve().parents[1] / "hardware/lnb-v1/pcb"
-REPORT = PCB / "A4-review"
+REPORT = PCB / "V1-review"
 COLUMNS = ["duty_pct", "driver_ohm", "load_pf", "edge_ns", "min_v", "max_v",
            "high_ns", "low_ns", "duty_hse_pct", "mid_rises", "mid_falls", "duty_fpc_pct", "fpc_rises", "fpc_falls"]
 
 
 def sweep():
-    out = Path(os.environ["A4_SIM_OUT"])
+    out = Path(os.environ["V1_SIM_OUT"])
     out.mkdir(exist_ok=False)
-    drc = json.loads((REPORT / "A4-drc.json").read_bytes())
-    board = PCB / "SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2"
+    drc = json.loads((REPORT / "V1-drc.json").read_bytes())
+    board = PCB / "SpaceLibre-LNB-RF-V1/pcb/PCB1.epcb2"
     assert hashlib.sha256(board.read_bytes()).hexdigest() == drc["pcb_sha256"]
-    with (PCB / "A4-bom.csv").open(encoding="utf8") as stream:
+    with (PCB / "V1-bom.csv").open(encoding="utf8") as stream:
         parts = {r["ref"]:r["mpn"] for r in csv.DictReader(stream)}
     assert parts["R63"] == parts["R21"] == "0402WGF330JTCE"
-    with (PCB / "A4-pins.csv").open() as stream:
+    with (PCB / "V1-pins.csv").open() as stream:
         pins = {(r["ref"],r["pin"]):r["net"] for r in csv.DictReader(stream)}
     assert pins["R63","1"] == pins["U19","2"] == pins["U5","6"] == "CLK_DRV"
     assert parts["U19"] == "74LVC1G34GW,125"
@@ -44,7 +44,7 @@ def sweep():
         csvout = csv.writer(dst, lineterminator="\n")
         csvout.writerow(COLUMNS)
         grid = ((45,50,55),(15,30),(1,10,30),(1,3))
-        if os.getenv("A4_CLOCK_FINE") == "1":
+        if os.getenv("V1_CLOCK_FINE") == "1":
             grid = ((45,55),(30,),(30,),(3,))
             template = template.replace("0.01n","0.001n")
         for duty, driver, load, edge in itertools.product(*grid):

@@ -1,11 +1,15 @@
 # 文件、数据与验证规范
 
+## 硬件基线与软件版本
+
+硬件版号为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardware/lnb-v1/V1.lock.json)记录本次工程、物料、制造与评审文件的 SHA-256。软件版本由 Cargo.toml 和 Cargo.lock 确定。Git 标签 V1 固定硬件快照，不表示软件发布或工厂放行。对照试验版本查历史提交及 CHANGELOG，不在工作树维护第二套板卡。需要变更冻结硬件时应明确新修订，保留原标签和原始证据。
+
 ## 归档边界
 
 |目录|允许内容|
 |---|---|
 |firmware/src/|Rust no_std 固件核心|
-|firmware/board/|唯一 A4 板级 Rust 启动程序、链接脚本和 U7 引脚表。ELF 仅写入 Cargo 目标目录|
+|firmware/board/|唯一 V1 板级 Rust 启动程序、链接脚本和 U7 引脚表。ELF 仅写入 Cargo 目标目录|
 |tools/plan/src/|Rust 规划工具。新工具独立建目录|
 |tools/mcp/src/、tools/model/src/|只读 MCP 和共享计算模型|
 |proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|
@@ -16,7 +20,7 @@
 |data/raw/<采集编号>/|本地原始仪器文件及采集清单，禁止 Git 自动收录，须另行备份|
 |data/derived/<分析编号>/|本地处理结果，引用原始编号、原始散列、代码提交与参数|
 |tests/|Python 验证，测试用合成输入仅存临时目录|
-|hardware/lnb-v1/pcb/A4-review/simulation/|A4 仿真电路、测试环境、输入假设及经复核的仿真结果。运行输出先写入新的 A4_SIM_OUT，不写 data/raw。|
+|hardware/lnb-v1/pcb/V1-review/simulation/|V1 仿真电路、测试环境、输入假设及经复核的仿真结果。运行输出先写入新的 V1_SIM_OUT，不写 data/raw。|
 |target/plan/run-<ID>/|可再生的计算结果。清理 Cargo 构建目录会一并删除，禁止存放原始记录|
 
 根目录仅放项目入口、版本、构建和仓库规则文件。新增类别先更新规则与测试。测试按 Git 索引检查，提交前先暂存目标文件。

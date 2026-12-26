@@ -1,15 +1,15 @@
-# A4 主控、时钟与接收机分工
+# V1 主控、时钟与接收机分工
 
-工程 0.0.20，PCB 83c97710。按[一页原理图](../hardware/lnb-v1/pcb/A4.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/A4-pins.csv)和[接收时序](receiver.md)评审。只保留一个 A4。目标是让外机复用 A4 的时钟和调谐控制。板上没有宽带 ADC、IQ 存储或绝对时间源。
+[硬件 V1](../hardware/lnb-v1/README.md)，冻结时配套软件 0.0.21，PCB 3fd0227d。按[一页原理图](../hardware/lnb-v1/pcb/V1.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/V1-pins.csv)和[接收时序](receiver.md)评审。只保留一个 V1。目标是让外机复用 V1 的时钟和调谐控制。板上没有宽带 ADC、IQ 存储或绝对时间源。
 
 ## 系统边界
 
-|环节|A4 负责|采样机或主机负责|本版证据|
+|环节|V1 负责|采样机或主机负责|本版证据|
 |---|---|---|---|
-|参考|G1 → U5.6 → R63 → U7 PH0。U5.6 另经 U19、R21 到 J4.18。U5.3 受控送至 U2|用高阻输入锁定采样时钟与接收机本振，单独报告两者锁定，校准排线及本机延时|网表、Gerber、[负载扫描](../hardware/lnb-v1/pcb/A4-review/simulation/README.md#共参考负载试算)。未知实际负载、相噪及偏斜|
+|参考|G1 → U5.6 → R63 → U7 PH0。U5.6 另经 U19、R21 到 J4.18。U5.3 受控送至 U2|用高阻输入锁定采样时钟与接收机本振，单独报告两者锁定，校准排线及本机延时|网表、Gerber、[负载扫描](../hardware/lnb-v1/pcb/V1-review/simulation/README.md#共参考负载试算)。未知实际负载、相噪及偏斜|
 |控制|U7 做唯一日常控制器。解读 USB-C 电流许可，引导上电、冷启、选频、衰减、读回和静音|只下达目标槽号与启停，保存会话、轮次和故障，避免重复驱动 ADMV4640。外控模式只在停机后交接|[Rust 状态机](../firmware/src/receiver.rs)和模拟总线。尚缺硬件传输驱动|
 |计时|TIM2 计本地刻度和控制事件。错读、停钟、重启终止本轮|记录首样本序号、连续硬件时间戳、样本总数、缺口、轮次与 ADC 锁定。J4.20 电气定义确认后才可做同步试验|板级启动镜像和合成事件回归。没有实物同步脉冲|
-|信号|J1 → U1 → FL1 → U2 → J2 单通道模拟 IF，槽中点对应 1975 MHz|模拟选带、变频或合适的带通采样、抗混叠、ADC、数字下变频、缓存和录波|[录波回归](../hardware/lnb-v1/pcb/A4-review/replay.md)没有经过实板|
+|信号|J1 → U1 → FL1 → U2 → J2 单通道模拟 IF，槽中点对应 1975 MHz|模拟选带、变频或合适的带通采样、抗混叠、ADC、数字下变频、缓存和录波|[录波回归](../hardware/lnb-v1/pcb/V1-review/replay.md)没有经过实板|
 |OFDM|提供本振设定、锁定、换频和故障上下文。只对外部提交的块元数据做接续检查|用同步序列和导频跟踪帧、载波频偏、采样频偏与多普勒。保留原始相位和不确定度|[研究依据和判据](receiver.md#本地基准与-starlink-空口)。未完成空口解调与绝对授时|
 
 正常工作时，外机从 J2 取 IF，从 J4.18 取参考，J4.17/19 就近接地。无需另一套 LNB 选台 MCU、射频 SPI 写表或另一颗自由运行的 LNB 参考。外机仍需要符合其 ADC 和本振要求的时钟合成、输入调理和失锁检测。J4.18 不能直接接 50 Ω，J4 不供电。禁止把预留信号当成已经可用的 PPS。
@@ -18,7 +18,7 @@
 
 - 启动后 SYSCLK、AHB、APB1 和 TIM2 采用 G1 的 25 MHz，不作分频。每刻度 40 ns，精度随同一 G1 漂移。TIM2 低字每 171.79869184 s 回卷。更新中断累加高字，读取前后核对高字和 UIF。传给控制器的整微秒舍弃小于 1 µs 的余数，原 64 位刻度另存。CPU 启动与故障回退、独立看门狗和 USB 内核时钟不属于此承诺。
 - G1 标称温稳项 2.5 ppm 单独作用时，1 秒可偏 2.5 µs，1 分钟可偏 150 µs。同源不能校正自身频率。实板要用独立标定的频率计和双通道示波器同步测 PH0、J4.18、U2.6。需要 UTC 时还须秒标、秒号和路径延迟。启动、重锁、换星和跨帧的载波相位需重新检验。
-- 以[公开波形的 240 MHz 采样网格](https://radionavlab.ae.utexas.edu/wp-content/uploads/starlink_structure.pdf#page=11)为例，假定每个复样本 I、Q 各 16 bit。240 MS/s 需要 960 MB/s，一毫秒 960000 字节。250 MS/s 需 1 GB/s。两者均超过板载 USB FS 能力，前者一毫秒已经超过 U7 全部主 SRAM 的 802816 字节。外机保留高吞吐总线和存储，A4 只交换低速命令、状态与块摘要。不可把 40 ns 的计数刻度当成 4.17 ns 的 ADC 样本时标。
+- 以[公开波形的 240 MHz 采样网格](https://radionavlab.ae.utexas.edu/wp-content/uploads/starlink_structure.pdf#page=11)为例，假定每个复样本 I、Q 各 16 bit。240 MS/s 需要 960 MB/s，一毫秒 960000 字节。250 MS/s 需 1 GB/s。两者均超过板载 USB FS 能力，前者一毫秒已经超过 U7 全部主 SRAM 的 802816 字节。外机保留高吞吐总线和存储，V1 只交换低速命令、状态与块摘要。不可把 40 ns 的计数刻度当成 4.17 ns 的 ADC 样本时标。
 - 每段数据需绑定独立会话、轮次、调谐设置、本地刻度、参考和锁定观测、首样本和样本数。切频、重新上电或丢样时关闭旧段。同步方向未知期间，真实采集不能凭软件时间进入已同步状态。缺失观测填空或停止，不得以固定延时补齐。参见[采集状态表](receiver.md#一次完整采集)。
 
 ## U7 逐脚使用
@@ -38,7 +38,7 @@
 
 ## 链接和存储分配
 
-依据 [ST DS13086 内存组织](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=28)、[ST CMSIS 地址与 IRQ](https://github.com/STMicroelectronics/cmsis-device-u5/blob/main/Include/stm32u585xx.h)和 [RM0456](https://www.st.com/resource/en/reference_manual/rm0456-stm32u575585-armbased-32bit-mcus-stmicroelectronics.pdf)。[链接脚本](../firmware/board/a4.ld)采用普通非安全地址、TZEN=0、默认启动映射，禁止据此自动修改选项字节。下表是边界预算，未分配的区域不计作运行占用。
+依据 [ST DS13086 内存组织](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=28)、[ST CMSIS 地址与 IRQ](https://github.com/STMicroelectronics/cmsis-device-u5/blob/main/Include/stm32u585xx.h)和 [RM0456](https://www.st.com/resource/en/reference_manual/rm0456-stm32u575585-armbased-32bit-mcus-stmicroelectronics.pdf)。[链接脚本](../firmware/board/v1.ld)采用普通非安全地址、TZEN=0、默认启动映射，禁止据此自动修改选项字节。下表是边界预算，未分配的区域不计作运行占用。
 
 |区域|起点|预算|用途|
 |---|---|---:|---|
@@ -55,8 +55,8 @@
 
 ## 时钟镜像与首板验证
 
-[板级 Rust](../firmware/board/a4_clock.rs)只验证启动与计时。复位后保持 PB6 高、PB7/PB9 低、PC13 释放。由 MSI 启动，核对 VOS3 和 Flash 等待周期，配置数字 HSE 旁路和 CSS，切换后读回时钟树。启动 TIM2 和 IRQ45，确认计数变化。时钟故障进入停机，禁止自动续接。未运行 USB、SPI、U2 初始化或 ADC 采集。
+[板级 Rust](../firmware/board/v1_clock.rs)只验证启动与计时。复位后保持 PB6 高、PB7/PB9 低、PC13 释放。由 MSI 启动，核对 VOS3 和 Flash 等待周期，配置数字 HSE 旁路和 CSS，切换后读回时钟树。启动 TIM2 和 IRQ45，确认计数变化。时钟故障进入停机，禁止自动续接。未运行 USB、SPI、U2 初始化或 ADC 采集。
 
 - SWD 读取 0x20030000 的六个小端 u32，依次为序号、有效状态、快照高字、快照低字、中断累计高字、故障码。先后读序号，要求相同、偶数、较上次有更新，有效状态为 1 且故障码为 0。只拼接快照的两个字。正常更新间隔至少 250000 刻度，约 10 ms，不能用 SWD 读出间隔校准频率。
 - 故障码 1 为初始化失败，2 为运行时读回异常，3 为异常或 NMI，4 为 panic，5 为异常更新中断，6 为高字溢出，7 为计数倒退，8 为更新中断未使能。复位后重新开始会话。调试器暂停、状态停更、奇数序号不恢复或中断长时间被屏蔽时丢弃区间。单个 UIF 无法表示多次漏服务的回卷。
-- 上板应至少跨两次回卷，对比独立计数器与示波器，复核断钟、复位、线束加载和机壳升温。不能用本地通过的 ELF 测试证明上电成功。射频使能还需[电源、热和实物条件](../hardware/lnb-v1/pcb/A4-review/prototype.md)，当前不得据此直接投产。
+- 上板应至少跨两次回卷，对比独立计数器与示波器，复核断钟、复位、线束加载和机壳升温。不能用本地通过的 ELF 测试证明上电成功。射频使能还需[电源、热和实物条件](../hardware/lnb-v1/pcb/V1-review/prototype.md)，当前不得据此直接投产。

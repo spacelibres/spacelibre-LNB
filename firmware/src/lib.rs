@@ -2,7 +2,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-pub mod a4;
+pub mod v1;
 pub mod clock;
 pub mod continuity;
 pub mod receiver;
@@ -25,8 +25,8 @@ pub const COLD_INIT: [(u16, u8); 11] = [
     (0x300, 0x1f),
 ];
 
-/// A4 initial 20 dB attenuation, before enabling external signal injection.
-pub const A4_INITIAL_DSA: (u16, u8) = (0x300, 0x0b);
+/// V1 initial 20 dB attenuation, before enabling external signal injection.
+pub const V1_INITIAL_DSA: (u16, u8) = (0x300, 0x0b);
 
 #[derive(Clone, Copy, Debug)]
 pub struct Channel(u8);

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 import numpy as np
-from check_a4_replay import verify_a4
+from check_v1_replay import verify_v1
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +23,7 @@ def verify(slot, run):
     raw = np.memmap(src, mode="r", dtype=original["dtype"]).reshape(-1,2)
     fs = original["sample_rate_Hz"]
     assert len(raw) == original["expected"] == m["samples"]
-    verify_a4(raw, m)
+    verify_v1(raw, m)
     n = 4096
     power = np.zeros(n)
     energy = 0.

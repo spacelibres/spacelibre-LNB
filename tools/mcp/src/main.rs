@@ -20,9 +20,9 @@ const TOOLS: [(&str, &str, &str, u8, u8); 8] = [
     ("lnb_attenuation", "Encode integer attenuation in dB for 0x300", "db", 0, 31),
     ("lnb_lock", "Decode supplied 0x24D status byte; no device read", "status", 0, 255),
     ("lnb_budget", "Design estimates only: loss 0.2/0.4/0.7 dB, each with 21 then 27 dB IC gain", "scenario", 1, 6),
-    ("lnb_iq", "Verified CH4/CH6 recording, candidate offsets and A4 simulated interference sensitivity. No hardware.", "slot", 4, 6),
-    ("lnb_a4", "Local interlocks: OUT1 OUT2 reserved0 reserved0 EXT_SEL request configured lock, LSB first", "flags", 0, 255),
-    ("lnb_thermal", "A4 simulated heating only. 0: copper graph, 1..7: documented power and cooling cases", "scenario", 0, 7),
+    ("lnb_iq", "Verified CH4/CH6 recording, candidate offsets and V1 simulated interference sensitivity. No hardware.", "slot", 4, 6),
+    ("lnb_v1", "Local interlocks: OUT1 OUT2 reserved0 reserved0 EXT_SEL request configured lock, LSB first", "flags", 0, 255),
+    ("lnb_thermal", "V1 simulated heating only. 0: copper graph, 1..7: documented power and cooling cases", "scenario", 0, 7),
     ("lnb_wav", "Pinned 1204-17-18.wav relative L+jR analysis. RF center unknown. Local read only", "recording", 1, 1),
 ];
 
@@ -112,8 +112,8 @@ fn call(params: &Value) -> Option<Value> {
     let result = match name {
         "lnb_thermal" => thermal::load(n)?,
         "lnb_wav" => analysis::wav::load().ok()?.meta,
-        "lnb_a4" => {
-            let s = spacelibre_lnb::a4::interlock(n);
+        "lnb_v1" => {
+            let s = spacelibre_lnb::v1::interlock(n);
             json!({"rf_req":s.rf_req,"mcu_on":s.mcu_on,"mcu_mute":s.mcu_mute})
         }
         "lnb_iq" if n != 5 => {
@@ -134,7 +134,7 @@ fn call(params: &Value) -> Option<Value> {
             let c = Channel::new(n)?;
             json!({"slot":n,"rf_mid_MHz":c.midpoint_mhz(),"lo_MHz":c.lo_mhz(),
                    "if_MHz":IF_MHZ,"divider":c.divider(),
-                   "cold_init":spacelibre_lnb::COLD_INIT,"after_cold_init":spacelibre_lnb::A4_INITIAL_DSA,
+                   "cold_init":spacelibre_lnb::COLD_INIT,"after_cold_init":spacelibre_lnb::V1_INITIAL_DSA,
                    "before_tuning":spacelibre_lnb::continuity::LOCK_SETUP,"writes":c.tuning_writes()})
         }
         "lnb_attenuation" => json!({"db":n,"code":attenuation_code(n)?}),
@@ -197,7 +197,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                     "required":["vacuum_ff_m","loaded_ff_m"],
                     "properties":{"vacuum_ff_m":cap,"loaded_ff_m":cap}}}));
             tools.push(json!({"name":"lnb_continuity","annotations":{"readOnlyHint":true},
-                "description":"A4 offline [first,count,time in sample ticks,epoch,status_24d or null,flags 1 mux/2 setup/4 uninterrupted/8 phase valid,unwrapped phase,predicted advance,error bound]. Phase units microcycles. Never edits IQ.",
+                "description":"V1 offline [first,count,time in sample ticks,epoch,status_24d or null,flags 1 mux/2 setup/4 uninterrupted/8 phase valid,unwrapped phase,predicted advance,error bound]. Phase units microcycles. Never edits IQ.",
                 "inputSchema":{"type":"object","additionalProperties":false,"required":["blocks"],
                 "properties":{"blocks":{"type":"array","minItems":1,"maxItems":128,
                     "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));

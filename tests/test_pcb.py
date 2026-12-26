@@ -8,8 +8,8 @@ import hashlib
 import math
 from collections import defaultdict
 
-A4 = (Path(__file__).resolve().parents[1] /
-      "hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2")
+V1 = (Path(__file__).resolve().parents[1] /
+      "hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-V1/pcb/PCB1.epcb2")
 
 MOUNTS = {(-12, 42), (47, 42), (-12, -7), (47, -7)}
 
@@ -39,7 +39,7 @@ def sections(v):
         yield (a.real,a.imag,b.real,b.imag)
 
 
-def records(board=A4):
+def records(board=V1):
     # JLC Pro appends revisions. Empty bodies delete the previous record.
     current = {}
     active = False
@@ -68,9 +68,9 @@ class BoardTests(unittest.TestCase):
         self.assertEqual([3300000 * (1 + Fraction(k, 80)) for k in (-1, 1)],
                          [3258750, 3341250])
 
-    def test_a4_model_bindings(self):
+    def test_v1_model_bindings(self):
         required = {"C5595958":["42052506442c4335a4520307c53f71d9","98.425,78.74,0,0,0,0,0,0,0"],"C55079546":["812d39a44f444693974195bfaab1f09e","196.85,114.173,0,0,0,0,0,0,0"],"C2674501":["20a47645f8fd4816a1fc8bd1ab7e68b6","141.7323,259.8425,0,0,0,0,0,0,0"]}
-        for path in (A4, A4.parents[1] / "sch/Schematic1/P1.esch2"):
+        for path in (V1, V1.parents[1] / "sch/Schematic1/P1.esch2"):
             devices = {}
             for line in path.read_text(encoding="utf-8-sig").splitlines():
                 if not line or "||" not in line:
@@ -84,7 +84,7 @@ class BoardTests(unittest.TestCase):
                         devices[attrs["Order code"]] = attrs
                     elif attrs.get("Supplier Part"):
                         devices[attrs["Supplier Part"]] = attrs
-            with (A4.parents[2] / "A4-bom.csv").open(encoding="utf8") as f:
+            with (V1.parents[2] / "V1-bom.csv").open(encoding="utf8") as f:
                 for row in csv.DictReader(f):
                     part = row["lcsc"]
                     d = devices[part]
@@ -94,23 +94,23 @@ class BoardTests(unittest.TestCase):
                     if part in required:
                         self.assertEqual([d["3D Model"], d["3D Model Transform"]], required[part])
 
-    def test_a4_schematic(self):
-        self.check_sheet(A4, "A4", 30)
+    def test_v1_schematic(self):
+        self.check_sheet(V1, "V1", 30)
 
-    def test_a4_audit_matches_saved_copper(self):
-        folder = A4.parents[2] / "A4-review"
-        with (folder / "A4-net-audit.csv").open(encoding="utf8") as f:
+    def test_v1_audit_matches_saved_copper(self):
+        folder = V1.parents[2] / "V1-review"
+        with (folder / "V1-net-audit.csv").open(encoding="utf8") as f:
             audit = list(csv.DictReader(f))
-        drc = json.loads((folder / "A4-drc.json").read_text("utf8"))
-        self.assertEqual(drc["pcb_sha256"], hashlib.sha256(A4.read_bytes()).hexdigest())
+        drc = json.loads((folder / "V1-drc.json").read_text("utf8"))
+        self.assertEqual(drc["pcb_sha256"], hashlib.sha256(V1.read_bytes()).hexdigest())
         self.assertEqual(drc["items"], [])
-        sheet = A4.parents[1] / "sch/Schematic1/P1.esch2"
+        sheet = V1.parents[1] / "sch/Schematic1/P1.esch2"
         self.assertEqual(drc["schematic_sha256"], hashlib.sha256(sheet.read_bytes()).hexdigest())
         self.assertEqual(drc["erc_items"], [])
-        with (folder.parent / "A4-pins.csv").open(encoding="utf8") as f:
+        with (folder.parent / "V1-pins.csv").open(encoding="utf8") as f:
             nets = {p["net"] for p in csv.DictReader(f)} - {"-"}
         self.assertCountEqual([r["net"] for r in audit], nets)
-        board = list(records(A4))
+        board = list(records(V1))
         self.assertEqual(drc["lines"], sum(k == "LINE" for k, _, v in board))
         self.assertEqual(drc["arcs"], sum(k == "ARC" for k, _, v in board))
         self.assertEqual(drc["components"], sum(k == "COMPONENT" for k, _, v in board))
@@ -119,7 +119,7 @@ class BoardTests(unittest.TestCase):
                     and re.fullmatch(r"e\d+", json.loads(uid)[2])]
         self.assertEqual(embedded, [])
         self.assertEqual(drc["vias"], len(embedded) + sum(k == "VIA" for k, _, v in board))
-        with (folder / "A4-crossings.csv").open(encoding="utf8") as f:
+        with (folder / "V1-crossings.csv").open(encoding="utf8") as f:
             crossings = list(csv.DictReader(f))
         segments = {}
         for k, _, v in board:
@@ -181,7 +181,7 @@ class BoardTests(unittest.TestCase):
             self.assertEqual(sum(i["group"] == "Connection Error" and i["rule"] == n
                                  for i in drc["items"]), int(r["connection_errors"]), n)
 
-    def test_a4_mounts_and_bends(self):
+    def test_v1_mounts_and_bends(self):
         board = list(records())
         for kind, radius in [("FILL",1.2), ("REGION",2.6)]:
             hits = []
@@ -197,7 +197,7 @@ class BoardTests(unittest.TestCase):
                     hits.append((x,y))
             self.assertCountEqual(hits,MOUNTS)
         terminals = defaultdict(list)
-        probe = json.loads((A4.parents[2]/"A4-review/A4-probe.json").read_bytes())
+        probe = json.loads((V1.parents[2]/"V1-review/V1-probe.json").read_bytes())
         for row in probe["pins"]["rows"]:
             terminals[1,row[6]].append(complex(row[2],row[3])*.0254)
         joins = defaultdict(list)
@@ -248,9 +248,9 @@ class BoardTests(unittest.TestCase):
             error = math.remainder(ends[0][1]-ends[1][1]-math.pi,math.tau)
             self.assertLess(abs(math.degrees(error)),.1,(n,p))
 
-    def test_a4_board(self):
-        self.check_placement(A4, "A4", 483)
-        rows = list(records(A4))
+    def test_v1_board(self):
+        self.check_placement(V1, "V1", 483)
+        rows = list(records(V1))
         outlines = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 11]
         self.assertEqual(len(outlines), 1)
         self.assertTrue(outlines[0]["locked"])
@@ -308,7 +308,7 @@ class BoardTests(unittest.TestCase):
         # The 53 mm table ends at x=40.3, within the rear artwork area.
         cells = {(round(v["x"]*.0254, 3), round(v["y"]*.0254, 3)): v["text"]
                  for k, _, v in rows if k == "STRING" and v["layerId"] == 4}
-        with (A4.parents[2] / "A4-pins.csv").open(encoding="utf8") as f:
+        with (V1.parents[2] / "V1-pins.csv").open(encoding="utf8") as f:
             pinout = {int(p["pin"]): p["net"] for p in csv.DictReader(f) if p["ref"] == "J4"}
         names = {"-": "NC", "EXT_CS": "CS", "EXT_SCK": "SCK", "EXT_SDI": "SDI", "SDO_EXT": "SDO",
                  "EXT_ON": "ON", "EXT_MUTE": "MUTE", "EXT_SEL": "EXT SEL",
@@ -322,9 +322,9 @@ class BoardTests(unittest.TestCase):
             self.assertEqual(cells[round(40.3 - 8.625*53/55 - col*13.25, 3), y], names.get(name, name.replace("_", " ")))
         self.assertNotIn("50x45", back)
 
-    def test_a4_ldo_taps(self):
+    def test_v1_ldo_taps(self):
         # Coordinates in mm from the reviewed JLC Pro layout, before any panel transforms.
-        board = list(records(A4))
+        board = list(records(V1))
         lines = [v for k, _, v in board if k == "LINE"]
 
         # Recover the pre-fillet intersection of the two tangents for each SENSE path.
@@ -358,8 +358,8 @@ class BoardTests(unittest.TestCase):
                                   (25.8, 18.2), (25.8, 16.45), (26.5, 15.75),
                                   (34.95, 15.75), (35.4, 16.2)])
 
-    def test_a4_rf_reference(self):
-        rows = list(records(A4))
+    def test_v1_rf_reference(self):
+        rows = list(records(V1))
         critical = {"RF_IN", "RF_AMP", "RF_BPF", "RF_MIX", "IF_OUT", "IF_PORT", "REF_IN",
                     "DECL_REF", "DECL_SDM", "VTUNE", "VG_VCO", "CP_OUT", "XO_OUT"}
         lines = [v for k, _, v in rows if k in ("LINE","ARC")]
@@ -396,11 +396,11 @@ class BoardTests(unittest.TestCase):
                                     side(c, d, a)*side(c, d, b) > 0,
                                     (upper, net))
 
-    def test_a4_interfaces(self):
-        folder = A4.parents[2]
-        with (folder / "A4-pins.csv").open(encoding="utf8") as f:
+    def test_v1_interfaces(self):
+        folder = V1.parents[2]
+        with (folder / "V1-pins.csv").open(encoding="utf8") as f:
             nets = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
-        with (folder / "A4-bom.csv").open(encoding="utf8") as f:
+        with (folder / "V1-bom.csv").open(encoding="utf8") as f:
             bom = list(csv.DictReader(f))
         self.assertEqual(len(bom), 126)
         parts = {r["ref"]: r for r in bom}
@@ -415,7 +415,7 @@ class BoardTests(unittest.TestCase):
         jacks = {"J1":"MHF 7S receptacle","J2":"MHF 7S receptacle","J3":"USB Type-C receptacle","J4":"FPC receptacle"}
         self.assertEqual(len({r["ref"] for r in bom}),126)
         library = {}
-        for line in A4.read_text("utf-8-sig").splitlines():
+        for line in V1.read_text("utf-8-sig").splitlines():
             if "||" not in line:
                 continue
             header, body = line.split("||",1)
@@ -441,7 +441,7 @@ class BoardTests(unittest.TestCase):
             self.assertEqual(props["Manufacturer Part"],r["mpn"],ref)
             if kind in ("C","R","L","G","Y"):
                 if ref in {"C32","C33","C35","C36","C52","C94","C95"}:
-                    # JLC C2980800 lacks Value. Samsung CL21A106KAYNNN, see A4-review.
+                    # JLC C2980800 lacks Value. Samsung CL21A106KAYNNN, see V1-review.
                     self.assertEqual((r["lcsc"], r["mpn"], detail),
                                      ("C2980800", "CL21A106KAYNNNE", "10 uF"))
                     self.assertIn(props.get("Value"), (None, "", "10uF", "10.0uF"))
@@ -456,7 +456,7 @@ class BoardTests(unittest.TestCase):
         for r in bom:
             self.assertTrue(r["mpn"])
             self.assertRegex(r["lcsc"], r"^C\d+$")
-        source = (folder.parents[2] / "firmware/src/a4.rs").read_text("utf8")
+        source = (folder.parents[2] / "firmware/src/v1.rs").read_text("utf8")
         gpio = re.findall(r'"([A-Z0-9_]+)"', source.split("pub const GPIO")[1].split("];")[0])
         pins = [int(i) for i in re.findall(r"\d+", source.split("pub const PACKAGE_PINS")[1]
                                            .split("= [")[1].split("];")[0])]
@@ -618,12 +618,12 @@ class BoardTests(unittest.TestCase):
                 for axis in ("x", "y"):
                     self.assertAlmostEqual(float(p[axis + "_mm"]), v[axis] * .0254, delta=.00051)
 
-    def test_a4_only_project(self):
-        folder = A4.parents[2]
-        self.assertEqual(list(folder.rglob("*.eprj3")), [A4.parents[1] / "SpaceLibre-LNB-RF-A4.eprj3"])
-        self.assertEqual(list(folder.rglob("*.epcb2")), [A4])
+    def test_v1_only_project(self):
+        folder = V1.parents[2]
+        self.assertEqual(list(folder.rglob("*.eprj3")), [V1.parents[1] / "SpaceLibre-LNB-RF-V1.eprj3"])
+        self.assertEqual(list(folder.rglob("*.epcb2")), [V1])
 
-    def test_a4_inner_layers(self):
+    def test_v1_inner_layers(self):
         rows = list(records())
         self.assertEqual({v["layerId"] for k, _, v in rows if k == "LAYER"
                           and v["layerType"] in {"TOP", "BOTTOM", "SIGNAL"}
@@ -648,11 +648,11 @@ class BoardTests(unittest.TestCase):
         self.assertFalse(any(k in ("LINE","ARC") and v["layerId"] == 2 and v["netName"] in power
                              for k, _, v in rows))
 
-    def test_a4_drills_clear_component_pads(self):
+    def test_v1_drills_clear_component_pads(self):
         # Conservative pad envelopes, including the five custom polygon lands.
         library = {}
         pads = None
-        for line in A4.read_text("utf-8-sig").splitlines():
+        for line in V1.read_text("utf-8-sig").splitlines():
             if "||" not in line:
                 continue
             header, body = line.split("||", 1)
@@ -712,7 +712,7 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(checked, 483)
         self.assertIn(thermal, range(9, 17))
 
-    def test_a4_rf_lands(self):
+    def test_v1_rf_lands(self):
         thermal = 0
         blind, ground = [], []
         for k, _, v in records():
@@ -738,20 +738,20 @@ class BoardTests(unittest.TestCase):
             self.assertGreaterEqual(sum(abs(complex(x,y)-p)<.85 for p in ground),2)
         self.assertIn(thermal, range(9, 17))
 
-    def test_a4_reference_and_launch(self):
-        with (A4.parents[2] / "A4-bom.csv").open(encoding="utf8") as f:
+    def test_v1_reference_and_launch(self):
+        with (V1.parents[2] / "V1-bom.csv").open(encoding="utf8") as f:
             parts = {r["ref"]: r["mpn"] for r in csv.DictReader(f)}
         self.assertEqual(parts["C48"], "0402B472K500NT")
         self.assertEqual(parts["U19"], "74LVC1G34GW,125")
         self.assertFalse(set("L1 C81 U10 U11 U13 U20 U21 U22 U23 U24 U25 U26 Q1 Q2".split()) & parts.keys())
-        rows = list(records(A4))
+        rows = list(records(V1))
         phys = {json.loads(i)[1]: v for k,i,v in rows if k == "LAYER_PHYS"}
         for layer, mm in [(361,.0994), (362,1.265), (363,.0994), (15,.0152), (16,.0152)]:
             self.assertAlmostEqual(phys[layer]["thickness"]*.0254, mm, places=5)
         for layer in (361,363):
             self.assertEqual(phys[layer]["material"], "3313")
         self.assertFalse(any(k=="FILL" and v["netName"] in {"RF_IN","IF_PORT"} for k,_,v in rows))
-        probe = json.loads((A4.parents[2]/'A4-review/A4-probe.json').read_text('utf8'))
+        probe = json.loads((V1.parents[2]/'V1-review/V1-probe.json').read_text('utf8'))
         pins = {row[1]:row for row in probe['pins']['rows']}
         for jack, cx, cy, net in [('J1',31.25,41.04,'RF_IN'), ('J2',44.45,23.251,'IF_PORT')]:
             sectors=set()
@@ -771,10 +771,10 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(sum(k=="POLY" and v["layerId"]==5 for k,_,v in rows),4)
 
     def test_adi_power(self):
-        folder = A4.parents[2]
-        with (folder / "A4-pins.csv").open(encoding="utf8") as f:
+        folder = V1.parents[2]
+        with (folder / "V1-pins.csv").open(encoding="utf8") as f:
             pins = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
-        with (folder / "A4-bom.csv").open(encoding="utf8") as f:
+        with (folder / "V1-bom.csv").open(encoding="utf8") as f:
             parts = {r["ref"]: r["mpn"] for r in csv.DictReader(f)}
         for ref, rail, first in [("U3","VCO",32), ("U4","RX",35), ("U27","CP",94)]:
             self.assertEqual(parts[ref], "ADM7170ACPZ-3.3-R7")
@@ -789,26 +789,26 @@ class BoardTests(unittest.TestCase):
         self.assertFalse(any(n.startswith(("PG_", "OV_", "ADC_", "MON_", "DUMP_", "TRIP_"))
                              for n in pins.values()))
 
-    def test_a4_reference_clock(self):
-        pcb = A4.parents[2]
-        factory = pcb.parent / "fabrication/A4"
+    def test_v1_reference_clock(self):
+        pcb = V1.parents[2]
+        factory = pcb.parent / "fabrication/V1"
 
         def rows(path):
             with path.open(encoding="utf8", newline="") as f:
                 return list(csv.DictReader(f))
 
-        clock = [r for r in rows(factory / "A4-BOM.csv")
+        clock = [r for r in rows(factory / "V1-BOM.csv")
                  if r["Comment"] == "ASTX-H11-25.000MHZ-T" or "G1" in r["Designator"].split(",")]
         self.assertEqual(len(clock), 1)
         self.assertEqual([clock[0][k] for k in ("Designator", "Comment", "LCSC Part #", "Quantity")],
                          ["G1", "ASTX-H11-25.000MHZ-T", "C7217716", "1"])
-        location = [r for r in rows(factory / "A4-CPL.csv") if r["Designator"] == "G1"]
+        location = [r for r in rows(factory / "V1-CPL.csv") if r["Designator"] == "G1"]
         self.assertEqual(len(location), 1)
         pos = location[0]
         self.assertEqual((pos["Layer"], int(pos["Rotation"])), ("T", 0))
         self.assertEqual([float(pos["Mid "+a].removesuffix("mm")) for a in "XY"], [6.5, 26.5])
 
-        pins = {(r["ref"], r["pin"]): r["net"] for r in rows(pcb / "A4-pins.csv")}
+        pins = {(r["ref"], r["pin"]): r["net"] for r in rows(pcb / "V1-pins.csv")}
         # U5 pin 7 controls output 3 (internal), pin 1 controls output 6 (FPC).
         for ref, order in {
             "R40": "D3V3 V3_CLK", "C41": "V3_CLK GND",
@@ -824,12 +824,12 @@ class BoardTests(unittest.TestCase):
                           ("U7", "6"): "-", ("U7", "15"): "SYNC_IO", ("J4", "18"): "CLK_25"}.items():
             self.assertEqual(pins[key], name, key)
 
-    def test_a4_legend_alignment(self):
-        pcb = A4.parents[2]
+    def test_v1_legend_alignment(self):
+        pcb = V1.parents[2]
         board = list(records())
         labels = {v["value"]: v for k, _, v in board
                   if k == "ATTR" and v["key"] == "Designator"}
-        with (pcb / "A4-placement.csv").open(encoding="utf8") as f:
+        with (pcb / "V1-placement.csv").open(encoding="utf8") as f:
             parts = {r["ref"]: r for r in csv.DictReader(f)}
         self.assertEqual(labels.keys(), parts.keys())
         strings = [v for k, _, v in board if k == "STRING"]
@@ -859,22 +859,22 @@ class BoardTests(unittest.TestCase):
                              "PIN 18": "CLK OUT HI-Z", "AGPIO": "NO 3V3"}.items():
             self.assertEqual(back[title]["y"], back[value]["y"])
             self.assertGreater(back[title]["x"], back[value]["x"])
-        review = json.loads((pcb / "A4-review/A4-drc.json").read_text("utf8"))
+        review = json.loads((pcb / "V1-review/V1-drc.json").read_text("utf8"))
         for path, digest in review["drawing_sha256"].items():
             self.assertEqual(hashlib.sha256((pcb / path).read_bytes()).hexdigest(), digest, path)
 
-    def test_a4_pcba(self):
+    def test_v1_pcba(self):
         from zipfile import ZipFile
-        pcb = A4.parents[2]
-        folder = pcb.parent / "fabrication/A4"
+        pcb = V1.parents[2]
+        folder = pcb.parent / "fabrication/V1"
 
         def rows(file):
             with file.open(encoding="utf8") as f:
                 return list(csv.DictReader(f))
 
-        required = {r["ref"]: (r["mpn"], r["lcsc"]) for r in rows(pcb / "A4-bom.csv")}
+        required = {r["ref"]: (r["mpn"], r["lcsc"]) for r in rows(pcb / "V1-bom.csv")}
         order = {}
-        for r in rows(folder / "A4-BOM.csv"):
+        for r in rows(folder / "V1-BOM.csv"):
             parts = r["Designator"].split(",")
             self.assertEqual(len(parts), int(r["Quantity"]))
             self.assertRegex(r["LCSC Part #"], "^C[0-9]+$")
@@ -882,10 +882,10 @@ class BoardTests(unittest.TestCase):
                 self.assertNotIn(d, order)
                 order[d] = r["Comment"], r["LCSC Part #"]
         self.assertEqual(required, order)
-        cpl = rows(folder / "A4-CPL.csv")
+        cpl = rows(folder / "V1-CPL.csv")
         self.assertEqual(len(cpl), len(order))
         self.assertEqual(set(order), {r["Designator"] for r in cpl})
-        placement = {r["ref"]: r for r in rows(pcb / "A4-placement.csv")}
+        placement = {r["ref"]: r for r in rows(pcb / "V1-placement.csv")}
         for r in cpl:
             name = r["Designator"]
             p = placement[name]
@@ -895,7 +895,7 @@ class BoardTests(unittest.TestCase):
             for axis in "XY":
                 self.assertAlmostEqual(float(r["Mid "+axis].removesuffix("mm")),
                                        float(p[axis.lower()+"_mm"]), delta=.00051, msg=name)
-        with ZipFile(folder / "A4-Gerber.zip") as z:
+        with ZipFile(folder / "V1-Gerber.zip") as z:
             self.assertIsNone(z.testzip())
             self.assertEqual(len(z.namelist()), 13)
             self.assertEqual({Path(file).suffix for file in z.namelist()},
@@ -932,14 +932,14 @@ class BoardTests(unittest.TestCase):
                     self.assertFalse(holes)
                     self.assertEqual(set(diameters.values()),{.3,.302,.8})
                 self.assertEqual(sum("G85" in line for line in drill), 4 if kind=="PTH" else 0)
-        checked = json.loads((pcb / "A4-review/A4-drc.json").read_text("utf8"))
+        checked = json.loads((pcb / "V1-review/V1-drc.json").read_text("utf8"))
         for name, sha in checked["factory_files"].items():
             self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), sha, name)
-        package = {key: folder / key for key in ("A4-BOM.csv","A4-CPL.csv","A4-Gerber.zip","README.md")}
-        package.update({"A4-front.png": pcb / "A4-review/front.png",
-                        "A4-back.png": pcb / "A4-review/back.png",
-                        "A4-pins.csv": pcb / "A4-pins.csv", "A4-schematic.pdf": pcb / "A4.pdf"})
-        with ZipFile(folder.parent / "A4-PCBA.zip") as z:
+        package = {key: folder / key for key in ("V1-BOM.csv","V1-CPL.csv","V1-Gerber.zip","README.md")}
+        package.update({"V1-front.png": pcb / "V1-review/front.png",
+                        "V1-back.png": pcb / "V1-review/back.png",
+                        "V1-pins.csv": pcb / "V1-pins.csv", "V1-schematic.pdf": pcb / "V1.pdf"})
+        with ZipFile(folder.parent / "V1-PCBA.zip") as z:
             self.assertCountEqual(z.namelist(), package.keys())
             for file, source in package.items():
                 self.assertEqual(hashlib.sha256(z.read(file)).digest(),

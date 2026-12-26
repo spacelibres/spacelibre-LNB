@@ -1,9 +1,9 @@
-//! A4 local receiver supervisor. All observations come from the board or the
+//! V1 local receiver supervisor. All observations come from the board or the
 //! acquisition host. Missing measurements must never be replaced with timers.
 use crate::{
-    a4::interlock,
+    v1::interlock,
     continuity::{Block, LockGate, State, Tracker, LOCK_SETUP},
-    Channel, A4_INITIAL_DSA, COLD_INIT,
+    Channel, V1_INITIAL_DSA, COLD_INIT,
 };
 
 /// The adapter owns chip select and SPI bit order. A failed transaction is fatal.
@@ -171,7 +171,7 @@ fn profile(bus: &mut impl Registers) -> bool {
                 (0x20b, 0x01),
                 (0x214, 0x48),
                 (0x22e, 0x0e),
-                A4_INITIAL_DSA,
+                V1_INITIAL_DSA,
             ],
         )
 }
@@ -322,7 +322,7 @@ impl Receiver {
                     return self.enter(External, i.now_us);
                 }
                 if !writes(bus, &COLD_INIT)
-                    || !writes(bus, &[A4_INITIAL_DSA])
+                    || !writes(bus, &[V1_INITIAL_DSA])
                     || !matches(bus, &COLD_INIT[2..3])
                     || !profile(bus)
                 {

@@ -1,6 +1,6 @@
-# A4 整机时钟、接收与采样
+# V1 整机时钟、接收与采样
 
-适用 0.0.20 · PCB 83c97710 · 原理图 51d80926。只接收一个频槽。[主控资源、存储与外机分工](system.md)。按[电路图](../hardware/lnb-v1/pcb/A4.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/A4-pins.csv)、[铜图审查](../hardware/lnb-v1/pcb/A4-review/README.md)和 [Rust 接收控制](../firmware/src/receiver.rs)交叉检查。当前状态为离线验证，未批准投板或上电。
+[硬件 V1](../hardware/lnb-v1/README.md) · 冻结时配套软件 0.0.21 · PCB 3fd0227d · 原理图 dd475edc。只接收一个频槽。[主控资源、存储与外机分工](system.md)。按[电路图](../hardware/lnb-v1/pcb/V1.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/V1-pins.csv)、[铜图审查](../hardware/lnb-v1/pcb/V1-review/README.md)和 [Rust 接收控制](../firmware/src/receiver.rs)交叉检查。当前状态为离线验证，未批准投板或上电。
 
 ## 时钟边界
 
@@ -34,20 +34,20 @@ J1 → ADL8107 → FL1 → ADMV4640 → J2 1.975 GHz IF → 外部采样接收�
 
 [ST 表 78](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=214)要求数字模式下 OSC_IN 的高、低电平分别满足 ≥0.7 VDD 和 ≤0.3 VDD，占空比 45%～55%。限定 VOS 1～3 时高低电平各不短于 7 ns。40 ns 周期下 45% 对应 18 ns。[G1 数据表](https://abracon.com/Oscillators/ASTX-H11.pdf)在半电源处给出的对称度也是 45%～55%，未给缓冲器和负载留出全容差占空比裕量。15 pF 负载规格针对 G1 输出端。U5 的两个输入及板级寄生在此端，R63 接 U5 输出，R21 接 U19 输出。须在空载、实际线束、外机掉电、温度角落和 USB 高活动下分别验证 U7.5、J4.18、U2.6。
 
-[36 组双支路试算](../hardware/lnb-v1/pcb/A4-review/simulation/README.md#共参考负载试算)中 PH0 的 36 组占空比均在对照范围内，J4.18 的 4 个边界点略超出。外机指标未知。温度也是共模风险。[热模型](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)中 G1 接触区典型 53.5 °C，高温弱散热 111.3 °C，高温加强散热 61.9 °C。四处绝缘导热、3 K/W 底板假设下高温弱散热降至 63.7 °C。G1 工作范围为 −30～75 °C，需验证实际机壳和导热件，不能拿板温代替器件温度。冻结高温弱散热运行。
+[36 组双支路试算](../hardware/lnb-v1/pcb/V1-review/simulation/README.md#共参考负载试算)中 PH0 的 36 组占空比均在对照范围内，J4.18 的 4 个边界点略超出。外机指标未知。温度也是共模风险。[热模型](../hardware/lnb-v1/pcb/V1-review/simulation/heating/README.md)中 G1 接触区典型 53.6 °C，高温弱散热 111.3 °C，高温加强散热 61.9 °C。四处绝缘导热、3 K/W 底板假设下高温弱散热降至 63.7 °C。G1 工作范围为 −30～75 °C，需验证实际机壳和导热件，不能拿板温代替器件温度。冻结高温弱散热运行。
 
 ### 本地基准与 Starlink 空口
 
-|对象|公开研究与 A4 决策|
+|对象|公开研究与 V1 决策|
 |---|---|
 |频槽与本振|[ADMV4640 Rev.B](https://www.analog.com/media/en/technical-documentation/data-sheets/admv4640.pdf#page=23)采用 25 MHz PFD 和整数分频。CH4 的 N=192，LO=2×192×25 MHz=9.600 GHz，11.575 GHz 槽中点落在 1.975 GHz IF。G1 单独温稳项 ±2.5 ppm 折算 LO 约 ±24 kHz，不含初差、负载、老化及卫星运动。重锁后重新捕获相位。|
 |符号和帧|[Humphreys 等的波形参数](https://radionavlab.ae.utexas.edu/wp-content/uploads/starlink_structure.pdf#page=11)给出 240 MHz、1024 点、32 点循环前缀、234.375 kHz 间隔、4.4 µs 含前缀符号和标称 1/750 s 帧长。一个符号相当于 110 个 G1 周期，循环前缀约 133 ns。每帧为 33,333⅓ 个周期，三帧恰为 100,000 周期。禁止用固定的 33,333 周期外推帧边界。文献的信道中心定义还含半个子载波间隔，比较频偏时要明确槽中点与该定义相差 117.1875 kHz，不能把差值直接判为多普勒。|
 |卫星时钟|[Qin 等的多代卫星观测](https://arxiv.org/abs/2501.05302)记录了帧定时突变和高抖动时段，约 15 s 的调整现象不提供可靠 UTC 秒标。保留原始到达时刻和异常标志，不能按固定周期删除或强行对齐。|
 |载波与采样|[Lin 等](https://www.ion.org/publications/abstract.cfm?articleID=20065)研究频偏、漂移与老化，[Psiaki 和 Bowman](https://www.ion.org/publications/abstract.cfm?articleID=20760)分别跟踪载波、码载差与到达时间。采样端需独立估计载波频偏、宽带时间伸缩与采样率偏差，结合帧同步和导频检查相位残差。共用参考只减少接收端独立漂移。重锁、卫星切换、丢样和相位不确定时分段，不能仅凭相位残差断言周跳。|
 
-[2026 年 Ku 下行导频研究](https://www.nature.com/articles/s44459-026-00075-6)报告跨帧载波相位可能不连续。接收机应保留每帧同步置信度和相位残差，先按帧获取和估计，与计数缺口、失锁事件分别记录。跨帧接续需另有相位连续证据。[Morgan 等 2026 年 11 月预印本](https://arxiv.org/abs/2611.13655)的到达时间实验另外引入按波束提供的轨道和时钟模型。A4 没有这些改正信息，不承诺仅靠下行信号取得 UTC 或文献中的定位精度。
+[2026 年 Ku 下行导频研究](https://www.nature.com/articles/s44459-026-00075-6)报告跨帧载波相位可能不连续。接收机应保留每帧同步置信度和相位残差，先按帧获取和估计，与计数缺口、失锁事件分别记录。跨帧接续需另有相位连续证据。[Morgan 等 2026 年 11 月预印本](https://arxiv.org/abs/2611.13655)的到达时间实验另外引入按波束提供的轨道和时钟模型。V1 没有这些改正信息，不承诺仅靠下行信号取得 UTC 或文献中的定位精度。
 
-A4 只输出模拟 IF。外机应同时确认 ADC 采样和接收机本振实际采用 J4.18。CH6 录波 250 MS/s 可覆盖名义 240 MHz，转换到论文采样网格的名义比为 24/25，仍需抗混叠和跟踪时基。CH4 的 50 MS/s 只有局部频带。用户 WAV 为 640 kS/s，中心和 I/Q 顺序不确定。当前记录用于频谱与干扰回归，没有同步的硬件事件，也没有证明 OFDM 解调、绝对时间或无周跳。
+V1 只输出模拟 IF。外机应同时确认 ADC 采样和接收机本振实际采用 J4.18。CH6 录波 250 MS/s 可覆盖名义 240 MHz，转换到论文采样网格的名义比为 24/25，仍需抗混叠和跟踪时基。CH4 的 50 MS/s 只有局部频带。用户 WAV 为 640 kS/s，中心和 I/Q 顺序不确定。当前记录用于频谱与干扰回归，没有同步的硬件事件，也没有证明 OFDM 解调、绝对时间或无周跳。
 
 ## 一次完整采集
 
@@ -83,10 +83,10 @@ A4 只输出模拟 IF。外机应同时确认 ADC 采样和接收机本振实际
 |故障注入码|0～2047 对指定地址的读值翻转最低位。2048 加地址模拟写失败。4096 加地址模拟读失败。仅限离线测试|
 |blocks|可选，行数与 steps 相同。无块填 null，否则为首样本序号 u64、样本数 u32、以采样周期计的独立时间戳 u64、轮次 u64、累计相位 i64、预测增量 i64、误差界 u32、相位可信 0 或 1。相位单位为微周|
 
-[回归输入](../tests/test_receiver.py)是合成状态事件。[CH4、CH6 录波](../hardware/lnb-v1/pcb/A4-review/replay.md)按独立 IQ 模型处理。1204-17-18.wav 仅作相对基带分析。三者均没有实板同步证明。
+[回归输入](../tests/test_receiver.py)是合成状态事件。[CH4、CH6 录波](../hardware/lnb-v1/pcb/V1-review/replay.md)按独立 IQ 模型处理。1204-17-18.wav 仅作相对基带分析。三者均没有实板同步证明。
 
 ## 实物放行前
 
-1. 复核[工厂包和接触净空](../hardware/lnb-v1/fabrication/A4/README.md)、参考地、四个盲孔、USB 涌流、ADM7170 容差及热界面。按[关断仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)选择待测工况，禁止从模拟板温反推固件温度阈值。
+1. 复核[工厂包和接触净空](../hardware/lnb-v1/fabrication/V1/README.md)、参考地、四个盲孔、USB 涌流、ADM7170 容差及热界面。按[关断仿真](../hardware/lnb-v1/pcb/V1-review/simulation/heating/README.md)选择待测工况，禁止从模拟板温反推固件温度阈值。
 2. 同一时基采集 VBUS、D3V3、V5、G1.3、U5.7、U7.5、J4.18 和 U2.6，覆盖启动、关断、重启、切频、CC 降档和主控复位。记录最短脉宽、缺边沿、相位差、抖动、过冲和接收端锁定。射频关闭期间若 VBUS、D3V3 稳定仍出现丢周期，保钟验收失败。
-3. 按[首板检查表](../hardware/lnb-v1/pcb/A4-review/design-review.md)核对噪声、回波、温升和外部硬件时间。U7 无三路电压回读，也没有独立热切断或本地 ADC 采样链。时钟镜像含启动、故障停机和 TIM2 更新中断。完整接收应用、SPI/USB、失锁中断、看门狗及接收机适配未上板。调度完全停止时软件无法自行撤权。
+3. 按[首板检查表](../hardware/lnb-v1/pcb/V1-review/design-review.md)核对噪声、回波、温升和外部硬件时间。U7 无三路电压回读，也没有独立热切断或本地 ADC 采样链。时钟镜像含启动、故障停机和 TIM2 更新中断。完整接收应用、SPI/USB、失锁中断、看门狗及接收机适配未上板。调度完全停止时软件无法自行撤权。

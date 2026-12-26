@@ -1,4 +1,4 @@
-//! A4 covered trace sensitivity + ideal mixer. Relative power only.
+//! V1 covered trace sensitivity + ideal mixer. Relative power only.
 use super::{digest, json, FftPlanner, Value, C, N, TAU};
 use std::{fs, path::Path};
 #[path = "active.rs"]
@@ -7,7 +7,7 @@ mod active;
 const CASES: [&str; 9] = [
     "control", "cw", "comb", "sweep", "burst", "noise", "image", "lo_pm", "combined",
 ];
-const BOARD: &str = "83c9771035aedd2562a97fdcd79e2d24e22b37799f816f0b0ecb20e72563c921";
+const BOARD: &str = "3fd0227d568618032c3a66a82779c40c4fc4253ef34b6979482821e3c030c371";
 
 // Ideal lossless ABCD with 50 ohm terminations, covered trace only.
 fn launch(f: f64, mm: f64) -> f64 {
@@ -21,20 +21,20 @@ fn launch(f: f64, mm: f64) -> f64 {
 pub(super) fn run(raw: &[C], fs_hz: f64, fc: f64, shift: f64, if_hz: f64) -> Result<Value, String> {
     let root = Path::new("hardware/lnb-v1/pcb");
     let pcb =
-        fs::read(root.join("SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2")).map_err(|e| e.to_string())?;
+        fs::read(root.join("SpaceLibre-LNB-RF-V1/pcb/PCB1.epcb2")).map_err(|e| e.to_string())?;
     if digest(&pcb) != BOARD {
-        return Err("A4 board changed; re-extract geometry".into());
+        return Err("V1 board changed; re-extract geometry".into());
     }
-    let power = fs::read_to_string(root.join("A4-review/simulation/adm7170.csv"))
+    let power = fs::read_to_string(root.join("V1-review/simulation/adm7170.csv"))
         .map_err(|e| e.to_string())?;
     let section =
-        fs::read(root.join("A4-review/simulation/section.csv")).map_err(|e| e.to_string())?;
+        fs::read(root.join("V1-review/simulation/section.csv")).map_err(|e| e.to_string())?;
     let section_hash = digest(&section);
     if section_hash != "97527aa99ebf2bf8f5c94c171ca838eea8c5922ffa4a29ed0d953b4e8fef08eb"
         || digest(power.as_bytes())
             != "4612795d16514f73b32f4c6a6eb0ec8817719464e1d27c8eb39812fda226f9fd"
     {
-        return Err("A4 simulation inputs changed; verify power and sections before replay".into());
+        return Err("V1 simulation inputs changed; verify power and sections before replay".into());
     }
     let mut lines = power.lines();
     let keys: Vec<_> = lines.next().ok_or("missing header")?.split(',').collect();
@@ -156,7 +156,7 @@ pub(super) fn run(raw: &[C], fs_hz: f64, fc: f64, shift: f64, if_hz: f64) -> Res
         && pass <= input
         && energy.iter().chain(&delta).all(|e| e.is_finite()))
     {
-        return Err("invalid A4 energy budget".into());
+        return Err("invalid V1 energy budget".into());
     }
     let cases: Vec<_> = CASES
         .iter()
@@ -167,7 +167,7 @@ pub(super) fn run(raw: &[C], fs_hz: f64, fc: f64, shift: f64, if_hz: f64) -> Res
         })
         .collect();
     Ok(json!({
-        "kind":"simulation","model":"A4-3313-MHF7S-L1-traces-only",
+        "kind":"simulation","model":"V1-3313-MHF7S-L1-traces-only",
         "connector_modeled":false,"trace_mm":[2.381,6.951],
         "pcb_sha256":BOARD,"power_sha256":digest(power.as_bytes()),"section_sha256":section_hash,
         "nominal_crossing_s":start,"sample_count":raw.len(),"capture_pass_fraction":pass/input,
