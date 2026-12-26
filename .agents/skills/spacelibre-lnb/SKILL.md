@@ -5,12 +5,14 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。以 Cargo.toml 为版本来源。
 
-- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 261 段电源弧，按弧长求电阻，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
+- 每次先读 docs/receiver.md，核对天线、时钟、电源、热、时序、采样、制造及失效传播。按文档用只读 lnb_receiver 回放 steps 和可选 blocks，验证关射频前关闭 U2 参考，验证采样和周跳标志。硬件观测缺失时标未知，合成故障数据只作回归。不得把 USB 常电等同于实测 25 MHz 连续或 ADC 同步。
+
+- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 263 段电源弧，按弧长求电阻，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
 - 仅使用 A4 123 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 I-PEX MHF 7S 20981-001E-02 / C3172691，顶面 SMT，另配两根 8-22-0127。20449 仅为 3D 占位，禁止代用。lnb_iq 的 A4-3313-MHF7S-L1-traces-only 仅算 L1 均匀馈线 2.381/6.951 mm，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20～23 悬空。禁止沿用旧监控或保护接口。
 
 - 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 使用内部时钟，Y2 已移除，S1/S2 为 BOOT/RUN。
 
-- 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。检查标注时运行 tests/check_a4_artwork.py，核对原理图第 02 区、正面 25 MHz G1 一行右侧的四个大焊盘和背面 G1 REF。J4.18 是可关断输出。对照 A4-review/README.md 记录两面丝印到开窗轮廓和外接矩形的距离。未见样机时只报告文件一致性。
+- 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。检查标注时运行 tests/check_a4_artwork.py，核对原理图第 02 区、正面 25 MHz G1 一行右侧的四个大焊盘和背面 G1 REF。J4.18 是随 USB 常电运行的高阻负载用输出。对照 A4-review/README.md 记录两面丝印到开窗轮廓和外接矩形的距离。未见样机时只报告文件一致性。
 
 - 实际录波按 docs/iq.md 操作。查询使用 lnb_iq，slot 仅支持 4 或 6。读取 kind=derived，先检查覆盖范围、来源与校验状态。返回 isError 时禁止编造结果。需要图表时运行 iq 并用新编号保存。不得把含噪功率宽度当作发射带宽、把强峰当作卫星多普勒或把注入测试当成观测。禁止上传原始录波。
 
@@ -26,7 +28,7 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 
 - 通电仿真先核对 A4-review/simulation/README.md 的 PCB 散列和模型适用范围。运行 tests/simulate_a4.py 需设置全新的 A4_SIM_OUT 目录。半截面求解电容须先还原为全截面 fF/m，再用 lnb_section。用 lnb_budget 查询噪声情景。分开说明结壳温差、结环境温差、走线与端口回波，严禁把假设的 PSRR 或仿真当实测。
 - 1204-17-18.wav 使用 lnb_wav，recording 为 1。先确认文件指纹，按左 + j 右假设解释相对频偏。不能通过文件名推断中心频率、绝对功率或卫星身份。单独运行 tests/check_wav.py 复核，不混入两份宽带回放。
-- A4 双路时钟采用 U5 74LVC2G125DP,125。U5.7 接地，U5.3 送 R11，U5.1 低有效，U5.6 送 R21。复核外接负载对内参影响时分别记录开、关和空载结果。集成开关的波形对照用 Simulation.test_integrated_switch，不得把同一行为模型改斜率当作新器件的实测。
+- A4 双路时钟采用 U5 74LVC2G125DP,125。U9 经 R40 供 G1 和 U5。U5.1 接地，U5.6 送 R21。U5.7 由 R39 上拉，PC13 低有效，U5.3 送 R11。对照射频开关、外接负载与空载，记录外送边沿与内参影响。集成开关的波形对照用 Simulation.test_integrated_switch，不得把同一行为模型改斜率当作新器件的实测。
 
 ### ADMV4640 冷启动与调谐
 

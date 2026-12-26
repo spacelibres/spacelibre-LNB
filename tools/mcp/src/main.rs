@@ -10,6 +10,7 @@ mod model;
 #[path = "../../iq/src/analysis.rs"]
 mod analysis;
 
+mod receiver;
 mod section;
 mod thermal;
 
@@ -31,6 +32,9 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_receiver" {
+        return calculated(receiver::trace(&params["arguments"])?);
+    }
     if name == "lnb_continuity" {
         use spacelibre_lnb::continuity::{Block, LockGate, State, Tracker};
         let args = &params["arguments"];
@@ -197,6 +201,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                 "inputSchema":{"type":"object","additionalProperties":false,"required":["blocks"],
                 "properties":{"blocks":{"type":"array","minItems":1,"maxItems":128,
                     "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));
+            tools.push(receiver::schema());
             json!({"tools":tools})
         }
         "tools/call" => match call(p) {

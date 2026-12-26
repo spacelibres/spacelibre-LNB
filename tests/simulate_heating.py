@@ -52,14 +52,15 @@ def model():
     assert g["hardware_run"] is False
     assert digest(PCB/'SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2') == g["pcb_sha256"]
     assert digest(FAB/'A4-Gerber.zip') == json.loads((PCB/'A4-review/A4-drc.json').read_text('utf8'))['factory_files']['A4-Gerber.zip']
-    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (837, 837, 261)
+    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (839, 839, 263)
     return g
 
-def electrical(case, g, step=10, envelope=None):
+def electrical(case, g, step=10, envelope=None, shutdown=False):
     name,supply,cable,power,_,_,tc,mc,ron,setv = case
     heavy = mc>15
     rise,cin,cout,clna,lag = envelope or (12.05,5.5,7.5,22,180)
-    args = dict(supply=supply,cable=cable,ena=int(name!='rf_off'),tr=rise/1000,
+    tend = .024 if shutdown else .1
+    args = dict(tend=tend,supply=supply,cable=cable,ena=int(name!='rf_off'),tr=rise/1000,
                 ron=ron,lna=.09,clna=clna*1e-6,setv=setv,iq=.0051 if heavy else .003)
     pins = g['pin_nodes']
     deck = (SIM/'startup.cir').read_text('ascii')
@@ -96,7 +97,8 @@ Co{u} @C{co}_1 0 {cout+extra}u
 Bcmd{u} t{u} 0 V=min(setv,max(0,v(i{u})-0.15))*sat((v(i{u})-2.1)/0.2)
 Rlag{u} t{u} f{u} 1k
 Clag{u} f{u} 0 {lag}n
-Bpass{u} i{u} s{u} I=min(0.7,max(0,(v(f{u})-v(o{u}))/0.01))
+* Pass element cannot supply positive current from VIN below VOUT during rail collapse.
+Bpass{u} i{u} s{u} I=min(0.7,max(0,(v(f{u})-v(o{u}))/0.01))*sat((v(i{u})-v(o{u}))/0.15)
 Vpass{u} s{u} o{u} 0
 Biq{u} i{u} 0 I=iq*sat(v(i{u})/2.3)""")
     deck = deck.replace('%LDOS%','\n'.join(regs)).replace('%STEP%',str(step))
@@ -129,8 +131,10 @@ Biq{u} i{u} 0 I=iq*sat(v(i{u})/2.3)""")
        'R40':(pn('R40_1')-pn('R40_2'))**2/.015,
        'G1':pn('G1_4')**2/600,
        'U17':pn('U17_16')**2/6600, 'U18':pn('U18_16')**2/6600}
+    refgate=args['ena']*sat((t-.021)/1e-5)*sat((tend-.001-t)/1e-5)
+    p['R39']=pn('R39_2')**2*refgate/10000
     for d,r in [('U5',15),('R11',150),('R12',51)]:
-        p[d]=pn('U5_8')**2*r/(2*216**2)
+        p[d]=pn('U5_8')**2*r*refgate/(2*216**2)
     p['U5']+=pn('U5_8')**2/1650
     a=pn('U1_8')
     p['R1']=7150*(.0006*sat(a/5))**2
@@ -161,12 +165,26 @@ Biq{u} i{u} 0 I=iq*sat(v(i{u})/2.3)""")
     residual=np.trapezoid(v('usb')*source-pboard,t)-stored
     assert abs(residual)<.005*stored,(name,residual,stored)
     assert min(amps('v9'))>=-1e-7 and max(amps('v9'))<.5
-    assert np.isfinite(pboard).all() and min(min(x) for x in p.values())>-.0001
+    assert np.isfinite(pboard).all()
+    for key,watts in p.items():
+        assert min(watts)>-.0001,(key,min(watts),t[np.argmin(watts)])
+    if shutdown:
+        assert min(pn('G1_4')[t>.002])>3.15 and min(pn('U5_8')[t>.002])>3.15
+        assert min(pn('U12_6')[(t>.022)&(t<.023)])>4.5
+        assert max(pn('U12_6')[t>.029])<.1 and max(refgate[t>=.023])<1e-8
+        assert min(refgate[(t>.022)&(t<.0229)])==1
+        return dict(g1_min_V=float(min(pn('G1_4')[t>.002])),
+                    u5_min_V=float(min(pn('U5_8')[t>.002])),v5_end_V=float(pn('U12_6')[-1]),
+                    samples=[[float(1000*t[j]),float(pn('G1_4')[j]),float(pn('U5_8')[j]),
+                              float(pn('U12_6')[j]),float(refgate[j]),float(source[j])]
+                             for j in np.searchsorted(t,np.arange(300)*.0001)])
     if name!='rf_off':
         assert abs(float(p['U2'][-1])-(power or 1.1814)) < (1e-5 if power else .05)
     else:
         assert max(p['U2'])<1e-6
-    return t,p,trace,copper,source,amps('v12'),pn('U12_6'),chips,pn('U1_8'),pn('U9_5'),v('usb'),[v('i'+str(u)) for u,*_ in LDOS], [amps('vpass'+str(u)) for u,*_ in LDOS],stored,residual
+        assert max(p['R11'])==0 and max(p['R12'])==0
+    assert min(pn('G1_4')[t>=.002])>3.15 and min(pn('U5_8')[t>=.002])>3.15
+    return t,p,trace,copper,source,amps('v12'),pn('U12_6'),chips,pn('U1_8'),pn('U9_5'),v('usb'),[v('i'+str(u)) for u,*_ in LDOS], [amps('vpass'+str(u)) for u,*_ in LDOS],stored,residual,pn('G1_4'),pn('U5_8'),amps('v9')
 
 
 from scipy.sparse import coo_matrix, diags
@@ -214,7 +232,7 @@ def geometry(dx):
             x,y=map(float,row[1:].split('Y'))
             barrels[int((y+10)/dx),int((x+15)/dx)]+=math.pi*dia*.02*1e-6
             holes+=1
-    assert holes==468,holes
+    assert holes==465,holes
     return nx,ny,np.array(f),barrels
 
 def network(dx,h,scale=1,contacts=()):
@@ -354,11 +372,12 @@ def crossing(t,y,threshold):
     return float(1000*np.interp(threshold,y[j-1:j+1],t[j-1:j+1]))
 
 def metrics(r):
-    t,p,_,cu,I,sw,V,chip,lna,dig,bus,ldos,il,stored,residual=r
+    t,p,_,cu,I,sw,V,chip,lna,dig,bus,ldos,il,stored,residual,g1,u5,u9=r
     vmin=np.min(list(chip.values()),axis=0)
     board=sum(p.values())
     assert min(dig)>=-1e-6 and dig[-1]>3.2
-    return dict(cap_mJ=stored*1e3,balance_error_uJ=residual*1e6,board_W=board[-1],peak_board_W=board.max(),usb_V=bus[-1],
+    return dict(g1_min_2_30_V=min(g1[t>=.002]),u5_min_2_30_V=min(u5[t>=.002]),
+                g1_V=g1[-1],u5_V=u5[-1],u9_peak_A=max(u9),cap_mJ=stored*1e3,balance_error_uJ=residual*1e6,board_W=board[-1],peak_board_W=board.max(),usb_V=bus[-1],
                 usb_peak_A=I.max(),usb_peak_ms=1000*t[I.argmax()],usb_A=I[-1],
                 u12_peak_A=sw.max(),u12_peak_W=max(p['U12']),
                 u12_peak_ms=1000*t[p['U12'].argmax()],
@@ -382,13 +401,16 @@ def main():
     doc=dict(hardware_run=False,kind='simulation',pcb_sha256=g['pcb_sha256'],
              inputs={str(f.relative_to(ROOT).as_posix()):digest(f) for f in files},
              cases=[],sensitivity=[])
+    cycle=electrical(CASES[1],g,step=1,shutdown=True)
+    outcsv(out/'clock-shutdown.csv','ms G1_V U5_V V5_V internal_reference_enable USB_A',cycle.pop('samples'))
+    doc['clock_shutdown']=cycle
     hist,sources,paths,parts,series=[],[],[],[],[]
     maps={}
     for c in CASES:
         key,vin,rwire,u2,ta,h,tc,mc,ron,setv=c
         print('simulating',key,flush=True)
         r=electrical(c,g)
-        t,p,trace,cu,I,sw,V,chip,lna,dig,bus,ldos,il,stored,residual=r
+        t,p,trace,cu,I,sw,V,chip,lna,dig,bus,ldos,il,stored,residual,g1,u5,u9=r
         result,H,P,top=thermal(1,c,g,r,transient=True)
         maps[key]=top
         hist.extend(H)

@@ -56,7 +56,7 @@ class Heating(unittest.TestCase):
                 self.assertAlmostEqual(item['case'][k], c[k], places=9)
         g = results[0]
         nodes = g['nodes_um']
-        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(837,837,261))
+        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(839,839,263))
         from test_pcb import records
         rails = {edge[0] for edge in g['edges']}
         def end(v, key):
@@ -100,6 +100,31 @@ class Heating(unittest.TestCase):
                 self.assertIn((row[6],root(j)),groups)
                 self.assertLess(math.dist(nodes[j][1:],[row[2]*25.4,row[3]*25.4]),81)
 
+    def test_usb_reference_with_and_without_rf(self):
+        cycle = read(OUT/"clock-shutdown.csv")
+        self.assertEqual(len(cycle),300)
+        times = [float(x["ms"]) for x in cycle]
+        self.assertTrue(all(i<j for i,j in zip(times,times[1:])))
+        for row,t in zip(cycle,times):
+            if t>=2:
+                for pin in ("G1_V","U5_V"):
+                    self.assertGreater(float(row[pin]),3.15)
+            if 21.1<=t<=22.9:
+                self.assertEqual(float(row["internal_reference_enable"]),1)
+                self.assertGreater(float(row["V5_V"]),4.5)
+            if t>=23.1:
+                self.assertEqual(float(row["internal_reference_enable"]),0)
+            if t>=29:
+                self.assertLess(float(row["V5_V"]),.1)
+        for c in self.cases:
+            self.assertLess(c["u9_peak_A"],.5)
+            self.assertGreater(min(c["g1_min_2_30_V"],c["u5_min_2_30_V"]),3.15)
+            self.assertAlmostEqual(c["W"]["G1"],c["g1_V"]**2/600)
+        off=self.cases[6]
+        self.assertGreater(off["W"]["U5"],0)
+        self.assertEqual(sum(off["W"][n] for n in ("R39","R11","R12","U2")),0)
+        self.assertGreater(self.cases[1]["W"]["R39"],0)
+
     def test_energy_and_mutual_heating(self):
         components, routes, coupling, times = map(read,('components.csv','routes.csv','coupling.csv','temperature.csv'))
         # Match the human-readable time table to the archived simulation.
@@ -122,7 +147,7 @@ class Heating(unittest.TestCase):
             self.assertLess(abs(c['balance_error_uJ']),5*c['cap_mJ'])
             self.assertAlmostEqual(sum(float(x['steady_W']) for x in rows(components)),c['board_W'],places=7)
             self.assertAlmostEqual(sum(float(x['energy_0_30_mJ']) for x in rows(components)),c['board_mJ_0_30'],places=6)
-            self.assertEqual(len(rows(routes)),837)
+            self.assertEqual(len(rows(routes)),839)
             losses = dict.fromkeys(c['rail_W'],0.)
             for x in rows(routes):
                 losses[x['rail']] += float(x['current_A'])**2*float(x['R_ohm'])

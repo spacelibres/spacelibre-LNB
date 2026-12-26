@@ -3,13 +3,13 @@
   "revision": "A4",
   "date": "2026-12-26",
   "status": "BLOCKED",
-  "pcb_sha256": "96a91e05bb3a3f1971ed3f596946b5464d4bfa4555ab8af4123a6bf4a766da90",
-  "schematic_sha256": "c07afa4a9605acc870915bc8482592e89d884887a1c2b2a5b2e51ba8ae3f3f58",
+  "pcb_sha256": "10ddf0ed3a4b3951084e600856b24c6f4d4abb31f9a155ee2332379d092c126f",
+  "schematic_sha256": "c337b64f0a176ce5f39d3dbec61aabcb929b0e3c53a6ba79fdd617288eef8124",
   "erc_source": "sch_Drc.check(true,false,true)",
   "erc_items": [],
   "components": 123,
   "lines": 1845,
-  "vias": 472,
+  "vias": 469,
   "items": [],
   "blocked_by": [
     "ADM7170_CAPACITANCE_AND_STARTUP",
@@ -18,6 +18,8 @@
     "MHF7S_HDI_AND_ASSEMBLY_DFM",
     "THERMAL_MARGIN",
     "SHIELD_AND_DFM",
+    "REFERENCE_LOAD_AND_J3_CLEARANCE",
+    "MCU_IO_AND_ADC_SYNC",
     "BENCH"
   ],
   "silk_to_opening_contour_mm": {
@@ -112,20 +114,20 @@
     "relative_permittivity"
   ],
   "drawing_sha256": {
-    "A4.pdf": "44acce376e983fd9637631316e10bd4f047650128bf4914011870dbca0fc2a81",
-    "A4.png": "9e97de69ce87bb9f16d4cb2d3785f9e01c96fe665719a1bd8bc85a17f959c6d5",
-    "A4-review/schematic.png": "3adce2d29929b1183b7409bf26aef510bc3b0920c18e347a2a5b55edac15d16c",
+    "A4.pdf": "9ee0fbcf21e328c5862b07558ea254d99430b20b48bda460c7d34b12bfac6083",
+    "A4.png": "f86833f367bf6f16eac6f86c522fe2e42448b7935b525960eca212acb729ae60",
+    "A4-review/schematic.png": "59c8ebf2eb624f22c0abb89d1b18922f65553870f7da31df0775d328c3cf7f2d",
     "A4-review/clock.png": "eb7d14fb7d98562aeb166cf5e5110ad8462a2b4db25c7294e5f18907075253a5",
-    "A4-review/front.png": "d2503cba2fea4fc5477677027b1c0519b13e30641275dbde532d1e7d4ded32d4",
+    "A4-review/front.png": "801a7541638147f64e9e9ac92ce688749267ed00e511227508f5f5d24fae2611",
     "A4-review/back.png": "717f6b62a28debb58db665c111d854569dffd2fb09da9259763bc4a92c584513"
   },
   "factory_files": {
     "A4-BOM.csv": "9f49b67c04c4f57bb20949eef64a477c6c3413e9c2b7389aaa3e226ca441b703",
     "A4-CPL.csv": "5f3e238f0049ddf4f1141b66eb8e4f349942adfcf921794575d4b5447d0e713c",
-    "A4-Gerber.zip": "1c6e650a1cb57ff447e609ee6a58c5b9b32fdeb09f05c833e1d91ac1f8cf3fd2"
+    "A4-Gerber.zip": "e27d83bb974ffe520db44a14c8ac8ff4cbec3940444dcd5a66de0ede41a68bd5"
   },
   "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS",
-  "arcs": 1180,
+  "arcs": 1184,
   "mounts": {
     "npth_mm": 2.4,
     "cad_xy_mm": [
@@ -162,5 +164,16 @@
     "drawing_via_mm": 0.21,
     "l2_per_port_mm": 1.15,
     "dfm": "UNCONFIRMED"
+  },
+  "clock_export": {
+    "net": "CLK_25",
+    "layer": "L1",
+    "vias": 0,
+    "length_mm": 79.0565,
+    "min_centerline_to_ground_boundary_mm": 0.1935,
+    "external_load": "HIGH_Z_25MHZ_UNMEASURED",
+    "source": "D3V3_R40",
+    "u5_pin1": "GND",
+    "u5_pin7": "CLK_OE_N"
   }
 }

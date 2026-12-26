@@ -18,7 +18,7 @@ Cd @C52_1 0 13u
 %MCU%
 Rd @U14_12 0 1650
 * Controlled V5 slope. V5 rise column is 10 to 90 percent, not full swing.
-B12 @U12_1 sw12 I=(v(@U12_1)*sat((time-4m)*0.8/tr)*ena-v(@U12_6))/ron
+B12 @U12_1 sw12 I=(v(@U12_1)*sat((time-4m)*0.8/tr)*ena-v(@U12_6))/ron*sat((tend-time)/10u)
 V12 sw12 @U12_6 0
 Roff @U12_6 0 10meg
 C79 @C79_1 0 0.1u
@@ -37,7 +37,11 @@ Rsw17 @U17_16 0 6600
 Rsw18 @U18_16 0 6600
 * 50 percent duty mean load of 150 + 51 ohm branch, assumed driver resistance 15 ohm.
 * Additional effective buffer load 2 mA. J4 clock output high impedance.
-Rclock @U5_8 0 432
+* Internal reference branch disabled with RF off. External buffer remains supplied.
+* Exercise OE at 21 ms, release 1 ms before controlled RF shutdown. Stimulus only.
+.func refgate(t) {ena*sat((t-21m)/10u)*sat((tend-1m-t)/10u)}
+Bclock @U5_8 0 I=refgate(time)*v(@U5_8)/432
+Bpull @R39_2 0 I=refgate(time)*v(@R39_2)/10000
 Rbuf @U5_8 0 1650
 .options method=gear itl4=120 reltol=1e-4 vntol=1e-6 abstol=1e-8
 .control

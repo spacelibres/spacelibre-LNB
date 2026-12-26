@@ -130,7 +130,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_a4", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity"])
+                          "lnb_a4", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_receiver"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))

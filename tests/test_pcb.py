@@ -125,6 +125,34 @@ class BoardTests(unittest.TestCase):
         for k, _, v in board:
             if k in ("LINE", "ARC"):
                 segments.setdefault((v["layerId"], v["netName"]), []).extend(sections(v))
+        # A saved or re-exported board must still have one complete pad-to-pad
+        # path, with no branch, orphan loop, layer change or clock via.
+        clock = drc["clock_export"]
+        self.assertEqual((clock["net"], clock["layer"], clock["vias"]), ("CLK_25", "L1", 0))
+        self.assertFalse(any(k == "VIA" and v["netName"] == "CLK_25" for k, _, v in board))
+        adj = defaultdict(list)
+        length = 0
+        for k, _, v in board:
+            if k not in ("LINE", "ARC") or v["netName"] != "CLK_25":
+                continue
+            self.assertEqual(v["layerId"], 1)
+            a, b = endpoints(v)
+            h = math.radians(v.get("angle", 0))/2
+            length += abs(a-b)*(h/math.sin(h) if h else 1)
+            adj[a].append(b)
+            adj[b].append(a)
+        self.assertAlmostEqual(clock["length_mm"], length, places=4)
+        tips = [q for q in adj if len(adj[q]) == 1]
+        self.assertEqual(len(tips), 2)
+        self.assertTrue(all(len(x) <= 2 for x in adj.values()))
+        for q in (4.97+23.65j, 37.70-5.00j):
+            self.assertLess(min(abs(t-q) for t in tips), .00001)
+        seen, stack = set(), [tips[0]]
+        while stack:
+            a = stack.pop()
+            seen.add(a)
+            stack.extend(b for b in adj[a] if b not in seen)
+        self.assertEqual(seen, set(adj))
         for point in crossings:
             x, y = float(point["x_mm"]), float(point["y_mm"])
             for layer, key in [(1, "top_net"), (2, "bottom_net")]:
@@ -443,7 +471,7 @@ class BoardTests(unittest.TestCase):
             "R2": "V5 V5_LNA",
             "FL1": "RF_AMP RF_BPF GND",
             "U15": "CC_OK RF_REQ RXON GND ON_REQ RF_EN RF_EN D3V3",
-            "U5": "CLK_OE_N XO_OUT CLK_BUF GND XO_OUT CLK_DRV GND V3_CLK",
+            "U5": "GND XO_OUT CLK_BUF GND XO_OUT CLK_DRV CLK_OE_N V3_CLK",
             "R21": "CLK_DRV CLK_25",
             "C44": "V3_CLK GND",
             "U14": "CC1 CC2 GND VB_DET - - CC_OUT1 CC_OUT2 - GND GND D3V3",
@@ -543,7 +571,7 @@ class BoardTests(unittest.TestCase):
         # Require drawn paths even when identical labels would pass ERC.
         for pair in ("J1.1 U1.3", "U1.6 FL1.1", "FL1.2 C1.1", "C1.2 U2.33",
                      "U2.25 C2.1", "C2.2 J2.1", "G1.3 U5.2", "U5.3 R11.1",
-                     "U5.2 U5.5", "U5.6 R21.1", "U5.1 R39.1",
+                     "U5.2 U5.5", "U5.6 R21.1", "U5.7 R39.1",
                      "R11.2 C3.1", "C3.2 U2.6", "R7.1 U2.8", "R9.1 U2.1",
                      "U15.7 U15.6", "U9.1 U12.1", "U12.4 C48.1",
                      "U3.3 C33.1", "U4.3 C36.1", "U27.3 C95.1",
@@ -777,9 +805,9 @@ class BoardTests(unittest.TestCase):
         pins = {(r["ref"], r["pin"]): r["net"] for r in rows(pcb / "A4-pins.csv")}
         # U5 pin 7 controls output 3 (internal), pin 1 controls output 6 (FPC).
         for ref, order in {
-            "R40": "V3_RX V3_CLK", "C41": "V3_CLK GND",
+            "R40": "D3V3 V3_CLK", "C41": "V3_CLK GND",
             "G1": "V3_CLK GND XO_OUT V3_CLK",
-            "U5": "CLK_OE_N XO_OUT CLK_BUF GND XO_OUT CLK_DRV GND V3_CLK",
+            "U5": "GND XO_OUT CLK_BUF GND XO_OUT CLK_DRV CLK_OE_N V3_CLK",
             "R11": "CLK_BUF REF_AC", "R12": "REF_AC GND", "C3": "REF_AC REF_IN",
             "R39": "CLK_OE_N V3_CLK", "R21": "CLK_DRV CLK_25",
         }.items():
@@ -869,7 +897,7 @@ class BoardTests(unittest.TestCase):
             self.assertEqual([l for l in blind if l.startswith("T")],["T01C0.10000","T01"])
             self.assertCountEqual([tuple(map(float,l[1:].split("Y"))) for l in blind if l.startswith("X")],
                                   [(31.25,40.64),(31.25,39.49),(44.05,23.251),(42.9,23.251)])
-            for kind, count in [("PTH",472),("NPTH",6)]:
+            for kind, count in [("PTH",469),("NPTH",6)]:
                 drill = z.read("Drill_"+kind+"_Through.DRL").decode().splitlines()
                 self.assertEqual(sum(line.startswith("X") for line in drill), count)
                 if kind=="NPTH":

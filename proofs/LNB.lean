@@ -423,4 +423,85 @@ theorem trace_transmission (co si z : ℝ) (hz : z ≠ 0) (h : co^2 + si^2 = 1) 
     _ = 4 * (co^2 + si^2) + ((z - 1 / z) * si)^2 := by field_simp; ring
     _ = _ := by rw [h, mul_one]
 
+/- Receiver transition invariants. GPIO levels are local requests, not measured pins. -/
+theorem rx_deadline (since prev now gap limit : ℕ) (h : since ≤ prev) :
+    (prev < now ∧ now - prev ≤ gap ∧ now - since < limit) ↔
+    (prev < now ∧ now ≤ prev + gap ∧ now < since + limit) := by
+  omega
+
+theorem rx_next_epoch (e : ℕ) (h : e < 2^64 - 1) (old : ℕ) (ho : old ≤ e) :
+    e + 1 < 2^64 ∧ old ≠ e + 1 := by
+  omega
+
+theorem rx_tune_last (s : ℕ) (h : 1 ≤ s ∧ s ≤ 8) :
+    let writes := [(0x20c, 1), (0x20e, 4), (0x201, divider s / 256),
+                   (0x200, divider s % 256)]
+    writes.getLast? = some (0x200, divider s) ∧
+    (writes.take 3).map Prod.fst = [0x20c,0x20e,0x201] := by
+  have low : divider s % 256 = divider s := by
+    have ht := tuning s h
+    omega
+  exact ⟨by simp [low], rfl⟩
+
+theorem rx_readback (plan : List (ℕ × ℕ)) (read : ℕ → Option ℕ) :
+    plan.all (fun p => decide (read p.1 = some p.2)) = true ↔
+      ∀ p ∈ plan, read p.1 = some p.2 := by
+  simp [List.all_eq_true]
+
+/-- Model of the Arm and Stream poll branch after lock qualification.
+    Other commands always revoke capture on entry. -/
+def rxAccept (poll valid qualified adc settled stream arm : Bool)
+    (event : Option ℕ) (epoch : ℕ) : Bool :=
+  poll && valid && qualified && adc && settled &&
+    (stream || (arm && decide (event = some epoch)))
+
+theorem rx_grant (p v q a i s r : Bool) (event : Option ℕ) (epoch : ℕ) :
+    rxAccept p v q a i s r event epoch = true ↔
+      p = true ∧ v = true ∧ q = true ∧ a = true ∧ i = true ∧
+      (s = true ∨ (r = true ∧ event = some epoch)) := by
+  simp [rxAccept, and_assoc]
+
+theorem rx_revoke (p v q a i s r : Bool) (event : Option ℕ) (epoch : ℕ)
+    (failed : p = false ∨ v = false ∨ q = false ∨ a = false ∨ i = false) :
+    rxAccept p v q a i s r event epoch = false := by
+  rcases failed with h|h|h|h|h <;> simp [rxAccept, h]
+
+theorem rx_stale (p v q a i r : Bool) (event : Option ℕ) (epoch : ℕ)
+    (stale : event ≠ some epoch) :
+    rxAccept p v q a i false r event epoch = false := by
+  simp [rxAccept, stale]
+
+/-- Powered oscillator and grounded U5.1 permit the external branch regardless
+    of the internal OE request. This is a logic model, not oscillator startup. -/
+theorem rx_hold (vcc xo rf rails feed : Bool) :
+    let shared := vcc && xo
+    let external := shared && !false
+    let internal := shared && rf && rails && feed
+    external = shared ∧ (rf = false → internal = false) ∧
+      (internal = true → external = true ∧ rails = true ∧ feed = true) := by
+  cases vcc <;> cases xo <;> cases rf <;> cases rails <;> cases feed <;> decide
+
+theorem rx_status (flags : BitVec 8) (h : flags &&& 0xc0 = 0) :
+    (flags &&& 1) ||| (flags &&& 2) ||| (flags &&& 4) |||
+      (flags &&& 8) ||| (flags &&& 16) ||| (flags &&& 32) = flags := by
+  bv_decide
+
+/-- A lagging control command must not source power backwards at shutdown. -/
+theorem pass_shutdown (drop demand headroom : ℝ) (hd : 0 < headroom) :
+    let i := min 0.7 (max 0 demand) * min 1 (max 0 (drop / headroom))
+    0 ≤ drop * i ∧ (drop ≤ 0 → i = 0) := by
+  dsimp
+  by_cases h : drop ≤ 0
+  · have z : max 0 (drop / headroom) = 0 :=
+      max_eq_left (div_nonpos_of_nonpos_of_nonneg h hd.le)
+    simp [z]
+  · exact ⟨mul_nonneg (le_of_not_ge h) (mul_nonneg
+        (le_min (by norm_num) (le_max_left _ _))
+        (le_min zero_le_one (le_max_left _ _))), fun q => (h q).elim⟩
+
+theorem rx_block (credit phase : Bool) (sample current : ℕ) :
+    (credit && decide (sample = current) && phase) = true ↔
+      credit = true ∧ sample = current ∧ phase = true := by
+  simp [and_assoc]
+
 end LNB
