@@ -3,32 +3,32 @@
   "revision": "A4",
   "date": "2026-12-26",
   "status": "BLOCKED",
-  "pcb_sha256": "0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1",
-  "schematic_sha256": "eba6bf905b50faeb734b226d31afe3d232040df274c11cddb2f3ee62ac2b2e25",
+  "pcb_sha256": "96a91e05bb3a3f1971ed3f596946b5464d4bfa4555ab8af4123a6bf4a766da90",
+  "schematic_sha256": "c07afa4a9605acc870915bc8482592e89d884887a1c2b2a5b2e51ba8ae3f3f58",
   "erc_source": "sch_Drc.check(true,false,true)",
   "erc_items": [],
   "components": 123,
-  "lines": 1843,
-  "vias": 468,
+  "lines": 1845,
+  "vias": 472,
   "items": [],
   "blocked_by": [
     "ADM7170_CAPACITANCE_AND_STARTUP",
     "USB_INRUSH_AND_SUPPLY_MARGIN",
     "IMPEDANCE_AND_RF_VALIDATION",
-    "PTH_LAUNCH_AND_CLEARANCE",
+    "MHF7S_HDI_AND_ASSEMBLY_DFM",
     "THERMAL_MARGIN",
     "SHIELD_AND_DFM",
     "BENCH"
   ],
   "silk_to_opening_contour_mm": {
     "top": 0.1677,
-    "bottom": 0.41
+    "bottom": 1.06346
   },
   "silk_to_mask_min_mm": {
     "top": 0.1548,
-    "bottom": 0.41,
+    "bottom": 1.06346,
     "top_text": 0.1548,
-    "bottom_text": 0.41
+    "bottom_text": 1.79842
   },
   "model_proxies": [
     "J1",
@@ -112,17 +112,17 @@
     "relative_permittivity"
   ],
   "drawing_sha256": {
-    "A4.pdf": "489fdc82e3b7e599c2eb4575ad6c67408363701803ec3b8ac04a7e028346ff3b",
-    "A4.png": "a653cb58df844cfb14f02b1cfc15e7e221b18f7238c6f4ad793520a2b6ad5633",
-    "A4-review/schematic.png": "8c95ec2c0c9223ecafd51283ec7479f174231aab69689f20563730a9c9d1f96c",
+    "A4.pdf": "44acce376e983fd9637631316e10bd4f047650128bf4914011870dbca0fc2a81",
+    "A4.png": "9e97de69ce87bb9f16d4cb2d3785f9e01c96fe665719a1bd8bc85a17f959c6d5",
+    "A4-review/schematic.png": "3adce2d29929b1183b7409bf26aef510bc3b0920c18e347a2a5b55edac15d16c",
     "A4-review/clock.png": "eb7d14fb7d98562aeb166cf5e5110ad8462a2b4db25c7294e5f18907075253a5",
-    "A4-review/front.png": "8752fce447f2eaf1ccabd9a09562388262929d0becca2a63e1ab410d0f8c27ba",
-    "A4-review/back.png": "f8fd2037b7106cc3f7dfd4a0c1f399eca5f6ff2f3564ceabf131e81d54f8f45e"
+    "A4-review/front.png": "d2503cba2fea4fc5477677027b1c0519b13e30641275dbde532d1e7d4ded32d4",
+    "A4-review/back.png": "717f6b62a28debb58db665c111d854569dffd2fb09da9259763bc4a92c584513"
   },
   "factory_files": {
-    "A4-BOM.csv": "f58dc4271f72085cac40e325840154ca63b3fbf01382cf9e19323ca82e91629a",
-    "A4-CPL.csv": "6e66d6dbaa12204fe6304fcfe36859dc4855af8911f313fbfd95a2e77cd173b1",
-    "A4-Gerber.zip": "28e9210982d228932a9a9c72a9c2d08d1b3f0419240ab571f3839ba057ec17b2"
+    "A4-BOM.csv": "9f49b67c04c4f57bb20949eef64a477c6c3413e9c2b7389aaa3e226ca441b703",
+    "A4-CPL.csv": "5f3e238f0049ddf4f1141b66eb8e4f349942adfcf921794575d4b5447d0e713c",
+    "A4-Gerber.zip": "1c6e650a1cb57ff447e609ee6a58c5b9b32fdeb09f05c833e1d91ac1f8cf3fd2"
   },
   "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS",
   "arcs": 1180,
@@ -147,5 +147,20 @@
       ]
     ],
     "copper_exclusion_radius_mm": 2.6
+  },
+  "connectors": {
+    "mpn": "20981-001E-02",
+    "harness": "8-22-0127",
+    "harness_qty": 2,
+    "layer_pair": [
+      1,
+      15
+    ],
+    "blind_vias": 4,
+    "drill_mm": 0.1,
+    "land_mm": 0.26,
+    "drawing_via_mm": 0.21,
+    "l2_per_port_mm": 1.15,
+    "dfm": "UNCONFIRMED"
   }
 }

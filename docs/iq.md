@@ -1,6 +1,6 @@
 # 单信道 IQ 离线回放与验证
 
-0.0.16 将下表两份固定录波作为 [A4 正式回归输入](../hardware/lnb-v1/pcb/A4-review/replay.md)。真实录波运行依赖仓库内的原生 PCB、adm7170.csv 与 section.csv，三者指纹在 Rust 内锁定。先按[仿真说明](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)重算并核对输出，不能只更新哈希。按下方命令执行两个通道及独立复核，旧运行编号不得复用。manifest.json 的 a4_replay 和 report.html 含未注入对照与八项人工干扰，simulation.csv 仍只保存独立的频移检查。MCP 调用 lnb_iq 返回 result.a4_replay。任一原始数据、模型输入或源码指纹不同，应停止沿用旧结论。原始录波不代表本板实测。
+0.0.17 将下表两份固定录波作为 [A4 正式回归输入](../hardware/lnb-v1/pcb/A4-review/replay.md)。真实录波运行依赖仓库内的原生 PCB、adm7170.csv 与 section.csv，三者指纹在 Rust 内锁定。先按[仿真说明](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)重算并核对输出，不能只更新哈希。按下方命令执行两个通道及独立复核，旧运行编号不得复用。manifest.json 的 a4_replay 和 report.html 含未注入对照与八项人工干扰，simulation.csv 仍只保存独立的频移检查。MCP 调用 lnb_iq 返回 result.a4_replay。模型 A4-3313-MHF7S-L1-traces-only 只含两段顶层均匀馈线，未包含 MHF 7S、盲孔、L2 引出及双头线。任一原始数据、模型输入或源码指纹不同，应停止沿用旧结论。原始录波不代表本板实测。
 
 0.0.3 从原始字节顺序读取，按采样时钟标记时间，不向 SDR 发射。输出包含源录波的分析结果和独立的理想接收机仿真。报告中的功率为原生数值单位，两个采集系统之间不能直接比较绝对功率。
 

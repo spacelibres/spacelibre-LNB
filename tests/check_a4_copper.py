@@ -1,5 +1,5 @@
 """Independent Gerber topology test. Solid positive copper, before drill subtraction.
-Join plated centres across four layers. Use native EDA probe positions with A4 pin names.
+Join through holes across four layers and blind holes across L1/L2. Use native EDA probe positions with A4 pin names.
 This tests net partitions, not etch tolerance, RF performance or factory acceptance.
 """
 from pathlib import Path
@@ -104,18 +104,43 @@ for s in ['GTL','G1','G2','GBL']:
     print(s,len(ps),'to edge',round(poly.distance(outline.boundary),4))
     if s=='G1':
         ground=max(ps,key=lambda p:p.area)
-        # The signal barrels require an antipad. Keep the rest of the path over L2.
-        for x,y in [(31.25,41.04),(44.45,23.25)]:
-            assert abs(sh.Point(x,y).distance(ground)-1.23154) < .002
-            for dx in (-2.54,2.54):
-                for dy in (-2.54,2.54):
-                    assert ground.contains(sh.Point(x+dx,y+dy))
-        for path in [[(31.25,36.979),(31.25,39.80)],[(35.819,23.251),(43.21,23.251)]]:
-            print('under launch',sh.LineString(path).difference(ground).length)
+        # Two isolated L2 escapes. Check both sides and the return under each L1 run.
+        # Exclude unrelated antipads and annuli from the local component count.
+        escapes=set()
+        for x,y,dx,dy in [(31.25,40.64,0,-1),(44.05,23.251,-1,0)]:
+            link=sh.LineString([(x,y),(x+1.15*dx,y+1.15*dy)])
+            escape,=[part for part in ps if part.contains(link)]
+            assert escape!=ground and escape.distance(ground)>.25
+            assert link.buffer(.131).covers(escape)
+            escapes.add(escape)
+            for off in [-.5,.5]:
+                assert ground.contains(sh.LineString([(x+dy*off+t*dx,y-dx*off+t*dy)
+                                                       for t in (0,1.15)]))
+        assert len(escapes)==2
+        for path in [[(31.25,36.979),(31.25,39.10)],[(35.819,23.251),(42.51,23.251)]]:
             assert ground.contains(sh.LineString(path))
     if s=='GTL':
-        for path in [[(30.5,39.6),(32,39.6)],[(30.5,38.2),(32,38.2)],
-                     [(41,22.5),(41,24)],[(42.75,22.5),(42.75,24)]]:
+        from shapely.affinity import translate, rotate
+        # I-PEX drawing 20981 Rev.6 p.3. Compare artwork in the J1 orientation.
+        masks={ext:sh.union_all([geometry(o) for o in objects(ext)]) for ext in ('GTS','GTP')}
+        opening=sh.box(-1.1,-1.05,1.1,1.05)
+        void=sh.Polygon([(-.75,.4),(-.55,.65),(.55,.65),(.75,.4),(.75,-.4),(.55,-.65),
+                         (.32,-.65),(.17,-.8),(-.17,-.8),(-.32,-.65),(-.55,-.65),(-.75,-.4)])
+        land=sh.box(-.13,-.62,.13,-.20)
+        for x,y,angle in [(31.25,41.04,0),(44.45,23.251,90)]:
+            def local(copper):
+                area=copper.intersection(sh.box(x-1.16,y-1.16,x+1.16,y+1.16))
+                return rotate(translate(area,-x,-y),angle,origin=(0,0))
+            mask=local(masks['GTS'])
+            assert mask.symmetric_difference(opening).area<.0001
+            exposed=local(poly).intersection(mask)
+            assert exposed.symmetric_difference(opening.difference(void).union(land)).area<.0001
+            paste=local(masks['GTP'])
+            assert len(sh.get_parts(paste))==5 and paste.difference(exposed).area<.0001
+            assert abs(paste.area-1.626575)<.0001
+            assert paste.intersection(void).symmetric_difference(sh.box(-.1,-.56,.1,-.26)).area<.0001
+        for path in [[(30.5,38.7),(32,38.7)],[(30.5,38.2),(32,38.2)],
+                     [(41,22.5),(41,24)],[(42,22.5),(42,24)]]:
             parts=list(sh.get_parts(sh.LineString(path).intersection(poly)))
             assert len(parts)==3 and abs(parts[1].length-.168)<.0001
             for other in (parts[0],parts[2]):
@@ -136,8 +161,15 @@ for hole in layer('Drill_PTH_Through.DRL').splitlines():
     u=[island(p.x,p.y,s)for s in indexes]
     rows.extend(u[:-1])
     cols.extend(u[1:])
+blind=layer('Drill_PTH_Top_to_Inner1.DRL').splitlines()
+assert [l for l in blind if l.startswith("T")]==["T01C0.10000","T01"]
+vias=[tuple(map(float,l[1:].split("Y"))) for l in blind if l.startswith("X")]
+assert sorted(vias)==[(31.25,39.49),(31.25,40.64),(42.9,23.251),(44.05,23.251)]
+for x,y in vias:
+    rows.append(island(x,y,'GTL'))
+    cols.append(island(x,y,'G1'))
 n,groups=connected_components(coo_matrix(([1]*len(rows),(rows,cols)),shape=(len(pieces),)*2),directed=False)
-print('plated',len(rows)//3,'groups',n)
+print('through',(len(rows)-4)//3,'blind',len(vias),'groups',n)
 by_pin = {a['ref']+'_'+a['pin']:a['net'] for a in csv.DictReader((root/'pcb/A4-pins.csv').open())}
 seen=defaultdict(set)
 pins=json.loads((root/'pcb/A4-review/A4-probe.json').read_bytes())['pins']['rows']
@@ -150,6 +182,6 @@ for row in pins:
 print('split',[(k,list(v))for k,v in seen.items()if len(v)!=1][:10])
 shorts=[[k for k,v in seen.items()if i in v] for i in range(n)]
 print('merged',[v for v in shorts if len(v)>1][:5], 'no pin',shorts.count([]))
-assert len(rows)==482*3 and len(by_pin)==474 and len(seen)==112
+assert len(rows)==472*3+4 and len(by_pin)==474 and len(seen)==112
 assert all(len(v)==1 for v in seen.values()) and all(len(v)==1 for v in shorts)
 print(len(seen),'nets inc NC',len(by_pin),'contacts')

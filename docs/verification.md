@@ -1,8 +1,8 @@
 # 算法验证与 AI 接口
 
-## A4 直插 SMA 馈线
+## A4 MHF 7S 接口与顶层馈线
 
-`vertical_shunt` 证明归一化电纳 x 的理想并联端口反射与传输功率和为一。`trace_transmission` 验证无损均匀馈线的传输分母。与 `launch_power` 合用。tests/simulate_a4.py 对照 ABCD 与 scikit-rf，附加电容为假设。Rust 的 lnb_iq 回放采用 3.086 和 7.656 mm 的覆盖馈线，固定 connector_modeled=false。tests/check_a4_replay.py 从截面表独立构造矩阵。不可推断穿孔端口实际回波。
+`vertical_shunt` 证明归一化电纳 x 的理想并联端口反射与传输功率和为一。`trace_transmission` 验证无损均匀馈线的传输分母。与 `launch_power` 合用。tests/simulate_a4.py 对照 ABCD 与 scikit-rf，附加电容为假设。Rust 的 lnb_iq 回放采用 2.381 和 6.951 mm 的覆盖馈线，固定 connector_modeled=false。tests/check_a4_replay.py 从截面表独立构造矩阵。本次只改变输入长度和版图绑定，数学模型沿用以上证明。未求解按扣座、盲孔、L2 转接和线束的实际回波。
 
 ## A4 上电和散热
 
@@ -112,10 +112,10 @@ lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.
 
 ## A4 全装文件与独立铜图验证
 
-[标准型 PCBA 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 123 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。直插版 J1、J2 的 Mid 与 Ref 重合，均以中心针为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.25) mm。客户无后续补装工序。
+[HDI 全装 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 123 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。MHF 7S 版 J1、J2 的 Mid 与 Ref 重合，均以插合中心为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.251) mm。客户无后续补装工序。
 
-额外运行 `python tests/check_a4_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_a4_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 PTH 与镀槽中心连通四层，核对 474 个引脚。该脚本检查二维拓扑，不证明生产公差或回流电感。
+额外运行 `python tests/check_a4_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_a4_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 468 个机械镀孔和 4 个镀槽中心连通四层，仅将 4 个激光孔连通 L1 与 L2。核对 474 个编号触点、环形地、信号岛、钢网及阻焊图形。该脚本检查二维拓扑，不证明生产公差或回流电感。
 
 对比单页 PDF 的独立文本对象与 123 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [A4-drc.json](../hardware/lnb-v1/pcb/A4-review/A4-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
 
-A4 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计直插座之后的覆盖主线。两处插装过渡以独立敏感性扫描记录，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)。
+A4 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)。

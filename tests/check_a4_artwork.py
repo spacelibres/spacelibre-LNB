@@ -24,6 +24,10 @@ def main():
     # The plain string extractor can join a pin number and a designator.
     pdf.pages[0].extract_text(visitor_text=lambda s, *_: tokens.append(s.strip()))
     assert "02  G1  25 MHz TCXO / U5 CLOCK BUFFER" in tokens
+    assert "J1 + J2 20981-001E-02 / MHF 7S SMT" in tokens
+    assert "J1 MHF 7S 50R / 10.7 - 12.7 GHz" in tokens
+    assert "J2 MHF 7S 50R / 1.85 - 2.10 GHz" in tokens
+    assert not any("901-144" in s or " SMA " in s for s in tokens)
     assert all(tokens.count(ref) == 1 for ref in refs), {
         ref: tokens.count(ref) for ref in refs if tokens.count(ref) != 1}
     print("PDF, BOM and designators", len(refs))

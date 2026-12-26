@@ -7,7 +7,7 @@ mod active;
 const CASES: [&str; 9] = [
     "control", "cw", "comb", "sweep", "burst", "noise", "image", "lo_pm", "combined",
 ];
-const BOARD: &str = "0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1";
+const BOARD: &str = "96a91e05bb3a3f1971ed3f596946b5464d4bfa4555ab8af4123a6bf4a766da90";
 
 // Ideal lossless ABCD with 50 ohm terminations, covered trace only.
 fn launch(f: f64, mm: f64) -> f64 {
@@ -75,7 +75,7 @@ pub(super) fn run(raw: &[C], fs_hz: f64, fc: f64, shift: f64, if_hz: f64) -> Res
             if (f + shift).abs() > 120e6 {
                 0.
             } else {
-                launch(fc + f, 3.086) * launch(if_hz + shift + f, 7.656)
+                launch(fc + f, 2.381) * launch(if_hz + shift + f, 6.951)
             }
         })
         .collect();
@@ -167,8 +167,8 @@ pub(super) fn run(raw: &[C], fs_hz: f64, fc: f64, shift: f64, if_hz: f64) -> Res
         })
         .collect();
     Ok(json!({
-        "kind":"simulation","model":"A4-3313-PTH-traces-only",
-        "connector_modeled":false,"trace_mm":[3.086,7.656],
+        "kind":"simulation","model":"A4-3313-MHF7S-L1-traces-only",
+        "connector_modeled":false,"trace_mm":[2.381,6.951],
         "pcb_sha256":BOARD,"power_sha256":digest(power.as_bytes()),"section_sha256":section_hash,
         "nominal_crossing_s":start,"sample_count":raw.len(),"capture_pass_fraction":pass/input,
         "passive_transfer":energy[0]/pass,"cases":cases,

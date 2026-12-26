@@ -4,9 +4,9 @@
 
 单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，八个可选频槽，固定中频窗口 1850～2100 MHz。硬件方案代号 V1 与软件版本独立。
 
-**A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面直脚穿孔 SMA，线缆垂直板面。在[正面图](hardware/lnb-v1/pcb/A4-review/front.png)找到同一行的 **25 MHz G1**，紧靠它右侧的四个大焊盘就是 [G1 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[图纸和制板文件核对结果](hardware/lnb-v1/pcb/A4-review/README.md#图纸与制板文件核对)
+**A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面贴装 I-PEX MHF 7S（20981-001E-02），分别接一根 8-22-0127 双头线。四层一阶 HDI，L2 在两个接口各走 1.15 mm，待板厂确认。在[正面图](hardware/lnb-v1/pcb/A4-review/front.png)找到同一行的 **25 MHz G1**，紧靠它右侧的四个大焊盘就是 [G1 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[图纸和制板文件核对结果](hardware/lnb-v1/pcb/A4-review/README.md#图纸与制板文件核对)
 
-[四角 M2 安装孔](hardware/lnb-v1/pcb/A4.md#安装孔) · [微型同轴按扣座选型](hardware/lnb-v1/pcb/A4.md#微型同轴接口选型) · [分层走线与回流检查](hardware/lnb-v1/pcb/A4-review/README.md#布线核对)
+[四角 M2 安装孔](hardware/lnb-v1/pcb/A4.md#安装孔) · [按扣座与配线](hardware/lnb-v1/pcb/A4.md#微型同轴接口选型) · [分层走线与回流检查](hardware/lnb-v1/pcb/A4-review/README.md#布线核对)
 
 ## 工程结构
 

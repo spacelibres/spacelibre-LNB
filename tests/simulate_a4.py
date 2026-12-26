@@ -32,7 +32,7 @@ class Simulation(unittest.TestCase):
         if not cls.exe:
             raise RuntimeError("ngspice is required")
         board = PCB / "SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2"
-        if hashlib.sha256(board.read_bytes()).hexdigest() != "0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1":
+        if hashlib.sha256(board.read_bytes()).hexdigest() != "96a91e05bb3a3f1971ed3f596946b5464d4bfa4555ab8af4123a6bf4a766da90":
             raise RuntimeError("Re-extract A4 geometry for this PCB")
 
     def spice(self, deck):
@@ -83,7 +83,7 @@ class Simulation(unittest.TestCase):
         from skrf.media import CPW, MLine
         rows, sweep = [], []
         for stack, h, dk in [("3313", .0994, 4.1), ("7628", .2104, 4.4)]:
-            for port, band, length in [("J1",(10.7,12.7),3.086), ("J2",(1.85,2.10),7.656)]:
+            for port, band, length in [("J1",(10.7,12.7),2.381), ("J2",(1.85,2.10),6.951)]:
                 freq = rf.Frequency(*band, 201, unit="ghz")
                 def section(w, gap=.25654):
                     return CPW(frequency=freq, z0_port=50, w=w*1e-3, s=gap*1e-3,
@@ -127,7 +127,7 @@ class Simulation(unittest.TestCase):
             sections = {(int(r["mask"]), float(r["width_um"])): r for r in csv.DictReader(f)
                         if r["stack"] == "3313" and int(r["mesh"]) == 24}
         rows = []
-        for port, band, length in [("J1",(10.7,12.7),3.086), ("J2",(1.85,2.1),7.656)]:
+        for port, band, length in [("J1",(10.7,12.7),2.381), ("J2",(1.85,2.1),6.951)]:
             freq = rf.Frequency(*band,201,unit="ghz")
             def segment(mask, width, mm):
                 r = sections[mask,width]
@@ -200,7 +200,7 @@ class Simulation(unittest.TestCase):
         for i in range(0,len(rows),9):
             coarse,line,pad = rows[i:i+3]
             self.assertLess(abs(line["z_ohm"]-coarse["z_ohm"]),.5)
-            for port,band,length in [("J1",(10.7,12.7),3.086),("J2",(1.85,2.1),7.656)]:
+            for port,band,length in [("J1",(10.7,12.7),2.381),("J2",(1.85,2.1),6.951)]:
                 freq = rf.Frequency(*band,201,unit="ghz")
                 def seg(r,dist):
                     media = rf.media.DefinedGammaZ0(frequency=freq,z0=r["z_ohm"],z0_port=50,

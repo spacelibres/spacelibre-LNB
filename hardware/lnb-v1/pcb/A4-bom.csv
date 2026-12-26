@@ -72,8 +72,8 @@ D1,USBLC6-2SC6,C5250994,ESD protection array - USB data
 D2,TPD2E2U06DRLR-TP,C51886141,ESD protection array - USB CC
 FL1,BFCQ-1162+,C5595958,Bandpass filter - Ku band
 G1,ASTX-H11-25.000MHZ-T,C7217716,Oscillator - TCXO 25 MHz
-J1,901-144-8RFX,C376663,SMA jack - RF input
-J2,901-144-8RFX,C376663,SMA jack - IF output
+J1,20981-001E-02,C3172691,MHF 7S receptacle - RF input
+J2,20981-001E-02,C3172691,MHF 7S receptacle - IF output
 J3,TYPE-C-31-M-12,C165948,USB Type-C receptacle - power and data
 J4,FPC-05F-24PH15,C2856821,FPC receptacle - 24 contacts
 R1,0402WGF7151TCE,C270586,Resistor - 7.15 kOhm

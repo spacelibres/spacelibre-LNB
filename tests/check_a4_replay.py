@@ -10,8 +10,8 @@ def verify_a4(raw, meta):
     root = Path(__file__).resolve().parents[1] / "hardware/lnb-v1/pcb"
     sim = root / "A4-review/simulation"
     result = meta["a4_replay"]
-    assert result["model"]=="A4-3313-PTH-traces-only" and result["connector_modeled"] is False
-    assert result["trace_mm"]==[3.086,7.656]
+    assert result["model"]=="A4-3313-MHF7S-L1-traces-only" and result["connector_modeled"] is False
+    assert result["trace_mm"]==[2.381,6.951]
     assert result["kind"] == "simulation" and result["sample_count"] == len(raw)
     assert not result["hardware_run"] and not result["release"]
     for name in ("analysis","stress"):
@@ -43,7 +43,7 @@ def verify_a4(raw, meta):
     rf = meta["center_Hz"] + np.fft.fftfreq(n,1/fs)
     intermediate = rf - {4:9600e6,6:10100e6}[meta["slot"]]
     mask = abs(intermediate-1975e6)<=120e6
-    w = transfer(rf,3.086)*transfer(intermediate,7.656)*mask
+    w = transfer(rf,2.381)*transfer(intermediate,6.951)*mask
     names = "control cw comb sweep burst noise image lo_pm combined".split()
     assert [r["case"] for r in result["cases"]] == names
     totals = np.zeros((9,2))

@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 const ROOT: &str = "hardware/lnb-v1/pcb";
-const BOARD: &str = "0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1";
+const BOARD: &str = "96a91e05bb3a3f1971ed3f596946b5464d4bfa4555ab8af4123a6bf4a766da90";
 const RAILS: [&str; 8] = [
     "VBUS", "D3V3", "V5", "V5_LNA", "V3_RX", "V3_CP", "V3_VCO", "V3_CLK",
 ];

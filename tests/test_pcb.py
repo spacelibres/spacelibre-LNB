@@ -78,9 +78,9 @@ class BoardTests(unittest.TestCase):
                 header, body = line.split("||", 1)
                 if json.loads(header)["type"] == "META" and body != "|":
                     attrs = json.loads(body.removesuffix("|")).get("attributes", {})
-                    if attrs.get("Order code") == "C376663":
-                        self.assertTrue(attrs["3D Model"].startswith("45d15ca997704cdf9a654fbd37e0482c"))
-                        self.assertEqual(attrs["3D Model Title"], "SMA-TH_HJ-SMA206")
+                    if attrs.get("Order code") == "C3172691":
+                        self.assertTrue(attrs["3D Model"].startswith("993d7ef7b2814e1b98902f9dc313c0b5"))
+                        self.assertEqual(attrs["3D Model Title"], "CONN-SMD_20449-001E")
                         devices[attrs["Order code"]] = attrs
                     elif attrs.get("Supplier Part"):
                         devices[attrs["Supplier Part"]] = attrs
@@ -137,7 +137,7 @@ class BoardTests(unittest.TestCase):
             self.assertEqual(r["bench"], "UNMEASURED")
             tracks = [v for k, _, v in board if k in ("LINE","ARC") and v["netName"] == n]
             self.assertEqual(sum("angle" in v for v in tracks), int(r["arcs"]), n)
-            for layer, key in [(1, "top_segments"), (2, "bottom_segments"), (16, "power_segments")]:
+            for layer, key in [(1, "top_segments"), (2, "bottom_segments"), (16, "power_segments"), (15, "l2_segments")]:
                 self.assertEqual(sum(t["layerId"] == layer for t in tracks), int(r[key]), n)
             if tracks:
                 self.assertAlmostEqual(min(t["width"] for t in tracks)*.0254,
@@ -173,7 +173,7 @@ class BoardTests(unittest.TestCase):
         straight = []
         for k,_,v in board:
             if k == "VIA":
-                for z in (1,2,16):
+                for z in ((1,15) if v["ruleName"]=="L1-L2" else (1,2,15,16)):
                     terminals[z,v["netName"]].append(complex(v["centerX"],v["centerY"])*.0254)
             if k not in ("LINE","ARC"):
                 continue
@@ -187,7 +187,8 @@ class BoardTests(unittest.TestCase):
             else:
                 traces[z,n].append((a,b))
             if n in rf:
-                self.assertEqual((k,z),("LINE",1))
+                self.assertEqual(k,"LINE")
+                self.assertIn(z,(1,15))
                 self.assertAlmostEqual(v["width"]*.0254,.168,places=5)
                 self.assertAlmostEqual((a.real if n.startswith("RF") else a.imag),
                                        31.25 if n.startswith("RF") else 23.251,places=4)
@@ -196,7 +197,7 @@ class BoardTests(unittest.TestCase):
             direction = math.atan2((b-a).imag,(b-a).real)
             for p,t in ((a,direction-half),(b,direction+half+math.pi)):
                 joins[z,n,round(p.real,4),round(p.imag,4)].append((k,t))
-        self.assertCountEqual(straight,rf)
+        self.assertCountEqual(straight,[*rf,"RF_IN","IF_PORT"])
         for (z,n,x,y),ends in joins.items():
             p = complex(x,y)
             if any(k=="ARC" for k,_ in ends):
@@ -222,7 +223,7 @@ class BoardTests(unittest.TestCase):
         self.assertTrue(outlines[0]["locked"])
         self.assertEqual([round(z*.0254, 3) for z in outlines[0]["path"] if z != "L"],
                          [-15, -10, -15, 45, 50, 45, 50, -10, -15, -10])
-        self.assertEqual({v["layerId"] for k, _, v in rows if k == "LINE"}, {1, 2, 16})
+        self.assertEqual({v["layerId"] for k, _, v in rows if k == "LINE"}, {1, 2, 15, 16})
         self.assertEqual({v["layerId"] for k, _, v in rows if k == "COMPONENT"}, {1})
         labels = [v for k, _, v in rows if k == "ATTR" and v["key"] == "Designator"]
         self.assertEqual(len(labels), 123)
@@ -271,7 +272,7 @@ class BoardTests(unittest.TestCase):
         grid = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 4]
         self.assertEqual(len(grid), 29)
         self.assertTrue(all(v["width"] * .0254 >= .14999 for v in grid))
-        # The 53 mm table ends at x=40.3, clear of the J2 ground pins.
+        # The 53 mm table ends at x=40.3, within the rear artwork area.
         cells = {(round(v["x"]*.0254, 3), round(v["y"]*.0254, 3)): v["text"]
                  for k, _, v in rows if k == "STRING" and v["layerId"] == 4}
         with (A4.parents[2] / "A4-pins.csv").open(encoding="utf8") as f:
@@ -331,8 +332,11 @@ class BoardTests(unittest.TestCase):
         lines = [v for k, _, v in rows if k in ("LINE","ARC")]
         top = [v for v in lines if v["netName"] in critical]
         self.assertEqual({v["netName"] for v in top}, critical)
-        self.assertTrue(all(v["layerId"] == 1 for v in top))
-        self.assertFalse(any(v["netName"] in critical for k, _, v in rows if k == "VIA"))
+        self.assertTrue(all(v["layerId"] == 1 or
+                            (v["netName"] in {"RF_IN","IF_PORT"} and v["layerId"]==15) for v in top))
+        self.assertCountEqual([(v["netName"],v["ruleName"]) for k,_,v in rows
+                               if k=="VIA" and v["netName"] in critical],
+                              [("RF_IN","L1-L2"),("IF_PORT","L1-L2")]*2)
         # Centreline audit only. Copper edge, return loss and fields require separate review.
         def parts(tracks):
             for t in tracks:
@@ -375,7 +379,7 @@ class BoardTests(unittest.TestCase):
         classes = {"Q":"MOSFET", "C":"Capacitor", "R":"Resistor", "L":"Inductor", "D":"ESD protection array",
                    "FL":"Bandpass filter", "S":"Pushbutton", "G":"Oscillator",
                    "Y":"Quartz crystal", "U":"IC"}
-        jacks = {"J1":"SMA jack","J2":"SMA jack","J3":"USB Type-C receptacle","J4":"FPC receptacle"}
+        jacks = {"J1":"MHF 7S receptacle","J2":"MHF 7S receptacle","J3":"USB Type-C receptacle","J4":"FPC receptacle"}
         self.assertEqual(len({r["ref"] for r in bom}),123)
         library = {}
         for line in A4.read_text("utf-8-sig").splitlines():
@@ -384,15 +388,15 @@ class BoardTests(unittest.TestCase):
             header, body = line.split("||",1)
             if json.loads(header)["type"] == "META" and body.removesuffix("|"):
                 props = json.loads(body.removesuffix("|")).get("attributes",{})
-                if props.get("Order code") == "C376663":
+                if props.get("Order code") == "C3172691":
                     self.assertFalse(props.get("Supplier Part"))
-                    self.assertIn("Factory insert and solder all pins", props["Assembly"])
-                    self.assertEqual(props["Manufacturer Part"], "901-144-8RFX")
+                    self.assertIn("Top SMT I-PEX MHF 7S", props["Assembly"])
+                    self.assertEqual(props["Manufacturer Part"], "20981-001E-02")
                     library[props["Order code"]] = props
                 elif props.get("Supplier Part"):
                     library[props["Supplier Part"]] = props
         for ref in ("J1", "J2"):
-            self.assertEqual((parts[ref]["mpn"], parts[ref]["lcsc"]), ("901-144-8RFX", "C376663"))
+            self.assertEqual((parts[ref]["mpn"], parts[ref]["lcsc"]), ("20981-001E-02", "C3172691"))
         for r in bom:
             ref = r["ref"]
             self.assertRegex(ref, r"^(FL|[CRLDJSGYUQ])[1-9][0-9]*$")
@@ -593,7 +597,13 @@ class BoardTests(unittest.TestCase):
                           and v["use"]}, {1, 2, 15, 16})
         self.assertEqual([v["netName"] for k, _, v in rows
                           if k == "POUR" and v["layerId"] == 15], ["GND"])
-        self.assertFalse(any(k in ("LINE","ARC") and v["layerId"] == 15 for k, _, v in rows))
+        inner=[(k,v["netName"],*(round(x,4) for p in endpoints(v) for x in (p.real,p.imag)))
+               for k,_,v in rows if k in ("LINE","ARC") and v["layerId"]==15]
+        self.assertCountEqual(inner,[("LINE","RF_IN",31.25,40.64,31.25,39.49),
+                                     ("LINE","IF_PORT",44.05,23.251,42.9,23.251)])
+        rule,=[v for k,i,v in rows if k=="RULE" and "BLIND" in i]
+        self.assertEqual(rule["ruleContext"]["blinds"]["content"],
+                         [dict(name="L1-L2",staLayerId=1,endLayerId=15,viaSizeRule="HDI100")])
         power = {"V3_VCO", "V3_CP", "V3_CLK", "V3_RX", "V5",
                  "V5_LNA", "VBUS", "D3V3"}
         self.assertEqual({v["netName"] for k, _, v in rows
@@ -626,6 +636,7 @@ class BoardTests(unittest.TestCase):
         attrs = {(v["parentId"], v["key"]): v["value"] for k, _, v in rows if k == "ATTR"}
         vias = [v for k, _, v in rows if k == "VIA"]
         checked = thermal = 0
+        filled = []
         for k, uid, part in rows:
             if k != "COMPONENT":
                 continue
@@ -636,6 +647,9 @@ class BoardTests(unittest.TestCase):
                 shape = pad["defaultPad"]
                 if shape["padType"] == "POLYGON":
                     xy = [p for p in shape["path"] if p != "L"]
+                    # Polygon pad origins can be offset for pick-and-place.
+                    x=(max(xy[::2])+min(xy[::2]))/2
+                    y=(max(xy[1::2])+min(xy[1::2]))/2
                     w = max(abs(u-x) for u in xy[::2])
                     h = max(abs(v-y) for v in xy[1::2])
                 else:
@@ -650,13 +664,24 @@ class BoardTests(unittest.TestCase):
                     dx = max(0, abs(part["x"] + x - via["centerX"]) - w)
                     dy = max(0, abs(part["y"] + y - via["centerY"]) - h)
                     if dx*dx + dy*dy <= (via["holeDiameter"]/2)**2:
+                        if ref in ("J1","J2") and via["ruleName"]=="L1-L2":
+                            # Ground quadrant bounding boxes include the void. The CAM
+                            # test compares actual ring / signal contours independently.
+                            if pad["num"]=="1":
+                                for axis,half in (("X",w),("Y",h)):
+                                    center = part[axis.lower()] + (x if axis=="X" else y)
+                                    self.assertLess(abs(center-via["center"+axis])+via["holeDiameter"]/2,half)
+                                filled.append(ref)
+                            continue
                         self.assertEqual((ref, pad["num"], via["netName"]), ("U2", "41", "GND"))
                         thermal += 1
+        self.assertCountEqual(filled,["J1","J2"])
         self.assertEqual(checked, 474)
         self.assertIn(thermal, range(9, 17))
 
     def test_a4_rf_lands(self):
         thermal = 0
+        blind, ground = [], []
         for k, _, v in records():
             if k != "VIA":
                 continue
@@ -664,11 +689,20 @@ class BoardTests(unittest.TestCase):
             if abs(x-30) < 2.3 and abs(y-23.5) < 2.3:
                 self.assertEqual(v["netName"], "GND")
                 thermal += 1
-            for cx, cy in ((31.25, 41.04), (44.45, 23.25)):
-                for dx,dy in ((0,0),(-2.54,-2.54),(-2.54,2.54),(2.54,-2.54),(2.54,2.54)):
-                    land = 1.07 if dx else .975
-                    self.assertGreater(((x-cx-dx)**2+(y-cy-dy)**2)**.5,
-                                       land + v['viaDiameter']*.0127 + .05)
+            if v["ruleName"]=="L1-L2":
+                blind.append((round(x,4),round(y,4),v["netName"]))
+                self.assertAlmostEqual(v["holeDiameter"]*.0254,.10,places=5)
+                self.assertAlmostEqual(v["viaDiameter"]*.0254,.26,places=5)
+                continue
+            if v["netName"]=="GND":
+                ground.append(complex(x,y))
+            for cx, cy, w,h in ((31.25,41.04,1.1,1.05),(44.45,23.251,1.05,1.1)):
+                self.assertGreater(math.hypot(max(0,abs(x-cx)-w),max(0,abs(y-cy)-h)),
+                                   v["viaDiameter"]*.0127+.05)
+        self.assertCountEqual(blind,[(31.25,40.64,"RF_IN"),(31.25,39.49,"RF_IN"),
+                                     (44.05,23.251,"IF_PORT"),(42.9,23.251,"IF_PORT")])
+        for x,y in [(31.25,39.49),(42.9,23.251)]:
+            self.assertGreaterEqual(sum(abs(complex(x,y)-p)<.85 for p in ground),2)
         self.assertIn(thermal, range(9, 17))
 
     def test_a4_reference_and_launch(self):
@@ -685,21 +719,21 @@ class BoardTests(unittest.TestCase):
         self.assertFalse(any(k=="FILL" and v["netName"] in {"RF_IN","IF_PORT"} for k,_,v in rows))
         probe = json.loads((A4.parents[2]/'A4-review/A4-probe.json').read_text('utf8'))
         pins = {row[1]:row for row in probe['pins']['rows']}
-        for jack, cx, cy, net in [('J1',31.25,41.04,'RF_IN'), ('J2',44.45,23.25,'IF_PORT')]:
-            holes=set()
+        for jack, cx, cy, net in [('J1',31.25,41.04,'RF_IN'), ('J2',44.45,23.251,'IF_PORT')]:
+            sectors=set()
             for i in range(1,6):
                 row = pins[f'{jack}_{i}']
-                self.assertEqual(row[4:7],['T','DIP',net if i==1 else 'GND'])
+                self.assertEqual(row[4:7],['T','SMD',net if i==1 else 'GND'])
                 x,y=round(row[2]*.0254-cx,3),round(row[3]*.0254-cy,3)
-                self.assertEqual(row[8],'C')
-                for axis in (0,1):
-                    self.assertAlmostEqual(row[11+axis]*.0254, 1.5 if i==1 else 1.7, places=4)
-                    self.assertAlmostEqual(row[9+axis]*.0254, 1.95 if i==1 else 2.14, places=4)
+                w,h=round(row[9]*.0254,3),round(row[10]*.0254,3)
+                self.assertEqual(row[8],'P')
+                if jack=='J2':
+                    x,y,w,h=-y,x,h,w
                 if i==1:
-                    self.assertEqual((x,y),(0,0))
+                    self.assertEqual((x,y,w,h),(0,-.41,.26,.42))
                 else:
-                    holes.add((x,y))
-            self.assertEqual(holes,{(x,y) for x in (-2.54,2.54) for y in (-2.54,2.54)})
+                    sectors.add((x,y))
+            self.assertEqual(sectors,{(x,y) for x in (-.925,.925) for y in (-.45,.45)})
         self.assertEqual(sum(k=="POLY" and v["layerId"]==5 for k,_,v in rows),4)
 
     def test_adi_power(self):
@@ -828,10 +862,14 @@ class BoardTests(unittest.TestCase):
                                        float(p[axis.lower()+"_mm"]), delta=.00051, msg=name)
         with ZipFile(folder / "A4-Gerber.zip") as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.namelist()), 11)
+            self.assertEqual(len(z.namelist()), 13)
             self.assertEqual({Path(file).suffix for file in z.namelist()},
-                             {".GTL",".G1",".G2",".GBL",".GTO",".GBO",".GTS",".GBS",".GKO",".DRL"})
-            for kind, count in [("PTH",482),("NPTH",6)]:
+                             {".GTL",".G1",".G2",".GBL",".GTO",".GBO",".GTS",".GBS",".GKO",".GTP",".DRL"})
+            blind=z.read("Drill_PTH_Top_to_Inner1.DRL").decode().splitlines()
+            self.assertEqual([l for l in blind if l.startswith("T")],["T01C0.10000","T01"])
+            self.assertCountEqual([tuple(map(float,l[1:].split("Y"))) for l in blind if l.startswith("X")],
+                                  [(31.25,40.64),(31.25,39.49),(44.05,23.251),(42.9,23.251)])
+            for kind, count in [("PTH",472),("NPTH",6)]:
                 drill = z.read("Drill_"+kind+"_Through.DRL").decode().splitlines()
                 self.assertEqual(sum(line.startswith("X") for line in drill), count)
                 if kind=="NPTH":
@@ -856,13 +894,8 @@ class BoardTests(unittest.TestCase):
                         elif line.startswith("X") and "G85" not in line and diameter>=1:
                             x,y=map(float,line[1:].split("Y"))
                             holes[x,y]=diameter
-                    need = {}
-                    for x,y in ((31.25,41.04),(44.45,23.25)):
-                        need[x,y]=1.5
-                        for dx in (-2.54,2.54):
-                            for dy in (-2.54,2.54):
-                                need[round(x+dx,3),round(y+dy,3)] = 1.7
-                    self.assertEqual(holes,need)
+                    self.assertFalse(holes)
+                    self.assertEqual(set(diameters.values()),{.3,.302,.8})
                 self.assertEqual(sum("G85" in line for line in drill), 4 if kind=="PTH" else 0)
         checked = json.loads((pcb / "A4-review/A4-drc.json").read_text("utf8"))
         for name, sha in checked["factory_files"].items():

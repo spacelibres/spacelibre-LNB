@@ -5,8 +5,8 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。以 Cargo.toml 为版本来源。
 
-- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 261 段电源弧，按弧长求电阻，禁止把分支裁进弧段。复查六段直通和回流，不能把圆角、仿真或 DRC 视为实测回波。MHF 7S 仅为选型，禁止按 SMA 焊盘替代。
-- 仅使用 A4 123 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 Amphenol 901-144-8RFX / C376663，必须顶面垂直穿孔插装，中心孔 1.50 mm，四地脚孔 1.70 mm，禁止边装。lnb_iq 的 A4-3313-PTH-traces-only 仅算均匀馈线，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20～23 悬空。禁止沿用旧监控或保护接口。
+- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 261 段电源弧，按弧长求电阻，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
+- 仅使用 A4 123 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 I-PEX MHF 7S 20981-001E-02 / C3172691，顶面 SMT，另配两根 8-22-0127。20449 仅为 3D 占位，禁止代用。lnb_iq 的 A4-3313-MHF7S-L1-traces-only 仅算 L1 均匀馈线 2.381/6.951 mm，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20～23 悬空。禁止沿用旧监控或保护接口。
 
 - 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 使用内部时钟，Y2 已移除，S1/S2 为 BOOT/RUN。
 

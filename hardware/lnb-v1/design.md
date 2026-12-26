@@ -8,7 +8,7 @@
 
 ## 1　接口与参考时钟
 
-J1 与 J2 均为顶面直脚穿孔 SMA。J3 为 5 V USB-C，J4 为 24 位 FPC。板载 [G1 25 MHz 温补晶振](pcb/A4.md#板载-25-mhz-参考时钟)经 U5 向 U2 提供参考。J4.18 仅供高阻负载取用时钟。核对 [A4 原理图和正反面标注](pcb/A4-review/README.md#图纸与制板文件核对)后再按厂内全装要求备料。
+J1 与 J2 均为顶面 I-PEX MHF 7S，板座 20981-001E-02，外配两根 8-22-0127。J3 为 5 V USB-C，J4 为 24 位 FPC。板载 [G1 25 MHz 温补晶振](pcb/A4.md#板载-25-mhz-参考时钟)经 U5 向 U2 提供参考。J4.18 仅供高阻负载取用时钟。核对 [A4 原理图和正反面标注](pcb/A4-review/README.md#图纸与制板文件核对)后再按厂内全装要求备料。
 
 ## 2　频率表及调谐
 
@@ -38,7 +38,7 @@ J1 → U1 ADL8107 → FL1 → C1 → U2 ADMV4640 → C2 → J2。两段直线在
 
 ## 5　供电与装配
 
-J3 单路 5 V。U3、U4、U27 分别为 VCO、RX 和 CP 稳压。见[三路供电表](pcb/A4-review/power-window.md)和[首板全装要求](fabrication/A4/README.md)。四层板顶面装件，J1、J2 垂直插装，用户无补焊步骤。
+J3 单路 5 V。U3、U4、U27 分别为 VCO、RX 和 CP 稳压。见[三路供电表](pcb/A4-review/power-window.md)和[首板全装要求](fabrication/A4/README.md)。四层一阶 HDI，J1、J2 顶面贴装，L2 在端口各引出 1.15 mm，用户无补焊步骤。
 
 ## 6　固件与调试
 

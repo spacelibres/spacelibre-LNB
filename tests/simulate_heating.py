@@ -203,14 +203,18 @@ def geometry(dx):
         assert abs(f[-1].sum()*dx**2/geom.area-1)<.025,(s,f[-1].sum()*dx**2,geom.area)
     barrels=np.zeros((ny,nx))
     holes=0
+    # Exclude the four L1-L2 microvias from the through-board thermal barrels.
+    sizes={}
     for row in cam.layer('Drill_PTH_Through.DRL').splitlines():
-        if re.fullmatch('T[0-9]+',row):
-            dia={'T01':.3,'T02':.3,'T03':.302,'T04':.8,'T05':1.5,'T06':1.7}[row]
+        if m:=re.fullmatch(r'(T\d+)C([\d.]+)',row):
+            sizes[m[1]]=float(m[2])
+        elif row in sizes:
+            dia=sizes[row]
         if row.startswith('X') and 'G85' not in row:
             x,y=map(float,row[1:].split('Y'))
             barrels[int((y+10)/dx),int((x+15)/dx)]+=math.pi*dia*.02*1e-6
             holes+=1
-    assert holes==478,holes
+    assert holes==468,holes
     return nx,ny,np.array(f),barrels
 
 def network(dx,h,scale=1,contacts=()):
@@ -234,7 +238,7 @@ def network(dx,h,scale=1,contacts=()):
     assert np.all(v>0)
     sink=np.zeros(cap.size)
     sink[idx[[0,3]]]=h*area
-    # Keep backside contacts clear of the protruding SMA pins.
+    # Keep the same U1 contact area for comparison across layouts.
     # Assumed 1000 W/m²K contact conductance per square metre.
     for ref in contacts:
         x,y=POS[ref]
