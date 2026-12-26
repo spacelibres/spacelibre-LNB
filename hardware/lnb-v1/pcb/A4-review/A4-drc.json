@@ -3,12 +3,12 @@
   "revision": "A4",
   "date": "2026-12-26",
   "status": "BLOCKED",
-  "pcb_sha256": "91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289",
+  "pcb_sha256": "0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1",
   "schematic_sha256": "eba6bf905b50faeb734b226d31afe3d232040df274c11cddb2f3ee62ac2b2e25",
   "erc_source": "sch_Drc.check(true,false,true)",
   "erc_items": [],
   "components": 123,
-  "lines": 1851,
+  "lines": 1843,
   "vias": 468,
   "items": [],
   "blocked_by": [
@@ -113,16 +113,39 @@
   ],
   "drawing_sha256": {
     "A4.pdf": "489fdc82e3b7e599c2eb4575ad6c67408363701803ec3b8ac04a7e028346ff3b",
-    "A4.png": "875b8efe00e7db79d830f1b8cd359cf08c1c84c7036f5988448f51cca9a9cee2",
+    "A4.png": "a653cb58df844cfb14f02b1cfc15e7e221b18f7238c6f4ad793520a2b6ad5633",
     "A4-review/schematic.png": "8c95ec2c0c9223ecafd51283ec7479f174231aab69689f20563730a9c9d1f96c",
     "A4-review/clock.png": "eb7d14fb7d98562aeb166cf5e5110ad8462a2b4db25c7294e5f18907075253a5",
-    "A4-review/front.png": "783a1917a25adae4f374cbacf013dc321f09eb9e678820bc63f9ccb19e8075e3",
-    "A4-review/back.png": "d8621c56d9ea0b3bab3d2a48fa9a14816f12d1d7a58279b2acdc345e141300c4"
+    "A4-review/front.png": "8752fce447f2eaf1ccabd9a09562388262929d0becca2a63e1ab410d0f8c27ba",
+    "A4-review/back.png": "f8fd2037b7106cc3f7dfd4a0c1f399eca5f6ff2f3564ceabf131e81d54f8f45e"
   },
   "factory_files": {
     "A4-BOM.csv": "f58dc4271f72085cac40e325840154ca63b3fbf01382cf9e19323ca82e91629a",
     "A4-CPL.csv": "6e66d6dbaa12204fe6304fcfe36859dc4855af8911f313fbfd95a2e77cd173b1",
-    "A4-Gerber.zip": "6d0ee07018e14bc316b9ba237458c94e4fe5af1c00c1d00b3731a12029e657cb"
+    "A4-Gerber.zip": "28e9210982d228932a9a9c72a9c2d08d1b3f0419240ab571f3839ba057ec17b2"
   },
-  "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS"
+  "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS",
+  "arcs": 1180,
+  "mounts": {
+    "npth_mm": 2.4,
+    "cad_xy_mm": [
+      [
+        -12,
+        -7
+      ],
+      [
+        -12,
+        42
+      ],
+      [
+        47,
+        -7
+      ],
+      [
+        47,
+        42
+      ]
+    ],
+    "copper_exclusion_radius_mm": 2.6
+  }
 }

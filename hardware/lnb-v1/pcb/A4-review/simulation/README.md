@@ -27,7 +27,7 @@
 
 ## 复算
 
-PCB SHA-256 为 `91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289`。Windows Python 3.12、SciPy 1.18.1、scikit-fem 12.0.2、scikit-rf 2.3.0、NumPy、ngspice 38、Rust 工作区。从仓库根目录运行，仿真依赖单独安装，默认软件回归不替代仿真。
+PCB SHA-256 为 `0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1`。Windows Python 3.12、SciPy 1.18.1、scikit-fem 12.0.2、scikit-rf 2.3.0、NumPy、ngspice 38、Rust 工作区。从仓库根目录运行，仿真依赖单独安装，默认软件回归不替代仿真。
 
 ```powershell
 $env:A4_SIM_OUT = Join-Path $env:TEMP ("lnb-sim-" + [guid]::NewGuid())

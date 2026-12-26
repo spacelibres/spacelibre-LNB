@@ -6,8 +6,9 @@
 
 ## A4 上电和散热
 
-在仓库根目录启动只读 MCP。`lnb_thermal` 接受唯一整数参数 `scenario`。0 返回指定 A4 的 581 个节点、583 条边、焊盘映射和板文件 SHA-256。边字段为电源网、节点起止索引、20 °C 电阻 Ω、线宽 µm，过孔线宽置零。1～7 依次为 pin_sum、typical、power_max、hot_still、low_supply、hot_cooled、rf_off。返回归档的 [仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)结果，不启动仿真器。外层是 calculated 响应，内层标记 simulation、hardware_run=false。焊盘区板温、最高网格温度、器件功率和板外环境温度单列。没有器件结温或实测通道。
+在仓库根目录启动只读 MCP。`lnb_thermal` 接受唯一整数参数 `scenario`。0 返回指定 A4 的 837 个节点、837 条边、焊盘映射和板文件 SHA-256。边字段为电源网、节点起止索引、20 °C 电阻 Ω、线宽 µm，过孔线宽置零。1～7 依次为 pin_sum、typical、power_max、hot_still、low_supply、hot_cooled、rf_off。返回归档的 [仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)结果，不启动仿真器。外层是 calculated 响应，内层标记 simulation、hardware_run=false。焊盘区板温、最高网格温度、器件功率和板外环境温度单列。没有器件结温或实测通道。
 
+- `copper_arc_length` 在弦长等于 2R sin(θ/2)、半角正弦非零的前提下证明弦长乘 θ 再除以 2 sin(θ/2) 等于 Rθ。θ 为圆心角绝对值，单位 rad。场景 0 的 `arc_degrees` 用十进制边索引字符串映射到原生有符号角度，单位度。261 段电源圆弧按弧长求电阻，直线在分支处分段。Python 从 PCB 匹配每段圆弧并用余弦定理复核。证明不覆盖 CAD 坐标量化、浮点误差、局部电流拥挤或高频回波。
 - `copper_segment` 和 `copper_series` 对应直线内插和等截面导体分段串联。`copper_loss` 证明电位差做功等于 I²R。`pass_balance` 分开线性调整管、地脚和负载功率，`supply_shares` 证明功率划分守恒，`capacitor_work` 给出理想电容的储能差。
 - `heat_pair` 和 `heat_passive` 验证对称热导的内流抵消及耗散非负。`heat_step` 验证隐式欧拉的节点平衡式，邻居贡献并入源项。`heat_split` 验证热源的分配，`heat_reciprocity` 验证两点热网络的双线性对称性，`plate_balance` 验证底板热阻与共同温升的线性反馈解。
 - 证明限于实数恒等式。未证明 CAD 提取程序、网格等效导热精度、供应商动态或实物散热。独立回归 tests/test_heating.py 核对输入散列、网连通、铜阻、功率、热量、互热贡献与 MCP 场景。tests/simulate_heating.py 为可选的 ngspice 和数值热网络试验，必须单独运行。常规 verify 不重新求解。

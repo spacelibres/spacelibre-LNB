@@ -2,7 +2,7 @@
 
 [打开唯一嘉立创工程](SpaceLibre-LNB-RF-A4/SpaceLibre-LNB-RF-A4.eprj3) · [硬件参数与接线](A4.md) · [审查与放行条件](A4-review/README.md)
 
-65 × 55 mm，四层，元件全部在正面。J1、J2 只允许垂直穿孔插装，线缆垂直板面。后续改动沿用本工程，旧版本仅从 Git 历史查询。按[嘉立创标准型 PCBA 全装包](../fabrication/A4/README.md)询价，每板 123 件由工厂装齐。下单前须确认备货、直插 SMA 十个焊点的厂内焊接、拼板、DFM 和叠层。整板上电与量产保持冻结。详见[首板条件](A4-review/prototype.md)。
+65 × 55 mm，四层，元件全部在正面。[四角 M2 安装孔](A4.md#安装孔)中心距 59 × 49 mm。J1、J2 只允许垂直穿孔插装，线缆垂直板面。后续改动沿用本工程，旧版本仅从 Git 历史查询。按[嘉立创标准型 PCBA 全装包](../fabrication/A4/README.md)询价，每板 123 件由工厂装齐。下单前须确认备货、直插 SMA 十个焊点的厂内焊接、拼板、DFM 和叠层。整板上电与量产保持冻结。详见[首板条件](A4-review/prototype.md)。
 
 [G1 位置](A4-review/clock.png) · [图纸与制板文件核对](A4-review/README.md#图纸与制板文件核对) · [本版正式录波验证](A4-review/replay.md)
 

@@ -5,9 +5,38 @@ import re
 from pathlib import Path
 import unittest
 import hashlib
+import math
+from collections import defaultdict
 
 A4 = (Path(__file__).resolve().parents[1] /
       "hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2")
+
+MOUNTS = {(-12, 42), (47, 42), (-12, -7), (47, -7)}
+
+
+def endpoints(v):
+    return tuple(complex(v[key+"X"], v[key+"Y"])*.0254 for key in ("start", "end"))
+
+
+def path_mm(v):
+    """Only for centre-line intersections. At most 1 degree and 0.025 um sagitta."""
+    a, b = endpoints(v)
+    yield a
+    if "angle" in v:
+        theta = math.radians(v["angle"])
+        center = (a+b)/2 + 0.5j*(b-a)/math.tan(theta/2)
+        steps = math.ceil(abs(v["angle"]))
+        assert abs(a-center)*(1-math.cos(theta/(2*steps))) < .000025
+        for k in range(1, steps):
+            t = theta*k/steps
+            yield center + (a-center)*complex(math.cos(t),math.sin(t))
+    yield b
+
+
+def sections(v):
+    path = list(path_mm(v))
+    for a,b in zip(path,path[1:]):
+        yield (a.real,a.imag,b.real,b.imag)
 
 
 def records(board=A4):
@@ -83,6 +112,7 @@ class BoardTests(unittest.TestCase):
         self.assertCountEqual([r["net"] for r in audit], nets)
         board = list(records(A4))
         self.assertEqual(drc["lines"], sum(k == "LINE" for k, _, v in board))
+        self.assertEqual(drc["arcs"], sum(k == "ARC" for k, _, v in board))
         self.assertEqual(drc["components"], sum(k == "COMPONENT" for k, _, v in board))
         # getAll() includes package vias. PCB1 stores those in PAD_NET.
         embedded = [v["padNet"] for k, uid, v in board if k == "PAD_NET"
@@ -93,9 +123,8 @@ class BoardTests(unittest.TestCase):
             crossings = list(csv.DictReader(f))
         segments = {}
         for k, _, v in board:
-            if k == "LINE":
-                segments.setdefault((v["layerId"], v["netName"]), []).append(
-                    tuple(v[p]*.0254 for p in ("startX", "startY", "endX", "endY")))
+            if k in ("LINE", "ARC"):
+                segments.setdefault((v["layerId"], v["netName"]), []).extend(sections(v))
         for point in crossings:
             x, y = float(point["x_mm"]), float(point["y_mm"])
             for layer, key in [(1, "top_net"), (2, "bottom_net")]:
@@ -106,7 +135,8 @@ class BoardTests(unittest.TestCase):
         for r in audit:
             n = r["net"]
             self.assertEqual(r["bench"], "UNMEASURED")
-            tracks = [v for k, _, v in board if k == "LINE" and v["netName"] == n]
+            tracks = [v for k, _, v in board if k in ("LINE","ARC") and v["netName"] == n]
+            self.assertEqual(sum("angle" in v for v in tracks), int(r["arcs"]), n)
             for layer, key in [(1, "top_segments"), (2, "bottom_segments"), (16, "power_segments")]:
                 self.assertEqual(sum(t["layerId"] == layer for t in tracks), int(r[key]), n)
             if tracks:
@@ -117,6 +147,72 @@ class BoardTests(unittest.TestCase):
                              int(r["vias"]), n)
             self.assertEqual(sum(i["group"] == "Connection Error" and i["rule"] == n
                                  for i in drc["items"]), int(r["connection_errors"]), n)
+
+    def test_a4_mounts_and_bends(self):
+        board = list(records())
+        for kind, radius in [("FILL",1.2), ("REGION",2.6)]:
+            hits = []
+            for k,_,v in board:
+                if k != kind or v["layerId"] != 12 or v["path"][0][0] != "CIRCLE":
+                    continue
+                x,y,r = (round(t*.0254,5) for t in v["path"][0][1:])
+                if (x,y) in MOUNTS:
+                    self.assertEqual(r,radius)
+                    self.assertTrue(v["locked"])
+                    if kind == "REGION":
+                        self.assertEqual(set(v["prohibitType"]), {"COPPER","PLANE"})
+                    hits.append((x,y))
+            self.assertCountEqual(hits,MOUNTS)
+        terminals = defaultdict(list)
+        probe = json.loads((A4.parents[2]/"A4-review/A4-probe.json").read_bytes())
+        for row in probe["pins"]["rows"]:
+            terminals[1,row[6]].append(complex(row[2],row[3])*.0254)
+        joins = defaultdict(list)
+        traces = defaultdict(list)
+        rf = {"RF_IN","RF_AMP","RF_BPF","RF_MIX","IF_OUT","IF_PORT"}
+        straight = []
+        for k,_,v in board:
+            if k == "VIA":
+                for z in (1,2,16):
+                    terminals[z,v["netName"]].append(complex(v["centerX"],v["centerY"])*.0254)
+            if k not in ("LINE","ARC"):
+                continue
+            z,n = v["layerId"],v["netName"]
+            a,b = endpoints(v)
+            self.assertGreater(abs(b-a),.001)
+            half = math.radians(v.get("angle",0))/2
+            if k == "ARC":
+                self.assertTrue(0 < abs(half) < math.pi/2)
+                self.assertGreater(abs(b-a)/abs(math.sin(half)),v["width"]*.0254)
+            else:
+                traces[z,n].append((a,b))
+            if n in rf:
+                self.assertEqual((k,z),("LINE",1))
+                self.assertAlmostEqual(v["width"]*.0254,.168,places=5)
+                self.assertAlmostEqual((a.real if n.startswith("RF") else a.imag),
+                                       31.25 if n.startswith("RF") else 23.251,places=4)
+                self.assertLess(min(abs((b-a).real),abs((b-a).imag)),.00001)
+                straight.append(n)
+            direction = math.atan2((b-a).imag,(b-a).real)
+            for p,t in ((a,direction-half),(b,direction+half+math.pi)):
+                joins[z,n,round(p.real,4),round(p.imag,4)].append((k,t))
+        self.assertCountEqual(straight,rf)
+        for (z,n,x,y),ends in joins.items():
+            p = complex(x,y)
+            if any(k=="ARC" for k,_ in ends):
+                self.assertCountEqual([k for k,_ in ends],["LINE","ARC"],(n,p))
+            elif len(ends)>2 or any(abs(p-u)<.078 for u in terminals[z,n]):
+                continue
+            elif any(0.0001 < ((p-a)/(b-a)).real < .9999 and
+                     abs(((p-a)/(b-a)).imag)*abs(b-a)<.00001 for a,b in traces[z,n]
+                     if min(abs(p-a),abs(p-b))>.0001):
+                continue  # actual T junction on a longer straight trace
+            elif len(ends)==1:
+                # Ground spokes can end directly in a pour or large exposed pad.
+                self.assertEqual(n,"GND",(n,z,p))
+                continue
+            error = math.remainder(ends[0][1]-ends[1][1]-math.pi,math.tau)
+            self.assertLess(abs(math.degrees(error)),.1,(n,p))
 
     def test_a4_board(self):
         self.check_placement(A4, "A4", 474)
@@ -159,9 +255,9 @@ class BoardTests(unittest.TestCase):
             x,y = coords[::2],coords[1::2]
             self.assertAlmostEqual((max(x)-min(x))/(max(y)-min(y)),6.086,delta=.005)
             if v["layerId"] == 3:
-                # Same artwork translated left/up to clear Q1 and R72.
+                # Move the title and logo together by +6.40 mm for the upper left mount.
                 self.assertAlmostEqual(max(x)-min(x), 14.6655, delta=.001)
-                self.assertAlmostEqual((min(x)+max(x))/2, 5.80, delta=.001)
+                self.assertAlmostEqual((min(x)+max(x))/2, 12.20, delta=.001)
                 self.assertAlmostEqual((min(y)+max(y))/2, 42.90, delta=.001)
             else:
                 self.assertAlmostEqual(max(x),43,delta=.001)
@@ -197,8 +293,19 @@ class BoardTests(unittest.TestCase):
         board = list(records(A4))
         lines = [v for k, _, v in board if k == "LINE"]
 
+        # Recover the pre-fillet intersection of the two tangents for each SENSE path.
+        corners = {}
+        for k,_,v in board:
+            if k=="ARC":
+                a,b=endpoints(v)
+                q=(a+b)/2 - .5j*(b-a)*math.tan(math.radians(v["angle"])/2)
+                for p in (a,b):
+                    corners[v["netName"],v["layerId"],round(p.real,4),round(p.imag,4)]=q
+
         def point(v, end):
-            return tuple(round(v[end+axis]*.0254, 3) for axis in ("X", "Y"))
+            p=endpoints(v)[end=="end"]
+            q=corners.get((v["netName"],v["layerId"],round(p.real,4),round(p.imag,4)),p)
+            return round(q.real,3),round(q.imag,3)
 
         def path(net, layer, width, points):
             copper = {(point(v, "start"), point(v, "end")) for v in lines
@@ -221,30 +328,36 @@ class BoardTests(unittest.TestCase):
         rows = list(records(A4))
         critical = {"RF_IN", "RF_AMP", "RF_BPF", "RF_MIX", "IF_OUT", "IF_PORT", "REF_IN",
                     "DECL_REF", "DECL_SDM", "VTUNE", "VG_VCO", "CP_OUT", "XO_OUT"}
-        lines = [v for k, _, v in rows if k == "LINE"]
+        lines = [v for k, _, v in rows if k in ("LINE","ARC")]
         top = [v for v in lines if v["netName"] in critical]
         self.assertEqual({v["netName"] for v in top}, critical)
         self.assertTrue(all(v["layerId"] == 1 for v in top))
         self.assertFalse(any(v["netName"] in critical for k, _, v in rows if k == "VIA"))
         # Centreline audit only. Copper edge, return loss and fields require separate review.
-        def xy(v, end):
-            return (v[end + "X"], v[end + "Y"])
+        def parts(tracks):
+            for t in tracks:
+                for a,b,c,d in sections(t):
+                    yield (a,b),(c,d),t["netName"]
 
         def side(a, b, c):
             return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
 
-        for upper in top:
-            a, b = xy(upper, "start"), xy(upper, "end")
-            for lower in lines:
-                if lower["layerId"] != 2 or lower["netName"] == "GND":
-                    continue
-                c, d = xy(lower, "start"), xy(lower, "end")
-                if any(max(a[i], b[i]) < min(c[i], d[i]) or
-                       max(c[i], d[i]) < min(a[i], b[i]) for i in (0, 1)):
-                    continue
-                self.assertTrue(side(a, b, c)*side(a, b, d) > 0 or
-                                side(c, d, a)*side(c, d, b) > 0,
-                                (upper["netName"], lower["netName"]))
+        lower = list(parts(v for v in lines if v["layerId"]==2 and v["netName"]!="GND"))
+        for v in top:
+            spans = list(parts([v]))
+            xs = [p[0] for a,b,_ in spans for p in [a,b]]
+            ys = [p[1] for a,b,_ in spans for p in [a,b]]
+            x0,x1,y0,y1 = min(xs),max(xs),min(ys),max(ys)
+            near = [(c,d,n) for c,d,n in lower if min(c[0],d[0])<=x1 and max(c[0],d[0])>=x0
+                    and min(c[1],d[1])<=y1 and max(c[1],d[1])>=y0]
+            for a,b,upper in spans:
+                for c,d,net in near:
+                    if any(max(a[i], b[i]) < min(c[i], d[i]) or
+                           max(c[i], d[i]) < min(a[i], b[i]) for i in (0, 1)):
+                        continue
+                    self.assertTrue(side(a, b, c)*side(a, b, d) > 0 or
+                                    side(c, d, a)*side(c, d, b) > 0,
+                                    (upper, net))
 
     def test_a4_interfaces(self):
         folder = A4.parents[2]
@@ -480,16 +593,16 @@ class BoardTests(unittest.TestCase):
                           and v["use"]}, {1, 2, 15, 16})
         self.assertEqual([v["netName"] for k, _, v in rows
                           if k == "POUR" and v["layerId"] == 15], ["GND"])
-        self.assertFalse(any(k == "LINE" and v["layerId"] == 15 for k, _, v in rows))
+        self.assertFalse(any(k in ("LINE","ARC") and v["layerId"] == 15 for k, _, v in rows))
         power = {"V3_VCO", "V3_CP", "V3_CLK", "V3_RX", "V5",
                  "V5_LNA", "VBUS", "D3V3"}
         self.assertEqual({v["netName"] for k, _, v in rows
-                          if k == "LINE" and v["layerId"] == 16}, power)
+                          if k in ("LINE","ARC") and v["layerId"] == 16}, power)
         for net in ("VCAP", "USB_N", "USB_P"):
             self.assertEqual({v["layerId"] for k, _, v in rows
-                              if k == "LINE" and v["netName"] == net}, {1})
+                              if k in ("LINE","ARC") and v["netName"] == net}, {1})
             self.assertFalse(any(k == "VIA" and v["netName"] == net for k, _, v in rows))
-        self.assertFalse(any(k == "LINE" and v["layerId"] == 2 and v["netName"] in power
+        self.assertFalse(any(k in ("LINE","ARC") and v["layerId"] == 2 and v["netName"] in power
                              for k, _, v in rows))
 
     def test_a4_drills_clear_component_pads(self):
@@ -718,9 +831,21 @@ class BoardTests(unittest.TestCase):
             self.assertEqual(len(z.namelist()), 11)
             self.assertEqual({Path(file).suffix for file in z.namelist()},
                              {".GTL",".G1",".G2",".GBL",".GTO",".GBO",".GTS",".GBS",".GKO",".DRL"})
-            for kind, count in [("PTH",482),("NPTH",2)]:
+            for kind, count in [("PTH",482),("NPTH",6)]:
                 drill = z.read("Drill_"+kind+"_Through.DRL").decode().splitlines()
                 self.assertEqual(sum(line.startswith("X") for line in drill), count)
+                if kind=="NPTH":
+                    sizes, holes = {}, []
+                    for line in drill:
+                        if m := re.fullmatch(r'(T\d+)C([\d.]+)',line):
+                            sizes[m[1]]=float(m[2])
+                        elif line in sizes:
+                            diameter=sizes[line]
+                        elif line.startswith("X"):
+                            x,y=map(float,line[1:].split("Y"))
+                            holes.append((x,y,diameter))
+                    self.assertCountEqual(holes,[(x,y,2.4) for x,y in MOUNTS]+
+                                          [(7.40008,-4.79439,.6),(13.19992,-4.79439,.6)])
                 if kind=="PTH":
                     diameters, holes = {}, {}
                     for line in drill:

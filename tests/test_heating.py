@@ -56,24 +56,40 @@ class Heating(unittest.TestCase):
                 self.assertAlmostEqual(item['case'][k], c[k], places=9)
         g = results[0]
         nodes = g['nodes_um']
-        self.assertEqual((len(nodes),len(g['edges'])),(581,583))
+        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(837,837,261))
+        from test_pcb import records
+        rails = {edge[0] for edge in g['edges']}
+        def end(v, key):
+            # Rust f64::round breaks exact half-micrometre ties away from zero.
+            def um(x):
+                return int(math.copysign(math.floor(abs(x*25.4)+.5),x))
+            return (v['layerId'], *(um(v[key+c]) for c in 'XY'))
+        arcs = {(v['netName'], end(v,'start'), end(v,'end')):v['angle']
+                for k,_,v in records() if k=='ARC' and v['netName'] in rails}
         parent = list(range(len(nodes)))
         def root(i):
             while parent[i] != i:
                 i = parent[i]
             return i
-        for rail,i,j,r,w in g['edges']:
+        for idx,(rail,i,j,r,w) in enumerate(g['edges']):
             self.assertGreater(r,0)
             a,b = nodes[i],nodes[j]
             if w:
                 self.assertEqual(a[0],b[0])
-                self.assertAlmostEqual(r,1.724e-8 * math.dist(a[1:],b[1:])*1e-6 /
+                degrees = arcs.pop((rail,tuple(a),tuple(b)),0)
+                self.assertEqual(g['arc_degrees'].get(str(idx),0),degrees)
+                theta = math.radians(abs(degrees))
+                length = math.dist(a[1:],b[1:])
+                if theta:
+                    length *= theta / math.sqrt(2 - 2*math.cos(theta))
+                self.assertAlmostEqual(r,1.724e-8 * length*1e-6 /
                                        (w*1e-12 * {1:35,16:15.2}[a[0]]), places=10)
             else:
                 self.assertEqual(a[1:],b[1:])
                 self.assertEqual({a[0],b[0]},{1,16})
                 self.assertTrue(0.0012 < r < 0.0014)
             parent[root(i)] = root(j)
+        self.assertFalse(arcs)
         groups = {(rail,root(i)) for rail,i,*_ in g['edges']}
         self.assertEqual(len(groups),8)
         self.assertEqual(len({root(i) for i in parent}),8)
@@ -106,7 +122,7 @@ class Heating(unittest.TestCase):
             self.assertLess(abs(c['balance_error_uJ']),5*c['cap_mJ'])
             self.assertAlmostEqual(sum(float(x['steady_W']) for x in rows(components)),c['board_W'],places=7)
             self.assertAlmostEqual(sum(float(x['energy_0_30_mJ']) for x in rows(components)),c['board_mJ_0_30'],places=6)
-            self.assertEqual(len(rows(routes)),583)
+            self.assertEqual(len(rows(routes)),837)
             losses = dict.fromkeys(c['rail_W'],0.)
             for x in rows(routes):
                 losses[x['rail']] += float(x['current_A'])**2*float(x['R_ohm'])

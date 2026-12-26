@@ -41,16 +41,66 @@ def geometry(o):
 
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from test_pcb import records, endpoints, path_mm
+
+board=list(records())
+traces=[v for k,_,v in board if k in ('LINE','ARC') and v['netName']!='GND']
+paths=[sh.LineString([(p.real,p.imag) for p in path_mm(v)]) for v in traces]
+tree=sh.STRtree(paths)
+points=set()
+overlaps={}
+for i,a in enumerate(paths):
+    for j in tree.query(a,predicate='intersects'):
+        if j<=i:
+            continue
+        u,v=traces[i],traces[j]
+        x=a.intersection(paths[j])
+        if u['layerId']==v['layerId']:
+            # Branches have an endpoint on the other conductor. No hidden same-net crosses.
+            assert u['netName']==v['netName'] and x.geom_type=='Point'
+            assert min(abs(complex(x.x,x.y)-p) for t in (u,v) for p in endpoints(t)) < .0002
+        elif {u['layerId'],v['layerId']}=={1,2} and u['netName']!=v['netName']:
+            pair=tuple(t['netName'] for t in sorted([u,v], key=lambda t:t['layerId']))
+            for hit in sh.get_parts(x):
+                if hit.geom_type=='Point':
+                    points.add((*pair,round(hit.x,5),round(hit.y,5)))
+                else:
+                    overlaps[pair]=overlaps.get(pair,0)+hit.length
+with (root/'pcb/A4-review/A4-crossings.csv').open() as f:
+    expected={(r['top_net'],r['bottom_net'],float(r['x_mm']),float(r['y_mm']))
+              for r in csv.DictReader(f)}
+assert points==expected
+print('projected points',len(points),'shared projections mm',overlaps)
+
 indexes = {}
 pieces=[]
 outline=sh.box(-15,-10,50,45)
+mounts=sh.MultiPoint([(-12,42),(47,42),(-12,-7),(47,-7)])
+for side in ('GTO','GBO','GTS','GBS'):
+    assert min(mounts.distance(geometry(o)) for o in objects(side)) >= 2.6, side
 for s in ['GTL','G1','G2','GBL']:
-    shapes=[geometry(o) for o in objects(s)]
+    artwork=objects(s)
+    arcs=[o for o in artwork if type(o).__name__=='Arc']
+    layer_id={'GTL':1,'G1':15,'G2':16,'GBL':2}[s]
+    for kind,_,v in board:
+        if kind!='ARC' or v['layerId']!=layer_id:
+            continue
+        a,b=endpoints(v)
+        match=next((o for o in arcs if abs(complex(o.x1,o.y1)-a)<.00002
+                    and abs(complex(o.x2,o.y2)-b)<.00002
+                    and abs(o.aperture.diameter-v['width']*.0254)<.00002
+                    and (v['angle']<0)==o.clockwise),None)
+        assert match is not None,(s,v['netName'],a,b)
+        radius=abs(b-a)/(2*math.sin(math.radians(abs(v['angle']))/2))
+        assert abs(math.hypot(match.cx,match.cy)-radius)<.00003
+        arcs.remove(match)
+    shapes=[geometry(o) for o in artwork]
     poly=sh.union_all(shapes)
     ps=list(sh.get_parts(poly))
     indexes[s]=(len(pieces),sh.STRtree(ps))
     pieces.extend(ps)
     assert outline.covers(poly) and poly.distance(outline.boundary) >= .3
+    assert mounts.distance(poly) >= 2.6, (s,mounts.distance(poly))
     print(s,len(ps),'to edge',round(poly.distance(outline.boundary),4))
     if s=='G1':
         ground=max(ps,key=lambda p:p.area)

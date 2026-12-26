@@ -52,7 +52,7 @@ def model():
     assert g["hardware_run"] is False
     assert digest(PCB/'SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2') == g["pcb_sha256"]
     assert digest(FAB/'A4-Gerber.zip') == json.loads((PCB/'A4-review/A4-drc.json').read_text('utf8'))['factory_files']['A4-Gerber.zip']
-    assert len(g['nodes_um']) == 581 and len(g['edges']) == 583
+    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (837, 837, 261)
     return g
 
 def electrical(case, g, step=10, envelope=None):
@@ -65,12 +65,14 @@ def electrical(case, g, step=10, envelope=None):
     deck = (SIM/'startup.cir').read_text('ascii')
     deck = deck.replace('%PARAMS%', '.param '+' '.join(f'{k}={v}' for k,v in args.items()))
     es = []
-    for net,a,b,r,w in g['edges']:
+    for j,(net,a,b,r,w) in enumerate(g['edges']):
         # Check trace resistance against the independent metre form.
         if w:
             u,v = [g['nodes_um'][i] for i in (a,b)]
             area = (35 if u[0]==1 else 15.2)*w*1e-12
-            assert abs(1.724e-8*math.dist(u[1:],v[1:])*1e-6/area-r)<1e-9
+            half = math.radians(abs(g['arc_degrees'].get(str(j), 0))) / 2
+            length = math.dist(u[1:],v[1:]) * (half/math.sin(half) if half else 1)
+            assert abs(1.724e-8*length*1e-6/area-r)<1e-9
         es.append((net,a,b,r*(1+.00393*(tc-20))))
     deck = deck.replace('%ROUTES%','\n'.join(
         f'Rwire{i} n{a} n{b} {r}' for i,(_,a,b,r) in enumerate(es)))

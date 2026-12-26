@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 const ROOT: &str = "hardware/lnb-v1/pcb";
-const BOARD: &str = "91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289";
+const BOARD: &str = "0f20bd3092076680cd72aceda20dd95e07dbe58cf383b5baaa18db8f2d3c07b1";
 const RAILS: [&str; 8] = [
     "VBUS", "D3V3", "V5", "V5_LNA", "V3_RX", "V3_CP", "V3_VCO", "V3_CLK",
 ];
@@ -32,7 +32,7 @@ fn circuit(board: &str) -> Option<Value> {
         let kind = h["type"].as_str()?;
         if kind == "DOCHEAD" {
             active = serde_json::from_str::<Value>(data).ok()?["docType"] == "PCB";
-        } else if active && matches!(kind, "LINE" | "VIA") {
+        } else if active && matches!(kind, "LINE" | "ARC" | "VIA") {
             let key = (kind.to_owned(), h["id"].as_str()?.to_owned());
             if data.is_empty() {
                 live.remove(&key);
@@ -42,6 +42,7 @@ fn circuit(board: &str) -> Option<Value> {
         }
     }
     let mut edges = vec![];
+    let mut arc_degrees = BTreeMap::new();
     let mut pins = BTreeMap::new();
     let mut nodes = Vec::new();
     for rail in RAILS {
@@ -52,15 +53,28 @@ fn circuit(board: &str) -> Option<Value> {
             if v["netName"] != rail {
                 continue;
             }
-            if kind == "LINE" {
+            if kind == "LINE" || kind == "ARC" {
                 let z = v["layerId"].as_i64()?;
                 if !matches!(z, 1 | 16) {
                     return None;
                 }
                 let a = (z, um(&v["startX"])?, um(&v["startY"])?);
                 let b = (z, um(&v["endX"])?, um(&v["endY"])?);
+                let angle = if kind == "ARC" {
+                    let degrees = v["angle"].as_f64()?;
+                    if degrees == 0.0 || degrees.abs() >= 180.0 {
+                        return None;
+                    }
+                    degrees
+                } else {
+                    0.0
+                };
+                let width = um(&v["width"])?;
+                if a == b || width <= 0 {
+                    return None;
+                }
                 points.extend([a, b]);
-                traces.push((a, b, um(&v["width"])?));
+                traces.push((a, b, width, angle));
             } else {
                 let (x, y) = (um(&v["centerX"])?, um(&v["centerY"])?);
                 points.extend([(1, x, y), (16, x, y)]);
@@ -74,7 +88,18 @@ fn circuit(board: &str) -> Option<Value> {
             .map(|(i, x)| (x, i + nodes.len()))
             .collect();
         nodes.extend(points.iter().copied());
-        for (a, b, w) in traces {
+        for (a, b, w, angle) in traces {
+            let thick = if a.0 == 1 { 35.0 } else { 15.2 };
+            if angle != 0.0 {
+                // A4 fillets have no interior taps. Use arc length, not the chord.
+                let theta = angle.abs().to_radians();
+                let chord = (distance(a, b) as f64).sqrt();
+                let length = chord * theta / (2.0 * (theta / 2.0).sin());
+                let ohm = 0.01724 * length / (w as f64 * thick);
+                arc_degrees.insert(edges.len(), angle);
+                edges.push(json!([rail, index[&a], index[&b], ohm, w]));
+                continue;
+            }
             // Split at interior T-junctions, even when the long LINE was not split by CAD.
             let mut cuts: Vec<_> = points
                 .iter()
@@ -88,7 +113,6 @@ fn circuit(board: &str) -> Option<Value> {
             cuts.sort_by_key(|&p| distance(a, p));
             for seg in cuts.windows(2) {
                 let length = (distance(seg[0], seg[1]) as f64).sqrt();
-                let thick = if a.0 == 1 { 35.0 } else { 15.2 };
                 let ohm = 0.01724 * length / (w as f64 * thick);
                 edges.push(json!([rail, index[&seg[0]], index[&seg[1]], ohm, w]));
             }
@@ -115,6 +139,7 @@ fn circuit(board: &str) -> Option<Value> {
     }
     Some(
         json!({"pcb_sha256":BOARD,"nodes_um":nodes,"edges":edges,"pin_nodes":pins,
+        "arc_degrees":arc_degrees,
         "edge_columns":["rail","a","b","R20_ohm","width_um_or_zero_for_via"],
         "hardware_run":false}),
     )

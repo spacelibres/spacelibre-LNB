@@ -6,6 +6,8 @@
 
 **A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面直脚穿孔 SMA，线缆垂直板面。在[正面图](hardware/lnb-v1/pcb/A4-review/front.png)找到同一行的 **25 MHz G1**，紧靠它右侧的四个大焊盘就是 [G1 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[图纸和制板文件核对结果](hardware/lnb-v1/pcb/A4-review/README.md#图纸与制板文件核对)
 
+[四角 M2 安装孔](hardware/lnb-v1/pcb/A4.md#安装孔) · [微型同轴按扣座选型](hardware/lnb-v1/pcb/A4.md#微型同轴接口选型) · [分层走线与回流检查](hardware/lnb-v1/pcb/A4-review/README.md#布线核对)
+
 ## 工程结构
 
 [A4 全装交付包](hardware/lnb-v1/fabrication/A4-PCBA.zip) · [工厂要求](hardware/lnb-v1/fabrication/A4/README.md) · [A4 四层工程与验证状态](hardware/lnb-v1/pcb/A4.md) · [A4 单页原理图](hardware/lnb-v1/pcb/A4.pdf) · [工程入口与录波复评](hardware/lnb-v1/pcb/README.md)。工程验证中，禁止投产。

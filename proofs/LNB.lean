@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Complex.Trigonometric
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -340,6 +341,13 @@ theorem replay_ready (vco rx cp t : ℝ) :
   simp [max_le_iff, and_assoc]
 
 /- A4 supply network. SI units, positive dimensions, DC centre lines. -/
+theorem copper_arc_length (chord radius θ : ℝ)
+    (h : chord = 2 * radius * Real.sin (θ / 2)) (hs : Real.sin (θ / 2) ≠ 0) :
+    chord * θ / (2 * Real.sin (θ / 2)) = radius * θ := by
+  rw [h]
+  field_simp
+  ring
+
 theorem copper_series (ρ a x y : ℝ) :
     ρ * (x + y) / a = ρ * x / a + ρ * y / a := by
   ring
