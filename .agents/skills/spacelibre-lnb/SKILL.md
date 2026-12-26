@@ -9,7 +9,7 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 
 - 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 使用内部时钟，Y2 已移除，S1/S2 为 BOOT/RUN。
 
-- 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。
+- 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。检查标注时运行 tests/check_a4_artwork.py，核对原理图第 02 区、正面 25 MHz G1 一行右侧的四个大焊盘和背面 G1 REF。J4.18 是可关断输出。对照 A4-review/README.md 记录两面丝印到开窗轮廓和外接矩形的距离。未见样机时只报告文件一致性。
 
 - 实际录波按 docs/iq.md 操作。查询使用 lnb_iq，slot 仅支持 4 或 6。读取 kind=derived，先检查覆盖范围、来源与校验状态。返回 isError 时禁止编造结果。需要图表时运行 iq 并用新编号保存。不得把含噪功率宽度当作发射带宽、把强峰当作卫星多普勒或把注入测试当成观测。禁止上传原始录波。
 

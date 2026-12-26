@@ -3,8 +3,8 @@
   "revision": "A4",
   "date": "2026-12-26",
   "status": "BLOCKED",
-  "pcb_sha256": "ad60b624730c2044614a2ff6f865ae9ae5617220410c7ee35f1968f477f28529",
-  "schematic_sha256": "314bc044ae384be300937adc56557906d7532dc7e038dda09f195c6e21f91bce",
+  "pcb_sha256": "91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289",
+  "schematic_sha256": "eba6bf905b50faeb734b226d31afe3d232040df274c11cddb2f3ee62ac2b2e25",
   "erc_source": "sch_Drc.check(true,false,true)",
   "erc_items": [],
   "components": 123,
@@ -20,6 +20,10 @@
     "SHIELD_AND_DFM",
     "BENCH"
   ],
+  "silk_to_opening_contour_mm": {
+    "top": 0.1677,
+    "bottom": 0.41
+  },
   "silk_to_mask_min_mm": {
     "top": 0.1548,
     "bottom": 0.41,
@@ -107,10 +111,18 @@
     "mil",
     "relative_permittivity"
   ],
+  "drawing_sha256": {
+    "A4.pdf": "489fdc82e3b7e599c2eb4575ad6c67408363701803ec3b8ac04a7e028346ff3b",
+    "A4.png": "875b8efe00e7db79d830f1b8cd359cf08c1c84c7036f5988448f51cca9a9cee2",
+    "A4-review/schematic.png": "8c95ec2c0c9223ecafd51283ec7479f174231aab69689f20563730a9c9d1f96c",
+    "A4-review/clock.png": "eb7d14fb7d98562aeb166cf5e5110ad8462a2b4db25c7294e5f18907075253a5",
+    "A4-review/front.png": "783a1917a25adae4f374cbacf013dc321f09eb9e678820bc63f9ccb19e8075e3",
+    "A4-review/back.png": "d8621c56d9ea0b3bab3d2a48fa9a14816f12d1d7a58279b2acdc345e141300c4"
+  },
   "factory_files": {
     "A4-BOM.csv": "f58dc4271f72085cac40e325840154ca63b3fbf01382cf9e19323ca82e91629a",
     "A4-CPL.csv": "6e66d6dbaa12204fe6304fcfe36859dc4855af8911f313fbfd95a2e77cd173b1",
-    "A4-Gerber.zip": "dfab76b061322cfb25fb922c018ad9f1fe0294778cb951e96e6e3a29389bb7c6"
+    "A4-Gerber.zip": "6d0ee07018e14bc316b9ba237458c94e4fe5af1c00c1d00b3731a12029e657cb"
   },
   "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS"
 }

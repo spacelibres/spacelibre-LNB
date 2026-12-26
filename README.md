@@ -4,7 +4,7 @@
 
 单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，八个可选频槽，固定中频窗口 1850～2100 MHz。硬件方案代号 V1 与软件版本独立。
 
-**A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面直脚穿孔 SMA，线缆垂直板面。原 Y1 现标为 **G1**，仍为 [25 MHz 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[正面图](hardware/lnb-v1/pcb/A4-review/front.png)左上方的 25 MHz 字样下方可见 G1 的四个焊盘。
+**A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面直脚穿孔 SMA，线缆垂直板面。在[正面图](hardware/lnb-v1/pcb/A4-review/front.png)找到同一行的 **25 MHz G1**，紧靠它右侧的四个大焊盘就是 [G1 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[图纸和制板文件核对结果](hardware/lnb-v1/pcb/A4-review/README.md#图纸与制板文件核对)
 
 ## 工程结构
 
@@ -30,7 +30,7 @@ rustup target add thumbv6m-none-eabi thumbv8m.main-none-eabihf
 python tests/verify.py
 ```
 
-首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。每次修改后暂存待提交文件并运行第三条，执行主机构建、Cortex-M0/M0+ 固件库交叉构建和 Python 验证。需有 Git 历史。尚无可烧录镜像和实测记录。
+首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。每次修改后暂存待提交文件并运行第三条，执行主机构建、两个 ARM 目标的固件库交叉构建、Python 回归及 Lean 验证。需有 Git 历史。尚无可烧录镜像和实测记录。
 
 ## 版本和变更记录
 

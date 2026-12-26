@@ -7,7 +7,7 @@ mod active;
 const CASES: [&str; 9] = [
     "control", "cw", "comb", "sweep", "burst", "noise", "image", "lo_pm", "combined",
 ];
-const BOARD: &str = "ad60b624730c2044614a2ff6f865ae9ae5617220410c7ee35f1968f477f28529";
+const BOARD: &str = "91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289";
 
 // Ideal lossless ABCD with 50 ohm terminations, covered trace only.
 fn launch(f: f64, mm: f64) -> f64 {

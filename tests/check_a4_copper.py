@@ -3,7 +3,7 @@ Join plated centres across four layers. Use native EDA probe positions with A4 p
 This tests net partitions, not etch tolerance, RF performance or factory acceptance.
 """
 from pathlib import Path
-import csv, json, re
+import csv, json, math, re
 from collections import defaultdict
 from zipfile import ZipFile
 import shapely as sh
@@ -26,7 +26,10 @@ def shape(g):
     if t=='Line':
         return sh.LineString([(g.x1,g.y1),(g.x2,g.y2)]).buffer(g.width/2)
     if t=='Rectangle':
-        assert not g.rotation
+        # The solder-mask roundrect macro also uses 90, 180 and 270 degree bars.
+        assert abs(math.remainder(g.rotation, math.pi/2)) < 1e-10
+        if g.rotation:
+            return sh.Polygon(g.to_arc_poly().outline)
         return sh.box(g.x-g.w/2,g.y-g.h/2,g.x+g.w/2,g.y+g.h/2)
     raise ValueError(str(g)[:120])
 

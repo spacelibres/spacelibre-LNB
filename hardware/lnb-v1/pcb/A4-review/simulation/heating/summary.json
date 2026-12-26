@@ -1,14 +1,14 @@
 {
   "hardware_run": false,
   "kind": "simulation",
-  "pcb_sha256": "ad60b624730c2044614a2ff6f865ae9ae5617220410c7ee35f1968f477f28529",
+  "pcb_sha256": "91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289",
   "inputs": {
     "hardware/lnb-v1/pcb/A4-placement.csv": "e6a08a27c656083eb54813c60172f34fe5e53b20f47991ec9bdca9f15481715e",
     "hardware/lnb-v1/pcb/A4-review/A4-probe.json": "20a188449b386b6e64412daaf96d7ca9639c59183d28b8474415c236659fe044",
-    "hardware/lnb-v1/fabrication/A4/A4-Gerber.zip": "dfab76b061322cfb25fb922c018ad9f1fe0294778cb951e96e6e3a29389bb7c6",
+    "hardware/lnb-v1/fabrication/A4/A4-Gerber.zip": "6d0ee07018e14bc316b9ba237458c94e4fe5af1c00c1d00b3731a12029e657cb",
     "hardware/lnb-v1/pcb/A4-review/simulation/heating/startup.cir": "fda5f8da5933680d17a66db4747bc36089c3f62633401896611c6d696a4fd8cd",
     "tests/simulate_heating.py": "78499981a5fb930833dc601a6f50d128063dd7a828336047c6b03df3f020e195",
-    "tools/mcp/src/thermal.rs": "05ec5fc4e79e25adcb6c621565f96b076ad4e8523e881112d555ce51d8f5959f"
+    "tools/mcp/src/thermal.rs": "82027d77bf7625d48c3f3e2565ea9ccce1bf4c3759f626167bac895a3d7d80f1"
   },
   "cases": [
     {

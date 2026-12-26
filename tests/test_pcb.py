@@ -387,6 +387,7 @@ class BoardTests(unittest.TestCase):
         titles = [v["value"] for (_, doc, kind, _), v in current.items()
                   if doc == "SCH_PAGE" and kind == "TEXT"]
         self.assertTrue(any("FOUR COPPER LAYERS" in title for title in titles))
+        self.assertIn("02  G1  25 MHz TCXO / U5 CLOCK BUFFER", titles)
         self.assertFalse(any("双层" in title for title in titles))
         endpoints, adjacent, locations = {}, {}, {}
         for segment in lines:
@@ -640,6 +641,45 @@ class BoardTests(unittest.TestCase):
         for key, name in {("U4", "1"): "V3_RX", ("U2", "6"): "REF_IN",
                           ("U7", "2"): "CLK_OE_N", ("J4", "18"): "CLK_25"}.items():
             self.assertEqual(pins[key], name, key)
+
+    def test_a4_legend_alignment(self):
+        pcb = A4.parents[2]
+        board = list(records())
+        labels = {v["value"]: v for k, _, v in board
+                  if k == "ATTR" and v["key"] == "Designator"}
+        with (pcb / "A4-placement.csv").open(encoding="utf8") as f:
+            parts = {r["ref"]: r for r in csv.DictReader(f)}
+        self.assertEqual(labels.keys(), parts.keys())
+        strings = [v for k, _, v in board if k == "STRING"]
+        captions = {"G1": "25 MHz", "J1": "RF IN", "J2": "IF OUT", "J3": "USB-C 5V",
+                    "J4": "FPC 1-24", "S1": "BOOT", "S2": "RUN"}
+        for ref, title in captions.items():
+            with self.subTest(ref=ref):
+                lines = [v for v in strings if v["layerId"] == 3 and v["text"] == title]
+                self.assertEqual(len(lines), 1)
+                line, tag = lines[0], labels[ref]
+                self.assertEqual((line["angle"], tag["angle"]), (0, 0))
+                self.assertAlmostEqual(line["y"], tag["y"], places=3)
+                self.assertLess(abs(line["x"]-tag["x"])*.0254, 4.3)
+        g1 = labels["G1"]
+        self.assertAlmostEqual(g1["y"]*.0254, float(parts["G1"]["y_mm"]), places=4)
+        self.assertAlmostEqual(float(parts["G1"]["x_mm"])-g1["x"]*.0254, 3.15, places=4)
+        freq = next(v for v in strings if v["layerId"] == 3 and v["text"] == "25 MHz")
+        self.assertAlmostEqual((g1["x"]-freq["x"])*.0254, 3.07, places=4)
+        # The lower J4 pin table repeats AGPIO. Inspect the upper parameter table here.
+        back = {" ".join(v["text"].split()): v for v in strings
+                if v["layerId"] == 4 and 12.47 < v["y"]*.0254 < 32.58}
+        for title, value in {"G1 REF": "25 MHz TCXO", "IF CENTER": "1975 MHz",
+                             "J1 RF 50R": "10700-12700 MHz", "J2 IF 50R": "1850-2100 MHz",
+                             "J3 USB-C": "5V ONLY", "J4 FPC": "24P 0.5 mm",
+                             "LO LOW": "8850-10600 MHz", "TEST BW": "240 MHz",
+                             "CHANNELS": "8 x 250 MHz", "ATT": "0-31 dB",
+                             "PIN 18": "CLK OUT HI-Z", "AGPIO": "NO 3V3"}.items():
+            self.assertEqual(back[title]["y"], back[value]["y"])
+            self.assertGreater(back[title]["x"], back[value]["x"])
+        review = json.loads((pcb / "A4-review/A4-drc.json").read_text("utf8"))
+        for path, digest in review["drawing_sha256"].items():
+            self.assertEqual(hashlib.sha256((pcb / path).read_bytes()).hexdigest(), digest, path)
 
     def test_a4_pcba(self):
         from zipfile import ZipFile

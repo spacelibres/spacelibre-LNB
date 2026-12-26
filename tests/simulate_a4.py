@@ -32,7 +32,7 @@ class Simulation(unittest.TestCase):
         if not cls.exe:
             raise RuntimeError("ngspice is required")
         board = PCB / "SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2"
-        if hashlib.sha256(board.read_bytes()).hexdigest() != "ad60b624730c2044614a2ff6f865ae9ae5617220410c7ee35f1968f477f28529":
+        if hashlib.sha256(board.read_bytes()).hexdigest() != "91df7833d6bc91d8dee78e1c08d344e530002ba982bc457cdec5850435e31289":
             raise RuntimeError("Re-extract A4 geometry for this PCB")
 
     def spice(self, deck):

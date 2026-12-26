@@ -111,8 +111,10 @@ lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.
 
 ## A4 全装文件与独立铜图验证
 
-[标准型 PCBA 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 123 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。J1/J2 的差额来自两个方向的信号焊盘与接地脚中心偏置。客户无后续补装工序。
+[标准型 PCBA 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 123 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。直插版 J1、J2 的 Mid 与 Ref 重合，均以中心针为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.25) mm。客户无后续补装工序。
 
-额外运行 `python tests/check_a4_copper.py`，依赖 gerbonara、Shapely 2 和 SciPy。只处理本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 PTH 与镀槽中心连通四层，核对 474 个引脚。该脚本检查二维拓扑，不证明生产公差或回流电感。丝印至开窗间距另用 Gerber 检查。最终生产需板厂独立 CAM 复核。
+额外运行 `python tests/check_a4_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_a4_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 PTH 与镀槽中心连通四层，核对 474 个引脚。该脚本检查二维拓扑，不证明生产公差或回流电感。
+
+对比单页 PDF 的独立文本对象与 123 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [A4-drc.json](../hardware/lnb-v1/pcb/A4-review/A4-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
 
 A4 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计直插座之后的覆盖主线。两处插装过渡以独立敏感性扫描记录，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)。
