@@ -1,0 +1,5 @@
+group,rail,min_uv,max_uv,enable_min_uv,enable_max_uv,enable_ok,static_ok
+raw_stress,PLL,3288500,3311500,3473467,4033534,False,False
+raw_stress,RX,3288500,3311500,3932160,4576240,False,False
+selection_target,PLL,3295000,3305000,3687695,3752497,True,True
+selection_target,RX,3295000,3305000,4178434,4253796,True,True

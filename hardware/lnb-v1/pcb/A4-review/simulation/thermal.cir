@@ -1,0 +1,17 @@
+A4 thermal DC analog. V=rise K, I=dissipation W, R=K/W
+* U1 is case-referenced. U2 and U3/U4/U27 are ambient-referenced.
+R1 j1 0 69
+R2 j2 0 30.7
+R3 j3 0 36.4
+R4 j4 0 36.4
+Vload scale 0 0
+* Linear load sensitivity with controlled power sources.
+B1 0 j1 I=v(scale)*0.450
+B2 0 j2 I=v(scale)*1.1814
+B3 0 j3 I=v(scale)*0.136
+B4 0 j4 I=v(scale)*0.4454
+R27 j27 0 36.4
+B27 0 j27 I=v(scale)*0.0272
+.dc Vload 0.8 1.2 0.2
+.print dc v(j1) v(j2) v(j3) v(j4) v(j27)
+.end

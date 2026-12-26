@@ -143,12 +143,276 @@ theorem doppler_residual (observed reference oscillator injected : ℝ)
     observed - reference - oscillator = injected := by rw [h]; ring
 
 theorem a4_interlock (f : BitVec 8) :
-    let power := (f &&& 0x25) == 0x24
-    let rx := power && ((f &&& 0x58) == 0x48)
+    let power := (f &&& 0x2d) == 0x20
+    let rx := power && ((f &&& 0x50) == 0x40)
     let mute := !rx || ((f &&& 0x80) == 0)
-    (power = (!f[0] && f[2] && f[5])) ∧
-    (rx = (power && f[3] && !f[4] && f[6])) ∧
+    (power = (!f[0] && !f[2] && !f[3] && f[5])) ∧
+    (rx = (power && !f[4] && f[6])) ∧
     (mute = (!(rx && f[7]))) := by
   bv_decide
+
+theorem window_trip (v t b i : ℚ) (hb : 0 < b) :
+    (v * (t+b) * 1000000 + i*t*b) / (b*1000000) =
+    v + t * (v / b + i / 1000000) := by
+  field_simp
+  ring
+
+theorem window_ratio_infeasible (ratio : ℚ) (h : 387 * ratio ≥ 3150) :
+    404 * ratio > 3229 := by
+  linarith
+
+theorem ax33_window (e h : ℚ) (lo : -90 ≤ e) (hi : e ≤ 90)
+    (a : 30 ≤ h) (b : h ≤ 80) :
+    (-60 ≤ e + h ∧ e + h ≤ 170) ∧
+    (-170 ≤ e - h ∧ e - h ≤ 60) ∧
+    (3200930 ≤ 3230000 + 323 * e ∧ 3230000 + 323 * e ≤ 3259070) ∧
+    (3210620 ≤ 3230000 + 323 * (e + h) ∧ 3230000 + 323 * (e + h) ≤ 3284910) ∧
+    (3312710 ≤ 3370000 + 337 * (e - h) ∧ 3370000 + 337 * (e - h) ≤ 3390220) ∧
+    (3339670 ≤ 3370000 + 337 * e ∧ 3370000 + 337 * e ≤ 3400330) := by
+  constructor
+  · constructor <;> linarith
+  · exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩,
+      ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+-- nA times milliohm gives pV. Endpoint inequalities are checked before assembly.
+theorem set_range (lo hi i r e d : ℚ)
+    (hr : 0 ≤ r) (il : lo ≤ i) (ih : i ≤ hi)
+    (dl : -e ≤ d) (dh : d ≤ e)
+    (a : (3295000 + e) * 1000000 ≤ lo * r)
+    (b : hi * r ≤ (3305000 - e) * 1000000) :
+    3295000 ≤ i*r / 1000000 + d ∧ i*r / 1000000 + d ≤ 3305000 := by
+  constructor
+  · linarith [mul_le_mul_of_nonneg_right il hr]
+  · linarith [mul_le_mul_of_nonneg_right ih hr]
+
+theorem section_impedance (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    (10^15 / (299792458 * Real.sqrt (a*b)))^2 =
+    (10^15 / 299792458)^2 / (a*b) ∧ (b/a)*a = b := by
+  constructor
+  · rw [div_pow, mul_pow, Real.sq_sqrt (mul_pos ha hb).le, div_pow]
+    ring
+  · exact div_mul_cancel₀ _ ha.ne'
+
+theorem active_set_window (r o b : ℚ) (hr : -6000 ≤ r ∧ r ≤ 6000)
+    (ho : -2000 ≤ o ∧ o ≤ 2000) (hb : -3000 ≤ b ∧ b ≤ 3000) :
+    3284910 < 3300000 + r + o + b ∧ 3300000 + r + o + b < 3312710 := by
+  rcases hr with ⟨h1,h2⟩
+  rcases ho with ⟨h3,h4⟩
+  rcases hb with ⟨h5,h6⟩
+  constructor <;> linarith
+
+theorem screened_rails (lo hi v p r : ℤ)
+    (hl : 3295000 ≤ lo) (hh : hi ≤ 3305000) (hv : lo ≤ v ∧ v ≤ hi)
+    (hp : 3670000 ≤ p ∧ p ≤ 3770000) (hr : 4166000 ≤ r ∧ r ≤ 4266000) :
+    |v - 3300000| ≤ 5000 ∧ 396000 ≤ r - p ∧ r - p ≤ 596000 := by
+  rw [abs_le]
+  omega
+
+-- ABCD with the imaginary unit factored out of both off-diagonal terms.
+theorem line_det (z co si : ℝ) (hz : z ≠ 0) (h : co^2 + si^2 = 1) :
+    co * co + (z * si) * (si / z) = 1 := by
+  calc
+    _ = co^2 + si^2 := by field_simp; ring
+    _ = 1 := h
+
+theorem cascade_det (a b c d e f g h : ℝ) :
+    (a*e-b*g)*(d*h-c*f) + (a*f+b*h)*(c*e+d*g) =
+    (a*d+b*c)*(e*h+f*g) := by ring
+
+-- B and C are normalized by the real port impedance with j factored out.
+theorem launch_power (a b c d : ℝ) (h : a*d+b*c = 1) :
+    0 < 4 / ((a+d)^2+(b+c)^2) ∧ 4 / ((a+d)^2+(b+c)^2) ≤ 1 := by
+  have e : (a+d)^2+(b+c)^2 = 4*(a*d+b*c)+(a-d)^2+(b-c)^2 := by ring
+  rw [e,h,mul_one]
+  have k := add_le_add (le_refl (4:ℝ)) (add_nonneg (sq_nonneg (a-d)) (sq_nonneg (b-c)))
+  rw [add_zero, ← add_assoc] at k
+  have p := lt_of_lt_of_le (show (0:ℝ) < 4 by norm_num) k
+  exact ⟨div_pos (by norm_num) p, (div_le_one p).mpr k⟩
+
+theorem replay_difference (i q x y w : ℝ) :
+    w * (((i+x)-i)^2+((q+y)-q)^2) = w*(x^2+y^2) := by ring
+
+theorem replay_normalization (signal delta rms : ℝ) (hr : rms ≠ 0) :
+    (delta/rms^2)/(signal/rms^2) = delta/signal := by
+  exact div_div_div_cancel_right₀ (pow_ne_zero 2 hr) delta signal
+
+theorem replay_sweep (t h : ℝ) (hh : h ≠ 0) :
+    ((t+h)*(-18000000+18000000000*(t+h)) - t*(-18000000+18000000000*t))/h =
+    -18000000+36000000000*t+18000000000*h := by field_simp; ring
+
+theorem replay_noise (x : ℕ) :
+    (1664525*x+1013904223) % 4294967296 < 4294967296 :=
+  Nat.mod_lt _ (by decide)
+
+-- Normalized amplitude, where u=P/P1, r=P1/IP3, c=1-10^(-1/20).
+def compression (u r c : ℝ) := 1 - r*u + (r-c)*u*u
+
+theorem compression_endpoints (r c : ℝ) :
+    compression 0 r c = 1 ∧ compression 1 r c = 1-c := by
+  unfold compression
+  constructor <;> ring
+
+theorem compression_cubic (p p1 ip3 c : ℝ) (h : p1 ≠ 0) :
+    compression (p/p1) (p1/ip3) c =
+      1-p/ip3+(p1/ip3-c)*(p/p1)^2 := by
+  have t : p1/ip3*(p/p1) = p/ip3 := by
+    rw [div_mul_div_comm, mul_comm p1 p]
+    exact mul_div_mul_right _ _ h
+  unfold compression
+  rw [t]
+  ring
+
+-- z and w denote the two complex unit phasors. Laurent coefficients
+-- of |z+w|²(z+w) after clearing z*w give fundamentals 3 and IM3 1.
+theorem im3_terms (z w : ℂ) :
+    (z+w)^2*(z+w) = (3*z+3*w)*(z*w) + z^3 + w^3 := by ring
+
+theorem guard_error (v e actual : ℤ) (he : |actual-v| ≤ e)
+    (h : |v-3300000| + e ≤ 5000) :
+    3295000 ≤ actual ∧ actual ≤ 3305000 := by
+  rw [abs_le] at he
+  have ha : |v-3300000| ≤ 5000-e := by omega
+  rw [abs_le] at ha
+  omega
+
+theorem guard_latch (reset request supply discharged : Bool) :
+    (reset && !request && supply && discharged) = true →
+    reset = true ∧ request = false ∧ supply = true ∧ discharged = true := by
+  simp [and_assoc]
+
+theorem guard_ready (pg1 pg2 win rails : Bool) :
+    (pg1 && pg2 && win && rails) = true ↔
+    pg1 = true ∧ pg2 = true ∧ win = true ∧ rails = true := by
+  simp [and_assoc]
+
+theorem trip_headroom (u d : ℤ) (hu : u ≤ 49670) (hd : d ≤ 50930) :
+    3400330 + u ≤ 3450000 ∧ 3150000 ≤ 3200930 - d := by omega
+
+-- KCL at the comparator input. Currents multiplied by Rt * Rb * Rf.
+theorem shunt_threshold (rt rb rf sense drive rail : ℚ)
+    (kcl : (rail - sense) * rb * rf =
+      sense * rt * rf + (sense - drive) * rt * rb) :
+    rail * rb * rf =
+      sense * (rb * rf + rt * rf + rt * rb) - drive * rt * rb := by
+  calc
+    _ = (rail - sense) * rb * rf + sense * rb * rf := by ring
+    _ = _ := by rw [kcl]; ring
+
+theorem wav_image_power (l r a : ℝ) :
+    (l + a*l)^2 + (r - a*r)^2 =
+      (1 + a^2)*(l^2+r^2) + 2*a*(l^2-r^2) := by ring
+
+theorem wav_tone_power (l r c s a : ℝ) (hu : c^2+s^2=1) :
+    (l+a*c)^2 + (r+a*s)^2 =
+      l^2+r^2+a^2+2*a*(l*c+r*s) := by
+  calc
+    _ = l^2+r^2+a^2*(c^2+s^2)+2*a*(l*c+r*s) := by ring
+    _ = _ := by rw [hu, mul_one]
+
+-- mA times ns equals microfarads times microvolts.
+theorem isolation_budget (cap delay : ℚ) (hc : 0 < cap) :
+    3400000 + 1600 * delay / cap ≤ 3450000 ↔ delay ≤ 50000 * cap / 1600 := by
+  rw [add_comm, ← le_sub_iff_add_le, div_le_iff₀ hc, le_div_iff₀ (by norm_num : (0:ℚ) < 1600)]
+  norm_num
+  rw [mul_comm delay]
+
+-- Half a cycle is ambiguous. Keep only uniquely supported integers.
+theorem carrier_unique (d k b : ℤ) (hb : 0 ≤ b ∧ b < 500000)
+    (h : -b ≤ d - k * 1000000 ∧ d - k * 1000000 ≤ b) :
+    (d + 500000) / 1000000 = k ∧
+    ∀ j : ℤ, -b ≤ d - j * 1000000 → d - j * 1000000 ≤ b → j = k := by
+  constructor
+  · omega
+  intro j hj hk
+  omega
+
+theorem sample_progress (a t n : ℕ) (h : 0 < n) :
+    a < a + n ∧ t < t + n ∧ (a+n : ℕ) + t = (t+n : ℕ) + a := by
+  omega
+
+theorem lock_pair (prior : Option ℕ) (epoch : ℕ) (s m v u : Bool) :
+    ((s && m && v && u) && decide (prior = some epoch)) = true ↔
+    s = true ∧ m = true ∧ v = true ∧ u = true ∧ prior = some epoch := by
+  simp [and_assoc]
+
+theorem replay_ready (vco rx cp t : ℝ) :
+    max (max vco rx) cp ≤ t ↔ vco ≤ t ∧ rx ≤ t ∧ cp ≤ t := by
+  simp [max_le_iff, and_assoc]
+
+/- A4 supply network. SI units, positive dimensions, DC centre lines. -/
+theorem copper_series (ρ a x y : ℝ) :
+    ρ * (x + y) / a = ρ * x / a + ρ * y / a := by
+  ring
+
+theorem copper_segment (x y a b t : ℝ) :
+    (x + t * (a - x) - x)^2 + (y + t * (b - y) - y)^2 =
+    t^2 * ((a - x)^2 + (b - y)^2) := by
+  ring
+
+theorem copper_loss (v w i r : ℝ) (h : v - w = i * r) :
+    v * i - w * i = i^2 * r := by
+  rw [← sub_mul, h]
+  ring
+
+theorem pass_balance (v w i q : ℝ) :
+    v * (i + q) = (v - w) * i + v * q + w * i := by
+  ring
+
+theorem supply_shares (p x y z : ℝ) (h : x + y + z ≠ 0) :
+    p * x / (x + y + z) + p * y / (x + y + z) + p * z / (x + y + z) = p := by
+  field_simp
+  ring
+
+theorem heat_pair (g x y : ℝ) :
+    g * (x - y) + g * (y - x) = 0 := by
+  ring
+
+theorem heat_passive (g x y : ℝ) (hg : 0 ≤ g) :
+    0 ≤ x * (g * (x - y)) + y * (g * (y - x)) := by
+  have e : x * (g * (x - y)) + y * (g * (y - x)) = g * (x - y)^2 := by ring
+  rw [e]
+  exact mul_nonneg hg (sq_nonneg _)
+
+theorem heat_step (c g dt old p : ℝ) (h : c + dt * g ≠ 0) :
+    let next := (c * old + dt * p) / (c + dt * g)
+    c * (next - old) + dt * g * next = dt * p := by
+  dsimp
+  field_simp
+  ring
+
+theorem heat_split (p x y : ℝ) :
+    p * x + p * y + p * (1 - x - y) = p := by
+  ring
+
+theorem plate_balance (r a b : ℝ) (h : 1 + r * b ≠ 0) :
+    let d := r * a / (1 + r * b)
+    d = r * (a - b * d) := by
+  intro d
+  have he : d * (1 + r * b) = r * a := div_mul_cancel₀ _ h
+  calc
+    d = d * (1 + r * b) - r * (b * d) := by ring
+    _ = r * (a - b * d) := by rw [he]; ring
+
+theorem heat_reciprocity (g h k x y u v : ℝ) :
+    x * (g * u + h * (u - v)) + y * (k * v + h * (v - u)) =
+    u * (g * x + h * (x - y)) + v * (k * y + h * (y - x)) := by
+  ring
+
+theorem capacitor_work (c v w : ℝ) :
+    (v + w) / 2 * (c * (w - v)) = c * w^2 / 2 - c * v^2 / 2 := by
+  ring
+
+/- The shunt trial uses normalized susceptance x. The replay uses only the
+   uniform line, with a positive reference impedance and line impedance. -/
+theorem vertical_shunt (x : ℝ) :
+    x^2 / (4 + x^2) + 4 / (4 + x^2) = 1 := by
+  have h : 0 < 4 + x^2 := add_pos_of_pos_of_nonneg (by norm_num) (sq_nonneg _)
+  rw [← add_div, add_comm (x^2) 4, div_self h.ne']
+
+theorem trace_transmission (co si z : ℝ) (hz : z ≠ 0) (h : co^2 + si^2 = 1) :
+    (2 * co)^2 + ((z + 1 / z) * si)^2 = 4 + ((z - 1 / z) * si)^2 := by
+  calc
+    _ = 4 * (co^2 + si^2) + ((z - 1 / z) * si)^2 := by field_simp; ring
+    _ = _ := by rw [h, mul_one]
 
 end LNB

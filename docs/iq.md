@@ -1,5 +1,7 @@
 # 单信道 IQ 离线回放与验证
 
+0.0.14 将下表两份固定录波作为 [A4 正式回归输入](../hardware/lnb-v1/pcb/A4-review/replay.md)。真实录波运行依赖仓库内的原生 PCB、adm7170.csv 与 section.csv，三者指纹在 Rust 内锁定。先按[仿真说明](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)重算并核对输出，不能只更新哈希。按下方命令执行两个通道及独立复核，旧运行编号不得复用。manifest.json 的 a4_replay 和 report.html 含未注入对照与八项人工干扰，simulation.csv 仍只保存独立的频移检查。MCP 调用 lnb_iq 返回 result.a4_replay。任一原始数据、模型输入或源码指纹不同，应停止沿用旧结论。原始录波不代表本板实测。
+
 0.0.3 从原始字节顺序读取，按采样时钟标记时间，不向 SDR 发射。输出包含源录波的分析结果和独立的理想接收机仿真。报告中的功率为原生数值单位，两个采集系统之间不能直接比较绝对功率。
 
 ## 数据准备
@@ -46,3 +48,18 @@ Linux 使用 ./target/release/iq。运行编号 1～48 位 ASCII 字母、数字
 ## 回归测试
 
 常规验证使用临时合成单音（fixture.cf32 和 fixture.ci16，50 MS/s，CH4 中点加 12.5 kHz），不需要下载录波。检查正负频率、功率归一、窗泄漏、宽度、注入频移、文件破损与重复编号。真实录波用独立 NumPy FFT 复核全部 PSD 频点、分位宽度和逐窗候选峰值，并验证输出哈希与注入误差。数学模型边界见 [验证索引](verification.md)。MCP 的 lnb_iq 只返回结果，不写文件。
+
+## 1204-17-18.wav 用户录波
+
+`data/raw/1204-17-18.wav` 保持只读且不随 Git 分发。RIFF/WAVE PCM16 小端，双声道 640000 帧/秒，215173152 帧，336.20805 秒。数据块 860692608 字节，末尾 LIST 元数据不进入分析。完整文件 SHA-256 为 `51f7d7b6e7b48ebeddf8ed82548bcda31ee8fa35925813c40a1611e64f6e3f53`。仅接受该指纹和布局。当前未确认调谐频率、通道映射、标定和信号身份。录波内的字符串不参与调谐。
+
+```powershell
+cargo run --release --locked --features iq --bin iq -- wav a4wav01
+python tests/check_wav.py a4wav01
+```
+
+已有结果使用新运行名。输出位于 `data/derived/iq-wav-a4wav01/`，查看 report.html、manifest.json、psd.csv、offset.csv、simulation.csv 和 waterfall.png。只读 MCP 调用 `lnb_wav`，参数 `{"recording":1}`。在假设左声道 + j 右声道下分块计算双边谱，交换两个声道会反转频率轴。4096 点周期 Hann 窗，无重叠，52532 个完整窗，尾样本只计入时域和全记录仿真。offset.csv 每行是一个时间段的最强平均谱线，第三列为 FFT 间隔，不能当作多普勒或频率测量精度。
+
+- 最高平均谱线 +98.75 kHz。按 |f| < 120 kHz 求和约占总谱功率的 95.10%。左通道有两次触及编码端点，右通道为零。单凭端点计数不能确认过载。
+- 以原记录功率为 1，理想离散频移 +62.5 kHz 后为 1，分别注入原复数 RMS 10% 的 +62.5 kHz 单音、10% 共轭镜像后约为 1.00997622、1.01005919。仿真用原始信号和人工项的内积展开，Python 按样本直接合成复核。均未替换原始数据。
+- 0.64 MHz 数字频宽不能验证 240 MHz 整信道，也没有证据将该文件绑定 CH4 或 CH6。此文件用于窄带相对基带检查，与两项 RF 模型回放分开。

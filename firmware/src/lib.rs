@@ -3,9 +3,28 @@
 #![forbid(unsafe_code)]
 
 pub mod a4;
+pub mod continuity;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const IF_MHZ: u16 = 1975;
+
+/// ADMV4640 Rev. B p.23. Reset destroys the tuning state. Cold start only.
+pub const COLD_INIT: [(u16, u8); 11] = [
+    (0x000, 0x99),
+    (0x000, 0x18),
+    (0x103, 0x00),
+    (0x22b, 0x0b),
+    (0x22f, 0x27),
+    (0x308, 0x02),
+    (0x309, 0x33),
+    (0x30a, 0x48),
+    (0x30d, 0x09),
+    (0x30e, 0x09),
+    (0x300, 0x1f),
+];
+
+/// A4 initial 20 dB attenuation, before enabling external signal injection.
+pub const A4_INITIAL_DSA: (u16, u8) = (0x300, 0x0b);
 
 #[derive(Clone, Copy, Debug)]
 pub struct Channel(u8);

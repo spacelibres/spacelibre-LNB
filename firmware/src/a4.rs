@@ -1,11 +1,15 @@
 //! A4 local controller interlocks. No USB transport or pin writes.
 
-/// GP0 through GP18, in schematic order. GP26 and GP27 monitor the rails.
-pub const GPIO: [&str; 19] = [
-    "MCU_SDO", "MCU_CS", "MCU_SCK", "MCU_SDI", "MCU_ON", "MCU_MUTE", "RF_REQ",
-    "CLK_OE_N", "WIN_OK", "CC_OUT1", "CC_OUT2", "EXT_SEL", "OC_N", "MUXOUT",
-    "PG_PLL", "PG_RX", "MCU_IO1", "MCU_IO2", "MCU_IO3",
+/// Logical supervisor order. Physical pin numbers follow DS13086, UFQFPN48.
+pub const GPIO: [&str; 15] = [
+    "MCU_SDO", "MCU_CS", "MCU_SCK", "MCU_SDI", "MCU_ON", "MCU_MUTE", "RF_REQ", "CLK_OE_N",
+    "CC_OUT1", "CC_OUT2", "EXT_SEL", "MUXOUT", "MCU_IO1", "MCU_IO2", "MCU_IO3",
 ];
+
+/// U7 pins in GPIO order. SPI1 uses PB4/PA15 (software CS)/PB3/PB5.
+/// PC13 is open-drain. Disable HSE for PH0/PH1. Reserve PA13/PA14 for SWD.
+pub const PACKAGE_PINS: [u8; 15] = [40, 38, 39, 41, 43, 42, 46, 2, 27, 13, 45, 14, 25, 29, 26];
+pub const USB_DM_DP: [u8; 2] = [32, 33];
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Local {
@@ -14,12 +18,13 @@ pub struct Local {
     pub mcu_mute: bool,
 }
 
-/// Bits 0..7: OUT1, OUT2, OC_N, WIN_OK, EXT_SEL, request, configured, locked.
+/// Bits 0..7 are OUT1, OUT2, two reserved zeros, EXT_SEL, request,
+/// configured after power settling, and qualified lock. Reject legacy flags.
 /// Sample only after CC debounce. Clear cached configuration and lock on faults.
 /// External ownership leaves local ON low and MUTE high.
 pub fn interlock(flags: u8) -> Local {
-    let rf_req = flags & 0x25 == 0x24;
-    let mcu_on = rf_req && flags & 0x58 == 0x48;
+    let rf_req = flags & 0x2d == 0x20;
+    let mcu_on = rf_req && flags & 0x50 == 0x40;
     Local {
         rf_req,
         mcu_on,

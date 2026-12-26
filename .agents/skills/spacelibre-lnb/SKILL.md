@@ -5,12 +5,28 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。以 Cargo.toml 为版本来源。
 
+- 仅使用 A4 123 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 Amphenol 901-144-8RFX / C376663，必须顶面垂直穿孔插装，中心孔 1.50 mm，四地脚孔 1.70 mm，禁止边装。lnb_iq 的 A4-3313-PTH-traces-only 仅算均匀馈线，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20～23 悬空。禁止沿用旧监控或保护接口。
+
+- 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 使用内部时钟，Y2 已移除，S1/S2 为 BOOT/RUN。
+
+- 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。
+
 - 实际录波按 docs/iq.md 操作。查询使用 lnb_iq，slot 仅支持 4 或 6。读取 kind=derived，先检查覆盖范围、来源与校验状态。返回 isError 时禁止编造结果。需要图表时运行 iq 并用新编号保存。不得把含噪功率宽度当作发射带宽、把强峰当作卫星多普勒或把注入测试当成观测。禁止上传原始录波。
 
-- 单槽计算优先调用 MCP 的 lnb_channel，slot 为 1～8 的整数。按原顺序列出十六进制地址和数据，0x200 最后写。CH4 校核点为 RF 11575 MHz、LO 9600 MHz、IF 1975 MHz。
+- 时间与周跳用只读 lnb_continuity，blocks 九列及标志见 docs/verification.md。必须使用真实同步计数、时间戳、锁定观测和累计相位，缺失时报告未知。仅 Track 可连接，Slip 是候选。不得补写原始 IQ。
+- 单槽计算优先调用 MCP 的 lnb_channel，slot 为 1～8 的整数。先列 before_tuning 的失锁静音与 MUXOUT 配置，再按 writes 顺序列出十六进制地址和数据，0x200 最后写。CH4 校核点为 RF 11575 MHz、LO 9600 MHz、IF 1975 MHz。
 - 单组预算调用 lnb_budget，先核对 docs/verification.md 中的 scenario 及假设。报告输入损耗、增益档、NF 和 240 MHz 噪声功率，标明计算值。不得把不在模型中的条件套入最相近的情景。
 - 衰减使用 lnb_attenuation，db 为 0～31 的整数。锁定状态使用 lnb_lock，status 必须来自用户给出的 0x24D 字节。没有读数就说明未知。工具不接触实物。
 - 需要全表或噪声预算时，用 cargo run --quiet --locked --bin plan -- --run ID，选择新的合规编号，按 stdout 的 manifest.toml 定位输出。MCP 不可用时可从该表读取信道。发现数据冲突时保留原文件并报告。
 - 修改算法时同步更新 proofs/LNB.lean、独立 Python 测试和证明索引。运行 python tests/verify.py。分别报告 Lean、Rust、数值回归和实测状态。缺少验证证据时标为未验证，禁止用参考值替代实测值。
 - 不因查询、计算或验证操作推送代码、发布版本或写入硬件。
-- A4 本地联锁用 lnb_a4，按 docs/verification.md 的位序传入 flags。先核实供电授权和控制权。缺读数不推定安全，外控时不以本地输出代替板端电平。查阅 hardware/lnb-v1/pcb/A4.md 的打样限制。
+- lnb_a4 的位 2、3 必须为零。仅模拟 USB-C 请求和锁定联锁。lnb_iq 的 nominal_crossing_s 为 adm7170.csv 三路达到 3.2 V 的最晚时刻，不能据此决定实板上电延时。
+- 查 A4 热点时从仓库根目录调用 lnb_thermal，scenario=0 查铜线图，1～7 分别查引脚电流、典型、最大功耗、热环境弱散热、低输入、热环境加强散热和 RF 关断。用 hardware/lnb-v1/pcb/A4-review/simulation/heating/summary.json 核对输入散列与边界。先给环境、输入、负载和散热假设，再列启动功率和能量、稳态瓦数、焊盘区板温及峰值坐标。查 coupling.csv 区分自热与互热。禁止用板面温度替代壳温或结温，禁止把底板假设当实装。单独在新 A4_SIM_OUT 运行 tests/simulate_heating.py，tests/test_heating.py 仅复核归档。
+
+- 通电仿真先核对 A4-review/simulation/README.md 的 PCB 散列和模型适用范围。运行 tests/simulate_a4.py 需设置全新的 A4_SIM_OUT 目录。半截面求解电容须先还原为全截面 fF/m，再用 lnb_section。用 lnb_budget 查询噪声情景。分开说明结壳温差、结环境温差、走线与端口回波，严禁把假设的 PSRR 或仿真当实测。
+- 1204-17-18.wav 使用 lnb_wav，recording 为 1。先确认文件指纹，按左 + j 右假设解释相对频偏。不能通过文件名推断中心频率、绝对功率或卫星身份。单独运行 tests/check_wav.py 复核，不混入两份宽带回放。
+- A4 双路时钟采用 U5 74LVC2G125DP,125。U5.7 接地，U5.3 送 R11，U5.1 低有效，U5.6 送 R21。复核外接负载对内参影响时分别记录开、关和空载结果。集成开关的波形对照用 Simulation.test_integrated_switch，不得把同一行为模型改斜率当作新器件的实测。
+
+### ADMV4640 冷启动与调谐
+
+lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.B 第 23 页的 11 对地址和数据）及 after_cold_init（A4 初始 20 dB），每次调谐再执行 before_tuning、writes。保持静音并核对掩码、配置读回、供电与独立锁定观测。不得在热切频时重发复位。tests/test_mcp.py 校验八个槽位的静态写表，tests/test_admv4640.py 对照厂家 IPC 和 A4 连接。跳过 IPC 时不得报告官方对照通过。

@@ -1,0 +1,31 @@
+A4 UG-1644 three-rail sensitivity, no vendor dynamic model
+.param vin=5 rise=2m tc=400u cin_eff=10u cout_eff=10u level=3.3
+* t=0 represents a qualified USB source with the digital supply running.
+Vsrc src 0 {vin}
+Rpath src vs 0.2
+Bsw vs v5 I=max(0,(min(v(vs),vin*time/rise)-v(v5))/0.07)
+Cin v5 0 {3*cin_eff+22.1u}
+Blna v5 0 I=0.09*min(1,max(0,v(v5)/4.9))
+* No reverse current. Independent single-pole settling commands.
+.subckt reg in out params: load=0.08
+Btarget cmd 0 V=min(level,max(0,v(in)-0.5))
+Rlag cmd filt 1k
+Clag filt 0 {tc/2200}
+Bseries in out I=min(0.50,max(0,(v(filt)-v(out))/0.01))
+Cout out 0 {cout_eff}
+Bload out 0 I=load*min(1,max(0,v(out)/level))
+.ends reg
+Xvco v5 vco reg load=0.080
+Xrx v5 rx reg load=0.262
+Xcp v5 cp reg load=0.016
+Bmeter amps 0 V=-i(Vsrc)
+.tran 500n 10m 0 500n
+.measure tran t_vco WHEN v(vco)=3.2 RISE=1
+.measure tran t_rx WHEN v(rx)=3.2 RISE=1
+.measure tran t_cp WHEN v(cp)=3.2 RISE=1
+.measure tran inrush MAX v(amps)
+.measure tran v5_avg AVG v(v5) FROM=9m TO=10m
+.measure tran vco_avg AVG v(vco) FROM=9m TO=10m
+.measure tran rx_avg AVG v(rx) FROM=9m TO=10m
+.measure tran cp_avg AVG v(cp) FROM=9m TO=10m
+.end

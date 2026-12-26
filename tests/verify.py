@@ -25,6 +25,7 @@ if __name__ == "__main__":
     run(sys.executable, "--version")
     run("cargo", "build", "--locked", "--bin", "plan")
     run("cargo", "build", "--locked", "--lib", "--target", "thumbv6m-none-eabi")
+    run("cargo", "build", "--locked", "--lib", "--target", "thumbv8m.main-none-eabihf")
     run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v")
     run("git", "diff", "--check", "HEAD")
     # Do not accept a stale binary, missing prover or unchecked proof as a pass.

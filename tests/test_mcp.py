@@ -1,4 +1,7 @@
 import json
+import itertools
+import math
+from fractions import Fraction
 from pathlib import Path
 import subprocess
 import tempfile
@@ -25,11 +28,45 @@ class McpTests(unittest.TestCase):
         requests.append(dict(jsonrpc="2.0", method="notifications/initialized"))
         request("tools/list", {})
         expected = []
+        def continuity(rows, labels):
+            request("tools/call", dict(name="lnb_continuity", arguments={"blocks": rows}))
+            trace = []
+            for label in labels:
+                k = label if isinstance(label, int) else None
+                state = "Slip" if k is not None else label
+                trace.append(dict(lock_qualified=state != "Invalid", state=state,
+                                  candidate_cycles=k, join_previous=state == "Track"))
+            expected.append(dict(trace=trace, hardware_run=False))
+        def block(i, delta=0, flags=15, epoch=7, status=1):
+            return [i*250000,250000,900+i*250000,epoch,status,flags,
+                    250100*i+delta,250100,20000]
+        for k in (-9,-1,0,1,9):
+            for err in (-20001,-20000,0,20000,20001,500000):
+                label = "Uncertain" if abs(err)>20000 else (k or "Track")
+                continuity([block(0),block(1),block(2,k*1000000+err),block(3)],
+                           ["Invalid","Acquire",label,"Track" if label=="Track" else "Acquire"])
+        for j in (0,2):
+            for gap in (-250000,-1,1,250000):
+                bad = block(2)
+                bad[j] += gap
+                continuity([block(0),block(1),bad], ["Invalid","Acquire","Gap"])
+        for bad in (block(2,status=None),block(2,status=0),block(2,flags=14),
+                    block(2,flags=13),block(2,flags=11)):
+            continuity([block(0),block(1),bad,block(3),block(4),block(5)],
+                       ["Invalid","Acquire","Invalid","Invalid","Acquire","Track"])
+        continuity([block(0),block(1),block(2,epoch=8),block(3,epoch=8)],
+                   ["Invalid","Acquire","Invalid","Acquire"])
+        uncertain = block(2)
+        uncertain[-1] = 500000
+        continuity([block(0),block(1),uncertain], ["Invalid","Acquire","Uncertain"])
         for slot in range(1, 9):
             request("tools/call", dict(name="lnb_channel", arguments={"slot": slot}))
             n = 172 + slot * 5
             expected.append(dict(slot=slot, rf_mid_MHz=10575+250*slot, lo_MHz=n*50,
-                                 if_MHz=1975, divider=n,
+                                 cold_init=[[0, 153], [0, 24], [259, 0], [555, 11], [559, 39],
+                                            [776, 2], [777, 51], [778, 72], [781, 9], [782, 9], [768, 31]],
+                                 after_cold_init=[768, 11],
+                                 if_MHz=1975, divider=n, before_tuning=[[259, 1], [590, 1]],
                                  writes=[[524, 1], [526, 4], [513, 0], [512, n]]))
         for db in range(32):
             request("tools/call", dict(name="lnb_attenuation", arguments={"db": db}))
@@ -39,11 +76,13 @@ class McpTests(unittest.TestCase):
             expected.append(dict(status=byte, locked=bool(byte % 2)))
         for flags in range(256):
             request("tools/call", dict(name="lnb_a4", arguments={"flags": flags}))
-            cc1, cc2, ok, win, ext, req, configured, lock = [
+            cc1, cc2, reserved2, reserved3, ext, req, configured, lock = [
                 bool(flags & 2**i) for i in range(8)]
-            power = (cc1, cc2) in [(False, True), (False, False)] and ok and req
-            on = power and win and not ext and configured
+            power = (cc1, cc2) in [(False, True), (False, False)] and not (reserved2 or reserved3) and req
+            on = power and not ext and configured
             expected.append(dict(rf_req=power, mcu_on=on, mcu_mute=not (on and lock)))
+        request("tools/call", dict(name="lnb_section", arguments=dict(vacuum_ff_m=40000, loaded_ff_m=160000)))
+        expected.append(dict(z_ohm=1e15/(299792458*80000), eps_eff=4.0))
         for n in range(1, 7):
             request("tools/call", dict(name="lnb_budget", arguments={"scenario": n}))
         for name, args in [
@@ -51,8 +90,29 @@ class McpTests(unittest.TestCase):
             ("lnb_channel", {"slot": "4"}), ("lnb_channel", {"slot": 2.5}),
             ("lnb_channel", {"slot": 1, "write": True}), ("lnb_lock", {"status": 256}),
             ("lnb_attenuation", {"db": 32}), ("lnb_attenuation", {"db": -1}),
+            ("lnb_continuity", {"blocks":[]}),
+            ("lnb_continuity", {"blocks":[block(0, flags=16)]}),
+            ("lnb_continuity", {"blocks":[block(0, status=256)]}),
+            ("lnb_continuity", {"blocks":[block(0)[:-1]]}),
             ("unknown", {}),
             ("lnb_a4", {"flags": 256}),
+            ("lnb_window", {"edge": 4}),
+            ("lnb_shunt", {"edge": 2}),
+            ("lnb_wav", {"recording": 0}),
+            ("lnb_thermal", {"scenario": 8}),
+            ("lnb_isolation", {"cap_uf": 21}),
+            ("lnb_set_range", {}),
+            ("lnb_screen", {}),
+            ("lnb_supervise", {"ticks":[]}),
+            ("lnb_supervise", {"ticks":[[8192,0,0,0]]}),
+            ("lnb_supervise", {"ticks":[[0,-1,0,0]]}),
+            ("lnb_supervise", {"ticks":[[0,0,0]]}),
+            ("lnb_supervise", {"ticks":[[0,0,0,0]]*129}),
+            ("lnb_screen", dict(rail="PLL", min_uv=2, max_uv=1, enable_min_uv=0, enable_max_uv=1)),
+            ("lnb_section", dict(vacuum_ff_m=0, loaded_ff_m=1)),
+            ("lnb_section", dict(vacuum_ff_m=2, loaded_ff_m=1)),
+            ("lnb_set_range", dict(i_min_na=100001, i_max_na=100000, extra_uv=0)),
+            ("lnb_set_range", dict(i_min_na=98000, i_max_na=102000, extra_uv=-1)),
             ("lnb_budget", {"scenario": 7}),
             ("lnb_iq", {"slot": 5}),
         ]:
@@ -69,7 +129,8 @@ class McpTests(unittest.TestCase):
         version = tomllib.loads((ROOT/"Cargo.toml").read_text("utf8"))["package"]["version"]
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
-                         ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq", "lnb_a4"])
+                         ["lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
+                          "lnb_a4", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))

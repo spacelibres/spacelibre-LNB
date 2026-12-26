@@ -10,14 +10,19 @@ mod model;
 #[path = "../../iq/src/analysis.rs"]
 mod analysis;
 
+mod section;
+mod thermal;
+
 const PROTOCOL: &str = "2025-06-18";
-const TOOLS: [(&str, &str, &str, u8, u8); 6] = [
+const TOOLS: [(&str, &str, &str, u8, u8); 8] = [
     ("lnb_channel", "Calculate ADMV4640 tuning writes, 25 MHz PFD; no hardware IO", "slot", 1, 8),
     ("lnb_attenuation", "Encode integer attenuation in dB for 0x300", "db", 0, 31),
     ("lnb_lock", "Decode supplied 0x24D status byte; no device read", "status", 0, 255),
     ("lnb_budget", "Design estimates only: loss 0.2/0.4/0.7 dB, each with 21 then 27 dB IC gain", "scenario", 1, 6),
-    ("lnb_iq", "Read verified local CH4 or CH6 recording, return uncalibrated analysis and candidate offsets", "slot", 4, 6),
-    ("lnb_a4", "Local interlocks: OUT1 OUT2 OC_N WIN_OK EXT_SEL request configured lock, LSB first", "flags", 0, 255),
+    ("lnb_iq", "Verified CH4/CH6 recording, candidate offsets and A4 simulated interference sensitivity. No hardware.", "slot", 4, 6),
+    ("lnb_a4", "Local interlocks: OUT1 OUT2 reserved0 reserved0 EXT_SEL request configured lock, LSB first", "flags", 0, 255),
+    ("lnb_thermal", "A4 simulated heating only. 0: copper graph, 1..7: documented power and cooling cases", "scenario", 0, 7),
+    ("lnb_wav", "Pinned 1204-17-18.wav relative L+jR analysis. RF center unknown. Local read only", "recording", 1, 1),
 ];
 
 fn error(id: &Value, code: i32, message: &str) -> Value {
@@ -26,6 +31,73 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_continuity" {
+        use spacelibre_lnb::continuity::{Block, LockGate, State, Tracker};
+        let args = &params["arguments"];
+        let rows = args["blocks"].as_array()?;
+        if args.as_object()?.len() != 1 || !(1..=128).contains(&rows.len()) {
+            return None;
+        }
+        let mut gate = LockGate::default();
+        let mut tracker = Tracker::default();
+        let mut trace = Vec::new();
+        for row in rows {
+            let [first, count, time, epoch, status, flags, phase, advance, bound] =
+                row.as_array()?.as_slice()
+            else {
+                return None;
+            };
+            let epoch = epoch.as_u64()?;
+            let flags = flags.as_u64()?;
+            let count = u32::try_from(count.as_u64()?).ok()?;
+            if flags > 15 || count == 0 {
+                return None;
+            }
+            let status = if status.is_null() {
+                None
+            } else {
+                Some(u8::try_from(status.as_u64()?).ok()?)
+            };
+            let ok = gate.observe(
+                epoch,
+                status,
+                flags & 1 != 0,
+                flags & 2 != 0,
+                flags & 4 != 0,
+            );
+            let state = tracker.push(
+                Block {
+                    first: first.as_u64()?,
+                    count,
+                    time: time.as_u64()?,
+                    epoch,
+                    phase: phase.as_i64()?,
+                    predicted_advance: advance.as_i64()?,
+                    bound: u32::try_from(bound.as_u64()?).ok()?,
+                },
+                ok,
+                flags & 8 != 0,
+            );
+            let slip = if let State::Slip(k) = state {
+                Some(k)
+            } else {
+                None
+            };
+            let label = if slip.is_some() {
+                "Slip".to_string()
+            } else {
+                format!("{state:?}")
+            };
+            trace.push(
+                json!({"lock_qualified":ok,"state":label,"candidate_cycles":slip,
+                "join_previous":state == State::Track}),
+            );
+        }
+        return calculated(json!({"trace":trace,"hardware_run":false}));
+    }
+    if name == "lnb_section" {
+        return calculated(section::section(&params["arguments"])?);
+    }
     let index = TOOLS.iter().position(|t| t.0 == name)?;
     let (_, _, key, min, max) = TOOLS[index];
     let args = params["arguments"].as_object()?;
@@ -34,6 +106,8 @@ fn call(params: &Value) -> Option<Value> {
         return None;
     }
     let result = match name {
+        "lnb_thermal" => thermal::load(n)?,
+        "lnb_wav" => analysis::wav::load().ok()?.meta,
         "lnb_a4" => {
             let s = spacelibre_lnb::a4::interlock(n);
             json!({"rf_req":s.rf_req,"mcu_on":s.mcu_on,"mcu_mute":s.mcu_mute})
@@ -55,7 +129,9 @@ fn call(params: &Value) -> Option<Value> {
         "lnb_channel" => {
             let c = Channel::new(n)?;
             json!({"slot":n,"rf_mid_MHz":c.midpoint_mhz(),"lo_MHz":c.lo_mhz(),
-                   "if_MHz":IF_MHZ,"divider":c.divider(),"writes":c.tuning_writes()})
+                   "if_MHz":IF_MHZ,"divider":c.divider(),
+                   "cold_init":spacelibre_lnb::COLD_INIT,"after_cold_init":spacelibre_lnb::A4_INITIAL_DSA,
+                   "before_tuning":spacelibre_lnb::continuity::LOCK_SETUP,"writes":c.tuning_writes()})
         }
         "lnb_attenuation" => json!({"db":n,"code":attenuation_code(n)?}),
         "lnb_lock" => json!({"status":n,"locked":locked(n)}),
@@ -66,6 +142,10 @@ fn call(params: &Value) -> Option<Value> {
         }
         _ => return None,
     };
+    calculated(result)
+}
+
+fn calculated(result: Value) -> Option<Value> {
     let data = json!({"kind":"calculated","version":VERSION,"result":result});
     Some(json!({"content":[{"type":"text","text":data.to_string()}],"isError":false}))
 }
@@ -98,7 +178,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
         "ping" => json!({}),
         _ if *phase != 2 => return Some(error(id, -32002, "Initialize first")),
         "tools/list" => {
-            let tools: Vec<_> = TOOLS.iter().map(|&(name,description,key,min,max)| {
+            let mut tools: Vec<_> = TOOLS.iter().map(|&(name,description,key,min,max)| {
                 let schema = if name == "lnb_iq" { json!({"type":"integer","enum":[4,6]}) }
                     else { json!({"type":"integer","minimum":min,"maximum":max}) };
                 json!({
@@ -106,6 +186,17 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                 "inputSchema":{"type":"object","required":[key],"additionalProperties":false,
                     "properties":{(key):schema}}
             })}).collect();
+            let cap = json!({"type":"integer","minimum":1,"maximum":10000000});
+            tools.push(json!({"name":"lnb_section","annotations":{"readOnlyHint":true},
+                "description":"Quasi-TEM impedance from vacuum and loaded full capacitance per metre (fF/m)",
+                "inputSchema":{"type":"object","additionalProperties":false,
+                    "required":["vacuum_ff_m","loaded_ff_m"],
+                    "properties":{"vacuum_ff_m":cap,"loaded_ff_m":cap}}}));
+            tools.push(json!({"name":"lnb_continuity","annotations":{"readOnlyHint":true},
+                "description":"A4 offline [first,count,time in sample ticks,epoch,status_24d or null,flags 1 mux/2 setup/4 uninterrupted/8 phase valid,unwrapped phase,predicted advance,error bound]. Phase units microcycles. Never edits IQ.",
+                "inputSchema":{"type":"object","additionalProperties":false,"required":["blocks"],
+                "properties":{"blocks":{"type":"array","minItems":1,"maxItems":128,
+                    "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));
             json!({"tools":tools})
         }
         "tools/call" => match call(p) {

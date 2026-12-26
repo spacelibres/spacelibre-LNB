@@ -17,9 +17,21 @@ fn generate(id: &str) -> io::Result<()> {
         let rf = channel.midpoint_mhz();
         let lo = channel.lo_mhz();
         let writes = channel.tuning_writes();
-        write!(csv, "{i},{},{rf},{},{lo},{},0x{:02X},0x{:02X},{},{},{},{},{}\r\n",
-            rf-125, rf+125, channel.divider(), writes[2].1, writes[3].1,
-            lo-2100, lo-1850, lo-spacelibre_lnb::IF_MHZ, rf-120, rf+120).unwrap();
+        write!(
+            csv,
+            "{i},{},{rf},{},{lo},{},0x{:02X},0x{:02X},{},{},{},{},{}\r\n",
+            rf - 125,
+            rf + 125,
+            channel.divider(),
+            writes[2].1,
+            writes[3].1,
+            lo - 2100,
+            lo - 1850,
+            lo - spacelibre_lnb::IF_MHZ,
+            rf - 120,
+            rf + 120
+        )
+        .unwrap();
     }
     fs::write(dir.join("channels.csv"), csv)?;
     let mut report = String::from("input_loss_dB,ic_gain_dB,gain_dB,nf_dB,noise_240MHz_dBm\r\n");
@@ -41,7 +53,9 @@ fn main() -> ExitCode {
     let id = token.as_deref().and_then(|s| s.to_str()).unwrap_or("");
     if flag.as_deref() != Some("--run".as_ref())
         || !(1..=48).contains(&id.len())
-        || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        || !id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
         || args.next().is_some()
     {
         eprintln!("usage: plan --run ID  (1..48 ASCII letters, digits, - or _)");

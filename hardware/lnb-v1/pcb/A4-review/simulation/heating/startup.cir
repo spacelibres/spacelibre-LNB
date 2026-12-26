@@ -1,0 +1,49 @@
+A4 electrical dissipation sensitivity, RF request at 4 ms after modeled VBUS ramp
+* pin tokens and directives filled by tests/simulate_heating.py
+%PARAMS%
+%ROUTES%
+.func sat(v) {min(1,max(0,v))}
+Vsrc ps 0 PWL(0 0 1m {supply})
+Rlead ps usb {cable}
+Rj3a usb @J3_A4B9 0.04
+Rj3b usb @J3_B4A9 0.04
+Cbus @C45_1 0 1.3u
+* Five 3.3 V package pins are treated as a common digital supply.
+B9c drv9 0 V=3.3*sat((time-0.26m)/550u)
+Rd9 drv9 sw9 0.06
+F9 @U9_1 0 V9 1
+V9 sw9 @U9_5 0
+Rq9 @U9_1 0 200k
+Cd @C52_1 0 13u
+%MCU%
+Rd @U14_12 0 1650
+* Controlled V5 slope. V5 rise column is 10 to 90 percent, not full swing.
+B12 @U12_1 sw12 I=(v(@U12_1)*sat((time-4m)*0.8/tr)*ena-v(@U12_6))/ron
+V12 sw12 @U12_6 0
+Roff @U12_6 0 10meg
+C79 @C79_1 0 0.1u
+R2 @R2_1 @R2_2 0.015
+Clna @C40_1 0 {clna+0.1001u}
+Bamp @U1_8 0 I=lna*sat(v(@U1_8)/3)
+* A4 U2 loads are either fixed at table currents, or share a specified
+* total power proportionally. Below 3.15 V no constant-power extrapolation.
+%U2%
+* CT and soft-start are represented by time envelopes, not silicon models.
+%LDOS%
+R40 @R40_1 @R40_2 0.015
+Cclk @C73_1 0 1.21u
+Rxog @G1_4 0 600
+Rsw17 @U17_16 0 6600
+Rsw18 @U18_16 0 6600
+* 50 percent duty mean load of 150 + 51 ohm branch, assumed driver resistance 15 ohm.
+* Additional effective buffer load 2 mA. J4 clock output high impedance.
+Rclock @U5_8 0 432
+Rbuf @U5_8 0 1650
+.options method=gear itl4=120 reltol=1e-4 vntol=1e-6 abstol=1e-8
+.control
+set filetype=binary
+tran %STEP%u 30m 0 %STEP%u
+write waveform.raw all
+quit
+.endc
+.end

@@ -9,11 +9,24 @@ class ProofIndex(unittest.TestCase):
         source = (root / "proofs/LNB.lean").read_text("utf8")
         self.assertNotRegex(source, r"\b(sorry|admit|axiom|native_decide)\b")
         names = set(re.findall(r"^theorem (\w+)", source, flags=re.M))
+        self.assertTrue({"line_det", "cascade_det", "shunt_threshold"} <= names)
+        self.assertTrue({"vertical_shunt", "trace_transmission"} <= names)
+        self.assertTrue({"wav_image_power", "wav_tone_power"} <= names)
+        self.assertTrue({"compression_endpoints","compression_cubic","im3_terms","guard_error",
+                         "guard_ready","guard_latch","trip_headroom"} <= names)
+        self.assertTrue({"launch_power", "replay_difference", "replay_normalization",
+                         "replay_sweep", "replay_noise"} <= names)
         self.assertTrue({"tuning", "frequencies", "attenuation", "lock_bit", "friis",
                          "db_roundtrip", "db_of_product", "noise_power", "fft_split",
                          "iq_pair", "shift_index", "hann_nonnegative", "psd_integral",
                          "waterfall_average", "power_bounds", "peak_interval", "mixer_energy",
-                         "mixer_phase", "passband", "doppler_residual", "a4_interlock"} <= names)
+                         "mixer_phase", "passband", "doppler_residual", "a4_interlock",
+                         "window_trip", "window_ratio_infeasible", "ax33_window", "set_range", "screened_rails", "active_set_window", "section_impedance"} <= names)
+        self.assertTrue({"lock_pair", "sample_progress", "carrier_unique"} <= names)
+        self.assertTrue({"copper_series", "copper_segment", "copper_loss", "pass_balance",
+                         "supply_shares", "heat_pair", "heat_passive", "heat_step", "heat_split",
+                         "plate_balance", "heat_reciprocity", "capacitor_work"} <= names)
+
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

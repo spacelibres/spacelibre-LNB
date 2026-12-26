@@ -1,0 +1,35 @@
+A4 one regulator in current-limited pass fault. Sensitivity only.
+.param load=0.153 other=0.295 bulk=22u delay=5u localcut=0
+.param clamp=0 trip=3.40033
+* C32 C35 C40 share V5 through R2=0; C84/85, C79, C39 included.
+* Ignore cable inductance, switch QOD, parasitic ringing and capacitor ESR.
+Vsource src 0 5
+Bfeed src v5 I=(v(upcut)<0.5 ? min(0.86,max(0,(v(src)-v(v5))/0.2)) : 0)
+Cin v5 0 {3*bulk+2.2u}
+Baux v5 0 I=other*min(1,max(0,v(v5)/4.9))
+* Replace regulation by an assumed 0.5 A pass path at 10 us.
+Bpass v5 rail I=(localcut>0.5 && v(cut)>0.5 ? 0 : min(max(0,(v(v5)-v(rail))/0.2),(time<10u ? load : 0.5)))
+Cout rail 0 {bulk+1u}
+Bload rail 0 I=load*min(1,max(0,v(rail)/3.3))
+* Worst late OV threshold. Charge timing node once, hold latch until end of run.
+Btimer 0 hold I=(v(rail)>trip && v(hold)<1.1 ? 1u/delay : 0)
+Chold hold 0 1u
+Bcut cut 0 V=(v(hold)>=1 ? 1 : 0)
+* Model upstream shutdown independently during clamp trials.
+Bup 0 uptime I=(v(rail)>3.40033 || v(hold)>=1 ? 0.05 : 0)
+Cup uptime 0 1u
+Bopen upcut 0 V=(clamp>0.5 ? (v(uptime)>=1 ? 1 : 0) : v(cut))
+* Candidate retained sink. 4.7 ohm + 0.1 ohm total path resistance.
+Bdump rail 0 I=(clamp>0.5 && v(cut)>0.5 ? v(rail)/4.8 : 0)
+Bwatts watts 0 V=(clamp>0.5 && v(cut)>0.5 ? v(rail)*v(rail)/4.8 : 0)
+.ic v(v5)=4.9104 v(rail)=3.3 v(hold)=0 v(uptime)=0
+.tran 20n 500u 0 10n uic
+.measure tran crossing WHEN v(rail)=3.40033 RISE=1
+.measure tran isolated WHEN v(cut)=0.5 RISE=1
+.measure tran upstream WHEN v(upcut)=0.5 RISE=1
+.measure tran vcut FIND v(rail) WHEN v(cut)=0.5 RISE=1
+.measure tran peak MAX v(rail) FROM=10u TO=500u
+.measure tran fall_time WHEN v(rail)=3.40033 FALL=1
+.measure tran final_cut FIND v(cut) AT=490u
+.measure tran dump_j INTEG v(watts) FROM=10u TO=500u
+.end

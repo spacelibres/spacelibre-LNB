@@ -2,11 +2,13 @@
 
 [GitHub 仓库](https://github.com/spacelibres/spacelibre-LNB) · [设计说明](hardware/lnb-v1/design.md) · [频率表](data/reference/channels.csv) · [变更记录](CHANGELOG.md)
 
-单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，25 MHz 参考，八个可选频槽，固定中频窗口 1850～2100 MHz。硬件方案代号 V1 与软件版本独立。
+单信道 Ku 接收板。采用 ADL8107 和 ADMV4640，八个可选频槽，固定中频窗口 1850～2100 MHz。硬件方案代号 V1 与软件版本独立。
+
+**A4 板上接口与时钟**　J1（Ku 输入）和 J2（IF 输出）均为正面直脚穿孔 SMA，线缆垂直板面。原 Y1 现标为 **G1**，仍为 [25 MHz 温补晶振](hardware/lnb-v1/pcb/A4.md#板载-25-mhz-参考时钟)。[正面图](hardware/lnb-v1/pcb/A4-review/front.png)左上方的 25 MHz 字样下方可见 G1 的四个焊盘。
 
 ## 工程结构
 
-[当前 A4 双层工程与验证状态](hardware/lnb-v1/pcb/A4.md) · [A4 单页原理图](hardware/lnb-v1/pcb/A4.pdf) · [历史版本与录波复评](hardware/lnb-v1/pcb/README.md)。工程验证中，禁止投产。
+[A4 全装交付包](hardware/lnb-v1/fabrication/A4-PCBA.zip) · [工厂要求](hardware/lnb-v1/fabrication/A4/README.md) · [A4 四层工程与验证状态](hardware/lnb-v1/pcb/A4.md) · [A4 单页原理图](hardware/lnb-v1/pcb/A4.pdf) · [工程入口与录波复评](hardware/lnb-v1/pcb/README.md)。工程验证中，禁止投产。
 
 [0.0.3 离线 IQ 回放、频谱与仿真](docs/iq.md) · 原始录波保存在本地，CI 采用明确标记的合成信号。
 
@@ -24,7 +26,7 @@
 
 ```text
 cargo run --quiet --locked --bin plan -- --run check01
-rustup target add thumbv6m-none-eabi
+rustup target add thumbv6m-none-eabi thumbv8m.main-none-eabihf
 python tests/verify.py
 ```
 

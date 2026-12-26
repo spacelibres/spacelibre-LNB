@@ -4,6 +4,10 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use spacelibre_lnb::{Channel, IF_MHZ, VERSION};
 use std::{f64::consts::TAU, fs, path::Path};
+#[path = "stress.rs"]
+mod stress;
+#[path = "wav.rs"]
+pub mod wav;
 
 pub const N: usize = 4096;
 const LONG: usize = 262144;
@@ -68,7 +72,12 @@ pub fn load(slot: u8) -> Result<Analysis, String> {
     if m["files"][file]["bytes"] != bytes.len() || digest(&bytes) != hash {
         return Err("recording integrity failure".into());
     }
-    let mut result = analyze(&bytes, kind, rate as f64, center, slot)?;
+    let mut raw = Vec::with_capacity(count as usize);
+    let mut result = decode(&bytes, kind, rate as f64, center, slot, Some(&mut raw))?;
+    let shift = result.meta["simulation"]["residual_Hz"]
+        .as_f64()
+        .ok_or("no shift")?;
+    result.meta["a4_replay"] = stress::run(&raw, rate as f64, center, shift, IF_MHZ as f64 * 1e6)?;
     result.meta["source_id"] = json!(id);
     result.meta["source_sha256"] = json!(hash);
     result.meta["source_kind"] = json!("third_party_recording");
@@ -79,7 +88,14 @@ fn hann(i: usize, len: usize) -> f64 {
     0.5 - 0.5 * (TAU * i as f64 / len as f64).cos()
 }
 
-pub fn analyze(bytes: &[u8], kind: &str, fs: f64, fc: f64, slot: u8) -> Result<Analysis, String> {
+pub fn decode(
+    bytes: &[u8],
+    kind: &str,
+    fs: f64,
+    fc: f64,
+    slot: u8,
+    mut raw: Option<&mut Vec<C>>,
+) -> Result<Analysis, String> {
     let stride = match kind {
         "<i2" => 4,
         "<f4" => 8,
@@ -135,6 +151,9 @@ pub fn analyze(bytes: &[u8], kind: &str, fs: f64, fc: f64, slot: u8) -> Result<A
             let x = C::new(scalar(pair), scalar(&pair[stride / 2..]));
             if !x.is_finite() {
                 return Err("nonfinite IQ".into());
+            }
+            if let Some(samples) = raw.as_mut() {
+                samples.push(x)
             }
             raw_energy += x.norm_sqr();
             let mixed = x * C::from_polar(1., TAU * shift * (decoded + j) as f64 / fs);

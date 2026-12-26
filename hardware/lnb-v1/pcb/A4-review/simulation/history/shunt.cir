@@ -1,0 +1,44 @@
+A4 V3_PLL or V3_RX LT3045 fault after D3V3 and REF35 settle
+.param load=0.153 other=0.295 bulk=22u fault=0.5 k=0 gatecap=2n drive=60 td=100n
+* Same source and load approximation as trip.cir. k=-1 early / +1 late.
+Vsource src 0 5
+Bfeed src v5 I=(v(hold)<1 ? min(0.86,max(0,(v(src)-v(v5))/0.2)) : 0)
+Cin v5 0 {3*bulk+2.2u}
+Baux v5 0 I=other*min(1,max(0,v(v5)/4.9))
+Bpass v5 rail I=min(max(0,(v(v5)-v(rail))/0.2),(time<10u ? load+125u : fault))
+Cout rail 0 {bulk+1u}
+Bload rail 0 I=load*min(1,max(0,v(rail)/3.3))
+* R68/69/70 or R74/75/76. Comparator offset included in reference.
+Rt rail sense {16500*(1+k*0.001)}
+Rb sense 0 {10000*(1-k*0.001)}
+Rf sense trip {470000*(1-k*0.01)}
+Vref ref 0 {1.25*(1+k*0.0015)+k*0.006}
+Bcmp raw 0 V=(v(sense)>v(ref) ? 3.3 : 0)
+Rdelay raw d 1k
+Cdelay d 0 {td/693}
+Bdriver out 0 V=(v(d)>1.65 ? 3.3 : 0)
+Rout out trip {drive}
+* R71/72 Q1 R73 or R77/78 Q2 R79. Lumped gate and conduction model.
+Rg trip gate 33
+Rpd gate 0 100k
+Cg gate 0 {gatecap}
+Rdump rail drain {3.3*(1+k*0.05)}
+Smos drain 0 gate 0 fet
+.model fet SW(Ron=0.15 Roff=1e10 Vt=2.45 Vh=0.05)
+Bwatts watts 0 V=(v(rail)-v(drain))^2/(3.3*(1+k*0.05))
+* U26 -> OV_N -> U20 retained shutdown. 20 us assumed after logic crossing.
+Blatch 0 lat I=(v(trip)>2 && v(lat)<1.1 ? 0.1 : 0)
+Clat lat 0 1n
+Bhold 0 hold I=(v(lat)>1 && v(hold)<1.1 ? 0.05 : 0)
+Chold hold 0 1u
+.ic v(v5)=4.9104 v(rail)=3.3115 v(d)=0 v(gate)=0 v(hold)=0 v(lat)=0
+.tran 10n 500u 0 5n uic
+.measure tran peak MAX v(rail) FROM=10u TO=500u
+.measure tran startup MAX v(trip) FROM=0 TO=9u
+.measure tran retained FIND v(hold) AT=490u
+.measure tran dump_j INTEG v(watts) FROM=10u TO=500u
+.measure tran watts_max MAX v(watts)
+.measure tran trigger WHEN v(raw)=1.65 RISE=1
+.measure tran turn_on WHEN v(gate)=2.5 RISE=1
+.measure tran isolated WHEN v(hold)=1 RISE=1
+.end

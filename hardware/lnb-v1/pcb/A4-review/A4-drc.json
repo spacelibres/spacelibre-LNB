@@ -1,983 +1,116 @@
 {
-  "source": "JLCEDA Pro pcb_Drc.check(true,false,true)",
+  "source": "JLCEDA Pro MCP · native A4 reopen / sch_Netlist.getNetlist comparison / rebuildAllCopperRegions / pcb_Drc.check(true,false,true)",
   "revision": "A4",
+  "date": "2026-12-26",
   "status": "BLOCKED",
-  "items": [
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "d702c8df69fb9b47e14",
-      "first": "(GND): U14_11",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "d702c8df69fb9b47e15",
-      "first": "(GND): U14_10",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "b4efefdbe3af3664e7",
-      "first": "(GND): C11_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "70a03b1b1dc66091",
-      "first": "(GND): e30",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3fa7db20b78ac137e36",
-      "first": "(GND): e117e36",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3fa7db20b78ac137e58",
-      "first": "(GND): J3_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3fa7db20b78ac137e59",
-      "first": "(GND): J3_4",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3fa7db20b78ac137e35",
-      "first": "(GND): e117e35",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "122f55f360754f8fe7",
-      "first": "(GND): C8_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "c52be34195e40b56e7",
-      "first": "(GND): C28_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "59961792280e2315e7",
-      "first": "(GND): C7_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "47fab36f706ddcede7",
-      "first": "(GND): C27_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "e86669c3eaf93318e7",
-      "first": "(GND): C25_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "15c5e7e218b1bfc3e7",
-      "first": "(GND): C23_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "455b6af127a6c551e7",
-      "first": "(GND): C19_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "70976da90a15cd00e7",
-      "first": "(GND): C17_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "c99d830f0979d708e7",
-      "first": "(GND): C9_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "d702c8df69fb9b47e22",
-      "first": "(GND): U14_3",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "f5d29aa08404a9ade5",
-      "first": "(GND): U13_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "f5710c118fa6cec6e7",
-      "first": "(GND): C78_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "1b10b03abbf2dcdee7",
-      "first": "(GND): C52_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "db1d77efc6b7491be7",
-      "first": "(GND): C53_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "f7e69fb3ad1be2fde7",
-      "first": "(GND): C6_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "b03df288d50d1b6ae7",
-      "first": "(GND): C15_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "03b1cb4b139d6af0e7",
-      "first": "(GND): C29_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "292472524e15a31ce8",
-      "first": "(GND): U19_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "1afc60baa278f6cfe12",
-      "first": "(GND): R34_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "90f3add5a877f13de7",
-      "first": "(GND): C14_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "40b4f18be25ee8f6e7",
-      "first": "(GND): C13_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "7194a457e6d2570ee7",
-      "first": "(GND): C71_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "edb4da986dff813fe11",
-      "first": "(GND): U17_15",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "1c367df22f5d4284e7",
-      "first": "(GND): C72_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "9128e9a4defea55ee11",
-      "first": "(GND): U18_15",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "f1f01babec8ccc34",
-      "first": "(GND): e369",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "c59262b5c3d9958ce7",
-      "first": "(GND): C63_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "c722a9c4a5efe42f",
-      "first": "(GND): e333",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "fe90eba95d7ef1bee12",
-      "first": "(GND): R8_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "b5ae255663565540",
-      "first": "(GND): e370",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "8f4a456dfaf861e6e8",
-      "first": "(GND): D1_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "801bbc09030f9297e7",
-      "first": "(GND): C60_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "d446756e701d59e8e7",
-      "first": "(GND): C77_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "7d0856be1c2bfdfde7",
-      "first": "(GND): C5_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "60384d1dd7acabfce10",
-      "first": "(GND): U15_4",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "be8106b1f949c12ce189",
-      "first": "(GND): e165e189",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "be8106b1f949c12ce88",
-      "first": "(GND): U7_19",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "9bfa0c05cfdb2f8be7",
-      "first": "(GND): C61_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "05e32d804abf46a3e16",
-      "first": "(GND): U16_3",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "c0a22f38133e2e3fe7",
-      "first": "(GND): C69_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "812b4f02e377b95b",
-      "first": "(GND): e337",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "450ce9c8e1540bdfe19",
-      "first": "(GND): U4_9",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "f2235a447bfb1b6ce7",
-      "first": "(GND): C56_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3bd3c8038f14ddd3e12",
-      "first": "(GND): R32_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "40126ce5f0daa9b5e7",
-      "first": "(GND): C62_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "a25ac890e35e3e87e7",
-      "first": "(GND): C55_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3dd929c84f7bfc55e21",
-      "first": "(GND): Y2_4",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3dd929c84f7bfc55e19",
-      "first": "(GND): Y2_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "3779cfe170bdcd54e12",
-      "first": "(GND): D2_4",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "5d443bff91002b02e7",
-      "first": "(GND): C51_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "72da7409fa42579ee12",
-      "first": "(GND): R58_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "e859795e30d1267fe7",
-      "first": "(GND): C59_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "7ab40992bd78da35e7",
-      "first": "(GND): C58_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "7ba92cad040c79a2e7",
-      "first": "(GND): C4_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "dd6df0cf3f5790dee7",
-      "first": "(GND): C54_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "27189991ac9d0172",
-      "first": "(GND): e374",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "18ff88816272f7c3e7",
-      "first": "(GND): C68_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "537d4aa5eb8ebe54e12",
-      "first": "(GND): R61_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "450ce9c8e1540bdfe16",
-      "first": "(GND): U4_6",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "263a9b962951d9db",
-      "first": "(GND): e328",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "34db9694b48b8106",
-      "first": "(GND): e358",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "23fb12694d98cf28",
-      "first": "(GND): e360",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "c3c54b5f56981164",
-      "first": "(GND): e362",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GND",
-      "id": "edb4da986dff813fe9",
-      "first": "(GND): U17_8",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "SDO_EXT",
-      "id": "9a329561d4c8393de13",
-      "first": "(SDO_EXT): R42_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "SDO_EXT",
-      "id": "9fc651e05733bd94e12",
-      "first": "(SDO_EXT): R10_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MUXOUT",
-      "id": "be8106b1f949c12ce85",
-      "first": "(MUXOUT): U7_16",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MUXOUT",
-      "id": "7b602dbb0a28e4f0e108",
-      "first": "(MUXOUT): U2_15",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MUXOUT",
-      "id": "d025e3515d240a31e20",
-      "first": "(MUXOUT): J4_11",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GPIO1",
-      "id": "7b602dbb0a28e4f0e112",
-      "first": "(GPIO1): U2_19",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "GPIO1",
-      "id": "9128e9a4defea55ee8",
-      "first": "(GPIO1): U18_7",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "PG_PLL",
-      "id": "23d38ff93b34f54ce15",
-      "first": "(PG_PLL): U3_5",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "PG_PLL",
-      "id": "cc3ea6c38fd2df2fe12",
-      "first": "(PG_PLL): R15_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "PG_PLL",
-      "id": "be8106b1f949c12ce86",
-      "first": "(PG_PLL): U7_17",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "PG_PLL",
-      "id": "d025e3515d240a31e29",
-      "first": "(PG_PLL): J4_20",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "PG_RX",
-      "id": "3717cbc693606f39",
-      "first": "(PG_RX): e324",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "PG_RX",
-      "id": "be8106b1f949c12ce87",
-      "first": "(PG_RX): U7_18",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "SWCLK",
-      "id": "be8106b1f949c12ce93",
-      "first": "(SWCLK): U7_24",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "SWCLK",
-      "id": "d025e3515d240a31e12",
-      "first": "(SWCLK): J4_3",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "SWDIO",
-      "id": "be8106b1f949c12ce94",
-      "first": "(SWDIO): U7_25",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "SWDIO",
-      "id": "d025e3515d240a31e17",
-      "first": "(SWDIO): J4_8",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "RUN",
-      "id": "be8106b1f949c12ce95",
-      "first": "(RUN): U7_26",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "RUN",
-      "id": "72b3298a5dfd089ce13",
-      "first": "(RUN): R27_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "RUN",
-      "id": "d16dd497ba298c29e8",
-      "first": "(RUN): SW2_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CC_OUT1",
-      "id": "19c041f4baba04dce12",
-      "first": "(CC_OUT1): R30_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CC_OUT1",
-      "id": "d702c8df69fb9b47e18",
-      "first": "(CC_OUT1): U14_7",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CC_OUT1",
-      "id": "be8106b1f949c12ce81",
-      "first": "(CC_OUT1): U7_12",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CC_OUT1",
-      "id": "05e32d804abf46a3e15",
-      "first": "(CC_OUT1): U16_2",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CC_OUT2",
-      "id": "292f14619cd93e89",
-      "first": "(CC_OUT2): e300",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CC_OUT2",
-      "id": "d702c8df69fb9b47e17",
-      "first": "(CC_OUT2): U14_8",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "RF_REQ",
-      "id": "3bd3c8038f14ddd3e13",
-      "first": "(RF_REQ): R32_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "RF_REQ",
-      "id": "be8106b1f949c12ce77",
-      "first": "(RF_REQ): U7_8",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "0a44de190a4e8b2ce12",
-      "first": "(WIN_OK): U10_6",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "0a44de190a4e8b2ce7",
-      "first": "(WIN_OK): U10_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "c9edacff3dd384ece12",
-      "first": "(WIN_OK): U11_6",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "c9edacff3dd384ece7",
-      "first": "(WIN_OK): U11_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "4a53af1c3c795b7ee13",
-      "first": "(WIN_OK): R36_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "be8106b1f949c12ce80",
-      "first": "(WIN_OK): U7_11",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "WIN_OK",
-      "id": "60384d1dd7acabfce8",
-      "first": "(WIN_OK): U15_6",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CLK_OE_N",
-      "id": "b1957cdd8350d558e18",
-      "first": "(CLK_OE_N): U6_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "CLK_OE_N",
-      "id": "be8106b1f949c12ce78",
-      "first": "(CLK_OE_N): U7_9",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_MUTE",
-      "id": "e871fc33b1478713e13",
-      "first": "(MCU_MUTE): R57_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_MUTE",
-      "id": "be8106b1f949c12ce76",
-      "first": "(MCU_MUTE): U7_7",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_ON",
-      "id": "be8106b1f949c12ce75",
-      "first": "(MCU_ON): U7_6",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_ON",
-      "id": "72da7409fa42579ee13",
-      "first": "(MCU_ON): R58_1",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_ON",
-      "id": "edb4da986dff813fe12",
-      "first": "(MCU_ON): U17_14",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_CS",
-      "id": "de26e8fa64dce43e",
-      "first": "(MCU_CS): e279",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_CS",
-      "id": "be8106b1f949c12ce72",
-      "first": "(MCU_CS): U7_3",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_SCK",
-      "id": "be8106b1f949c12ce73",
-      "first": "(MCU_SCK): U7_4",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_SCK",
-      "id": "edb4da986dff813fe6",
-      "first": "(MCU_SCK): U17_5",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_SDI",
-      "id": "be8106b1f949c12ce74",
-      "first": "(MCU_SDI): U7_5",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_SDI",
-      "id": "edb4da986dff813fe15",
-      "first": "(MCU_SDI): U17_11",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_IO1",
-      "id": "be8106b1f949c12ce96",
-      "first": "(MCU_IO1): U7_27",
-      "second": null,
-      "id2": null
-    },
-    {
-      "group": "Connection Error",
-      "rule": "MCU_IO1",
-      "id": "9128e9a4defea55ee6",
-      "first": "(MCU_IO1): U18_5",
-      "second": null,
-      "id2": null
-    }
-  ]
+  "pcb_sha256": "ad60b624730c2044614a2ff6f865ae9ae5617220410c7ee35f1968f477f28529",
+  "schematic_sha256": "314bc044ae384be300937adc56557906d7532dc7e038dda09f195c6e21f91bce",
+  "erc_source": "sch_Drc.check(true,false,true)",
+  "erc_items": [],
+  "components": 123,
+  "lines": 1851,
+  "vias": 468,
+  "items": [],
+  "blocked_by": [
+    "ADM7170_CAPACITANCE_AND_STARTUP",
+    "USB_INRUSH_AND_SUPPLY_MARGIN",
+    "IMPEDANCE_AND_RF_VALIDATION",
+    "PTH_LAUNCH_AND_CLEARANCE",
+    "THERMAL_MARGIN",
+    "SHIELD_AND_DFM",
+    "BENCH"
+  ],
+  "silk_to_mask_min_mm": {
+    "top": 0.1548,
+    "bottom": 0.41,
+    "top_text": 0.1548,
+    "bottom_text": 0.41
+  },
+  "model_proxies": [
+    "J1",
+    "J2",
+    "FL1",
+    "S1",
+    "S2",
+    "U17",
+    "U18"
+  ],
+  "physical_stack": [
+    [
+      3,
+      0,
+      0
+    ],
+    [
+      7,
+      0,
+      0
+    ],
+    [
+      5,
+      0.394,
+      3.3
+    ],
+    [
+      1,
+      1.379,
+      0
+    ],
+    [
+      361,
+      3.9134,
+      4.1
+    ],
+    [
+      15,
+      0.5984,
+      0
+    ],
+    [
+      362,
+      49.8031,
+      4.4
+    ],
+    [
+      16,
+      0.5984,
+      0
+    ],
+    [
+      363,
+      3.9134,
+      4.1
+    ],
+    [
+      2,
+      1.3779999999999997,
+      0
+    ],
+    [
+      6,
+      0.394,
+      3.3
+    ],
+    [
+      8,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      0
+    ]
+  ],
+  "physical_stack_units": [
+    "layer_id",
+    "mil",
+    "relative_permittivity"
+  ],
+  "factory_files": {
+    "A4-BOM.csv": "f58dc4271f72085cac40e325840154ca63b3fbf01382cf9e19323ca82e91629a",
+    "A4-CPL.csv": "6e66d6dbaa12204fe6304fcfe36859dc4855af8911f313fbfd95a2e77cd173b1",
+    "A4-Gerber.zip": "dfab76b061322cfb25fb922c018ad9f1fe0294778cb951e96e6e3a29389bb7c6"
+  },
+  "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS"
 }

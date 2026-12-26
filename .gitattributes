@@ -1,3 +1,8 @@
 * text=auto eol=lf
+*.pdf binary
+*.png binary
 data/reference/channels.csv text eol=crlf
 data/raw/** -text
+# Preserve JLCEDA exports byte-for-byte against the factory archive and SHA-256.
+hardware/lnb-v1/fabrication/A4/A4-BOM.csv -text whitespace=cr-at-eol
+hardware/lnb-v1/fabrication/A4/A4-CPL.csv -text whitespace=cr-at-eol

@@ -1,0 +1,44 @@
+A4 U2 supply branch sensitivity. Two circuits with the same injected VCO load.
+* Coordinates in mm. Assumptions only. Source represents U3 at C33.
+.param common=0.05 di=20m rho=17.24n sq3={rho/15.2u} sq1={rho/35u} d={sqrt(2)}
+.subckt loads s cp feed out
+Is s 0 57m
+Ic cp 0 16m
+Ccp cp 0 1.01n
+Rind feed mid 30m
+Lind mid out 240n
+Rcap out cc 25m
+Cbulk cc 0 220n
+Clocal out 0 1.01n
+Iv out 0 PULSE(80m {80m+di} 20u 100n 100n 100u 200u)
+.ends
+Vsrc vin 0 3.3
+* 7a97376b. split (25.8,26.1), s (26,24.1), j (26.4,20.5), cp tap (26.1,20.2).
+Rsource0 vin split0 {common}
+Rref0 split0 s0 {sq3*(1.8+0.2*d)/0.128}
+Rcp0 s0 j0 {sq3*(0.9+0.6*d+1.7+1.1*d+0.2)/0.128}
+Rtap0 j0 cp0 {sq1*0.3*d/0.128}
+Rturn0 cp0 via0 {sq1*(0.6*d+0.1+0.4*d)/0.128}
+Rbranch0 via0 tip0 {sq3*(0.1+0.3*d+2.9+0.5*d+0.5+0.1*d+2.4+0.1*d+5.3+0.7*d)/0.128}
+Rtip0 tip0 feed0 {sq1*0.7/0.128}
+Xold s0 cp0 feed0 out0 loads
+* 242dd880. Continuous 0.30 mm L3 branch to (35.4,16.2).
+Rsource1 vin split1 {common}
+Rref1 split1 s1 {sq3*(1.8+0.2*d)/0.16}
+Rcp1 s1 j1 {sq3*((0.9+0.6*d+1.7)/0.25+(1.1*d+0.2)/0.16)}
+Rtap1 j1 cp1 {sq1*0.3*d/0.128}
+Rbranch1 split1 tip1 {sq3*((0.92+1.68+0.90+0.70+0.70+0.45)*d+2.70+1.00+1.00+1.75+8.45)/0.30}
+Rtip1 tip1 feed1 {sq1*0.7/0.128}
+Xnew s1 cp1 feed1 out1 loads
+.tran 10n 160u 0 5n
+.meas tran cp0_idle avg v(cp0) from=10u to=19u
+.meas tran cp0_load avg v(cp0) from=110u to=119u
+.meas tran cp0_pp pp v(cp0) from=10u to=160u
+.meas tran vco0_min min v(out0) from=10u to=160u
+.meas tran vco0_max max v(out0) from=10u to=160u
+.meas tran cp1_idle avg v(cp1) from=10u to=19u
+.meas tran cp1_load avg v(cp1) from=110u to=119u
+.meas tran cp1_pp pp v(cp1) from=10u to=160u
+.meas tran vco1_min min v(out1) from=10u to=160u
+.meas tran vco1_max max v(out1) from=10u to=160u
+.end

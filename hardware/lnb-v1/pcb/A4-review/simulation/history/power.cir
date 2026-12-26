@@ -1,0 +1,78 @@
+A4 conditional RF branch turn-on, after USB authorization. Not a vendor macromodel
+.param csetval=4.7u ven=3.72 gap=0.496 iset=100u rset=33k offset=0 dcr=0.030 lval=240n cv=220n vref=3.300 start=3.55 bulk=22u rout=0.04 ilim=0.86 reject=0.001
+* V5 ramp and 100 mVpp 100 kHz input ripple, 60 dB assumed rejection
+Vfeed feed 0 PWL(0 0 15.0625m 5)
+Vnoise ripple 0 SIN(0 50m 100k 24m)
+Vmeter src series 0
+Bswitch series v5 I=min(ilim,max(0,(v(series)-v(v5))/0.2))
+Brail src 0 V=v(feed)+v(ripple)
+* LT3045 reduced SET, PGFB, bounded output and assumed small-signal Rout
+* Rout times specified nominal load current compensates nominal DC droop
+.subckt reg in out st fb params: turn=0 rdivval=30k bias=0.00612
+Rset st 0 {rset}
+Cset st 0 {csetval}
+Crefin in 0 1u
+* REF3433T surrogate, output high-Z below start; no reverse clamp model.
+Bready gate 0 V=min(1,max(0,(v(in)-start)/0.15))
+Rsoft gate slew 362
+Csoft slew 0 1u
+Bref in st I=min(1,50*v(slew))*min(0.010,max(-0.010,(vref*v(slew)-v(st))/0.25))
+* EN divider 20k/10k PLL and 24k/10k RX, rising only. SET-OUTS bidirectional 50 ohm, assumed 0.55 V knee.
+Rdiv in 0 {rdivval}
+Bcl st out I=(max(0,v(st)-v(out)-0.55)-max(0,v(out)-v(st)-0.55))/50
+Bset 0 st I=(v(in)>ven+turn ? (v(fb)<0.30 ? iset+(2m-iset)*min(1,max(0,(v(in)-v(out)-0.4)/0.1))*min(1,max(0,(0.021-v(st)+v(out))/0.004)) : iset) : 0)
+Rpg out fb 91k
+Rlow fb 0 10k
+Bcmd cmd 0 V=max(0,min(v(in)-0.4,v(st)+offset+reject*(v(in)-4.91)+bias))
+Bpass in out I=min(1,max(0,(v(in)-ven-turn)*1000))*min(0.5,max(0,(v(cmd)-v(out))/rout))
+Resr out cap 0.01
+Cout cap 0 {bulk}
+Caux out 0 1u
+.ends
+X3 v5 pll setp fbp reg
+X4 v5 rx setr fbr reg turn={gap} rdivval=34k bias=0.0082
+Cpll pll 0 3.21n
+Crx rx 0 206.15n
+C32 v5 0 {bulk}
+C35 v5 0 {bulk}
+C40 v5 0 {bulk}
+Clna v5 0 100.1n
+C79 v5 0 100n
+Rl1 pll core {dcr}
+L1 core vco {lval}
+C15 vco 0 10p
+C16 vco 0 1n
+R81 vco vc 0.025
+C81 vc 0 {cv}
+* Bias-only load. Stress each rail separately at 25 and 26 ms.
+B1 v5 0 I=0.09*min(1,max(0,v(v5)/5))
+Bpll pll 0 I=0.073*min(1,max(0,v(pll)/3.3))
+Brx rx 0 I=0.205*min(1,max(0,v(rx)/3.3))
+Bvco vco 0 I=0.080*min(1,max(0,v(vco)/3))
+Iburst vco 0 PULSE(0 20m 25m 100n 100n 100u 20m)
+Irx rx 0 PULSE(0 50m 26m 100n 100n 100u 20m)
+Bdraw draw 0 V=i(Vmeter)
+.options reltol=1e-6 abstol=1e-10
+.tran 100n 27m 0 50n
+.measure tran max_set_before MAX v(setp) from=0 to=10m
+.measure tran max_back MAX par('v(setp)-v(v5)') from=0 to=27m
+.measure tran t_pll WHEN v(pll)=3.15 RISE=1
+.measure tran t_rx WHEN v(rx)=3.15 RISE=1
+.measure tran v5_avg AVG v(v5) from=24.89m to=24.9m
+.measure tran inrush MAX v(draw) from=1u to=20m
+.measure tran v5_pp PP v(v5) from=24.89m to=24.9m
+.measure tran limit_time INTEG v(atlimit) from=0 to=20m
+Bsat atlimit 0 V=(v(draw)>0.999*ilim ? 1 : 0)
+.measure tran peak_pll MAX v(pll) from=0 to=27m
+.measure tran peak_rx MAX v(rx) from=0 to=27m
+.measure tran pll_avg AVG v(pll) from=24.89m to=24.9m
+.measure tran rx_avg AVG v(rx) from=24.89m to=24.9m
+.measure tran vco_avg AVG v(vco) from=24.89m to=24.9m
+.measure tran pll_pp PP v(pll) from=24.89m to=24.9m
+.measure tran rx_pp PP v(rx) from=24.89m to=24.9m
+.measure tran vco_pp PP v(vco) from=24.89m to=24.9m
+.measure tran vco_min MIN v(vco) from=25m to=25.2m
+.measure tran vco_max MAX v(vco) from=25m to=25.2m
+.measure tran rx_min MIN v(rx) from=26m to=26.2m
+.measure tran rx_max MAX v(rx) from=26m to=26.2m
+.end
