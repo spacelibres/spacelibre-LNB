@@ -3,13 +3,13 @@
   "revision": "A4",
   "date": "2026-12-26",
   "status": "BLOCKED",
-  "pcb_sha256": "6016334eaac78a48a412ccd41907737739ba9081f5b05cb6b60d0d49524f9ccb",
-  "schematic_sha256": "06f811f08fe785e84a5fa8e223089a8da1f5f677acbee34117f0da3a4159836f",
+  "pcb_sha256": "83c9771035aedd2562a97fdcd79e2d24e22b37799f816f0b0ecb20e72563c921",
+  "schematic_sha256": "51d8092646ee289f40ce81302c16a01457b3cb1b4a4cf34cf6c802868ee841ee",
   "erc_source": "sch_Drc.check(true,false,true)",
   "erc_items": [],
-  "components": 124,
-  "lines": 1868,
-  "vias": 471,
+  "components": 126,
+  "lines": 1880,
+  "vias": 474,
   "items": [],
   "blocked_by": [
     "ADM7170_CAPACITANCE_AND_STARTUP",
@@ -115,20 +115,20 @@
     "relative_permittivity"
   ],
   "drawing_sha256": {
-    "A4.pdf": "382cd55b5042c1b3e906268fc624fa0e7742e2f8956aedb3173c6239cbce0a73",
-    "A4.png": "47dcf9107df624ce94262262856b424332273eca9290149ea7f0fef557686428",
-    "A4-review/schematic.png": "b98196efcc44b31989c2d9af7753610f9d66d9cede15561e5efed658e2c60b15",
+    "A4.pdf": "9cb34e3b5d8a3e669fec55239141cc5f2eaf1fa3c4faa80710c3d34946939d93",
+    "A4.png": "4472e2e6f012b9a04d54b8b9ca04d4f7b1e9d30e3f779d6c7d18c4b5f6992a8c",
+    "A4-review/schematic.png": "65ee0a39a4f939887f60a102ca2ad4d84c59133787455f3e5b66f90652f23920",
     "A4-review/clock.png": "eb7d14fb7d98562aeb166cf5e5110ad8462a2b4db25c7294e5f18907075253a5",
-    "A4-review/front.png": "3a017eb698460f9815c77f022a6f5a9beb8a15d52ba9e47859fd8069ff16f9cc",
+    "A4-review/front.png": "13cf0267dd18728bc91028250c09592b48b448e17a214813ec5061644265929b",
     "A4-review/back.png": "0d798c4f89c50cbe61a5ef14bfb02f4195d0006ec30d8f4967fcce20c5e71893"
   },
   "factory_files": {
-    "A4-BOM.csv": "e6a6816f37efc02b22cbc042e3ae00a35fd164bdd065f585ffce4f32fed394ab",
-    "A4-CPL.csv": "0e04af4f9d92567d1cbc5dc15e3e42b98b0a91c421a36d3bdea3471aea57e79a",
-    "A4-Gerber.zip": "c4534bdd3b159a1708727bd0defc346863ea1eaae35f056da8e3267e0a8086e5"
+    "A4-BOM.csv": "7137ccf23cfb1fafe439357666489aec36d688aeab3ba087b936f288c1e3e486",
+    "A4-CPL.csv": "33d55481302e6f2b902a0bab18f981f341ed4231fbbcb48ee11ca7c80d94ad44",
+    "A4-Gerber.zip": "cda93f5ec5cb3522d60b744df916fcd7678d3e19c8a939170724a1c1dad5d875"
   },
   "factory_status": "FULL_ASSEMBLY_RFQ_PENDING_DFM_AND_PARTS",
-  "arcs": 1202,
+  "arcs": 1300,
   "mounts": {
     "npth_mm": 2.4,
     "cad_xy_mm": [
@@ -170,10 +170,10 @@
     "net": "CLK_25",
     "layer": "L1",
     "vias": 0,
-    "length_mm": 79.0565,
+    "length_mm": 77.93995,
     "min_centerline_to_ground_boundary_mm": 0.1935,
     "external_load": "HIGH_Z_25MHZ_UNMEASURED",
-    "source": "D3V3_R40",
+    "source": "U19.4_R21_D3V3",
     "u5_pin1": "GND",
     "u5_pin7": "CLK_OE_N"
   },

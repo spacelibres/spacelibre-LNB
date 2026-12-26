@@ -4,7 +4,8 @@
 
 |目录|允许内容|
 |---|---|
-|firmware/src/|Rust no_std 固件核心。板级代码后续按板型分目录|
+|firmware/src/|Rust no_std 固件核心|
+|firmware/board/|唯一 A4 板级 Rust 启动程序、链接脚本和 U7 引脚表。ELF 仅写入 Cargo 目标目录|
 |tools/plan/src/|Rust 规划工具。新工具独立建目录|
 |tools/mcp/src/、tools/model/src/|只读 MCP 和共享计算模型|
 |proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|

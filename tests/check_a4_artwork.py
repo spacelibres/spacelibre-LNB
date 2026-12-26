@@ -13,11 +13,24 @@ def main():
     if not __debug__:
         raise RuntimeError("Requires Python assertions")
     pcb = root / "pcb"
+    # Validate every virtual pad-spreading resistor against actual etch.
+    from check_a4_copper import pieces, island
+    from simulate_heating import model
+    g = model()
+    for k in g['land_edges']:
+        rail,i,j,_,width = g['edges'][k]
+        layer,x,y = g['nodes_um'][i]
+        other,u,v = g['nodes_um'][j]
+        assert layer == other and width == 128
+        line = sh.LineString([(x/1000,y/1000),(u/1000,v/1000)])
+        copper = pieces[island(x/1000,y/1000,{1:'GTL',16:'G2'}[layer])]
+        assert copper.covers(line.buffer(width/2000)), (rail,k,line)
+    print('pad paths on etched copper',len(g['land_edges']))
     board = list(records())
     tags = {v["value"]: v for k, _, v in board if k == "ATTR" and v["key"] == "Designator"}
     with (pcb / "A4-bom.csv").open(encoding="utf8") as f:
         refs = {row["ref"] for row in csv.DictReader(f)}
-    assert len(tags) == 124 and tags.keys() == refs
+    assert len(tags) == 126 and tags.keys() == refs
     pdf = PdfReader(pcb / "A4.pdf")
     assert len(pdf.pages) == 1
     tokens = []

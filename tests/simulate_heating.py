@@ -52,7 +52,7 @@ def model():
     assert g["hardware_run"] is False
     assert digest(PCB/'SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2') == g["pcb_sha256"]
     assert digest(FAB/'A4-Gerber.zip') == json.loads((PCB/'A4-review/A4-drc.json').read_text('utf8'))['factory_files']['A4-Gerber.zip']
-    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (840, 840, 264)
+    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (947, 947, 323)
     return g
 
 def electrical(case, g, step=10, envelope=None, shutdown=False):
@@ -136,6 +136,7 @@ Biq{u} i{u} 0 I=iq*sat(v(i{u})/2.3)""")
     for d,r in [('U5',15),('R11',150),('R12',51)]:
         p[d]=pn('U5_8')**2*r*refgate/(2*216**2)
     p['U5']+=pn('U5_8')**2/1650
+    p['U19']=pn('U19_5')**2/800
     a=pn('U1_8')
     p['R1']=7150*(.0006*sat(a/5))**2
     p['U1']=.09*a*sat(a/3)-p['R1']
@@ -157,7 +158,7 @@ Biq{u} i{u} 0 I=iq*sat(v(i{u})/2.3)""")
     pboard=sum(p.values())
     error=(v('usb')*source-pboard)[-1]
     assert abs(error)<1e-5,(name,error)
-    caps={'C45':1.3,'C52':13,'C79':.1,'C40':clna+.1001,'C73':1.21}
+    caps={'C45':1.3,'C52':13,'C79':.1,'C99':.1,'C40':clna+.1001,'C73':1.21}
     for _,ci,co,extra in LDOS:
         caps['C'+str(ci)]=cin
         caps['C'+str(co)]=cout+extra
@@ -232,7 +233,7 @@ def geometry(dx):
             x,y=map(float,row[1:].split('Y'))
             barrels[int((y+10)/dx),int((x+15)/dx)]+=math.pi*dia*.02*1e-6
             holes+=1
-    assert holes==467,holes
+    assert holes==470,holes
     return nx,ny,np.array(f),barrels
 
 def network(dx,h,scale=1,contacts=()):
@@ -439,6 +440,11 @@ def main():
             for resistance in (3,8):
                 cooled=thermal(1,c,g,r,contacts=refs,plate_R=resistance)
                 doc['sensitivity'].append(dict(name=f'plate3_R{resistance}',contacts=refs,**cooled))
+        if key in ('hot_still','low_supply'):
+            for resistance in (2,3,5):
+                zone=['U2','U4','U1','G1']
+                check=thermal(1,c,g,r,contacts=zone,plate_R=resistance)
+                doc['sensitivity'].append(dict(name=f'{key}_plate4_R{resistance}',contacts=zone,**check))
         if key=='power_max':
             for hh in (7,20,32):
                 alt_case=(*c[:5],hh,*c[6:])

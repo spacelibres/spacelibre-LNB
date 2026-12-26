@@ -1,15 +1,17 @@
 //! Deterministic register double for supervisor tests. No access to physical I/O.
 use serde_json::{json, Value};
-use spacelibre_lnb::clock::Snapshot;
+use spacelibre_lnb::clock::{Counter, Snapshot};
 use spacelibre_lnb::continuity::{Block, State};
 use spacelibre_lnb::receiver::{Board, Command, Inputs, Limits, Receiver, Registers};
 use std::collections::BTreeMap;
 
 pub fn schema() -> Value {
     json!({"name":"lnb_receiver","annotations":{"readOnlyHint":true},
-    "description":"Simulate A4, no hardware. limits_us: startup,lock,settle,max_gap. Steps: time_us,op,slot,reserved,flags,24D?,sync_epoch?,fault_code?. clocks: same-length rows of 9 registers and sticky fault, or null. Missing clock evidence inhibits RF. See docs/receiver.md.",
+    "description":"Simulate A4, no hardware. limits_us: startup,lock,settle,max_gap. Steps: time_us,op,slot,reserved,flags,24D?,sync_epoch?,fault_code?. clocks: same-length rows of 9 registers and sticky fault, or null. tim2: [wrap_before,CNT,wrap_after,pending_or_lost] per step. Missing evidence inhibits RF. See docs/receiver.md.",
     "inputSchema":{"type":"object","additionalProperties":false,"required":["limits_us","steps"],
         "properties":{"last_epoch":{"type":"integer","minimum":0},"limits_us":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"integer","minimum":1}},
+        "tim2":{"type":"array","minItems":1,"maxItems":128,
+              "items":{"type":["array","null"],"minItems":4,"maxItems":4,"items":{"type":"integer","minimum":0,"maximum":4294967295u64}}},
         "clocks":{"type":"array","minItems":1,"maxItems":128,
               "items":{"type":["array","null"],"minItems":10,"maxItems":10,"items":{"type":"integer","minimum":0,"maximum":4294967295u64}}},
         "blocks":{"type":"array","minItems":1,"maxItems":128,
@@ -103,6 +105,11 @@ pub fn trace(args: &Value) -> Option<Value> {
         None => None,
         _ => return None,
     };
+    let timer = match args.get("tim2") {
+        Some(c) if c.as_array()?.len() == rows.len() => Some(c.as_array()?),
+        None => None,
+        _ => return None,
+    };
     let clocks = match args.get("clocks") {
         Some(c) if c.as_array()?.len() == rows.len() => Some(c.as_array()?),
         None => None,
@@ -114,7 +121,8 @@ pub fn trace(args: &Value) -> Option<Value> {
         Some(v) => v.as_u64()?,
     };
     if args.as_object()?.len()
-        != 2 + usize::from(clocks.is_some())
+        != 2 + usize::from(timer.is_some())
+            + usize::from(clocks.is_some())
             + usize::from(blocks.is_some())
             + usize::from(last.is_some())
         || !(1..=128).contains(&rows.len())
@@ -160,7 +168,22 @@ pub fn trace(args: &Value) -> Option<Value> {
                 })
             }
         };
+        let counter = match timer.map(|c| &c[index]) {
+            None | Some(Value::Null) => None,
+            Some(r) => {
+                let [a, b, c, d] = r.as_array()?.as_slice() else {
+                    return None;
+                };
+                Some(Counter {
+                    before: a.as_u64()?.try_into().ok()?,
+                    cnt: b.as_u64()?.try_into().ok()?,
+                    after: c.as_u64()?.try_into().ok()?,
+                    pending_or_lost: d.as_u64().filter(|x| *x <= 1)? == 1,
+                })
+            }
+        };
         let input = Inputs {
+            counter,
             clock,
             now_us: time.as_u64()?,
             cc_out1: bit(0),
@@ -215,7 +238,7 @@ pub fn trace(args: &Value) -> Option<Value> {
                     "candidate_cycles":cycles,"join_previous":state==State::Track})
             }
         };
-        trace.push(json!({"mcu_clock_valid":clock.map(Snapshot::valid),"block":block,"phase":format!("{:?}",o.phase),"reason":format!("{:?}",o.reason),
+        trace.push(json!({"tim2_ticks":counter.and_then(Counter::ticks),"mcu_clock_valid":clock.map(Snapshot::valid),"block":block,"phase":format!("{:?}",o.phase),"reason":format!("{:?}",o.reason),
             "epoch":o.epoch,"rf_req":o.rf_req,"on":o.rx_on,"mute":o.mute,"reference_feed":o.reference_feed,"j4_valid":o.j4_valid,
             "accept":o.accept_samples,"status":o.status(),"actions":bus.actions,"reads":bus.reads,"writes":bus.writes}));
     }

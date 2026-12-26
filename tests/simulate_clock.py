@@ -16,7 +16,7 @@ import tempfile
 PCB = Path(__file__).resolve().parents[1] / "hardware/lnb-v1/pcb"
 REPORT = PCB / "A4-review"
 COLUMNS = ["duty_pct", "driver_ohm", "load_pf", "edge_ns", "min_v", "max_v",
-           "high_ns", "low_ns", "duty_hse_pct", "mid_rises", "mid_falls"]
+           "high_ns", "low_ns", "duty_hse_pct", "mid_rises", "mid_falls", "duty_fpc_pct", "fpc_rises", "fpc_falls"]
 
 
 def sweep():
@@ -30,7 +30,10 @@ def sweep():
     assert parts["R63"] == parts["R21"] == "0402WGF330JTCE"
     with (PCB / "A4-pins.csv").open() as stream:
         pins = {(r["ref"],r["pin"]):r["net"] for r in csv.DictReader(stream)}
-    assert pins["R63","1"] == pins["R21","1"] == pins["U5","6"] == "CLK_DRV"
+    assert pins["R63","1"] == pins["U19","2"] == pins["U5","6"] == "CLK_DRV"
+    assert parts["U19"] == "74LVC1G34GW,125"
+    assert pins["R21","1"] == pins["U19","4"] == "FPC_DRV"
+    assert pins["U19","5"] == pins["C99","1"] == "D3V3"
     assert pins["R63","2"] == pins["U7","5"] == "HSE_25"
     assert pins["R21","2"] == pins["J4","18"] == "CLK_25"
     sim = shutil.which("ngspice_con") or shutil.which("ngspice")
@@ -53,20 +56,24 @@ def sweep():
                 r = subprocess.run([sim,"-n","-b","test.cir"],cwd=td,capture_output=True,
                                    text=True,timeout=30,check=True)
                 values = {}
-                for key in ("vmin","vmax","hi","lo","width"):
+                for key in ("vmin","vmax","hi","lo","width","jwidth"):
                     m = re.search(r"(?m)^"+key+r"\s*=\s*(\S+)",r.stdout)
                     if not m:
                         raise ValueError((key,r.stdout,r.stderr))
                     values[key]=float(m[1])
-                samples = [tuple(map(float,ln.split()[:2])) for ln in
+                samples = [tuple(map(float,ln.split())) for ln in
                            Path(td,"wave.dat").read_text("ascii").splitlines()]
-                levels=[v>=1.65 for t,v in samples if 80e-9<=t<120e-9]
+                levels=[v>=1.65 for t,v,_,_ in samples if 80e-9<=t<120e-9]
                 assert len(levels)>3000
                 rises=sum(not a and b for a,b in zip(levels,levels[1:]))
                 falls=sum(a and not b for a,b in zip(levels,levels[1:]))
+                ext=[v>=1.65 for t,_,_,v in samples if 80e-9<=t<120e-9]
                 csvout.writerow([duty,driver,load,edge,values["vmin"],values["vmax"],
                                  round(values["hi"]*1e9,5),round(values["lo"]*1e9,5),
-                                 round(values["width"]*1e9*2.5,5),rises,falls])
+                                 round(values["width"]*1e9*2.5,5),rises,falls,
+                                 round(values["jwidth"]*1e9*2.5,5),
+                                 sum(not a and b for a,b in zip(ext,ext[1:])),
+                                 sum(a and not b for a,b in zip(ext,ext[1:]))])
     print(out / "clock.csv")
 
 

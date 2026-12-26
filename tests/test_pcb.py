@@ -95,7 +95,7 @@ class BoardTests(unittest.TestCase):
                         self.assertEqual([d["3D Model"], d["3D Model Transform"]], required[part])
 
     def test_a4_schematic(self):
-        self.check_sheet(A4, "A4", 29)
+        self.check_sheet(A4, "A4", 30)
 
     def test_a4_audit_matches_saved_copper(self):
         folder = A4.parents[2] / "A4-review"
@@ -128,7 +128,7 @@ class BoardTests(unittest.TestCase):
         # A saved or re-exported board must still have one complete pad-to-pad
         # path, with no branch, orphan loop, layer change or clock via.
         for clock, name, expected in [
-                (drc["clock_export"], "CLK_25", (4.97+23.65j, 37.70-5.00j)),
+                (drc["clock_export"], "CLK_25", (1.26+21.044j, 37.70-5.00j)),
                 (drc["clock_mcu"], "HSE_25", (6.25+21.467j, 11+11.125j))]:
             self.assertEqual((clock["net"], clock["layer"], clock["vias"]), (name, "L1", 0))
             self.assertFalse(any(k == "VIA" and v["netName"] == name for k, _, v in board))
@@ -235,7 +235,7 @@ class BoardTests(unittest.TestCase):
             p = complex(x,y)
             if any(k=="ARC" for k,_ in ends):
                 self.assertCountEqual([k for k,_ in ends],["LINE","ARC"],(n,p))
-            elif len(ends)>2 or any(abs(p-u)<.078 for u in terminals[z,n]):
+            elif len(ends)>2 or (len(ends)==1 and any(abs(p-u)<.078 for u in terminals[z,n])):
                 continue
             elif any(0.0001 < ((p-a)/(b-a)).real < .9999 and
                      abs(((p-a)/(b-a)).imag)*abs(b-a)<.00001 for a,b in traces[z,n]
@@ -249,7 +249,7 @@ class BoardTests(unittest.TestCase):
             self.assertLess(abs(math.degrees(error)),.1,(n,p))
 
     def test_a4_board(self):
-        self.check_placement(A4, "A4", 476)
+        self.check_placement(A4, "A4", 483)
         rows = list(records(A4))
         outlines = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 11]
         self.assertEqual(len(outlines), 1)
@@ -259,7 +259,7 @@ class BoardTests(unittest.TestCase):
         self.assertEqual({v["layerId"] for k, _, v in rows if k == "LINE"}, {1, 2, 15, 16})
         self.assertEqual({v["layerId"] for k, _, v in rows if k == "COMPONENT"}, {1})
         labels = [v for k, _, v in rows if k == "ATTR" and v["key"] == "Designator"]
-        self.assertEqual(len(labels), 124)
+        self.assertEqual(len(labels), 126)
         self.assertTrue(all(v["valueVisible"] and v["layerId"] == 3 for v in labels))
         self.assertEqual({v["fontSize"] for v in labels}, {40})
         # Screening envelopes in mm for the current 40 mil stroke font.
@@ -402,7 +402,7 @@ class BoardTests(unittest.TestCase):
             nets = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
         with (folder / "A4-bom.csv").open(encoding="utf8") as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 124)
+        self.assertEqual(len(bom), 126)
         parts = {r["ref"]: r for r in bom}
         self.assertEqual(parts["U5"]["mpn"], "74LVC2G125DP,125")
         self.assertEqual(parts["U5"]["lcsc"], "C513290")
@@ -413,7 +413,7 @@ class BoardTests(unittest.TestCase):
                    "FL":"Bandpass filter", "S":"Pushbutton", "G":"Oscillator",
                    "Y":"Quartz crystal", "U":"IC"}
         jacks = {"J1":"MHF 7S receptacle","J2":"MHF 7S receptacle","J3":"USB Type-C receptacle","J4":"FPC receptacle"}
-        self.assertEqual(len({r["ref"] for r in bom}),124)
+        self.assertEqual(len({r["ref"] for r in bom}),126)
         library = {}
         for line in A4.read_text("utf-8-sig").splitlines():
             if "||" not in line:
@@ -477,7 +477,7 @@ class BoardTests(unittest.TestCase):
             "FL1": "RF_AMP RF_BPF GND",
             "U15": "CC_OK RF_REQ RXON GND ON_REQ RF_EN RF_EN D3V3",
             "U5": "GND XO_OUT CLK_BUF GND XO_OUT CLK_DRV CLK_OE_N V3_CLK",
-            "R21": "CLK_DRV CLK_25", "R63": "CLK_DRV HSE_25",
+            "U19": "- CLK_DRV GND FPC_DRV D3V3", "C99": "D3V3 GND", "R21": "FPC_DRV CLK_25", "R63": "CLK_DRV HSE_25",
             "C44": "V3_CLK GND",
             "U14": "CC1 CC2 GND VB_DET - - CC_OUT1 CC_OUT2 - GND GND D3V3",
             "U12": "VBUS GND RF_EN RAMP V5 V5",
@@ -576,7 +576,7 @@ class BoardTests(unittest.TestCase):
         # Require drawn paths even when identical labels would pass ERC.
         for pair in ("J1.1 U1.3", "U1.6 FL1.1", "FL1.2 C1.1", "C1.2 U2.33",
                      "U2.25 C2.1", "C2.2 J2.1", "G1.3 U5.2", "U5.3 R11.1",
-                     "U5.2 U5.5", "U5.6 R21.1", "U5.7 R39.1",
+                     "U5.2 U5.5", "U5.6 U19.2", "U5.6 R63.1", "U19.4 R21.1", "U5.7 R39.1",
                      "R11.2 C3.1", "C3.2 U2.6", "R7.1 U2.8", "R9.1 U2.1",
                      "U15.7 U15.6", "U9.1 U12.1", "U12.4 C48.1",
                      "U3.3 C33.1", "U4.3 C36.1", "U27.3 C95.1",
@@ -709,7 +709,7 @@ class BoardTests(unittest.TestCase):
                         self.assertEqual((ref, pad["num"], via["netName"]), ("U2", "41", "GND"))
                         thermal += 1
         self.assertCountEqual(filled,["J1","J2"])
-        self.assertEqual(checked, 476)
+        self.assertEqual(checked, 483)
         self.assertIn(thermal, range(9, 17))
 
     def test_a4_rf_lands(self):
@@ -742,7 +742,8 @@ class BoardTests(unittest.TestCase):
         with (A4.parents[2] / "A4-bom.csv").open(encoding="utf8") as f:
             parts = {r["ref"]: r["mpn"] for r in csv.DictReader(f)}
         self.assertEqual(parts["C48"], "0402B472K500NT")
-        self.assertFalse(set("L1 C81 U10 U11 U13 U19 U20 U21 U22 U23 U24 U25 U26 Q1 Q2".split()) & parts.keys())
+        self.assertEqual(parts["U19"], "74LVC1G34GW,125")
+        self.assertFalse(set("L1 C81 U10 U11 U13 U20 U21 U22 U23 U24 U25 U26 Q1 Q2".split()) & parts.keys())
         rows = list(records(A4))
         phys = {json.loads(i)[1]: v for k,i,v in rows if k == "LAYER_PHYS"}
         for layer, mm in [(361,.0994), (362,1.265), (363,.0994), (15,.0152), (16,.0152)]:
@@ -814,7 +815,7 @@ class BoardTests(unittest.TestCase):
             "G1": "V3_CLK GND XO_OUT V3_CLK",
             "U5": "GND XO_OUT CLK_BUF GND XO_OUT CLK_DRV CLK_OE_N V3_CLK",
             "R11": "CLK_BUF REF_AC", "R12": "REF_AC GND", "C3": "REF_AC REF_IN",
-            "R39": "CLK_OE_N V3_CLK", "R21": "CLK_DRV CLK_25", "R63": "CLK_DRV HSE_25",
+            "R39": "CLK_OE_N V3_CLK", "U19": "- CLK_DRV GND FPC_DRV D3V3", "C99": "D3V3 GND", "R21": "FPC_DRV CLK_25", "R63": "CLK_DRV HSE_25",
         }.items():
             for pin, name in enumerate(order.split(), 1):
                 self.assertEqual(pins[ref, str(pin)], name, (ref, pin))
@@ -903,7 +904,7 @@ class BoardTests(unittest.TestCase):
             self.assertEqual([l for l in blind if l.startswith("T")],["T01C0.10000","T01"])
             self.assertCountEqual([tuple(map(float,l[1:].split("Y"))) for l in blind if l.startswith("X")],
                                   [(31.25,40.64),(31.25,39.49),(44.05,23.251),(42.9,23.251)])
-            for kind, count in [("PTH",471),("NPTH",6)]:
+            for kind, count in [("PTH",474),("NPTH",6)]:
                 drill = z.read("Drill_"+kind+"_Through.DRL").decode().splitlines()
                 self.assertEqual(sum(line.startswith("X") for line in drill), count)
                 if kind=="NPTH":

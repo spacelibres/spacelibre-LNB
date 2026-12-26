@@ -35,12 +35,16 @@ class Heating(unittest.TestCase):
                 self.assertNotIn(key,table)
                 self.assertEqual([row["mid_rises"],row["mid_falls"]],["1","1"])
                 self.assertGreater(min(float(row["high_ns"]),float(row["low_ns"])),7)
-                table[key] = float(row["duty_hse_pct"])
+                self.assertEqual([row["fpc_rises"],row["fpc_falls"]],["1","1"])
+                self.assertTrue(45 <= float(row["duty_hse_pct"]) <= 55)
+                self.assertAlmostEqual(float(row["duty_hse_pct"]),key[0],delta=.0001)
+                table[key] = float(row["duty_fpc_pct"])
             return table
         coarse = samples("clock.csv")
         self.assertEqual(set(coarse),set(itertools.product((45,50,55),(15,30),(1,10,30),(1,3))))
         outside = [k for k,v in coarse.items() if not 45 <= v <= 55]
-        self.assertEqual(len(outside),6)
+        # The isolated J4 load still fails four cases against the HSE comparison limits.
+        self.assertEqual(set(outside),set(itertools.product((45,55),(30,),(30,),(1,3))))
         self.assertTrue(all(k[2]==30 and k[0]!=50 for k in outside))
         fine = samples("clock-fine.csv")
         self.assertEqual(set(fine),{(45,30,30,3),(55,30,30,3)})
@@ -82,7 +86,8 @@ class Heating(unittest.TestCase):
                 self.assertAlmostEqual(item['case'][k], c[k], places=9)
         g = results[0]
         nodes = g['nodes_um']
-        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(840,840,264))
+        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(947,947,323))
+        self.assertEqual(len(set(g["land_edges"])),41)
         from test_pcb import records
         rails = {edge[0] for edge in g['edges']}
         def end(v, key):
@@ -100,6 +105,10 @@ class Heating(unittest.TestCase):
         for idx,(rail,i,j,r,w) in enumerate(g['edges']):
             self.assertGreater(r,0)
             a,b = nodes[i],nodes[j]
+            if idx in g["land_edges"]:
+                self.assertEqual(w,128)
+                self.assertLessEqual(math.dist(a[1:],b[1:]),200)
+                self.assertNotIn(str(idx),g["arc_degrees"])
             if w:
                 self.assertEqual(a[0],b[0])
                 degrees = arcs.pop((rail,tuple(a),tuple(b)),0)
@@ -173,7 +182,7 @@ class Heating(unittest.TestCase):
             self.assertLess(abs(c['balance_error_uJ']),5*c['cap_mJ'])
             self.assertAlmostEqual(sum(float(x['steady_W']) for x in rows(components)),c['board_W'],places=7)
             self.assertAlmostEqual(sum(float(x['energy_0_30_mJ']) for x in rows(components)),c['board_mJ_0_30'],places=6)
-            self.assertEqual(len(rows(routes)),840)
+            self.assertEqual(len(rows(routes)),947)
             losses = dict.fromkeys(c['rail_W'],0.)
             for x in rows(routes):
                 losses[x['rail']] += float(x['current_A'])**2*float(x['R_ohm'])
@@ -193,6 +202,13 @@ class Heating(unittest.TestCase):
         self.assertLess(math.dist(typ['peak_xy_mm'],(30,23.5)),3.3)
         tests = {x['name']:x for x in self.data['sensitivity']}
         self.assertLess(tests['plate3']['top_max_C'],tests['plate1']['top_max_C'])
+        for ix in (3,4):
+            for r in (2,3,5):
+                plate = tests[f'{self.cases[ix]["name"]}_plate4_R{r}']
+                self.assertAlmostEqual(plate['plate_C']-50,r*plate['plate_W'],places=6)
+                self.assertAlmostEqual(plate['heat_rejected_W'],self.cases[ix]['board_W'],places=6)
+                self.assertLess(plate['pad_C']['G1'],75)
+                self.assertGreater(self.cases[ix]['pad_C']['G1'],75)
         for r in (3,8):
             plate = tests[f'plate3_R{r}']
             self.assertAlmostEqual(plate['plate_C']-50,r*plate['plate_W'],places=6)

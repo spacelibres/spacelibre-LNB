@@ -103,7 +103,7 @@ for s in ['GTL','G1','G2','GBL']:
         openings=sh.union_all([geometry(o) for o in objects('GTS')])
         hits=[g for g in sh.get_parts(openings) if g.intersects(exported)]
         assert len(hits)==2
-        for xy in [(4.97,23.65),(37.70,-5.00)]:
+        for xy in [(1.26,21.044),(37.70,-5.00)]:
             assert any(g.covers(sh.Point(*xy)) for g in hits)
         hse=sh.union_all([a.buffer(t['width']*.0127)
                          for a,t in zip(paths,traces) if t['netName']=='HSE_25'])
@@ -121,14 +121,16 @@ for s in ['GTL','G1','G2','GBL']:
     if s=='G1':
         ground=max(ps,key=lambda p:p.area)
         # Include the full nominal conductor width, even on the long J4 leg.
-        clocks={'XO_OUT','REF_IN','CLK_BUF','REF_AC','CLK_DRV','CLK_25','HSE_25'}
+        clocks={'XO_OUT','REF_IN','CLK_BUF','REF_AC','CLK_DRV','CLK_25','HSE_25','FPC_DRV'}
         exported=sh.union_all([a for a,t in zip(paths,traces) if t['netName']=='CLK_25'])
         measured=ground.boundary.distance(exported)
         saved=json.loads((root/'pcb/A4-review/A4-drc.json').read_bytes())['clock_export']
+        print('CLK_25 minimum', measured)
         assert measured>.15 and abs(measured-saved['min_centerline_to_ground_boundary_mm'])<.000051
         for t,trace in zip(traces,paths):
             if t['netName'] in clocks:
                 assert t['layerId']==1 and ground.covers(trace.buffer(t['width']*.0127)), t
+                assert ground.boundary.distance(trace) > .15, t
         # Two isolated L2 escapes. Check both sides and the return under each L1 run.
         # Exclude unrelated antipads and annuli from the local component count.
         escapes=set()
@@ -207,6 +209,6 @@ for row in pins:
 print('split',[(k,list(v))for k,v in seen.items()if len(v)!=1][:10])
 shorts=[[k for k,v in seen.items()if i in v] for i in range(n)]
 print('merged',[v for v in shorts if len(v)>1][:5], 'no pin',shorts.count([]))
-assert len(rows)==471*3+4 and len(by_pin)==476 and len(seen)==111
+assert len(rows)==474*3+4 and len(by_pin)==483 and len(seen)==113
 assert all(len(v)==1 for v in seen.values()) and all(len(v)==1 for v in shorts)
 print(len(seen),'nets inc NC',len(by_pin),'contacts')

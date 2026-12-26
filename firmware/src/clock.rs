@@ -36,6 +36,29 @@ impl Snapshot {
     }
 }
 
+/// Read the software wrap counter around TIM2_CNT in a coherent snapshot.
+/// A pending UIF or loss of interrupt service invalidates the observation.
+/// No extrapolation across resets, stale reads or unserviced wraps.
+#[derive(Clone, Copy, Debug)]
+pub struct Counter {
+    pub before: u32,
+    pub cnt: u32,
+    pub after: u32,
+    pub pending_or_lost: bool,
+}
+
+impl Counter {
+    pub fn ticks(self) -> Option<u64> {
+        (self.before == self.after && !self.pending_or_lost)
+            .then_some((u64::from(self.before) << 32) | u64::from(self.cnt))
+    }
+
+    pub fn micros(self) -> Option<u64> {
+        self.ticks()
+            .map(|ticks| ticks / u64::from(REFERENCE_HZ / 1_000_000))
+    }
+}
+
 /// Target adapter contract. Begin in a safe internal clock domain with RF off.
 /// Each operation must be bounded independently of the HSE being tested.
 /// The adapter must issue UG to load PSC/ARR before starting TIM2.

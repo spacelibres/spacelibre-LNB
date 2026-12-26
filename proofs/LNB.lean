@@ -528,4 +528,17 @@ theorem frame_ticks :
     (3 : ℚ) * 25000000 / 750 = 100000 ∧ (25000000 : ℚ) / 750 ≠ 33333 := by
   norm_num
 
+theorem tim2_wrap (n : ℕ) :
+    n * 4294967296 + 4294967295 + 1 = (n + 1) * 4294967296 := by ring
+
+theorem tim2_us (t : ℕ) : t % 25 + 25 * (t / 25) = t :=
+  Nat.mod_add_div t 25
+
+theorem tim2_reject (a b : ℕ) (pending : Bool) :
+    (decide (a = b) && !pending) = true ↔ a = b ∧ pending = false := by simp
+
+theorem land_spread (rho len w thick : ℝ) (hw : w ≠ 0) (ht : thick ≠ 0) :
+    rho * len / (w * thick) * (w * thick) = rho * len := by
+  field_simp
+
 end LNB

@@ -8,7 +8,7 @@
 
 [四角 M2 安装孔](hardware/lnb-v1/pcb/A4.md#安装孔) · [按扣座与配线](hardware/lnb-v1/pcb/A4.md#微型同轴接口选型) · [分层走线与回流检查](hardware/lnb-v1/pcb/A4-review/README.md#布线核对)
 
-**[A4 整机时序、时钟与采样](docs/receiver.md)**　USB 常电域给 G1 和 U5 供电。J4.18 是高阻负载用的常开 25 MHz 输出。关闭射频时只切断送往 U2 的时钟支路及射频电源。U7 的 PH0 通过 R63 接入同一 25 MHz，运行时检查 HSE 与 TIM2 读回。J4.20 预留同步，默认高阻。共用参考仍须由外部采样端提供同步时刻、计数和相位观测。
+**[A4 整机时序、时钟与采样](docs/receiver.md)**　USB 常电域给 G1、U5 和 J4 输出缓冲 U19 供电。J4.18 是高阻负载用的常开 25 MHz 输出。关闭射频时只切断送往 U2 的时钟支路及射频电源。U7 的 PH0 通过 R63 接入同一 25 MHz，运行时检查 HSE 与 TIM2 读回。J4.20 预留同步，默认高阻。共用参考仍须由外部采样端提供同步时刻、计数和相位观测。
 
 ## 工程结构
 
@@ -20,7 +20,7 @@
 
 [文件管理、数据来源及输入输出协议](docs/quality.md)
 
-- `firmware/src/lib.rs` 是纯 Rust 的 no_std 固件核心，提供选台、寄存器写入序列、衰减编码和锁定状态解析。`firmware/src/receiver.rs` 联合处理供电、时钟、配置读回、采样许可及周跳判定。尚未绑定实际 MCU 外设、启动代码或采样机。
+- `firmware/src/lib.rs` 是纯 Rust 的 no_std 固件核心，提供选台、寄存器写入序列、衰减编码和锁定状态解析。`firmware/src/receiver.rs` 联合处理供电、时钟、配置读回、采样许可及周跳判定。[U7 资源与接收机分工](docs/system.md)列明 49 脚、内存与验收边界。独立时钟启动程序只供 SWD 调试，保持射频关闭，完整接收驱动及外机未接入。
 - `tools/plan/src/main.rs` 是 Rust 主机程序，输出八信道 CSV 和增益、噪声预算。所有频率以 MHz 表示。
 - `tests/` 只放 Python 测试与验证脚本。CI 调用 Cargo 和 Python，不在工作流中实现业务逻辑。
 
@@ -31,6 +31,7 @@
 ```text
 cargo run --quiet --locked --bin plan -- --run check01
 rustup target add thumbv6m-none-eabi thumbv8m.main-none-eabihf
+cargo rustc --locked --release --bin a4-clock --features u585 --target thumbv8m.main-none-eabihf -- -C link-arg=-Tfirmware/board/a4.ld
 python tests/verify.py
 ```
 

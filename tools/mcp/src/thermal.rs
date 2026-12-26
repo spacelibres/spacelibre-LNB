@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 const ROOT: &str = "hardware/lnb-v1/pcb";
-const BOARD: &str = "6016334eaac78a48a412ccd41907737739ba9081f5b05cb6b60d0d49524f9ccb";
+const BOARD: &str = "83c9771035aedd2562a97fdcd79e2d24e22b37799f816f0b0ecb20e72563c921";
 const RAILS: [&str; 8] = [
     "VBUS", "D3V3", "V5", "V5_LNA", "V3_RX", "V3_CP", "V3_VCO", "V3_CLK",
 ];
@@ -44,6 +44,7 @@ fn circuit(board: &str) -> Option<Value> {
     let mut edges = vec![];
     let mut arc_degrees = BTreeMap::new();
     let mut pins = BTreeMap::new();
+    let mut land_edges = Vec::new();
     let mut nodes = Vec::new();
     for rail in RAILS {
         let mut points = BTreeSet::new();
@@ -79,6 +80,61 @@ fn circuit(board: &str) -> Option<Value> {
                 let (x, y) = (um(&v["centerX"])?, um(&v["centerY"])?);
                 points.extend([(1, x, y), (16, x, y)]);
                 holes.push((x, y, um(&v["holeDiameter"])?));
+            }
+        }
+        // A rounded path may touch the plated land without going through
+        // its centre. Keep the actual arc and attach a short, explicitly
+        // modelled copper spreading path inside that land. Never join nets.
+        let mut lands = Vec::new();
+        let mut attach = |at: Point, is_via: bool| -> Option<()> {
+            if traces.iter().any(|&(a, b, _, arc)| {
+                a == at
+                    || b == at
+                    || (arc == 0.0
+                        && a.0 == at.0
+                        && (b.1 - a.1) * (at.2 - a.2) == (b.2 - a.2) * (at.1 - a.1)
+                        && (at.1 - a.1) * (at.1 - b.1) + (at.2 - a.2) * (at.2 - b.2) <= 0)
+            }) {
+                return Some(());
+            }
+            let near = traces
+                .iter()
+                .filter(|t| t.0 .0 == at.0 && t.3 != 0.0)
+                .flat_map(|t| [t.0, t.1])
+                .min_by_key(|&p| distance(at, p))?;
+            let d = distance(at, near);
+            if d > 200 * 200 {
+                return None;
+            }
+            if is_via || d > 80 * 80 {
+                lands.push((at, near));
+            }
+            Some(())
+        };
+        for &(x, y, _) in &holes {
+            for z in [1, 16] {
+                // Two layer-3 taps have isolated top annuli, no L1 trace.
+                if z == 1
+                    && matches!(
+                        (rail, x, y),
+                        ("V3_RX", 39300, 19700) | ("V3_VCO", 24500, 31900)
+                    )
+                {
+                    continue;
+                }
+                attach((z, x, y), true)?;
+            }
+        }
+        for row in probe["pins"]["rows"].as_array()? {
+            if row[6] == rail {
+                let xy = (1, um(&row[2])?, um(&row[3])?);
+                if !points
+                    .iter()
+                    .any(|&p| p.0 == 1 && distance(xy, p) <= 80 * 80)
+                {
+                    attach(xy, false)?;
+                    points.insert(xy);
+                }
             }
         }
         let index: BTreeMap<_, _> = points
@@ -117,6 +173,12 @@ fn circuit(board: &str) -> Option<Value> {
                 edges.push(json!([rail, index[&seg[0]], index[&seg[1]], ohm, w]));
             }
         }
+        for (a, b) in lands {
+            let thick = if a.0 == 1 { 35.0 } else { 15.2 };
+            let ohm = 0.01724 * (distance(a, b) as f64).sqrt() / (128.0 * thick);
+            land_edges.push(edges.len());
+            edges.push(json!([rail, index[&a], index[&b], ohm, 128]));
+        }
         for (x, y, d) in holes {
             // L1 to L3. Nominal 20 um plating is a scenario input, not a fab measurement.
             let ohm = 0.01724 * 1404.7 / (std::f64::consts::PI * d as f64 * 20.);
@@ -139,7 +201,7 @@ fn circuit(board: &str) -> Option<Value> {
     }
     Some(
         json!({"pcb_sha256":BOARD,"nodes_um":nodes,"edges":edges,"pin_nodes":pins,
-        "arc_degrees":arc_degrees,
+        "arc_degrees":arc_degrees,"land_edges":land_edges,
         "edge_columns":["rail","a","b","R20_ohm","width_um_or_zero_for_via"],
         "hardware_run":false}),
     )

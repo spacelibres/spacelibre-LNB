@@ -43,6 +43,9 @@ Rsw18 @U18_16 0 6600
 Bclock @U5_8 0 I=refgate(time)*v(@U5_8)/432
 Bpull @R39_2 0 I=refgate(time)*v(@R39_2)/10000
 Rbuf @U5_8 0 1650
+* U19 effective switched load hypothesis 50pF x 25 MHz, not vendor ICC.
+Rfan @U19_5 0 800
+C99 @C99_1 0 0.1u
 .options method=gear itl4=120 reltol=1e-4 vntol=1e-6 abstol=1e-8
 .control
 set filetype=binary

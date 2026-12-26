@@ -33,6 +33,9 @@ class ReceiverTests(unittest.TestCase):
     def simulate(self, steps, limits=LIMITS, invalid=False, **extra):
         if not extra.pop("omit_clocks", False):
             extra.setdefault("clocks", [NORMAL] * len(steps))
+        if not extra.pop("omit_timer", False):
+            ticks = [(step[0]*25) % 2**64 for step in steps]
+            extra.setdefault("tim2", [[t >> 32,t % 2**32,t >> 32,0] for t in ticks])
         req = [
             dict(id=1,method="initialize",params=dict(protocolVersion="2025-06-18",
                 capabilities={},clientInfo=dict(name="a4",version="test"))),
@@ -209,6 +212,26 @@ class ReceiverTests(unittest.TestCase):
             self.assertEqual(row["block"],dict(state=state,join_previous=state=="Track",
                              candidate_cycles=-1 if state=="Slip" else None))
         self.simulate(steps,blocks=blocks[:-1],invalid=True)
+
+    def test_tim2_wrap_and_stale_evidence(self):
+        steps = startup()
+        for step in steps:
+            step[0] += (2**32 // 25) - 3
+        ticks = [step[0]*25 for step in steps]
+        rows = self.simulate(steps)
+        self.assertEqual(rows[-1]["phase"], "Stream")
+        self.assertEqual([r["tim2_ticks"] for r in rows], ticks)
+        self.assertLess(ticks[3], 2**32)
+        self.assertGreater(ticks[4], 2**32)
+        self.assertEqual(self.simulate(startup(),omit_timer=True)[0]["reason"],"Clock")
+        for last in (None,[0,225,1,0],[0,225,0,1],[0,224,0,0],[0,250,0,0]):
+            seq = [[0,i*25+24,0,0] for i in range(9)] + [last]
+            rows = self.simulate(startup()+[event(9)],tim2=seq)
+            self.assertEqual(rows[-2]["phase"],"Stream")
+            self.assertEqual(rows[-1]["reason"],"Clock")
+            self.assertFalse(rows[-1]["accept"])
+        for invalid in ([], [[0,0,0,2]], [[0,0,0,False]], [[0,2**32,0,0]], [[0,0,0]]):
+            self.simulate(startup()[:1],tim2=invalid,invalid=True)
 
     def test_invalid_inputs(self):
         for rows in ([],[event(0)]*129,[[1]], [event(1,1,9)], [event(0,4)], [event(0,1,4,1)],

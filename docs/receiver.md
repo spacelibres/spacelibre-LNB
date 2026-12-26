@@ -1,20 +1,20 @@
 # A4 整机时钟、接收与采样
 
-适用 0.0.19 · PCB 6016334e · 原理图 06f811f0。只接收一个频槽。按[电路图](../hardware/lnb-v1/pcb/A4.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/A4-pins.csv)、[铜图审查](../hardware/lnb-v1/pcb/A4-review/README.md)和 [Rust 接收控制](../firmware/src/receiver.rs)交叉检查。当前状态为离线验证，未批准投板或上电。
+适用 0.0.20 · PCB 83c97710 · 原理图 51d80926。只接收一个频槽。[主控资源、存储与外机分工](system.md)。按[电路图](../hardware/lnb-v1/pcb/A4.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/A4-pins.csv)、[铜图审查](../hardware/lnb-v1/pcb/A4-review/README.md)和 [Rust 接收控制](../firmware/src/receiver.rs)交叉检查。当前状态为离线验证，未批准投板或上电。
 
 ## 时钟边界
 
 ```text
 USB-C J3 5 V → U9 D3V3 → R40 → V3_CLK → G1 25 MHz TCXO → U5
     U5.6 常开 ┬ R63 → HSE_25 → U7.5 PH0 → HSE → SYSCLK / TIM2
-              └ R21 → CLK_25 → J4.18 → 外部高阻参考输入
+              └ U19 → R21 → CLK_25 → J4.18 → 外部高阻参考输入
     U5.3 受控 ─ R11 / R12 → C3 → U2.6 → PLL / LO
     U7.2 PC13 → U5.7 使能           U7.15 PA5 ↔ J4.20 预留
 J3 5 V ── U12 V5 ── U1 及 U3 / U4 / U27 三路稳压 → U2
 J1 → ADL8107 → FL1 → ADMV4640 → J2 1.975 GHz IF → 外部采样接收机 → 原始数据和独立时间戳
 ```
 
-- USB 电压稳定后，U9 为 G1 和 U5 供电。按 [U5 引脚与真值表](https://assets.nexperia.com/documents/data-sheet/74LVC2G125.pdf#page=3)，1 脚接地，6 脚经 33 Ω 输出至 J4.18，邻脚 17、19 接地。额定电平兼容性及电容性负载需核实。禁止直接 50 Ω 终端、向接口反驱或把接收机输入当电源。接收机关机时也须满足输入耐受要求。
+- USB 电压稳定后，U9 为 G1 和 U5 供电。按 [U5 引脚与真值表](https://assets.nexperia.com/documents/data-sheet/74LVC2G125.pdf#page=3)，1 脚接地，6 脚驱动 U19.2。U19 由 D3V3 和 C99 供电去耦，4 脚经 R21 的 33 Ω 输出至 J4.18，邻脚 17、19 接地。额定电平兼容性及电容性负载需核实。禁止直接 50 Ω 终端、向接口反驱或把接收机输入当电源。接收机关机时也须满足输入耐受要求。
 - R39 将 U5.7 上拉到 V3_CLK，复位时 U2 支路默认关闭。仅在射频供电确认后才让 U7.2 PC13 开漏拉低。R11 为 150 Ω，R12 为 51 Ω，C3 交流耦合。实际幅度、共模和谐波应在 U2.6 复核。对照 [ADI 数据手册](https://www.analog.com/media/en/technical-documentation/data-sheets/admv4640.pdf)和 [UG-1644 测试条件](https://www.analog.com/media/en/technical-documentation/user-guides/eval-admv4640-ug-1644.pdf#page=4)，不能把信号源设定的 dBm 直接套用到逻辑波形。
 - 射频关闭、主控复位时，J4.18 不依赖 MCU 翻转使能。USB 拔出、欠压或 U9 掉电会失去参考。PC13 仅受软件控制，非受控 V5 突降及 CC 硬件撤权可能先于软件关闭 2Y。需实测断电注入和引脚瞬态。U9 与数字负载共用，须对照空闲、USB 传输、SPI 轮询和实际 FPC 带载时的相位噪声与 IF 杂散。
 - 只有接收机确认锁到 J4.18，才能说两端共用频率基准。U7 时间戳、UTC、采样起点、LO 初相和载波相位不随之统一。J4 没有已验证的 PPS 或硬件触发链。采样端须提供独立硬件时间戳、锁定和采样计数，禁止用 USB 到达时间代替。
@@ -25,16 +25,16 @@ J1 → ADL8107 → FL1 → ADMV4640 → J2 1.975 GHz IF → 外部采样接收�
 
 1. 复位后先在内部安全时钟启动。U7.15 PA5 保持模拟高阻、无上下拉，RF_REQ 低。核实 VOS、Flash 等待周期和电源后，在 HSE 关闭且 HSERDY 清零时配置 HSEBYP=1、HSEEXT=1。PH0 由外部 HCMOS 驱动，PH1 保持未连接。使能 HSE 并用独立时基限时等待，开启 CSS 和 NMI，选择 HSE，读回 SW=SWS=2。只接受直接 HSE 25 MHz，AHB 和 APB1 分频编码均为 0。USB 需要另外合规的 48 MHz 内核时钟，启动、看门狗及低速域不能据此算作共用 25 MHz。
 2. TIM2 由同源 APB1 定时器时钟驱动，配置为连续向上计数。先装入 PSC=0 和 ARR=0xFFFFFFFF、产生更新事件、清状态，再启动计数。每刻度 40 ns，约 171.799 s 回卷。适配器应以更新中断和一致读取扩展计数，记录溢出、复位、停钟和漏中断。没有连续性证据就废弃本轮，禁止将当前 CNT 当作绝对时间。传给状态机的 now_us 是单调微秒值，不能代表每个采样点的时间。
-3. [Rust 核心](../firmware/src/clock.rs)定义上电顺序和每次接收前的寄存器检查。适配器必须锁存 CSS 故障，即使 CIFR 已被中断清除也要上报。先撤销采样、静音、关闭 U2 参考与射频，再排查恢复。Stop 清状态后重新验证并获取新 epoch。恢复 HSERDY 不能恢复原有相位。缺少底层适配时，这套要求只在离线输入上运行。
-4. U5.1 固定接地，U5.6 在源端分成 R63、R21 两支。外部排线的容性负载可能影响主控，两个串阻不提供独立缓冲。J4.20 经 SYNC_IO 接 U7.15 PA5，可选 AF1 TIM2_CH1，J4.19 为邻地。现阶段保持高阻，禁止外部驱动，未配置为 PPS 输入或输出。确认方向、电平、共地、掉电耐受及保护后，再选输入捕获或输出比较，并在采样机记录同一事件对应的硬件样本序号。UTC 还需要带秒号的可信时间源和延迟标定。
+3. [Rust 核心](../firmware/src/clock.rs)定义上电顺序和每次接收前的寄存器检查。适配器必须锁存 CSS 故障，即使 CIFR 已被中断清除也要上报。先撤销采样、静音、关闭 U2 参考与射频，再排查恢复。Stop 清状态后重新验证并获取新 epoch。恢复 HSERDY 不能恢复原有相位。独立时钟镜像遇到故障即停止并记录故障，接收联锁仍以离线回放验证。
+4. U5.1 固定接地，U5.6 在源端分成 R63、U19 两支。[U19 单向非反相缓冲](https://assets.nexperia.com/documents/data-sheet/74LVC1G34.pdf)隔开排线负载，传输延时和电源耦合仍需校准。J4.20 经 SYNC_IO 接 U7.15 PA5，可选 AF1 TIM2_CH1，J4.19 为邻地。现阶段保持高阻，禁止外部驱动，未配置为 PPS 输入或输出。确认方向、电平、共地、掉电耐受及保护后，再选输入捕获或输出比较，并在采样机记录同一事件对应的硬件样本序号。UTC 还需要带秒号的可信时间源和延迟标定。
 
 依据 [ST DS13086 封装图](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=96)、[复用表](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=136)、[AN5373 §4.1.2](https://www.st.com/resource/en/application_note/dm00640034-getting-started-with-stm32u575585-mcu-hardware-development-stmicroelectronics.pdf#page=26)、[CMSIS 寄存器位](https://github.com/STMicroelectronics/cmsis-device-u5/blob/main/Include/stm32u585xx.h)和 [ST LL 时钟选择](https://github.com/STMicroelectronics/stm32u5xx-hal-driver/blob/main/Inc/stm32u5xx_ll_rcc.h)。HSERDY 与计时器读回只证明配置符合预期。核对外部频率必须使用独立校准基准，同一 G1 驱动的计数器不能测出自身的绝对频差。
 
 ### 引脚与温度验收
 
-[ST 表 78](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=214)要求数字模式下 OSC_IN 的高、低电平分别满足 ≥0.7 VDD 和 ≤0.3 VDD，占空比 45%～55%。限定 VOS 1～3 时高低电平各不短于 7 ns。40 ns 周期下 45% 对应 18 ns。[G1 数据表](https://abracon.com/Oscillators/ASTX-H11.pdf)在半电源处给出的对称度也是 45%～55%，未给缓冲器和负载留出全容差占空比裕量。15 pF 负载规格针对 G1 输出端。U5 的两个输入及板级寄生在此端，R63 与 R21 下游负载在另一个节点。须在空载、实际线束、外机掉电、温度角落和 USB 高活动下分别验证 U7.5、J4.18、U2.6。
+[ST 表 78](https://www.st.com/resource/en/datasheet/stm32u585ci.pdf#page=214)要求数字模式下 OSC_IN 的高、低电平分别满足 ≥0.7 VDD 和 ≤0.3 VDD，占空比 45%～55%。限定 VOS 1～3 时高低电平各不短于 7 ns。40 ns 周期下 45% 对应 18 ns。[G1 数据表](https://abracon.com/Oscillators/ASTX-H11.pdf)在半电源处给出的对称度也是 45%～55%，未给缓冲器和负载留出全容差占空比裕量。15 pF 负载规格针对 G1 输出端。U5 的两个输入及板级寄生在此端，R63 接 U5 输出，R21 接 U19 输出。须在空载、实际线束、外机掉电、温度角落和 USB 高活动下分别验证 U7.5、J4.18、U2.6。
 
-[36 组双支路试算](../hardware/lnb-v1/pcb/A4-review/simulation/README.md#共参考负载试算)显示边界占空比对外部负载敏感。温度也是共模风险。[热模型](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)中 G1 接触区典型 53.2 °C，高温弱散热 110.8 °C，高温加强散热 61.7 °C。G1 工作范围为 −30～75 °C，需验证实际机壳和导热件，不能拿板温代替器件温度。冻结高温弱散热运行。
+[36 组双支路试算](../hardware/lnb-v1/pcb/A4-review/simulation/README.md#共参考负载试算)中 PH0 的 36 组占空比均在对照范围内，J4.18 的 4 个边界点略超出。外机指标未知。温度也是共模风险。[热模型](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)中 G1 接触区典型 53.5 °C，高温弱散热 111.3 °C，高温加强散热 61.9 °C。四处绝缘导热、3 K/W 底板假设下高温弱散热降至 63.7 °C。G1 工作范围为 −30～75 °C，需验证实际机壳和导热件，不能拿板温代替器件温度。冻结高温弱散热运行。
 
 ### 本地基准与 Starlink 空口
 
@@ -44,6 +44,8 @@ J1 → ADL8107 → FL1 → ADMV4640 → J2 1.975 GHz IF → 外部采样接收�
 |符号和帧|[Humphreys 等的波形参数](https://radionavlab.ae.utexas.edu/wp-content/uploads/starlink_structure.pdf#page=11)给出 240 MHz、1024 点、32 点循环前缀、234.375 kHz 间隔、4.4 µs 含前缀符号和标称 1/750 s 帧长。一个符号相当于 110 个 G1 周期，循环前缀约 133 ns。每帧为 33,333⅓ 个周期，三帧恰为 100,000 周期。禁止用固定的 33,333 周期外推帧边界。文献的信道中心定义还含半个子载波间隔，比较频偏时要明确槽中点与该定义相差 117.1875 kHz，不能把差值直接判为多普勒。|
 |卫星时钟|[Qin 等的多代卫星观测](https://arxiv.org/abs/2501.05302)记录了帧定时突变和高抖动时段，约 15 s 的调整现象不提供可靠 UTC 秒标。保留原始到达时刻和异常标志，不能按固定周期删除或强行对齐。|
 |载波与采样|[Lin 等](https://www.ion.org/publications/abstract.cfm?articleID=20065)研究频偏、漂移与老化，[Psiaki 和 Bowman](https://www.ion.org/publications/abstract.cfm?articleID=20760)分别跟踪载波、码载差与到达时间。采样端需独立估计载波频偏、宽带时间伸缩与采样率偏差，结合帧同步和导频检查相位残差。共用参考只减少接收端独立漂移。重锁、卫星切换、丢样和相位不确定时分段，不能仅凭相位残差断言周跳。|
+
+[2026 年 Ku 下行导频研究](https://www.nature.com/articles/s44459-026-00075-6)报告跨帧载波相位可能不连续。接收机应保留每帧同步置信度和相位残差，先按帧获取和估计，与计数缺口、失锁事件分别记录。跨帧接续需另有相位连续证据。[Morgan 等 2026 年 11 月预印本](https://arxiv.org/abs/2611.13655)的到达时间实验另外引入按波束提供的轨道和时钟模型。A4 没有这些改正信息，不承诺仅靠下行信号取得 UTC 或文献中的定位精度。
 
 A4 只输出模拟 IF。外机应同时确认 ADC 采样和接收机本振实际采用 J4.18。CH6 录波 250 MS/s 可覆盖名义 240 MHz，转换到论文采样网格的名义比为 24/25，仍需抗混叠和跟踪时基。CH4 的 50 MS/s 只有局部频带。用户 WAV 为 640 kS/s，中心和 I/Q 顺序不确定。当前记录用于频谱与干扰回归，没有同步的硬件事件，也没有证明 OFDM 解调、绝对时间或无周跳。
 
@@ -73,6 +75,7 @@ A4 只输出模拟 IF。外机应同时确认 ADC 采样和接收机本振实际
 |---|---|
 |limits_us|4 个正 u64。依次是 Power、Feed、Enable 各自的超时，Lock 超时，Settle、Arm 各自的超时，以及相邻观测最大间隔。阶段超时在达到边界时触发，观测间隔允许相等。实机需由台架给出|
 |clocks|与 steps 同行数。每行依次为 RCC 的 CR、CFGR1、CFGR2、CIFR、APB1ENR1 和 TIM2 的 CR1、SMCR、PSC、ARR 九个 u32，再加中断或失续锁存位 0 或 1。缺少全部或某行 null 返回 mcu_clock_valid=null，启动或运行即报 Clock。与 j4_valid 独立|
+|tim2|与 steps 同行数，每行是高字前值、CNT、高字后值三个 u32 和 UIF 挂起或失续标志 0/1。缺参数、行 null、高字改变或标志置位时 tim2_ticks 为空。启动和运行要求有效刻度整除 25 的商等于该行时间，否则 Clock。硬件应先重读竞态，不能补造计数|
 |last_epoch|可选 u64，缺省为新会话 0|
 |steps|1～128 行。每行依次为单调微秒时间、操作码、槽号、保留零、标志、0x24D 观测、同步事件 epoch、故障注入码。后三项可为 null|
 |标志位 0～6|CC_OUT1、CC_OUT2、CC 已消抖、EXT_SEL、RF 电源合格、常电参考有效、RXON 已生效|
@@ -86,4 +89,4 @@ A4 只输出模拟 IF。外机应同时确认 ADC 采样和接收机本振实际
 
 1. 复核[工厂包和接触净空](../hardware/lnb-v1/fabrication/A4/README.md)、参考地、四个盲孔、USB 涌流、ADM7170 容差及热界面。按[关断仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)选择待测工况，禁止从模拟板温反推固件温度阈值。
 2. 同一时基采集 VBUS、D3V3、V5、G1.3、U5.7、U7.5、J4.18 和 U2.6，覆盖启动、关断、重启、切频、CC 降档和主控复位。记录最短脉宽、缺边沿、相位差、抖动、过冲和接收端锁定。射频关闭期间若 VBUS、D3V3 稳定仍出现丢周期，保钟验收失败。
-3. 按[首板检查表](../hardware/lnb-v1/pcb/A4-review/design-review.md)核对噪声、回波、温升和外部硬件时间。U7 无三路电压回读，也没有独立热切断或本地 ADC 采样链。当前为 no_std 库和模拟适配器，尚缺可烧录的 U585 应用、GPIO/SPI/USB 实物驱动、定时中断、看门狗及接收机适配。调度完全停止时软件无法自行撤权。
+3. 按[首板检查表](../hardware/lnb-v1/pcb/A4-review/design-review.md)核对噪声、回波、温升和外部硬件时间。U7 无三路电压回读，也没有独立热切断或本地 ADC 采样链。时钟镜像含启动、故障停机和 TIM2 更新中断。完整接收应用、SPI/USB、失锁中断、看门狗及接收机适配未上板。调度完全停止时软件无法自行撤权。
