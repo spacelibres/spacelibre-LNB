@@ -1,14 +1,17 @@
 //! Deterministic register double for supervisor tests. No access to physical I/O.
 use serde_json::{json, Value};
+use spacelibre_lnb::clock::Snapshot;
 use spacelibre_lnb::continuity::{Block, State};
 use spacelibre_lnb::receiver::{Board, Command, Inputs, Limits, Receiver, Registers};
 use std::collections::BTreeMap;
 
 pub fn schema() -> Value {
     json!({"name":"lnb_receiver","annotations":{"readOnlyHint":true},
-    "description":"Simulate A4, no hardware. limits_us: startup,lock,settle,max_gap. Steps: time_us,op,slot,reserved,flags,24D?,sync_epoch?,fault_code?. See docs/receiver.md for bit assignments.",
+    "description":"Simulate A4, no hardware. limits_us: startup,lock,settle,max_gap. Steps: time_us,op,slot,reserved,flags,24D?,sync_epoch?,fault_code?. clocks: same-length rows of 9 registers and sticky fault, or null. Missing clock evidence inhibits RF. See docs/receiver.md.",
     "inputSchema":{"type":"object","additionalProperties":false,"required":["limits_us","steps"],
         "properties":{"last_epoch":{"type":"integer","minimum":0},"limits_us":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"integer","minimum":1}},
+        "clocks":{"type":"array","minItems":1,"maxItems":128,
+              "items":{"type":["array","null"],"minItems":10,"maxItems":10,"items":{"type":"integer","minimum":0,"maximum":4294967295u64}}},
         "blocks":{"type":"array","minItems":1,"maxItems":128,
               "items":{"type":["array","null"],"minItems":8,"maxItems":8,"items":{"type":"integer"}}},
         "steps":{"type":"array","minItems":1,"maxItems":128,
@@ -100,12 +103,20 @@ pub fn trace(args: &Value) -> Option<Value> {
         None => None,
         _ => return None,
     };
+    let clocks = match args.get("clocks") {
+        Some(c) if c.as_array()?.len() == rows.len() => Some(c.as_array()?),
+        None => None,
+        _ => return None,
+    };
     let last = args.get("last_epoch");
     let last_epoch = match last {
         None => 0,
         Some(v) => v.as_u64()?,
     };
-    if args.as_object()?.len() != 2 + usize::from(blocks.is_some()) + usize::from(last.is_some())
+    if args.as_object()?.len()
+        != 2 + usize::from(clocks.is_some())
+            + usize::from(blocks.is_some())
+            + usize::from(last.is_some())
         || !(1..=128).contains(&rows.len())
     {
         return None;
@@ -132,7 +143,25 @@ pub fn trace(args: &Value) -> Option<Value> {
         Command::parse(&frame)?;
         let f = flags.as_u64().filter(|&v| v < 16384)?;
         let bit = |b: u32| f & (1u64 << b) != 0;
+        let clock = match clocks.map(|c| &c[index]) {
+            None | Some(Value::Null) => None,
+            Some(row) => {
+                let fields = row.as_array()?;
+                if fields.len() != 10 {
+                    return None;
+                }
+                let mut registers = [0u32; 9];
+                for (r, value) in registers.iter_mut().zip(fields) {
+                    *r = value.as_u64()?.try_into().ok()?;
+                }
+                Some(Snapshot {
+                    registers,
+                    interrupted: fields[9].as_u64().filter(|&x| x <= 1)? == 1,
+                })
+            }
+        };
         let input = Inputs {
+            clock,
             now_us: time.as_u64()?,
             cc_out1: bit(0),
             cc_out2: bit(1),
@@ -186,7 +215,7 @@ pub fn trace(args: &Value) -> Option<Value> {
                     "candidate_cycles":cycles,"join_previous":state==State::Track})
             }
         };
-        trace.push(json!({"block":block,"phase":format!("{:?}",o.phase),"reason":format!("{:?}",o.reason),
+        trace.push(json!({"mcu_clock_valid":clock.map(Snapshot::valid),"block":block,"phase":format!("{:?}",o.phase),"reason":format!("{:?}",o.reason),
             "epoch":o.epoch,"rf_req":o.rf_req,"on":o.rx_on,"mute":o.mute,"reference_feed":o.reference_feed,"j4_valid":o.j4_valid,
             "accept":o.accept_samples,"status":o.status(),"actions":bus.actions,"reads":bus.reads,"writes":bus.writes}));
     }

@@ -17,7 +17,7 @@ def main():
     tags = {v["value"]: v for k, _, v in board if k == "ATTR" and v["key"] == "Designator"}
     with (pcb / "A4-bom.csv").open(encoding="utf8") as f:
         refs = {row["ref"] for row in csv.DictReader(f)}
-    assert len(tags) == 123 and tags.keys() == refs
+    assert len(tags) == 124 and tags.keys() == refs
     pdf = PdfReader(pcb / "A4.pdf")
     assert len(pdf.pages) == 1
     tokens = []

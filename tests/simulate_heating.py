@@ -52,7 +52,7 @@ def model():
     assert g["hardware_run"] is False
     assert digest(PCB/'SpaceLibre-LNB-RF-A4/pcb/PCB1.epcb2') == g["pcb_sha256"]
     assert digest(FAB/'A4-Gerber.zip') == json.loads((PCB/'A4-review/A4-drc.json').read_text('utf8'))['factory_files']['A4-Gerber.zip']
-    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (839, 839, 263)
+    assert (len(g['nodes_um']), len(g['edges']), len(g['arc_degrees'])) == (840, 840, 264)
     return g
 
 def electrical(case, g, step=10, envelope=None, shutdown=False):
@@ -232,7 +232,7 @@ def geometry(dx):
             x,y=map(float,row[1:].split('Y'))
             barrels[int((y+10)/dx),int((x+15)/dx)]+=math.pi*dia*.02*1e-6
             holes+=1
-    assert holes==465,holes
+    assert holes==467,holes
     return nx,ny,np.array(f),barrels
 
 def network(dx,h,scale=1,contacts=()):

@@ -7,7 +7,7 @@ pub const GPIO: [&str; 15] = [
 ];
 
 /// U7 pins in GPIO order. SPI1 uses PB4/PA15 (software CS)/PB3/PB5.
-/// PC13 is open-drain. Disable HSE for PH0/PH1. Reserve PA13/PA14 for SWD.
+/// PC13 is open-drain. PH0 digital HSE bypass, PH1 NC. Reserve PA13/PA14 for SWD.
 pub const PACKAGE_PINS: [u8; 15] = [40, 38, 39, 41, 43, 42, 46, 2, 27, 13, 45, 14, 25, 29, 26];
 pub const USB_DM_DP: [u8; 2] = [32, 33];
 

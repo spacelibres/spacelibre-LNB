@@ -2,7 +2,11 @@
 
 ## 整机时序与 USB 常电
 
-[lnb_receiver 的输入输出、状态、故障码与硬件边界](receiver.md) · [Rust 控制核心](../firmware/src/receiver.rs) · [Python 回归](../tests/test_receiver.py)。先执行整机检查，再解释局部结果。J4.18 共用频率参考，U7 和外部采样时间线各自验证。
+[lnb_receiver 的输入输出、状态、故障码与硬件边界](receiver.md) · [Rust 控制核心](../firmware/src/receiver.rs) · [Python 回归](../tests/test_receiver.py)。先执行整机检查，再解释局部结果。U7、U2 和 J4.18 共用 G1。U7 运行状态和外部采样时间线各自验证。
+
+[时钟负载回归](../hardware/lnb-v1/pcb/A4-review/simulation/README.md#共参考负载试算)由 ngspice 解算，Python 仅为测试。默认核对工况集合、过阈次数、脉宽、占空比边界和步长收敛。该电路近似不属于 Lean 证明范围。
+
+[时钟判据](../firmware/src/clock.rs)与 `lnb_receiver.clocks` 共用一份掩码。Lean `hse_readback` 证明无粘滞故障且每个寄存器掩码匹配等价于读回检查成立。`hse_startup` 证明顺序启动成功要求各步均成功。`hse_epoch` 证明观测缺失或故障置位时禁止延续接收。`frame_ticks` 用有理数证明 25 MHz 对标称 750 帧每秒的三帧刻度，不假定实际帧到达具有恒定间隔。Python 对每个受约束位单独注错并检查失效锁存。证明不覆盖原厂位定义、真实定时器状态、异步中断或采样机固件。
 
 |Lean 定理|证明范围|
 |---|---|
@@ -20,9 +24,9 @@
 
 ## A4 上电和散热
 
-在仓库根目录启动只读 MCP。`lnb_thermal` 接受唯一整数参数 `scenario`。0 返回指定 A4 的 839 个节点、839 条边、焊盘映射和板文件 SHA-256。边字段为电源网、节点起止索引、20 °C 电阻 Ω、线宽 µm，过孔线宽置零。1～7 依次为 pin_sum、typical、power_max、hot_still、low_supply、hot_cooled、rf_off。返回归档的 [仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)结果，不启动仿真器。外层是 calculated 响应，内层标记 simulation、hardware_run=false。焊盘区板温、最高网格温度、器件功率和板外环境温度单列。没有器件结温或实测通道。
+在仓库根目录启动只读 MCP。`lnb_thermal` 接受唯一整数参数 `scenario`。0 返回指定 A4 的 840 个节点、840 条边、焊盘映射和板文件 SHA-256。边字段为电源网、节点起止索引、20 °C 电阻 Ω、线宽 µm，过孔线宽置零。1～7 依次为 pin_sum、typical、power_max、hot_still、low_supply、hot_cooled、rf_off。返回归档的 [仿真](../hardware/lnb-v1/pcb/A4-review/simulation/heating/README.md)结果，不启动仿真器。外层是 calculated 响应，内层标记 simulation、hardware_run=false。焊盘区板温、最高网格温度、器件功率和板外环境温度单列。没有器件结温或实测通道。
 
-- `copper_arc_length` 在弦长等于 2R sin(θ/2)、半角正弦非零的前提下证明弦长乘 θ 再除以 2 sin(θ/2) 等于 Rθ。θ 为圆心角绝对值，单位 rad。场景 0 的 `arc_degrees` 用十进制边索引字符串映射到原生有符号角度，单位度。263 段电源圆弧按弧长求电阻，直线在分支处分段。Python 从 PCB 匹配每段圆弧并用余弦定理复核。证明不覆盖 CAD 坐标量化、浮点误差、局部电流拥挤或高频回波。
+- `copper_arc_length` 在弦长等于 2R sin(θ/2)、半角正弦非零的前提下证明弦长乘 θ 再除以 2 sin(θ/2) 等于 Rθ。θ 为圆心角绝对值，单位 rad。场景 0 的 `arc_degrees` 用十进制边索引字符串映射到原生有符号角度，单位度。264 段电源圆弧按弧长求电阻，直线在分支处分段。Python 从 PCB 匹配每段圆弧并用余弦定理复核。证明不覆盖 CAD 坐标量化、浮点误差、局部电流拥挤或高频回波。
 - `copper_segment` 和 `copper_series` 对应直线内插和等截面导体分段串联。`copper_loss` 证明电位差做功等于 I²R。`pass_balance` 分开线性调整管、地脚和负载功率，`supply_shares` 证明功率划分守恒，`capacitor_work` 给出理想电容的储能差。
 - `heat_pair` 和 `heat_passive` 验证对称热导的内流抵消及耗散非负。`heat_step` 验证隐式欧拉的节点平衡式，邻居贡献并入源项。`heat_split` 验证热源的分配，`heat_reciprocity` 验证两点热网络的双线性对称性，`plate_balance` 验证底板热阻与共同温升的线性反馈解。
 - 证明限于实数恒等式。未证明 CAD 提取程序、网格等效导热精度、供应商动态或实物散热。独立回归 tests/test_heating.py 核对输入散列、网连通、铜阻、功率、热量、互热贡献与 MCP 场景。tests/simulate_heating.py 为可选的 ngspice 和数值热网络试验，必须单独运行。常规 verify 不重新求解。
@@ -110,7 +114,7 @@ lake env lean -DwarningAsError=true LNB.lean
 |lnb_attenuation|{"db":20}|db 和 0x300 的 code|
 |lnb_lock|{"status":1}|输入字节与 locked 布尔值|
 |lnb_iq|{"slot":6}|仅 4 或 6。特例返回 kind=derived、录波分析摘要、候选峰和受控注入结果。工作目录必须为仓库根目录。原始文件缺失或校验失败时返回 isError，绝不写文件。|
-|lnb_receiver|[完整输入](receiver.md)，必填 limits_us 与 steps|每次从关闭状态开始，返回逻辑观测和总线替身的逐步记录。无实物输入输出。|
+|lnb_receiver|[完整输入](receiver.md)，必填 limits_us 与 steps，接收还需 clocks 观测|每次从关闭状态开始，返回逻辑观测和总线替身的逐步记录。无实物输入输出。|
 |lnb_a4|{"flags":0}|0～255，返回 A4 本地联锁计算值。位序及使用限制见上文。|
 |lnb_section|{"vacuum_ff_m":38614,"loaded_ff_m":111706}|3313 无阻焊截面模型输入，非实测。|
 |lnb_budget|{"scenario":3}|[共享预算模型](../tools/model/src/budget.rs)的六组计算情景。1/2、3/4、5/6 的输入损耗分别是 0.2、0.4、0.7 dB，奇数档芯片增益 21 dB，偶数档 27 dB。保留浮点精度，CSV 显示两位小数|
@@ -127,10 +131,10 @@ lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.
 
 ## A4 全装文件与独立铜图验证
 
-[HDI 全装 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 123 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。MHF 7S 版 J1、J2 的 Mid 与 Ref 重合，均以插合中心为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.251) mm。客户无后续补装工序。
+[HDI 全装 询价包](../hardware/lnb-v1/fabrication/A4/README.md)对应 124 个实装位号。默认回归核对 BOM、CPL、PCB、原理图、钻孔文件与散列。工厂表按导出的 Mid 坐标，板内装配表按 Ref 坐标。MHF 7S 版 J1、J2 的 Mid 与 Ref 重合，均以插合中心为基准，坐标分别为 (31.25, 41.04)、(44.45, 23.251) mm。客户无后续补装工序。
 
-额外运行 `python tests/check_a4_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_a4_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 465 个机械镀孔和 4 个镀槽中心连通四层，仅将 4 个激光孔连通 L1 与 L2。核对 474 个编号触点、环形地、信号岛、钢网及阻焊图形。该脚本检查二维拓扑，不证明生产公差或回流电感。
+额外运行 `python tests/check_a4_artwork.py`，依赖 pypdf、gerbonara、Shapely 2 和 SciPy。脚本调用 `check_a4_copper.py` 检查本版正片铜层。曲线离散容差 0.001 mm，先在未扣除钻孔的铜图上求连通区，再按 467 个机械镀孔和 4 个镀槽中心连通四层，仅将 4 个激光孔连通 L1 与 L2。核对 476 个编号触点、环形地、信号岛、钢网及阻焊图形。该脚本检查二维拓扑，不证明生产公差或回流电感。
 
-对比单页 PDF 的独立文本对象与 123 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [A4-drc.json](../hardware/lnb-v1/pcb/A4-review/A4-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
+对比单页 PDF 的独立文本对象与 124 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [A4-drc.json](../hardware/lnb-v1/pcb/A4-review/A4-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
 
 A4 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/A4-review/simulation/README.md)。

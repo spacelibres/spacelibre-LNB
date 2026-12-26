@@ -1,6 +1,6 @@
 # A4 三路 ADM7170 离线模型 · 2026-12-26
 
-[供电与接口约束](../power-window.md) · [录波](../replay.md) · [PCB](../../A4.md)
+[共参考负载试算](#共参考负载试算) · [供电与接口约束](../power-window.md) · [录波](../replay.md) · [PCB](../../A4.md)
 
 **[整板上电与热分布](heating/README.md)** 使用当前四层 Gerber、供电铜线与 C48 对应的典型斜率，含数字电源、三档 U2 功耗、开机至 600 s 的板温推算与散热对照。查整机电流与热风险以该项为准。下述五场景保留作原有回放和单独电源支路的对照，2 ms 等斜率为试验假设。
 
@@ -27,7 +27,7 @@
 
 ## 复算
 
-PCB SHA-256 为 `10ddf0ed3a4b3951084e600856b24c6f4d4abb31f9a155ee2332379d092c126f`。Windows Python 3.12、SciPy 1.18.1、scikit-fem 12.0.2、scikit-rf 2.3.0、NumPy、ngspice 38、Rust 工作区。从仓库根目录运行，仿真依赖单独安装，默认软件回归不替代仿真。
+PCB SHA-256 为 `6016334eaac78a48a412ccd41907737739ba9081f5b05cb6b60d0d49524f9ccb`。Windows Python 3.12、SciPy 1.18.1、scikit-fem 12.0.2、scikit-rf 2.3.0、NumPy、ngspice 38、Rust 工作区。从仓库根目录运行，仿真依赖单独安装，默认软件回归不替代仿真。
 
 ```powershell
 $env:A4_SIM_OUT = Join-Path $env:TEMP ("lnb-sim-" + [guid]::NewGuid())
@@ -36,3 +36,22 @@ python tests/verify.py
 ```
 
 脚本独立复算六项、输出八个 CSV。旧版保护电路的离线记录归入 history，禁止用于此版选型。
+
+## 共参考负载试算
+
+[ngspice 模板](clock.cir) · [测试脚本](../../../../../tests/simulate_clock.py) · [36 组结果](clock.csv) · [两组加密复算](clock-fine.csv) · [整机判据](../../../../../docs/receiver.md)
+
+PCB 6016334e。用 U5.6 处的 3.3 V 梯形源等效缓冲器，R21、R63 各 33 Ω。读取 A4-drc.json 的两条实际平面线长。试验假定 50 Ω 无损线、6 ps/mm、PH0 等效 5 pF、对称上升下降。驱动内阻 15/30 Ω、边沿 1/3 ns、J4 等效电容 1/10/30 pF、驱动占空比 45/50/55% 交叉扫描。这些是假设值，未提取走线阻抗和负载，也无 U5 IBIS、源端短线、连接器、真实排线、温漂、抖动或钳位模型。不能用此模型给出实际接收机允许的最大电容。
+
+计算 80～120 ns 窗中的 HSE 电平与半电源交叉数，使用 0.7/0.3 VDD 测高低时间，低电平测到下一上升沿。各组在该窗内各有一次中点上、下穿，最短高低有效时间约 16.01 ns。50% 输入的 12 组中点占空比均为 50%。全部 36 组中 **6 组超出 45%～55%**，均位于 30 pF 和边界占空比，范围 44.99828%～55.00172%。最大时间偏差不到 1 ps。把最大步长从 10 ps 降到 1 ps，30 Ω、30 pF、3 ns 两个边界点仍为 44.9983% 和 55.0017%。模型误差可远大于这一偏差，只能判定当前没有全容差保证。接收机接入前先核实实际负载，验证高温、掉电及双支路带载占空比，否则保持 FPC 外机断开，禁止签核。
+
+复算使用两个全新输出目录。第一次不设 A4_CLOCK_FINE，第二次设为 1。两个输出文件名均为 clock.csv，仓库第二份另存为 clock-fine.csv。运行前需将 ngspice 加入 PATH。
+
+```powershell
+$env:A4_SIM_OUT = Join-Path $env:TEMP ("a4-clock-" + [guid]::NewGuid())
+$env:A4_CLOCK_FINE = "0"
+python tests/simulate_clock.py
+$env:A4_SIM_OUT = Join-Path $env:TEMP ("a4-clock-fine-" + [guid]::NewGuid())
+$env:A4_CLOCK_FINE = "1"
+python tests/simulate_clock.py
+```

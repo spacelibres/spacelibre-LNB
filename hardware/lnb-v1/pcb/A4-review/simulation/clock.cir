@@ -1,0 +1,20 @@
+A4 U5.6 synthetic dual load. Ideal lossless lines. No cable model.
+Vin src 0 pulse(0 3.3 2n {edge}n {edge}n {plateau}n 40n)
+Rd src common {driver}
+R63 common h 33
+R21 common j 33
+Th h 0 hse 0 z0=50 td={hse_ps}p
+Tj j 0 fpc 0 z0=50 td={fpc_ps}p
+Ch hse 0 5p
+Cj fpc 0 {load}p
+.control
+tran 0.01n 130n 0 0.01n
+meas tran vmin min v(hse) from=80n to=120n
+meas tran vmax max v(hse) from=80n to=120n
+meas tran hi trig v(hse) val=2.31 rise=1 td=80n targ v(hse) val=2.31 fall=1 td=80n
+meas tran lo trig v(hse) val=0.99 fall=1 td=80n targ v(hse) val=0.99 rise=1 td=110n
+meas tran width trig v(hse) val=1.65 rise=1 td=80n targ v(hse) val=1.65 fall=1 td=80n
+wrdata wave.dat v(hse)
+quit
+.endc
+.end

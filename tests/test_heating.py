@@ -24,6 +24,32 @@ class Heating(unittest.TestCase):
         cls.data = json.loads((OUT/'summary.json').read_text('utf8'))
         cls.cases = cls.data['cases']
 
+    def test_clock_simulation_envelope(self):
+        import itertools
+        def samples(name):
+            with (OUT.parent/name).open(encoding="ascii") as src:
+                items = list(csv.DictReader(src))
+            table = {}
+            for row in items:
+                key = tuple(int(row[k]) for k in ("duty_pct","driver_ohm","load_pf","edge_ns"))
+                self.assertNotIn(key,table)
+                self.assertEqual([row["mid_rises"],row["mid_falls"]],["1","1"])
+                self.assertGreater(min(float(row["high_ns"]),float(row["low_ns"])),7)
+                table[key] = float(row["duty_hse_pct"])
+            return table
+        coarse = samples("clock.csv")
+        self.assertEqual(set(coarse),set(itertools.product((45,50,55),(15,30),(1,10,30),(1,3))))
+        outside = [k for k,v in coarse.items() if not 45 <= v <= 55]
+        self.assertEqual(len(outside),6)
+        self.assertTrue(all(k[2]==30 and k[0]!=50 for k in outside))
+        fine = samples("clock-fine.csv")
+        self.assertEqual(set(fine),{(45,30,30,3),(55,30,30,3)})
+        for k,v in fine.items():
+            self.assertAlmostEqual(coarse[k],v,delta=.0001)
+            self.assertFalse(45 <= v <= 55)
+        self.assertLess(self.cases[1]["pad_C"]["G1"],75)
+        self.assertGreater(self.cases[3]["pad_C"]["G1"],75)
+
     def test_inputs_and_graph(self):
         self.assertIs(self.data['hardware_run'], False)
         self.assertEqual(self.data['kind'], 'simulation')
@@ -56,7 +82,7 @@ class Heating(unittest.TestCase):
                 self.assertAlmostEqual(item['case'][k], c[k], places=9)
         g = results[0]
         nodes = g['nodes_um']
-        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(839,839,263))
+        self.assertEqual((len(nodes),len(g['edges']),len(g['arc_degrees'])),(840,840,264))
         from test_pcb import records
         rails = {edge[0] for edge in g['edges']}
         def end(v, key):
@@ -147,7 +173,7 @@ class Heating(unittest.TestCase):
             self.assertLess(abs(c['balance_error_uJ']),5*c['cap_mJ'])
             self.assertAlmostEqual(sum(float(x['steady_W']) for x in rows(components)),c['board_W'],places=7)
             self.assertAlmostEqual(sum(float(x['energy_0_30_mJ']) for x in rows(components)),c['board_mJ_0_30'],places=6)
-            self.assertEqual(len(rows(routes)),839)
+            self.assertEqual(len(rows(routes)),840)
             losses = dict.fromkeys(c['rail_W'],0.)
             for x in rows(routes):
                 losses[x['rail']] += float(x['current_A'])**2*float(x['R_ohm'])

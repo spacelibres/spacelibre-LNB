@@ -105,6 +105,13 @@ for s in ['GTL','G1','G2','GBL']:
         assert len(hits)==2
         for xy in [(4.97,23.65),(37.70,-5.00)]:
             assert any(g.covers(sh.Point(*xy)) for g in hits)
+        hse=sh.union_all([a.buffer(t['width']*.0127)
+                         for a,t in zip(paths,traces) if t['netName']=='HSE_25'])
+        assert poly.buffer(.0011).covers(hse)
+        hits=[g for g in sh.get_parts(openings) if g.intersects(hse)]
+        assert len(hits)==2
+        for xy in [(6.25,21.467),(11,11.125)]:
+            assert any(g.covers(sh.Point(*xy)) for g in hits)
     ps=list(sh.get_parts(poly))
     indexes[s]=(len(pieces),sh.STRtree(ps))
     pieces.extend(ps)
@@ -114,7 +121,7 @@ for s in ['GTL','G1','G2','GBL']:
     if s=='G1':
         ground=max(ps,key=lambda p:p.area)
         # Include the full nominal conductor width, even on the long J4 leg.
-        clocks={'XO_OUT','REF_IN','CLK_BUF','REF_AC','CLK_DRV','CLK_25'}
+        clocks={'XO_OUT','REF_IN','CLK_BUF','REF_AC','CLK_DRV','CLK_25','HSE_25'}
         exported=sh.union_all([a for a,t in zip(paths,traces) if t['netName']=='CLK_25'])
         measured=ground.boundary.distance(exported)
         saved=json.loads((root/'pcb/A4-review/A4-drc.json').read_bytes())['clock_export']
@@ -200,6 +207,6 @@ for row in pins:
 print('split',[(k,list(v))for k,v in seen.items()if len(v)!=1][:10])
 shorts=[[k for k,v in seen.items()if i in v] for i in range(n)]
 print('merged',[v for v in shorts if len(v)>1][:5], 'no pin',shorts.count([]))
-assert len(rows)==469*3+4 and len(by_pin)==474 and len(seen)==112
+assert len(rows)==471*3+4 and len(by_pin)==476 and len(seen)==111
 assert all(len(v)==1 for v in seen.values()) and all(len(v)==1 for v in shorts)
 print(len(seen),'nets inc NC',len(by_pin),'contacts')

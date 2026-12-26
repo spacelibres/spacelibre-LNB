@@ -95,7 +95,7 @@ class BoardTests(unittest.TestCase):
                         self.assertEqual([d["3D Model"], d["3D Model Transform"]], required[part])
 
     def test_a4_schematic(self):
-        self.check_sheet(A4, "A4", 32)
+        self.check_sheet(A4, "A4", 29)
 
     def test_a4_audit_matches_saved_copper(self):
         folder = A4.parents[2] / "A4-review"
@@ -127,32 +127,37 @@ class BoardTests(unittest.TestCase):
                 segments.setdefault((v["layerId"], v["netName"]), []).extend(sections(v))
         # A saved or re-exported board must still have one complete pad-to-pad
         # path, with no branch, orphan loop, layer change or clock via.
-        clock = drc["clock_export"]
-        self.assertEqual((clock["net"], clock["layer"], clock["vias"]), ("CLK_25", "L1", 0))
-        self.assertFalse(any(k == "VIA" and v["netName"] == "CLK_25" for k, _, v in board))
-        adj = defaultdict(list)
-        length = 0
-        for k, _, v in board:
-            if k not in ("LINE", "ARC") or v["netName"] != "CLK_25":
-                continue
-            self.assertEqual(v["layerId"], 1)
-            a, b = endpoints(v)
-            h = math.radians(v.get("angle", 0))/2
-            length += abs(a-b)*(h/math.sin(h) if h else 1)
-            adj[a].append(b)
-            adj[b].append(a)
-        self.assertAlmostEqual(clock["length_mm"], length, places=4)
-        tips = [q for q in adj if len(adj[q]) == 1]
-        self.assertEqual(len(tips), 2)
-        self.assertTrue(all(len(x) <= 2 for x in adj.values()))
-        for q in (4.97+23.65j, 37.70-5.00j):
-            self.assertLess(min(abs(t-q) for t in tips), .00001)
-        seen, stack = set(), [tips[0]]
-        while stack:
-            a = stack.pop()
-            seen.add(a)
-            stack.extend(b for b in adj[a] if b not in seen)
-        self.assertEqual(seen, set(adj))
+        for clock, name, expected in [
+                (drc["clock_export"], "CLK_25", (4.97+23.65j, 37.70-5.00j)),
+                (drc["clock_mcu"], "HSE_25", (6.25+21.467j, 11+11.125j))]:
+            self.assertEqual((clock["net"], clock["layer"], clock["vias"]), (name, "L1", 0))
+            self.assertFalse(any(k == "VIA" and v["netName"] == name for k, _, v in board))
+            adj = defaultdict(list)
+            length = 0
+            for k, _, v in board:
+                if k not in ("LINE", "ARC") or v["netName"] != name:
+                    continue
+                self.assertEqual(v["layerId"], 1)
+                a, b = endpoints(v)
+                h = math.radians(v.get("angle", 0))/2
+                length += abs(a-b)*(h/math.sin(h) if h else 1)
+                adj[a].append(b)
+                adj[b].append(a)
+            self.assertAlmostEqual(clock["length_mm"], length, places=4)
+            tips = [q for q in adj if len(adj[q]) == 1]
+            self.assertEqual(len(tips), 2)
+            self.assertTrue(all(len(x) <= 2 for x in adj.values()))
+            for q in expected:
+                self.assertLess(min(abs(t-q) for t in tips), .00001)
+            seen, stack = set(), [tips[0]]
+            while stack:
+                a = stack.pop()
+                seen.add(a)
+                stack.extend(b for b in adj[a] if b not in seen)
+            self.assertEqual(seen, set(adj))
+        self.assertEqual({v["layerId"] for k, _, v in board
+                          if k in ("LINE","ARC") and v["netName"]=="SYNC_IO"}, {1,2})
+        self.assertEqual(sum(k=="VIA" and v["netName"]=="SYNC_IO" for k,_,v in board), 2)
         for point in crossings:
             x, y = float(point["x_mm"]), float(point["y_mm"])
             for layer, key in [(1, "top_net"), (2, "bottom_net")]:
@@ -244,7 +249,7 @@ class BoardTests(unittest.TestCase):
             self.assertLess(abs(math.degrees(error)),.1,(n,p))
 
     def test_a4_board(self):
-        self.check_placement(A4, "A4", 474)
+        self.check_placement(A4, "A4", 476)
         rows = list(records(A4))
         outlines = [v for k, _, v in rows if k == "POLY" and v["layerId"] == 11]
         self.assertEqual(len(outlines), 1)
@@ -254,7 +259,7 @@ class BoardTests(unittest.TestCase):
         self.assertEqual({v["layerId"] for k, _, v in rows if k == "LINE"}, {1, 2, 15, 16})
         self.assertEqual({v["layerId"] for k, _, v in rows if k == "COMPONENT"}, {1})
         labels = [v for k, _, v in rows if k == "ATTR" and v["key"] == "Designator"]
-        self.assertEqual(len(labels), 123)
+        self.assertEqual(len(labels), 124)
         self.assertTrue(all(v["valueVisible"] and v["layerId"] == 3 for v in labels))
         self.assertEqual({v["fontSize"] for v in labels}, {40})
         # Screening envelopes in mm for the current 40 mil stroke font.
@@ -397,7 +402,7 @@ class BoardTests(unittest.TestCase):
             nets = {(r["ref"], r["pin"]): r["net"] for r in csv.DictReader(f)}
         with (folder / "A4-bom.csv").open(encoding="utf8") as f:
             bom = list(csv.DictReader(f))
-        self.assertEqual(len(bom), 123)
+        self.assertEqual(len(bom), 124)
         parts = {r["ref"]: r for r in bom}
         self.assertEqual(parts["U5"]["mpn"], "74LVC2G125DP,125")
         self.assertEqual(parts["U5"]["lcsc"], "C513290")
@@ -408,7 +413,7 @@ class BoardTests(unittest.TestCase):
                    "FL":"Bandpass filter", "S":"Pushbutton", "G":"Oscillator",
                    "Y":"Quartz crystal", "U":"IC"}
         jacks = {"J1":"MHF 7S receptacle","J2":"MHF 7S receptacle","J3":"USB Type-C receptacle","J4":"FPC receptacle"}
-        self.assertEqual(len({r["ref"] for r in bom}),123)
+        self.assertEqual(len({r["ref"] for r in bom}),124)
         library = {}
         for line in A4.read_text("utf-8-sig").splitlines():
             if "||" not in line:
@@ -459,7 +464,7 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(parts["U7"]["lcsc"], "C5271026")
         self.assertFalse(set("U8 Y2 R22 R23 R24 R25 R41 C50 C51 C61 C62 C63 C64".split()) & parts.keys())
         for ref, order in {
-            "U7": "D3V3 CLK_OE_N - - - - RUN GND D3V3 - - - CC_OUT2 MUXOUT - - - - - - - VCAP GND D3V3 MCU_IO1 MCU_IO3 CC_OUT1 - MCU_IO2 - - USB_N USB_P SWDIO GND D3V3 SWCLK MCU_CS MCU_SCK MCU_SDO MCU_SDI MCU_MUTE MCU_ON BOOT EXT_SEL RF_REQ GND D3V3 GND",
+            "U7": "D3V3 CLK_OE_N - - HSE_25 - RUN GND D3V3 - - - CC_OUT2 MUXOUT SYNC_IO - - - - - - VCAP GND D3V3 MCU_IO1 MCU_IO3 CC_OUT1 - MCU_IO2 - - USB_N USB_P SWDIO GND D3V3 SWCLK MCU_CS MCU_SCK MCU_SDO MCU_SDI MCU_MUTE MCU_ON BOOT EXT_SEL RF_REQ GND D3V3 GND",
             "C52": "D3V3 GND", "C53": "VCAP GND", "C54": "D3V3 GND",
             "C55": "D3V3 GND", "C60": "RUN GND", "S1": "BOOT D3V3",
             "R26": "BOOT GND", "R27": "RUN D3V3", "S2": "RUN GND",
@@ -472,14 +477,14 @@ class BoardTests(unittest.TestCase):
             "FL1": "RF_AMP RF_BPF GND",
             "U15": "CC_OK RF_REQ RXON GND ON_REQ RF_EN RF_EN D3V3",
             "U5": "GND XO_OUT CLK_BUF GND XO_OUT CLK_DRV CLK_OE_N V3_CLK",
-            "R21": "CLK_DRV CLK_25",
+            "R21": "CLK_DRV CLK_25", "R63": "CLK_DRV HSE_25",
             "C44": "V3_CLK GND",
             "U14": "CC1 CC2 GND VB_DET - - CC_OUT1 CC_OUT2 - GND GND D3V3",
             "U12": "VBUS GND RF_EN RAMP V5 V5",
             "U9": "VBUS GND VBUS - D3V3",
             "J4": "GND EXT_CS SWCLK EXT_SCK GND EXT_SDI SDO_EXT SWDIO EXT_ON EXT_MUTE "
                   "MUXOUT EXT_SEL GPIO1_EXT GPIO2_EXT GPIO3_EXT AGPIO GND CLK_25 GND "
-                  "- - - - GND - -",
+                  "SYNC_IO - - - GND - -",
         }.items():
             for i, name in enumerate(expected.split(), 1):
                 self.assertEqual(nets[ref, str(i)], name, (ref, i))
@@ -704,7 +709,7 @@ class BoardTests(unittest.TestCase):
                         self.assertEqual((ref, pad["num"], via["netName"]), ("U2", "41", "GND"))
                         thermal += 1
         self.assertCountEqual(filled,["J1","J2"])
-        self.assertEqual(checked, 474)
+        self.assertEqual(checked, 476)
         self.assertIn(thermal, range(9, 17))
 
     def test_a4_rf_lands(self):
@@ -779,7 +784,7 @@ class BoardTests(unittest.TestCase):
                 cap = f"C{number}"
                 self.assertEqual(parts[cap], "0402CG101J500NT" if net==ss else "CL21A106KAYNNNE")
                 self.assertEqual((pins[cap,"1"],pins[cap,"2"]),(net,"GND"))
-        self.assertEqual([pins["J4",str(i)] for i in range(20,24)], ["-"]*4)
+        self.assertEqual([pins["J4",str(i)] for i in range(20,24)], ["SYNC_IO","-","-","-"])
         self.assertFalse(any(n.startswith(("PG_", "OV_", "ADC_", "MON_", "DUMP_", "TRIP_"))
                              for n in pins.values()))
 
@@ -809,12 +814,13 @@ class BoardTests(unittest.TestCase):
             "G1": "V3_CLK GND XO_OUT V3_CLK",
             "U5": "GND XO_OUT CLK_BUF GND XO_OUT CLK_DRV CLK_OE_N V3_CLK",
             "R11": "CLK_BUF REF_AC", "R12": "REF_AC GND", "C3": "REF_AC REF_IN",
-            "R39": "CLK_OE_N V3_CLK", "R21": "CLK_DRV CLK_25",
+            "R39": "CLK_OE_N V3_CLK", "R21": "CLK_DRV CLK_25", "R63": "CLK_DRV HSE_25",
         }.items():
             for pin, name in enumerate(order.split(), 1):
                 self.assertEqual(pins[ref, str(pin)], name, (ref, pin))
         for key, name in {("U4", "1"): "V3_RX", ("U2", "6"): "REF_IN",
-                          ("U7", "2"): "CLK_OE_N", ("J4", "18"): "CLK_25"}.items():
+                          ("U7", "2"): "CLK_OE_N", ("U7", "5"): "HSE_25",
+                          ("U7", "6"): "-", ("U7", "15"): "SYNC_IO", ("J4", "18"): "CLK_25"}.items():
             self.assertEqual(pins[key], name, key)
 
     def test_a4_legend_alignment(self):
@@ -897,7 +903,7 @@ class BoardTests(unittest.TestCase):
             self.assertEqual([l for l in blind if l.startswith("T")],["T01C0.10000","T01"])
             self.assertCountEqual([tuple(map(float,l[1:].split("Y"))) for l in blind if l.startswith("X")],
                                   [(31.25,40.64),(31.25,39.49),(44.05,23.251),(42.9,23.251)])
-            for kind, count in [("PTH",469),("NPTH",6)]:
+            for kind, count in [("PTH",471),("NPTH",6)]:
                 drill = z.read("Drill_"+kind+"_Through.DRL").decode().splitlines()
                 self.assertEqual(sum(line.startswith("X") for line in drill), count)
                 if kind=="NPTH":

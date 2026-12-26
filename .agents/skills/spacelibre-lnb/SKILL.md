@@ -5,12 +5,12 @@ description: 为 SpaceLibre-LNB 回放 CH4/CH6 IQ 录波，分析功率谱、瀑
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。以 Cargo.toml 为版本来源。
 
-- 每次先读 docs/receiver.md，核对天线、时钟、电源、热、时序、采样、制造及失效传播。按文档用只读 lnb_receiver 回放 steps 和可选 blocks，验证关射频前关闭 U2 参考，验证采样和周跳标志。硬件观测缺失时标未知，合成故障数据只作回归。不得把 USB 常电等同于实测 25 MHz 连续或 ADC 同步。
+- 每次先读 docs/receiver.md，核对天线、时钟、电源、热、时序、采样、制造及失效传播。按文档用只读 lnb_receiver 回放 steps、同长度 clocks 与可选 blocks。按 docs/receiver.md 传每步九个寄存器和粘滞故障位。缺测用 null，绝不补正常值。核查 36 个 ngspice 负载工况时须说明 6 个占空比边界偏离，不能推定 30 pF 是实测值或接收机上限。核验 HSE 切回、CSS、计时器异常时拒收并换轮次。分开报告本地频率、采样历元和空口载波，验证关射频前关闭 U2 参考，验证采样和周跳标志。硬件观测缺失时标未知，合成故障数据只作回归。不得把 USB 常电等同于实测 25 MHz 连续或 ADC 同步。
 
-- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 263 段电源弧，按弧长求电阻，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
-- 仅使用 A4 123 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 I-PEX MHF 7S 20981-001E-02 / C3172691，顶面 SMT，另配两根 8-22-0127。20449 仅为 3D 占位，禁止代用。lnb_iq 的 A4-3313-MHF7S-L1-traces-only 仅算 L1 均匀馈线 2.381/6.951 mm，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20～23 悬空。禁止沿用旧监控或保护接口。
+- 机械检查以 A4 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 264 段电源弧，按弧长求电阻，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。
+- 仅使用 A4 124 件版。按 UG-1644 图 10 检查 U3/VCO、U4/RX、U27/CP ，A4 采用 10 µF 输入输出、100 pF 软启动。工厂按 hardware/lnb-v1/fabrication/A4 全装，J1/J2 指定 I-PEX MHF 7S 20981-001E-02 / C3172691，顶面 SMT，另配两根 8-22-0127。20449 仅为 3D 占位，禁止代用。lnb_iq 的 A4-3313-MHF7S-L1-traces-only 仅算 L1 均匀馈线 2.381/6.951 mm，connector_modeled=false，不得称为插座实测回波，禁止缺料交付。使用 tests/check_a4_copper.py 复查四层连通性。J4.20 接 PA5，默认高阻，21～23 悬空。禁止沿用旧监控或保护接口。
 
-- 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 使用内部时钟，Y2 已移除，S1/S2 为 BOOT/RUN。
+- 正式 A4 回归用 lnb_iq 逐一读取槽 4 和 6，检查 result.a4_replay 的模型、文件指纹、九个 case、未放行状态和采样覆盖。重新执行时按 docs/iq.md 用新编号，两槽均完成后运行 tests/check_recordings.py。不得将差分功率比称为误码率、抑制度或实板灵敏度。元件按 A4-bom.csv 的 ref 和 part_name_en 检索，G1 为有源振荡器，U7 运行目标为 PH0 数字旁路共用 G1，Y2 已移除，S1/S2 为 BOOT/RUN。
 
 - 用 A4.pdf、P1.esch2 和 test_a4_schematic 检查实线端点。复核 lnb_section 截面输入与理想端接假设。检查标注时运行 tests/check_a4_artwork.py，核对原理图第 02 区、正面 25 MHz G1 一行右侧的四个大焊盘和背面 G1 REF。J4.18 是随 USB 常电运行的高阻负载用输出。对照 A4-review/README.md 记录两面丝印到开窗轮廓和外接矩形的距离。未见样机时只报告文件一致性。
 

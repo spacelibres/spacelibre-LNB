@@ -6,6 +6,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 VALID = 8192 | 4 | 16 | 32 | 64 | 128 | 1024 | 2048
+# Synthetic readbacks, DS13086 + ST CMSIS U585 bit positions.
+NORMAL = [31 << 16, 2 | 2 << 2, 0, 0, 1, 1, 0, 0, 2**32-1, 0]
 LIMITS = [10, 10, 10, 5]
 COLD = [[0,153],[0,24],[259,0],[555,11],[559,39],[776,2],[777,51],
         [778,72],[781,9],[782,9],[768,31],[768,11]]
@@ -29,6 +31,8 @@ class ReceiverTests(unittest.TestCase):
                        if x.get("executable") and x["target"]["name"]=="lnb-mcp")
 
     def simulate(self, steps, limits=LIMITS, invalid=False, **extra):
+        if not extra.pop("omit_clocks", False):
+            extra.setdefault("clocks", [NORMAL] * len(steps))
         req = [
             dict(id=1,method="initialize",params=dict(protocolVersion="2025-06-18",
                 capabilities={},clientInfo=dict(name="a4",version="test"))),
@@ -95,6 +99,41 @@ class ReceiverTests(unittest.TestCase):
         for status,why in [(None,"Bus"),(254,"LockLost"),(0,"LockLost"),(255,"None")]:
             r = self.simulate(startup()+[event(9,status=status)])
             self.assertEqual(r[-1]["reason"],why)
+
+    def test_clock_sequence(self):
+        result = subprocess.run(["cargo","test","--locked","--lib",
+                                 "clock::tests::startup_stops_on_first_failure","--","--exact"],
+                                cwd=ROOT, text=True, capture_output=True, check=True)
+        self.assertIn("1 passed",result.stdout)
+
+    def test_clock_loss_and_switchback(self):
+        for step in (event(0,1,4), event(0,2,flags=VALID|8)):
+            r = self.simulate([step],omit_clocks=True)[0]
+            self.assertEqual((r["reason"],r["mcu_clock_valid"],r["rf_req"]),("Clock",None,False))
+        # Flip each constrained bit individually during streaming. Invalid
+        # evidence must revoke samples while J4 can independently stay valid.
+        cases = [None]
+        for column, bits in enumerate([range(16,21),range(4),range(7),[10],[0],
+                                       [0,1,3,4,5,6],[0,1,2,14,16],range(16),range(32),[0]]):
+            for bit in bits:
+                bad = NORMAL.copy()
+                bad[column] ^= 1 << bit
+                cases.append(bad)
+        for bad in cases:
+            rows = startup()+[event(9),event(10)]
+            a,b = self.simulate(rows,clocks=[NORMAL]*len(startup())+[bad,NORMAL])[-2:]
+            self.assertEqual((a["reason"],b["reason"]),("Clock","Clock"),bad)
+            self.assertFalse(a["accept"] or a["writes"] or a["rf_req"])
+            self.assertIs(a["mcu_clock_valid"],None if bad is None else False)
+            self.assertTrue(a["j4_valid"] and b["mcu_clock_valid"])
+        ok = NORMAL.copy()
+        ok[0] |= 1
+        ok[1] |= 1 << 16
+        self.assertTrue(self.simulate(startup(),clocks=[ok]*len(startup()))[-1]["accept"])
+        for invalid in ([],[NORMAL[:-1]],[NORMAL[:-1]+[2]],[[1<<32]+NORMAL[1:]]):
+            self.simulate([event(0)],clocks=invalid,invalid=True)
+        self.assertEqual(3*25_000_000,750*100_000)
+        self.assertNotEqual(25_000_000,750*33_333)
 
     def test_register_faults(self):
         for i, regs in [(2,[4,5,256,257,258,259,523,532,558,*[q[0] for q in COLD[3:]]]),

@@ -504,4 +504,28 @@ theorem rx_block (credit phase : Bool) (sample current : ℕ) :
       credit = true ∧ sample = current ∧ phase = true := by
   simp [and_assoc]
 
+/-- Each row consists of register, mask and required masked value.
+    A missing observation cannot qualify a receiver epoch. -/
+def hseValid (rows : List (ℕ × ℕ × ℕ)) (fault : Bool) : Bool :=
+  !fault && rows.all (fun (r,m,v) => decide (r &&& m = v))
+
+theorem hse_readback (rows : List (ℕ × ℕ × ℕ)) (fault : Bool) :
+    hseValid rows fault = true ↔
+      fault = false ∧ ∀ t ∈ rows, t.1 &&& t.2.1 = t.2.2 := by
+  simp [hseValid, List.all_eq_true]
+
+theorem hse_startup (safe ready css timer readback : Bool) :
+    (safe && ready && css && timer && readback) = true ↔
+    safe = true ∧ ready = true ∧ css = true ∧ timer = true ∧ readback = true := by
+  simp [and_assoc]
+
+theorem hse_epoch (present fault grant : Bool) (rows : List (ℕ × ℕ × ℕ))
+    (bad : present = false ∨ fault = true) :
+    (present && hseValid rows fault && grant) = false := by
+  rcases bad with h|h <;> simp [hseValid, h]
+
+theorem frame_ticks :
+    (3 : ℚ) * 25000000 / 750 = 100000 ∧ (25000000 : ℚ) / 750 ≠ 33333 := by
+  norm_num
+
 end LNB

@@ -29,6 +29,7 @@ class ProofIndex(unittest.TestCase):
 
         self.assertTrue({"rx_deadline", "rx_next_epoch", "rx_tune_last", "rx_readback",
                          "rx_grant", "rx_revoke", "rx_stale", "rx_hold", "rx_status", "rx_block", "pass_shutdown"} <= names)
+        self.assertTrue({"hse_readback", "hse_startup", "hse_epoch", "frame_ticks"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

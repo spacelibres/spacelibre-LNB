@@ -36,6 +36,8 @@ impl Command {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Inputs {
     pub now_us: u64,
+    /// Fresh U7 readback. Never infer this from the external reference flag.
+    pub clock: Option<crate::clock::Snapshot>,
     pub cc_out1: bool,
     pub cc_out2: bool,
     pub cc_valid: bool,
@@ -229,6 +231,9 @@ impl Receiver {
         }
         if i.fault {
             return self.fail(Reason::Inhibit);
+        }
+        if !i.clock.is_some_and(crate::clock::Snapshot::valid) {
+            return self.fail(Reason::Clock);
         }
         if !i.cc_valid || i.cc_out1 {
             return self.fail(Reason::Permission);
