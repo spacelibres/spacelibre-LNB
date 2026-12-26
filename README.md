@@ -14,6 +14,10 @@
 
 **[V1 整机时序、时钟与采样](docs/receiver.md)**　USB 常电域给 G1、U5 和 J4 输出缓冲 U19 供电。J4.18 是高阻负载用的常开 25 MHz 输出。关闭射频时只切断送往 U2 的时钟支路及射频电源。U7 的 PH0 通过 R63 接入同一 25 MHz，运行时检查 HSE 与 TIM2 读回。J4.20 预留同步，默认高阻。共用参考仍须由外部采样端提供同步时刻、计数和相位观测。
 
+## 配套接收卡
+
+[SpaceLibre-IFD · 单通道 PCIe 中频数字化接收卡](hardware/ifd/README.md)从 V1 的 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。当前为接口和系统设计，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。接收卡尚无生产工程。
+
 ## 工程结构
 
 [V1 全装询价包](hardware/lnb-v1/fabrication/V1-PCBA.zip) · [工厂要求](hardware/lnb-v1/fabrication/V1/README.md) · [V1 四层工程与验证状态](hardware/lnb-v1/pcb/V1.md) · [V1 单页原理图](hardware/lnb-v1/pcb/V1.pdf) · [工程入口与录波复评](hardware/lnb-v1/pcb/README.md)。工程验证中，禁止投产。

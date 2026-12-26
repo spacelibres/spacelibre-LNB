@@ -2,6 +2,15 @@
 
 [V1 冻结清单和放行结论](../hardware/lnb-v1/README.md)由 tests/test_baseline.py 核对文件散列、位号统计、网表、引用及放行阶段。板级接口采用 lnb_v1、v1_replay、v1-clock、V1_SIM_OUT 和 V1_CLOCK_FINE。命名迁移不改变联锁位、热模型方程、频率或 IQ 数值含义。旧调用端需同步更新名称。
 
+## SpaceLibre-IFD 计算工作点
+
+[接收卡设计](../hardware/ifd/README.md)的 [Rust 只读模型](../tools/mcp/src/ifd.rs)复用 V1 的 Channel。MCP 输入只接受 1～8 整数槽号，不写设备。频率数组顺序为下沿、中点、上沿，test_Hz 只列既有窗口两端。所有 ratio 字段均以 [分子, 分母] 保存。Bps 为字节每秒，bps 为比特每秒，Sps 为样本每秒。stage=design、hardware_run=false 表示未运行硬件。
+
+- `frequencies` 给出 V1 的槽与测试窗映射。`ifd_band` 覆盖整个实频区间的第三奈奎斯特区平移、最近两侧镜像、固定 Fs/4 杂散间隔与理想数字通带余量。
+- `ifd_nco` 给出正指数下的负移频字及标称残差。通带余量按理想中心计算，使用实际频率时还需扣除残差和偏差。`ifd_clock` 核对采样和多帧时钟比。
+- `ifd_transport` 证明四通道编码数据率、主机净载荷、块头预算和 PCIe 编码后上限。`ifd_grid` 核算论文网格的半子载波位置、非整数帧长及名义速率换算，未实现重采样器。
+- [独立回归](../tests/test_ifd.py)按冻结网表核对 31 条焊盘记录，遍历八槽，在 2501 个频点以实数采样的折叠关系独立复算。另查重叠反例、交织杂散、帧计数、链路与主机预算。[协议测试](../tests/test_mcp.py)比对八槽输出和拒绝路径。Lean 证明限于上述精确数学关系，不证明器件响应、硬件时延、射频质量、可持续 DMA 或现场帧同步。
+
 ## 整机时序与 USB 常电
 
 [lnb_receiver 的输入输出、状态、故障码与硬件边界](receiver.md) · [Rust 控制核心](../firmware/src/receiver.rs) · [Python 回归](../tests/test_receiver.py)。先执行整机检查，再解释局部结果。U7、U2 和 J4.18 共用 G1。U7 运行状态和外部采样时间线各自验证。
@@ -115,6 +124,7 @@ lake env lean -DwarningAsError=true LNB.lean
 
 |工具|arguments|返回的 result|
 |---|---|---|
+|lnb_ifd|{"slot":4}|接收卡频带、采样、NCO 残差、论文网格与 PCIe 预算，均为计算值|
 |lnb_channel|{"slot":4}|频槽、RF/LO/IF（MHz）、分频值和按顺序排列的十进制 [地址, 数据]|
 |lnb_attenuation|{"db":20}|db 和 0x300 的 code|
 |lnb_lock|{"status":1}|输入字节与 locked 布尔值|

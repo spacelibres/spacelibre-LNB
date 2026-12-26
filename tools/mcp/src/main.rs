@@ -10,12 +10,14 @@ mod model;
 #[path = "../../iq/src/analysis.rs"]
 mod analysis;
 
+mod ifd;
 mod receiver;
 mod section;
 mod thermal;
 
 const PROTOCOL: &str = "2025-06-18";
-const TOOLS: [(&str, &str, &str, u8, u8); 8] = [
+const TOOLS: [(&str, &str, &str, u8, u8); 9] = [
+    ("lnb_ifd", "SpaceLibre-IFD PCIe design budget for one V1 slot. Calculated only, no hardware", "slot", 1, 8),
     ("lnb_channel", "Calculate ADMV4640 tuning writes, 25 MHz PFD; no hardware IO", "slot", 1, 8),
     ("lnb_attenuation", "Encode integer attenuation in dB for 0x300", "db", 0, 31),
     ("lnb_lock", "Decode supplied 0x24D status byte; no device read", "status", 0, 255),
@@ -110,6 +112,7 @@ fn call(params: &Value) -> Option<Value> {
         return None;
     }
     let result = match name {
+        "lnb_ifd" => ifd::plan(n)?,
         "lnb_thermal" => thermal::load(n)?,
         "lnb_wav" => analysis::wav::load().ok()?.meta,
         "lnb_v1" => {

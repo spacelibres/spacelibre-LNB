@@ -541,4 +541,52 @@ theorem land_spread (rho len w thick : ℝ) (hw : w ≠ 0) (ht : thick ≠ 0) :
     rho * len / (w * thick) * (w * thick) = rho * len := by
   field_simp
 
+/-- Frequencies in Hz. Zone 3 preserves order. The two adjacent real-sampling
+    images coincide after folding, so the analog preselector is essential. -/
+theorem ifd_band (f : ℝ) (h₁ : 1850000000 ≤ f) (h₂ : f ≤ 2100000000) :
+    375000000 ≤ f - 1475000000 ∧ f - 1475000000 ≤ 625000000 ∧
+    1475000000 / 4 + 6250000 ≤ f - 1475000000 ∧
+    f - 1475000000 < 1475000000 / 2 ∧
+    850000000 ≤ 2 * 1475000000 - f ∧ 2 * 1475000000 - f ≤ 1100000000 ∧
+    2325000000 ≤ 3 * 1475000000 - f ∧ 3 * 1475000000 - f ≤ 2575000000 ∧
+    (f - 1475000000) - 500000000 = f - 1975000000 ∧
+    -147500000 + 22500000 ≤ f - 1975000000 ∧
+    f - 1975000000 ≤ 147500000 - 22500000 := by
+  repeat' apply And.intro
+  all_goals linarith
+
+/-- Positive exponential, wrapped negative shift. Nearest basic-mode word
+    leaves less than a tenth of one Hz at nominal reference frequency. -/
+theorem ifd_nco :
+    (975000000 * 2^32 + 1475000000 / 2) / (1475000000 : ℕ) = 2839046179 ∧
+    (2839046179 * 1475000000 : ℕ) = 975000000 * 2^32 + 425000000 ∧
+    (425000000 : ℚ) / 2^32 < 1 / 10 ∧
+    (500000000 : ℚ) + 2839046179 * 1475000000 / 2^32 - 1475000000 =
+      425000000 / 2^32 := by norm_num
+
+/-- Values in Hz, SYSREF at half the multiframe rate. -/
+theorem ifd_clock :
+    (25000000 : ℕ) * 59 = 1475000000 ∧
+    (2950000000 : ℕ) / 2 = 1475000000 ∧
+    (2950000000 : ℕ) / 16 = 184375000 ∧
+    (1475000000 : ℚ) / 4 / 2 / 32 = 2 * (2950000000 / 1024) ∧
+    (1475000000 : ℚ) / 4 * (4 / 5) = 295000000 := by norm_num
+
+/-- IQ words include overrange bits. The PCIe ceiling omits packet overhead. -/
+theorem ifd_transport :
+    (1475000000 : ℕ) / 4 = 368750000 ∧
+    (368750000 : ℕ) * 2 * (15 + 1) = 1475000000 * 8 ∧
+    (1475000000 : ℕ) * 10 = 4 * 3687500000 ∧
+    (1475000000 : ℕ) * 60 = 88500000000 ∧
+    (8000000000 : ℕ) * 4 * 128 / (130 * 8) = 3938461538 ∧
+    (1475000000 : ℕ) * (65536 + 64) < 1800000000 * 65536 ∧
+    (1800000000 : ℕ) < 3938461538 := by norm_num
+
+/-- Nominal published waveform grid, no assertion of on-air timing. -/
+theorem ifd_grid :
+    (240000000 : ℚ) / 1024 / 2 = 234375 / 2 ∧
+    (368750000 : ℚ) / 750 = 491666 + 2 / 3 ∧
+    (368750000 : ℚ) * 3 / 750 = 1475000 ∧
+    (368750000 : ℚ) * 192 / 295 = 240000000 := by norm_num
+
 end LNB
