@@ -4,7 +4,7 @@
 
 [整机分工](../../docs/system.md) · [上游 LNB V1](../lnb-v1/README.md) · [逐脚连接表](lnb-interface.csv) · [运算规格与验证](../../docs/verification.md)
 
-**阶段为系统与接口设计。** 本文定义接收卡的第一个计算工作点。板名采用 [NASA/JPL 深空网 810-005 模块 209 第 2.2 节](https://deepspace.jpl.nasa.gov/dsndocs/810-005/209/209E.pdf#page=7) 使用的 IF Digitizer（IFD）。IF 指中频。名称描述输入与数字化功能，无特定接口认证含义。接收卡独立于冻结的 SpaceLibre-LNB V1，尚无 IFD 硬件修订号、生产 BOM 或制造文件。
+**阶段为模拟采集原理图审查，尚无 PCB。** 直接查看[单页图纸](review/IFD.pdf)或[电路审查记录](review/README.md)。用嘉立创 EDA 专业版打开[源工程](SpaceLibre-IFD/SpaceLibre-IFD.eprj3)，须保留同目录下的 sch 文件夹。本文定义接收卡的第一个计算工作点。板名采用 [NASA/JPL 深空网 810-005 模块 209 第 2.2 节](https://deepspace.jpl.nasa.gov/dsndocs/810-005/209/209E.pdf#page=7) 使用的 IF Digitizer（IFD）。IF 指中频。名称描述输入与数字化功能，无特定接口认证含义。接收卡独立于冻结的 SpaceLibre-LNB V1，尚无 IFD 硬件修订号、生产 BOM 或制造文件。
 
 ## 从天线到主机
 
@@ -45,7 +45,7 @@ flowchart LR
 
 ## 板间电气约定
 
-依据 V1 的[逐脚网表](../lnb-v1/pcb/V1-pins.csv)、[物料](../lnb-v1/pcb/V1-bom.csv)和[接口设计](../lnb-v1/pcb/V1.md)。[连接表](lnb-interface.csv)中的 IFD 位号是拟用位号，两端均按电气脚号列出。轴线方向、FFC 同面或异面接触和插座翻转须用实物连续性核对。地焊盘编号只表示同一屏蔽体，机械脚无导线。
+依据 V1 的[逐脚网表](../lnb-v1/pcb/V1-pins.csv)、[物料](../lnb-v1/pcb/V1-bom.csv)和[接口设计](../lnb-v1/pcb/V1.md)。[连接表](lnb-interface.csv)中的 IFD 位号与当前原理图一致，两端均按电气脚号列出。轴线方向、FFC 同面或异面接触和插座翻转须用实物连续性核对。地焊盘编号只表示同一屏蔽体，机械脚无导线。
 
 |V1 端|IFD 端|设计约束|
 |---|---|---|
@@ -77,13 +77,13 @@ flowchart LR
 
 ## 模拟前端与器件
 
-以下是打样前需评估的候选组合。型号、引脚、封装和供货没有冻结。
+[原理图](review/IFD.pdf)已包含 J1、J2、FL1、U1 至 U4、T1 和相关无源件。时钟合成和 FPGA 仍在选型。候选[物料表](review/bom.csv)仅供审查，型号、引脚、封装和供货没有冻结。
 
 |电路|设计起点|选型前需确认|
 |---|---|---|
-|输入预选|J1 → 50 Ω 低损耗带通 → 增益调节|核查 375～625、850～1100、2325～2575 MHz 等能折回同带的输入，继续覆盖更高混叠带及相邻槽强信号。实测最强阻塞功率扣除容许折叠干扰，计入裕量和全链路增益后确定阻带衰减。ADC 之前完成抑制。|
-|可调增益|[ADI ADL5240](https://www.analog.com/en/products/ADL5240.html)，同一封装集成放大及 0.5 dB 步进、31.5 dB 范围的衰减|先评估衰减器在前、高衰减冷启动。验证默认态、控制电平与供电时序，控制未就绪前保持 V1 静音。按 J2 最低/典型/最大合成功率、噪底、峰均比、阻塞和线损核定是否需要增益。冻结前比较噪声、压缩、过载恢复与固定挡位。|
-|差分转换|[Mini-Circuits TCM2-43X+](https://www.minicircuits.com/WebStore/dashboard.html?model=TCM2-43X%2B)，50 Ω 转 100 Ω 差分|属 [TI 表 1 候选](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf#page=32)。按芯片偏置要求交流耦合，复核 1850～2100 MHz 插损、回损和实际负载下幅差小于 1 dB、相差偏离 180° 不超过 2.5°。|
+|输入预选|J1 → FL1 BFCN-1860+ → U1，50 Ω。FL1 只作宽带预选|核查 375～625、850～1100、2325～2575 MHz 等能折回同带的输入，继续覆盖更高混叠带及相邻槽强信号。实测最强阻塞功率扣除容许折叠干扰，计入裕量和全链路增益后确定阻带衰减。ADC 之前完成抑制。|
+|可调增益|U1 采用 [ADI HMC625BLP5E](https://www.analog.com/en/products/hmc625b.html)，0.5 dB 步进，31.5 dB 衰减范围。旧器件停产及非兼容改线见[审查记录](review/README.md)|衰减器在前，PUP1、PUP2 接地，LE 下拉。验证默认态、控制电平与供电时序，控制未就绪前保持 V1 静音。按 J2 最低/典型/最大合成功率、噪底、峰均比、阻塞和线损核定是否需要增益。冻结前比较噪声、压缩、过载恢复与固定挡位。|
+|差分转换|[Mini-Circuits TCM2-43X+](https://www.minicircuits.com/WebStore/dashboard.html?model=TCM2-43X%2B)，50 Ω 转 100 Ω 差分|属 [TI 表 1 候选](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf#page=32)。按芯片偏置要求交流耦合，复核 1850～2100 MHz 插损、回损和实际负载下幅差小于 1 dB、相差偏离 180° 不超过 2.5°。器件典型相差超目标，须完成补偿验证或换型。|
 |采样与 DDC|[TI ADC12J1600](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf)，单路 12 位，内置混频与抽取|默认差分满幅 725 mVpp 是手册条件。验证过量程位、增益增强关闭时的数字饱和、通带群延迟、采样抖动及校准后杂散。使用覆盖 2.1 GHz 的输入网络。|
 |时钟|[TI LMK04828](https://www.ti.com/lit/ds/symlink/lmk04828.pdf#page=15) 与受控振荡器，锁定到 V1|核对输入转换、PLL 分频、环路带宽、VCXO 拉偏及失锁指示。对时钟通路与 ADC 孔径分别做相噪积分和总抖动预算。|
 |接收与 PCIe|[AMD Artix UltraScale+ XCAU25P，SFVB784](https://docs.amd.com/r/en-US/pg213-pcie4-ultrascale-plus/Available-Integrated-Blocks-for-PCI-Express)|按 [PG213 收发器分组](https://docs.amd.com/r/en-US/pg213-pcie4-ultrascale-plus/Artix-UltraScale-Devices-Available-GT-Quads)先预留 PCIe ×4 和独立 JESD 接收四通道。须验证 GT 时钟可达性、JESD204B 与 DMA IP 许可、时序、配置时间、资源及封装逃线，完成工具实现后才能锁定器件。|
@@ -113,9 +113,10 @@ flowchart LR
 
 块头初稿为小端，偏移以字节计。0～3 固定 ASCII `SLIF`，4～5 格式号 u16，6～7 头长 u16，8～15 轮次、16～23 块序号、24～31 首样本序号、32～39 硬件时间戳均为 u64，40～43 样本对数、44～47 状态字、48～51 标称复采样率 Hz 均为 u32，52 为槽号，53～55 保留为零，56～63 为累计丢样数 u64。状态字低位依次表示参考有效、ADC 时钟有效、JESD 对齐、LO 合格、同步已确认、溢出、失锁锁存、计数不连续，其余置零。未知轮次或槽号以 0 表示且禁止拼接。原始载荷每对按 I 字、Q 字小端交错。记录另带标定、时钟源、增益、NCO、固件和原始散列清单。此处仅定义数据格式，尚无驱动或采集文件。
 
-## 原理图和布板前的审查
+## 原理图与布板规则
 
 - **供电与启动**　插槽 12 V、3.3 V 按主机可用电流、上电顺序与浪涌校核。先做 FPGA 功耗估算和 GT 电源噪声预算。ADC VA12、VD12 为 1.2 V，VA19 为 1.9 V，模拟和数字分别去耦。时钟与模拟前端另核噪声及热耗。确认配置存储器、复位、PCIe 枚举和各接口断电状态。禁止从 J4 取电。
-- **信号完整性**　J1、滤波、增益、巴伦、ADC 排成短链，避开开关节点、GT 和 PCIe。按嘉立创确认的实际叠层求解 50 Ω 输入、100 Ω 差分模拟与 [JESD](https://www.ti.com/lit/ml/slap162/slap162.pdf)、[85 Ω PCIe](https://docs.amd.com/api/khub/documents/Uoc4S9pQd1uve6kiGiG2kA/content#page=67) 目标。保持连续参考地、圆弧或双 45°、无 T 形测试支路。换层旁设回流地孔，按包络、过孔残桩、材料损耗和连接器模型检查 S 参数、眼图和偏斜。层数按 BGA 逃线、回流与报价决定。
+- **信号完整性**　J1、滤波、增益、巴伦、ADC 排成短链，避开开关节点、GT 和 PCIe。按嘉立创确认的实际叠层求解 50 Ω 输入、100 Ω 差分模拟与 [JESD](https://www.ti.com/lit/ml/slap162/slap162.pdf)、[85 Ω PCIe](https://docs.amd.com/api/khub/documents/Uoc4S9pQd1uve6kiGiG2kA/content#page=67) 目标。保持连续参考地，无 T 形测试支路。换层旁设回流地孔，按包络、过孔残桩、材料损耗和连接器模型检查 S 参数、眼图和偏斜。层数按 BGA 逃线、回流与报价决定。
+- **硬性走线规则**　全部铜层、全部线网都适用，包括电源、地、低速控制、扇出、差分对和调长段。能直达就直走，转向只用相切圆弧。禁直角、折线切角、用短线段逼近弧线及不相切的弧段。空间不足先改布局。用[几何检查](../../docs/verification.md)逐网逐层检查，再审查焊盘、过孔、分支、回流、差分间距和制造输出。原理图的正交连线只表示电气连接。
 - **电气验证**　先验证双侧独立上掉电、时钟负载和失锁锁存。VNA 校准到线缆和 J1 参考面，扫通带、混叠带与相邻阻塞。用扫频、非对称双音和调制测试核验频谱方向、满量程、交织杂散、丢锁恢复及增益。压测 PRBS、传输层斜坡、重复复位延迟、DMA 注入断流和长时温升。
-- **证据边界**　[离线检查](../../tests/test_ifd.py)只验证接口表与数学模型。既有 CH4/CH6 录波可用于主机侧算法回归，采样参数不明的 WAV 只做相对分析。录波不能替代经校准的模拟输入、实际 ADC、PCIe 和磁盘测试。未完成接收卡原理图、布局、RTL/IP 集成、固件、主机驱动、生产 DRC/DFM 或实测，不能下单。
+- **证据边界**　[离线检查](../../tests/test_ifd.py)验证接口表与数学模型，[电路回归](../../tests/test_ifd_hardware.py)核对当前图纸和导出记录。既有 CH4/CH6 录波可用于主机侧算法回归，采样参数不明的 WAV 只做相对分析。录波不能替代经校准的模拟输入、实际 ADC、PCIe 和磁盘测试。尚未完成接收卡整机原理图、布局布线、RTL/IP 集成、固件、主机驱动、生产 DRC/DFM 或实测，不能下单。

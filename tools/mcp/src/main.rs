@@ -11,6 +11,7 @@ mod model;
 mod analysis;
 
 mod ifd;
+mod ifd_routes;
 mod receiver;
 mod section;
 mod thermal;
@@ -34,6 +35,9 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_ifd_routes" {
+        return calculated(ifd_routes::check(&params["arguments"])?);
+    }
     if name == "lnb_receiver" {
         return calculated(receiver::trace(&params["arguments"])?);
     }
@@ -204,6 +208,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                 "inputSchema":{"type":"object","additionalProperties":false,"required":["blocks"],
                 "properties":{"blocks":{"type":"array","minItems":1,"maxItems":128,
                     "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));
+            tools.push(ifd_routes::schema());
             tools.push(receiver::schema());
             json!({"tools":tools})
         }

@@ -59,6 +59,34 @@ class McpTests(unittest.TestCase):
         uncertain = block(2)
         uncertain[-1] = 500000
         continuity([block(0),block(1),uncertain], ["Invalid","Acquire","Uncertain"])
+        # Geometric fixtures, not PCB traces. Positive angles are CCW in y-up axes.
+        def junction(rows, joins, tips=2, failures=()):
+            request("tools/call", dict(name="lnb_ifd_routes", arguments={"segments": rows}))
+            expected.append(dict(segments=len(rows), arcs=sum(r[4] != 0 for r in rows),
+                smooth_joins=joins, tips=tips, scope="shared_endpoints_only",
+                hardware_run=False, violations=[
+                    dict(at_nm=point, segments=indices, reason=reason)
+                    for point, indices, reason in failures]))
+        line = [0, 0, 100, 0, 0]
+        arc = [100, 0, 200, 100, 90_000_000]
+        rise = [200, 100, 200, 200, 0]
+        sharp = ([100, 0], [0, 1], "sharp_or_reversed")
+        junction([line, arc, rise], 2)
+        junction([rise, line, [200, 100, 100, 0, -90_000_000]], 2)
+        junction([line, arc, [200, 100, 300, 200, -90_000_000]], 2)
+        junction([line, [200, 0, 100, 0, 0]], 1)
+        junction([line, [100, 0, 100, 100, 0]], 0, failures=[sharp])
+        junction([line, [100, 0, 200, 100, 0], rise], 0, failures=[
+            sharp, ([200, 100], [1, 2], "sharp_or_reversed")])
+        junction([line, [100, 0, 50, 0, 0]], 0, failures=[sharp])
+        junction([line, [100, 0, 1_000_000, 1, 0]], 0, failures=[sharp])
+        # A 45 degree chord with half-sweep 44.995 vs 44.994 degrees.
+        junction([line, [100, 0, 200, 100, 89_990_000]], 1)
+        junction([line, [100, 0, 200, 100, 89_988_000]], 0,
+                 failures=[([100, 0], [0, 1], "not_tangent")])
+        junction([line, arc, [100, 0, 200, 0, 0]], 0, 3,
+                 [([100, 0], [0, 1, 2], "branch")])
+        junction([line, rise], 0, 4)  # Unconnected tips require a separate netlist check.
         for slot in range(1, 9):
             request("tools/call", dict(name="lnb_ifd", arguments={"slot": slot}))
             rf = (10575 + 250*slot) * 10**6
@@ -106,6 +134,10 @@ class McpTests(unittest.TestCase):
         for n in range(1, 7):
             request("tools/call", dict(name="lnb_budget", arguments={"scenario": n}))
         for name, args in [
+            ("lnb_ifd_routes", {"segments": []}),
+            ("lnb_ifd_routes", {"segments": [[1, 2, 1, 2, 1]]}),
+            ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 360000000]]}),
+            ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 1.25]]}),
             ("lnb_ifd", {"slot": 0}), ("lnb_ifd", {"slot": 9}),
             ("lnb_ifd", {"slot": "4"}), ("lnb_ifd", {"slot": 1, "write": True}),
             ("lnb_channel", {"slot": 0}), ("lnb_channel", {"slot": 9}),
@@ -152,7 +184,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_receiver"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_ifd_routes", "lnb_receiver"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))

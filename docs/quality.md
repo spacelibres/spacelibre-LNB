@@ -15,7 +15,7 @@ LNB 硬件版号为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|
 |.agents/skills/|仓库级 AI 技能，每项技能独立目录|
 |hardware/lnb-v1/|设计说明；后续按 schematic、pcb、bom、fabrication 分类，制板输出按硬件修订号隔离|
-|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。单独管理成熟度，不能写入 V1 冻结目录或制造包|
+|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。SpaceLibre-IFD/ 存放唯一的嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
 |docs/|工程规范、接口、方法说明|
 |data/reference/|经评审的计算基准与同名来源说明。改动应列出旧值、新值、依据及影响|
 |data/raw/<采集编号>/|本地原始仪器文件及采集清单，禁止 Git 自动收录，须另行备份|

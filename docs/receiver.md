@@ -2,7 +2,7 @@
 
 [硬件 V1](../hardware/lnb-v1/README.md) · 冻结时配套软件 0.0.21 · PCB 3fd0227d · 原理图 dd475edc。只接收一个频槽。[主控资源、存储与外机分工](system.md)。按[电路图](../hardware/lnb-v1/pcb/V1.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/V1-pins.csv)、[铜图审查](../hardware/lnb-v1/pcb/V1-review/README.md)和 [Rust 接收控制](../firmware/src/receiver.rs)交叉检查。当前状态为离线验证，未批准投板或上电。
 
-配套接收卡采用 [SpaceLibre-IFD](../hardware/ifd/README.md) 的 PCIe 方案。J4.11 和 J4.18 只规划高阻接收，J4.20 暂不接通。硬件同步条件仍未满足，IFD 独立试采不得作为本页 Stream 放行证据。
+配套接收卡采用 [SpaceLibre-IFD](../hardware/ifd/README.md) 的 PCIe 方案。[IFD 原理图](../hardware/ifd/review/IFD.pdf)中 J4.11 和 J4.18 经排线分别接 U4、U3 高阻输入，负载和断电状态待测，J4.20 暂不接通。硬件同步条件仍未满足，IFD 独立试采不得作为本页 Stream 放行证据。
 
 ## 时钟边界
 

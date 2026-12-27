@@ -589,4 +589,37 @@ theorem ifd_grid :
     (368750000 : ℚ) * 3 / 750 = 1475000 ∧
     (368750000 : ℚ) * 192 / 295 = 240000000 := by norm_num
 
+/-- For the chord (x,y) and half sweep (cosine c, sine s), the two tangent
+    directions are rotations by minus/plus that half sweep. -/
+theorem ifd_tangent (x y c s : ℝ) (unit : c^2 + s^2 = 1) :
+    (x*c+y*s)^2 + (y*c-x*s)^2 = x^2 + y^2 ∧
+    (x*c-y*s)^2 + (y*c+x*s)^2 = x^2 + y^2 ∧
+    (-x)*c + (-y)*(-s) = -(x*c-y*s) ∧
+    (-y)*c - (-x)*(-s) = -(y*c+x*s) := by
+  have eq : (x^2 + y^2) * (c^2 + s^2) = x^2 + y^2 := by rw [unit, mul_one]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact Eq.trans (by ring : _ = (x^2 + y^2) * (c^2 + s^2)) eq
+  · exact Eq.trans (by ring : _ = (x^2 + y^2) * (c^2 + s^2)) eq
+  · ring
+  · ring
+
+/-- Straight segments are accepted only on opposite rays at the common vertex. -/
+theorem ifd_straight (x y u v : ℝ) (h : 0 < x*x+y*y) :
+    (x*v = y*u ∧ x*u+y*v < 0) ↔ ∃ k : ℝ, k < 0 ∧ u = k*x ∧ v = k*y := by
+  constructor
+  · rintro ⟨cross, dot⟩
+    refine ⟨(x*u+y*v)/(x*x+y*y), div_neg_of_neg_of_pos dot h, ?_, ?_⟩
+    · field_simp
+      nlinarith [congrArg (fun t : ℝ => t*y) cross]
+    · field_simp
+      nlinarith [congrArg (fun t : ℝ => t*x) cross]
+  · rintro ⟨k, neg, rfl, rfl⟩
+    constructor
+    · ring
+    · nlinarith [mul_neg_of_neg_of_pos neg h]
+
+theorem ifd_arc_join (dot cross : ℝ) (h : dot < 0) :
+    |cross| * 10000 ≤ -dot ↔ |cross| / (-dot) ≤ 1 / 10000 := by
+  rw [div_le_div_iff₀ (neg_pos.mpr h) (by norm_num), one_mul]
+
 end LNB

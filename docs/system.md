@@ -2,7 +2,7 @@
 
 [硬件 V1](../hardware/lnb-v1/README.md)，冻结时配套软件 0.0.21，PCB 3fd0227d。按[一页原理图](../hardware/lnb-v1/pcb/V1.pdf)、[逐脚网表](../hardware/lnb-v1/pcb/V1-pins.csv)和[接收时序](receiver.md)评审。只保留一个 V1。目标是让外机复用 V1 的时钟和调谐控制。板上没有宽带 ADC、IQ 存储或绝对时间源。
 
-[SpaceLibre-IFD 接收卡](../hardware/ifd/README.md)承接下文的外部采样职责。[连接表](../hardware/ifd/lnb-interface.csv)列出板间逐脚对应关系。主机通过 PCIe 采集一槽 I/Q，U7 保留调谐权。下文 240 和 250 MS/s 为速率比较，IFD 设计工作点为 368.75 MS/s，含过量程位的净载荷 1.475 GB/s。
+[SpaceLibre-IFD 接收卡](../hardware/ifd/README.md)承接下文的外部采样职责。[连接表](../hardware/ifd/lnb-interface.csv)列出板间逐脚对应关系。[采集电路](../hardware/ifd/review/IFD.pdf)已画至 ADC 和 JESD 端口，时钟合成、FPGA、供电和 PCB 尚未完成。规划由主机通过 PCIe 采集一槽 I/Q，U7 保留调谐权。下文 240 和 250 MS/s 为速率比较，IFD 设计工作点为 368.75 MS/s，含过量程位的净载荷 1.475 GB/s。
 
 ## 系统边界
 

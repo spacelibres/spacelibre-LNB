@@ -16,7 +16,7 @@
 
 ## 配套接收卡
 
-[SpaceLibre-IFD · 单通道 PCIe 中频数字化接收卡](hardware/ifd/README.md)从 V1 的 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。当前为接口和系统设计，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。接收卡尚无生产工程。
+[SpaceLibre-IFD · 单通道 PCIe 中频数字化接收卡](hardware/ifd/README.md)从 V1 的 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。已绘制[模拟采集原理图](hardware/ifd/review/IFD.pdf)，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。[嘉立创源工程](hardware/ifd/SpaceLibre-IFD/SpaceLibre-IFD.eprj3)尚缺时钟合成、FPGA、PCIe、供电和 PCB。
 
 ## 工程结构
 
