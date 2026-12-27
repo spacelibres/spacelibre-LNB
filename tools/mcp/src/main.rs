@@ -42,6 +42,22 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_ifd_boot" {
+        let input = params.get("arguments")?.as_object()?;
+        if input.len() != 1 { return None; }
+        let steps = input.get("steps")?.as_array()?;
+        if !(1..=256).contains(&steps.len()) { return None; }
+        let mut phase = 0;
+        let mut trace = Vec::with_capacity(steps.len());
+        for value in steps {
+            let word = u16::try_from(value.as_u64()?).ok()?;
+            let action = spacelibre_lnb::ifd_boot::transition(phase, word)?;
+            phase = (action & 7) as u8;
+            trace.push(action);
+        }
+        return calculated(json!({"trace":trace,"hardware_run":false,
+            "stream_authorized":false,"manufacturing_released":false}));
+    }
     if name == "lnb_sdr" {
         return calculated(sdr::check(&params["arguments"])?);
     }
@@ -227,6 +243,11 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
             tools.push(sdr::schema());
             tools.push(ifd_routes::schema());
             tools.push(receiver::schema());
+            tools.push(json!({"name":"lnb_ifd_boot","annotations":{"readOnlyHint":true},
+                "description":"Replay ADI power, QSPI, PLL, JESD and PCIe interlocks. Offline only. See docs/verification.md.",
+                "inputSchema":{"type":"object","additionalProperties":false,"required":["steps"],
+                    "properties":{"steps":{"type":"array","minItems":1,"maxItems":256,
+                        "items":{"type":"integer","minimum":0,"maximum":511}}}}}));
             json!({"tools":tools})
         }
         "tools/call" => match call(p) {

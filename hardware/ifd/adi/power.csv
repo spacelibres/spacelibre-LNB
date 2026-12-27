@@ -1,16 +1,20 @@
 load,net,V_nom,design_min_V,design_max_V,table_max_mA,proposed_source,review
-U2 AVDD1 and CLK,A0V975 A0V975_CLK,0.975,0.950625,0.999375,408.5,ADP1763 adjustable,include clock in combined current once
-U2 AVDD1_SR,A0V975_SR,0.975,0.950625,0.999375,34,ADP1763 adjustable,SYSREF isolation
-U2 DVDD,D0V975,0.975,0.950625,0.999375,518.4,ADP1763 adjustable,check digital return
-U2 DRVDD1,TX0V975,0.975,0.950625,0.999375,491.6,ADP1763 adjustable,JESD supply
-U2 AVDD2,A1V9,1.9,1.8525,1.9475,483.9,ADP7159,analog
-U2 DRVDD2,TX1V9,1.9,1.8525,1.9475,33.5,ADP7159,driver
-U2 SPIVDD,IO1V9,1.9,1.8525,1.9475,0.996,ADP7159,check translator and power-off isolation
-U2 AVDD3,A2V5,2.5,2.44,2.56,62.57,ADP151-2.5,check DC and transient tolerance
-U5,V3V3_CLK,3.3,3.135,3.465,,ADP7159,select range for 3.3 V and budget all active outputs
-U1,V5_IF,5,,,,ADP5054,check ripple and bias feed
-U3 U4,V1V8_IO,1.8,,,,ADP151-1.8,check loaded edge rate and drive
-U6 core,F_VCCINT,0.85,,,,LTC3309A,subject to DS931 and AMD power estimate
-U6 HP64,F_VCCO_64,1.8,,,,LTC3309A,verify LVDS and LO sense in Vivado
-U6 analog GT,F_MGTAVCC_R F_MGTAVTT_R F_MGTVCCAUX_R,,,,,ADI postregulation,three separate rails never short together
-U6 other,F_VCCAUX F_VCCAUX_IO F_VCCINT_IO F_VCCBRAM F_VCCO_0 F_VCCO_65 F_VCCO_66 F_VCCO_84 F_VCCO_85 F_VCCO_86,,,,,ADI independent rails,bank and boot assignments pending
+U2 AVDD1 and CLK,A0V975 A0V975_CLK,0.975,0.950625,0.999375,408.5,U10 LT3041,include clock in combined current once
+U2 AVDD1_SR,A0V975_SR,0.975,0.950625,0.999375,34,U10 R85,SYSREF isolation
+U2 DVDD,D0V975,0.975,0.950625,0.999375,518.4,U11 LT3041,check digital return
+U2 DRVDD1,TX0V975,0.975,0.950625,0.999375,491.6,U12 LT3041,JESD supply
+U2 AVDD2,A1V9,1.9,1.8525,1.9475,483.9,U13 LT3041,analog
+U2 DRVDD2,TX1V9,1.9,1.8525,1.9475,33.5,U13 R87,driver
+U2 SPIVDD,IO1V9,1.9,1.8525,1.9475,0.996,U13 R86,check translator and power-off isolation
+U2 AVDD3,A2V5,2.5,2.44,2.56,62.57,U14 LT3041,check DC and transient tolerance
+U5,V3V3_CLK,3.3,3.135,3.465,,U19 LT3041,select range for 3.3 V and budget all active outputs
+U1,V5_IF,5,,,,U8 CH4,check ripple and bias feed
+U3 U4 U6 U9 U15 U16 U17 U18,V1V8_IO,1.8,,,,U8 CH1,VCCO 0 64 65 66 84 85 86 plus VCCAUX and VCCAUX_IO
+U6 core,F_VCCINT,0.85,,,,U7 CH1+2,VCCINT VCCINT_IO VCCBRAM
+U6 GTH,F_MGTAVCC_R,0.9,,,,U7 CH3,verify ripple at BGA
+U6 GTH,F_MGTAVTT_R,1.2,,,,U7 CH4,includes R42 calibration path
+U6 GTH,F_MGTVCCAUX_R,1.8,,,,U8 CH1 FB2,DC drop unverified
+U6 SYSMON,SYSMON_1V8,1.8,,,,U8 CH1 FB1,DC drop unverified
+U10 U11 U12,PRE2V4,2.4,,,,U8 CH2,nominal pre-regulator
+U13 U14,PRE3V0,3,,,,U8 CH3,nominal pre-regulator
+U7 U8,VIN12_F,12,,,,J3 SLOT12 F1,no active inrush control

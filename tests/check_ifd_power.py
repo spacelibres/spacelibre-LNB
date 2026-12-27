@@ -1,0 +1,111 @@
+"""Optional ngspice sensitivity test. Ideal controlled sources, not vendor models."""
+from pathlib import Path
+import csv
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled")
+root = Path(__file__).resolve().parents[1] / "hardware/ifd/adi"
+sch = json.loads((root/"review/native.json").read_bytes())["components"]
+parts = {c["props"]["Designator"]: c for c in sch.values()}
+with (root/"power.csv").open(encoding="utf8") as f:
+    loads = list(csv.DictReader(f))
+spice = shutil.which("ngspice_con") or shutil.which("ngspice")
+if not spice:
+    raise SystemExit("ngspice is required for this separate simulation")
+
+
+def pin(r, k):
+    return parts[r]["pinInfoMap"][str(k)]["net"]
+
+
+def resistor(idx):
+    return float(parts["R"+str(idx)]["props"]["Value"].removesuffix("R"))
+
+
+def simulate(deck):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder)/"test.cir"
+        path.write_text(deck+"\n.end\n",encoding="ascii")
+        log = subprocess.check_output([spice,"-b",path.name], cwd=folder, stderr=subprocess.STDOUT,
+                                      text=True,errors="replace",timeout=60)
+        if any(x in log.lower() for x in ("failed", "error", "aborted", "timestep too small")):
+            raise RuntimeError(log[-1200:])
+        return {name:float(v) for name,v in re.findall(r"(?m)^(m\w+)\s*=\s*([-+\deE.]+)",log)}
+
+
+# Capacitive branch only. 50 milliohm lumped fixture is a sensitivity input.
+cin = [r for r in parts if r.startswith("C") and pin(r,1)=="VIN12_F"]
+assert len(cin)==8 and all(parts[r]["props"]["Value"]=="22uF" and pin(r,2)=="GND" for r in cin)
+for us in (100,1000,5000):
+    z = simulate(f"""12V source ramp {us}us
+V1 slot 0 PWL(0 0 {us}u 12)
+Rfixture slot fused 0.05
+Cbulk fused 0 {22*len(cin)}u
+.tran 0.2u 6m
+.meas tran minput MIN i(V1)""")
+    print("SIM input-only ramp_us",us,"peak_A",-z["minput"])
+
+# LTM4644 nominal TRACK/SS. Comparators use 90% rising and a hypothetical
+# 12 ms host permission. Deliberately avoid attributing a PCIe timing to it.
+lines = ["IFD tracking model", "Vhost host 0 PWL(0 0 12m 0 12.001m 1.8 24m 1.8 24.001m 0)"]
+vout = []
+for j,r in enumerate([30,31,32,36,37,38,39]):
+    ss = pin(f"U{7 if j<3 else 8}",["A6","G6","K6","A6","D6","G6","K6"][j])
+    assert ss == ["U7_SS1","U7_SS3","U7_SS4","U8_SS1","U8_SS2","U8_SS3","U8_SS4"][j]
+    cap = next(c for c in parts if c.startswith("C") and pin(c,1)==ss)
+    assert parts[cap]["props"]["Value"]=="10nF"
+    rate = 2 if j==0 else 1
+    vout.append(.6*(1+60400/(rate*resistor(r))))
+    condition = ["time>1u","v(g0)>0.5","v(g1)>0.5","v(g1)>0.5"]+["v(host)>1 && v(g2)>0.5 && v(g3)>0.5"]*3
+    lines += [f"Bss{j} 0 ss{j} I=({condition[j]}) ? (v(ss{j})<0.6 ? {2.5*rate}u : 0) : -v(ss{j})/1k",
+              f"C{j} ss{j} 0 10n",f"R{j} ss{j} 0 1G",
+              f"Breg{j} out{j} 0 V=min(1,v(ss{j})/0.6)*{vout[j]}",
+              f"Bok{j} g{j} 0 V=(v(out{j})>{.9*vout[j]}) ? 1 : 0",
+              f".meas tran mt{j} WHEN v(g{j})=0.5 RISE=1"]
+lines += [".tran 1u 25m", ".meas tran moff FIND v(out4) AT=24.9m"]
+pg = simulate("\n".join(lines))
+times = [round(pg[f"mt{j}"]*1000,4) for j in range(7)]
+assert times[0] < times[1] < min(times[2:4]) <= max(times[2:4]) < 12 < min(times[4:])
+assert pg["moff"]<.01
+print("SIM CH1+2,3,4 / CH1,2,3,4","nominal_V",[round(v,6) for v in vout],"90pct_ms",times)
+
+# SET current, offset and 0.1% resistor extrema. DC lower bound then a
+# lumped 1 nH, 10 uF effective capacitor with 5 mOhm ESR and a 100 ns step.
+for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
+    r = 66 + 3*j
+    assert pin("R"+str(r),1)==pin(ref,9) and pin("R"+str(r+1),1)==pin(ref,13)
+    assert pin("R"+str(r+1),2)==pin("R"+str(r+2),1)==pin(ref,8)
+    rail = pin(ref,13)
+    low = 99e-6*resistor(r)*.999-.002
+    high = 101e-6*resistor(r)*1.001+.002
+    trip = .312*(1+resistor(r+1)*1.001/(resistor(r+2)*.999))
+    group = [row for row in loads if row["proposed_source"].split()[0]==ref]
+    vmin = max(float(x["design_min_V"]) for x in group)
+    vmax = min(float(x["design_max_V"]) for x in group)
+    assert trip < low and vmin < low < high < vmax,ref
+    print("CALC",ref,rail,"set_V",round(low,6),round(high,6),"divider_max_V",round(trip,6))
+    if not all(row["table_max_mA"] for row in group):
+        print("SKIP load missing",rail)
+        continue
+    imax = sum(float(row["table_max_mA"])*.001 for row in group)
+    vin = vout[4 if j<3 else 5]
+    print("CALC loss_W",round((vin-.0001*resistor(r))*imax,5),
+          "max_DC_loop_mOhm",round((low-vmin)*1e3/imax,3))
+    for mr in (5,30):
+        m = simulate(f"""ADC load step {ref}
+Vset reg 0 {low}
+Rloop reg mid {mr}m
+Lloop mid ball 1n
+Resr ball cc 5m
+Ceff cc 0 10u
+Iload ball 0 PWL(0 {imax*.1} 1u {imax*.1} 1.1u {imax})
+.tran 1n 10u
+.meas tran mball MIN v(ball) FROM=1u TO=10u
+.meas tran mdc FIND v(ball) AT=10u""")
+        assert abs(m["mdc"]-(low-mr*.001*imax))<.0001
+        print("SIM",rail,mr,"mOhm min_V",m["mball"],"margin_mV",round(1e3*(m["mball"]-vmin),3))

@@ -156,9 +156,18 @@ class McpTests(unittest.TestCase):
             expected.append(dict(rf_req=power, mcu_on=on, mcu_mute=not (on and lock)))
         request("tools/call", dict(name="lnb_section", arguments=dict(vacuum_ff_m=40000, loaded_ff_m=160000)))
         expected.append(dict(z_ohm=1e15/(299792458*80000), eps_eff=4.0))
+        request("tools/call", dict(name="lnb_ifd_boot",
+                                   arguments={"steps":[3,7,15,31,63,127,255,247,255,0,256]}))
+        expected.append(dict(trace=[25,26,43,76,141,141,270,535,535,16,535],
+                             hardware_run=False, stream_authorized=False, manufacturing_released=False))
         for n in range(1, 7):
             request("tools/call", dict(name="lnb_budget", arguments={"scenario": n}))
         for name, args in [
+            ("lnb_ifd_boot", {"steps":[]}),
+            ("lnb_ifd_boot", {"steps":[0]*257}),
+            ("lnb_ifd_boot", {"steps":[-1]}),
+            ("lnb_ifd_boot", {"steps":[512]}),
+            ("lnb_ifd_boot", {"steps":[3], "hw":True}),
             ("lnb_sdr", {"slot": 4}),
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "variant": "other"}),
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "variant": "ADI", "raw_words": [0]*193}),
@@ -230,7 +239,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_routes", "lnb_receiver"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot"])
         ifd = next(t for t in replies[2]["result"]["tools"] if t["name"] == "lnb_ifd")
         self.assertEqual(ifd["inputSchema"]["properties"]["lnb_revision"],
                          dict(type="string", enum=["V1", "V2"], default="V1"))

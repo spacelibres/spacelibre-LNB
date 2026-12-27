@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 93)
-        self.assertEqual(len(self.nets), 1251)
+        self.assertEqual(len(self.parts), 264)
+        self.assertEqual(len(self.nets), 1882)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -62,7 +62,8 @@ class AdiCapture(unittest.TestCase):
         self.assertCountEqual(refs, list(self.parts))
         bom = rows("review/bom.csv")
         self.assertEqual(self.parts["J3"]["props"]["Add into BOM"], "no")
-        self.assertCountEqual([r["ref"] for r in bom], [r for r in refs if r != "J3"])
+        self.assertEqual(self.parts["TP1"]["props"]["Add into BOM"], "no")
+        self.assertCountEqual([r["ref"] for r in bom], [r for r in refs if r not in {"J3", "TP1"}])
         for r in bom:
             part = self.parts[r["ref"]]
             props = part["props"]
@@ -79,7 +80,9 @@ class AdiCapture(unittest.TestCase):
 
     def test_pin_table_and_boundaries(self):
         signals = rows("review/signal-map.csv")
-        part_sizes = {"T1": 4, "U2": 196, "U5": 69, "U6": 676}
+        part_sizes = {"T1": 4, "U2": 196, "U5": 69, "U6": 676, "U7": 77, "U8": 77,
+                      "U9": 8, "U15": 5, "TP1": 12, "U16": 16, "U17": 16, "U18": 16,
+                      **{f"U{i}": 15 for i in (10,11,12,13,14,19)}}
         self.assertEqual(Counter(r["ref"] for r in signals), part_sizes)
         self.assertCountEqual([(r["ref"], r["pin"], r["net"]) for r in signals],
                               [(r, p, n) for (r, p), n in self.nets.items() if r in part_sizes])
@@ -91,7 +94,7 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(self.nets["J2", "20"], "-")
         errors = read(REVIEW / "erc.json")
         self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
-                         {("warn", "SHOWDANDLING"): 11, ("warn", "CHECKFLOATPIN"): 16,
+                         {("warn", "CHECKFLOATPIN"): 15,
                           ("warn", "ATTRMATCHCODE"): 1})
         unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
                      for p in e["primitives"]]
@@ -101,10 +104,9 @@ class AdiCapture(unittest.TestCase):
                   for p in e["primitives"]]
         self.assertCountEqual(floats, [k for k, n in self.nets.items() if n == "-"])
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 454)
-        open_nets = {"ADC_CS_N", "ADC_PDWN", "ADC_SDIO", "ADC_SCLK", "CLK_RESET", "CLK_SLEN",
-                     "CLK_SCLK", "CLK_SDIO", "PLL2_LOCK", "SYSREF_REQ", "PERST_N"}
-        self.assertEqual({n for n, count in counts.items() if count == 1}, open_nets)
+        self.assertEqual(counts["-"], 424)
+        self.assertEqual(len(counts) - 1, 196)
+        self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 
     def component(self, ref, value, a, b):
         self.assertEqual(self.parts[ref]["props"]["Value"], value)

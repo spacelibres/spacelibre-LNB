@@ -16,7 +16,7 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <text class="title white" x="48" y="57" text-anchor="start">SpaceLibre   /   IFD     单通道 SDR 接收机    /    ADI 主版</text>
 <text class="label white" x="50" y="96" text-anchor="start">IF DIGITIZER     •     RX ONLY      /      FULL HEIGHT      /      PCIe GEN3 ×4      /      250 MHz SLOT</text>
 <text class="head white" x="1548" y="54" text-anchor="end">系统设计   01 / 01</text>
-<text class="body white" x="1548" y="92" text-anchor="end">电路评审  ·  供电待接  ·  禁止投产</text>
+<text class="body white" x="1548" y="92" text-anchor="end">电路评审  ·  电源已布线  ·  禁止投产</text>
 <text class="head teal" x="48" y="168" text-anchor="start">01    中频输入与连续采集</text>
 <text class="body mute" x="1550" y="168" text-anchor="end">2.950 GS/s  实数     →     368.75 MS/s  复数     →     1.47644 GB/s  含块头</text>
 <rect x="46" y="196" width="211" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
@@ -92,7 +92,7 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <text class="head brown" x="48" y="808" text-anchor="start">03    插槽供电与启动顺序</text>
 <rect x="46" y="832" width="294" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
 <text class="head brown" x="64" y="868" text-anchor="start">12 V 入口</text>
-<text class="body" x="64" y="906" text-anchor="start">限流、浪涌与欠压检查</text>
+<text class="body" x="64" y="906" text-anchor="start">F1 保险丝 · 浪涌待验证</text>
 <rect x="396" y="832" width="324" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
 <text class="head brown" x="414" y="868" text-anchor="start">先配置，后枚举</text>
 <text class="body" x="414" y="906" text-anchor="start">FPGA · 启动存储 · PCIe</text>
@@ -106,5 +106,5 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <path d="M720 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <path d="M1119 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <text class="small mute" x="48" y="978" text-anchor="start">SL  /  IFD     •     设计目标，非实测值。V1 冻结，V2 只保留接口预置。连线表示功能关系，非 PCB 走线。</text>
-<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.28</text>
+<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.29</text>
 </svg>

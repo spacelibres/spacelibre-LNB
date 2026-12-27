@@ -814,4 +814,62 @@ theorem adi_pll_nominal :
     0 < pllResidual g a b (443000^2) ∧ pllResidual g a b (444000^2) < 0 := by
   norm_num [pllResidual]
 
+/-- Nine qualified levels. A committed condition may never silently disappear. -/
+def bootPhase (s w : ℕ) : ℕ :=
+  if 256 ≤ w then 7 else if w % 2 = 0 then 0 else
+  if s = 7 ∨ w % (2^(s+1)) ≠ 2^(s+1)-1 then 7 else
+  if s = 6 then (if w = 255 then 6 else 7) else
+  if w % (2^(s+2)) = 2^(s+2)-1 ∧ (s ≠ 5 ∨ w ≥ 128) then s+1 else s
+
+def bootEnable (s : ℕ) : ℕ :=
+  match s with
+  | 0 => 16
+  | 1 | 2 => 24
+  | 3 => 40
+  | 4 => 72
+  | 5 => 136
+  | 6 => 264
+  | _ => 528
+
+theorem boot_address (s w : ℕ) (hs : s < 8) (hw : w < 512) :
+    s*512+w < 4096 ∧ (s*512+w)/512 = s ∧ (s*512+w)%512 = w := by omega
+
+theorem boot_fault (s w : ℕ) (h : 256 ≤ w) :
+    bootPhase s w = 7 := by simp [bootPhase, h]
+
+theorem boot_sticky (w : ℕ) (h : w % 2 = 1) :
+    bootPhase 7 w = 7 := by simp [bootPhase, h]
+
+theorem boot_transfer (s w : ℕ) (hs : s < 8) :
+    bootPhase s w = 6 ↔ (s = 5 ∨ s = 6) ∧ w = 255 := by
+  have enum : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 ∨ s = 5 ∨ s = 6 ∨ s = 7 := by omega
+  constructor
+  · intro h
+    rcases enum with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+      norm_num [bootPhase] at h <;> split_ifs at h <;> omega
+  · rintro ⟨rfl|rfl, rfl⟩ <;> decide
+
+theorem boot_range (s w : ℕ) (hs : s < 8) :
+    bootPhase s w < 8 := by
+  unfold bootPhase
+  split_ifs <;> omega
+
+theorem boot_encoding (s : ℕ) (hs : s < 8) :
+    let data := s + bootEnable s
+    data < 1024 ∧ data % 8 = s ∧ (data / 256 % 2 = 1 ↔ s = 6) ∧
+      (data / 512 = 1 ↔ s = 7) ∧ (data / 8 % 2 = 1 ↔ 0 < s ∧ s < 7) := by
+  have enum : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 ∨ s = 5 ∨ s = 6 ∨ s = 7 := by omega
+  rcases enum with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> decide
+
+/-- Two-node contribution to the resistor grid and its dissipated power. -/
+theorem grid_kcl (g u v : ℝ) (hg : 0 ≤ g) :
+    g*(u-v) + g*(v-u) = 0 ∧
+    u*(g*(u-v)) + v*(g*(v-u)) = g*(u-v)^2 ∧ 0 ≤ g*(u-v)^2 := by
+  exact ⟨by ring, by ring, mul_nonneg hg (sq_nonneg _)⟩
+
+theorem grid_limit (supply floor load path : ℝ) (hi : 0 < load) :
+    floor ≤ supply - load * path ↔ path ≤ (supply - floor) / load := by
+  rw [le_div_iff₀ hi, mul_comm path load]
+  constructor <;> intro h <;> linarith
+
 end LNB

@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-lnb"
-version = "0.0.28"
+version = "0.0.29"
 edition = "2021"
 publish = false
 repository = "https://github.com/spacelibres/spacelibre-LNB"
@@ -28,6 +28,10 @@ path = "firmware/board/v1_clock.rs"
 required-features = ["u585"]
 test = false
 bench = false
+
+[[bin]]
+name = "ifd-boot"
+path = "tools/sdr/src/boot.rs"
 
 [[bin]]
 name = "ifd-sdr"

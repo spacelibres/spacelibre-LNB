@@ -181,7 +181,13 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-185 组检查保留 34 个分支记录。逐一限定为 31 个地孔汇聚、C60.1 的 ACG123、ADC 时钟电源孔和 R23/R24 的中心抽头。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+363 组检查保留 41 个分支记录。31 个地孔汇聚，其余 10 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+
+### ADI 主版启动和电源
+
+[启动规格](../hardware/ifd/adi/fpga/README.md)对应 Rust 的 ifd_boot、只读 MCP lnb_ifd_boot 和 [Python 独立状态表](../tests/test_ifd_boot.py)。`boot_address` 证明地址范围和拆分。`boot_range`、`boot_encoding` 证明相位闭合、输出宽度和关键位定义。`boot_fault`、`boot_sticky` 证明故障优先和保持。`boot_transfer` 给出下一拍诊断采集的充要条件。逐一核对全部 4096 个地址以及拒绝输入和掉锁路径。未证明物理信号可信、异步复位、时序、IP 或编译器行为。
+
+电源测试复用 `copper_segment`、`copper_loss` 等规格。`grid_kcl` 证明无源电阻支路电流守恒、耗散恒等式与非负性。`grid_limit` 证明正负载时的直流压降判据。[独立离线检查](../hardware/ifd/adi/startup.md)使用 ngspice 和 SciPy。网格误差、器件公差全集和厂商模型有效性不在证明内。原始资料缺失时不可生成替代测量。
 
 [主版](../hardware/ifd/adi/README.md) · [调谐与速率](../firmware/src/ifd_adi.rs) · [引脚回归](../tests/test_ifd_adi.py) · [时基与协议](../tests/test_sdr.py)
 

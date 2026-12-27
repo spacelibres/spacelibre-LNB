@@ -1,0 +1,51 @@
+# U6 · XCAU15P-2FFVB676I
+
+[板级电源和复位](../startup.md) · [676 球对照](U6.csv) · [约束](board.xdc) · [Vivado 工程入口](project.tcl) · [板端引脚](../review/signal-map.csv)
+
+**完成范围**　板上连接已画入原理图和 PCB。Rust 启动控制可生成 ROM。工程脚本描述控制子图、从异步 FIFO 到 64 转 128 位转换器的 AXI4-Stream 子图，以及待集成 IP，尚未在 Vivado 中运行。没有可下载到 U6 的顶层或位流。
+
+## 管脚分配
+
+|用途|板端连接或处置|
+|---|---|
+|配置和调试|AA10、AA9、AF12 设 M[2:0]=001，Master SPI。U9 为 W25Q128JWSIQ，1.8 V，128 Mbit。Y11 经 R43 送 CCLK。AA12 为片选，AD11、AC12、AC11、AE11 为 D0～3。按 [UG570](https://docs.amd.com/r/en-US/ug570-ultrascale-configuration/Configuration-Pin-Definitions) 核对复用、配置速率和上电状态。容量、加载时间和镜像完整性未实测|
+|TP1|按 1～12 顺序为 1.8 V 参考、地、TCK、地、TMS、地、TDI、TDO、PROGRAM_B、DONE、INIT_B、地。用 1.8 V 调试器和弹针夹具，禁止由调试器反向供电|
+|插槽与数字域|Quad 224 接 PCIe RX/TX 四对各四路，AB7/AB6 接主机 100 MHz。PERST_N 经 U15 至 AF17，断言复位及跨域释放需单独实现。E12 读 DIG_PG，F13 读 ANA_PG，D14 控模拟启动，C12 控低有效总线使能|
+|时钟与增益|U17 驱动 HMC7044B，U18 驱动 HMC625B 并回送 PLL2_LOCK。D13 经 R65 到 SYSREF_REQ，需核对 GPIO4 电平、关断钳位与模式。Y18 读 LNB 锁定。LO 锁定不可代替 25 MHz 参考有效检测|
+|ADC 与同步|U16 驱动 AD9699。三片 [SN74AXC4T774](https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf#page=3) 共用低有效使能。传输前先配置片选、时钟空闲态、PDWN 和方向。F_ADC_WRITE 或 F_CLK_WRITE 为高时写，读数据前先将 FPGA 输出设为高阻再转向，禁止两端争用|
+|采集|Quad 225 由 Y2/Y1、V2/V1 接收两路，V7/V6 为 184.375 MHz 参考。AC19/AD19 接 SYSREF，Y17/AA17 输出 SYNCB。参考 [UG576](https://docs.amd.com/api/khub/documents/X8hVhAx~JVBkxiZRAjsdRg/content) 和 [PG213](https://docs.amd.com/r/en-US/pg213-pcie4-ultrascale-plus/Artix-UltraScale-Devices-Available-GT-Quads) 核验 PLL、时钟区域和可用通道|
+
+U6 有 356 个联网球，包含 205 个接地和固定低电平、89 个电源及参考或固定高电平、13 个专用配置调试和 49 个 XDC 端口。剩余 320 球为 76 个 NC、203 个未用 I/O、36 个未用收发器/参考引脚、3 个未用 VREF 和 2 个温度二极管脚。分组见 U6.csv。闲置普通用户引脚请求 Pullnone。专用配置、SYSMON、保留脚和 GT 分开审核，不能靠该选项处理。W11 接地，W9 拉高，POR_OVERRIDE 与 VBATT 接地。需用对应速度级库核对每球属性和未用终端。禁止将所有空脚统一接地。
+
+## 启动控制
+
+[no_std Rust](../../../../firmware/src/ifd_boot.rs) 输出 4096 × 10 位表。地址高三位为上一相位，低九位依次为 bit0 请求、bit1 数字 PG、bit2 模拟 PG、bit3 参考合格、bit4 时钟及增益配置回读正确、bit5 ADC 回读正确、bit6 JESD 对齐有效、bit7 DMA 就绪、bit8 故障。输入须先同步、限定稳定时间、按本轮请求清除旧确认。未验证的条件不允许置位。每拍最多前进一级。
+
+|相位|进入条件|动作|
+|---|---|---|
+|0|干净停机|模拟关闭，控制隔离|
+|1|主机请求且数字供电合格|打开模拟供电，等待 ANA_PG|
+|2|模拟供电合格|继续隔离，等待参考|
+|3|参考合格|允许时钟及最大衰减配置，保持 ADC 休眠|
+|4|时钟回读、PLL 和增益合格|启动 ADC 配置和回读|
+|5|ADC 配置合格|申请 SYSREF、链路对齐，等待 DMA|
+|6|所有八个低位均为 1|仅允许写诊断 FIFO|
+|7|故障或已承诺条件丢失|记录故障，撤销模拟使能，隔离控制。请求和故障同时清零才可再次启动|
+
+字位 2:0 为下一相位，3 为模拟使能，4 为低有效 OE 引脚的输出电平，5～9 依次请求时钟设置、ADC 设置、同步、诊断写入、故障。请求为保持电平，不可按每拍重复写 SPI。链路溢出、超时、PERST、失锁或切换预置须终止记录。断电、配置未完成或时钟停振时的硬件保护须独立于同步 ROM。
+
+```text
+cargo run --locked --quiet --bin ifd-boot
+vivado -mode batch -source hardware/ifd/adi/fpga/project.tcl -tclargs data/derived/ifd-vivado-001
+```
+
+第一条只输出 COE 文本。只读 MCP `lnb_ifd_boot` 输入 `{"steps":[3,7,15,31,63,127,255,247,255,0]}`，输出 trace 为 [25,26,43,76,141,141,270,535,535,16]。该例在传输时撤销参考，恢复后仍保持故障。hardware_run、stream_authorized、manufacturing_released 均为 false。
+
+第二条需要已授权的 Vivado 和全新输出目录。工程脚本生成 BRAM 状态反馈子图，并分别申请 [PG242](https://docs.amd.com/r/4.2-English/pg242-jesd204c/User-Parameters) 8b/10b 接收、[PG198](https://docs.amd.com/r/en-US/pg198-jesd204-phy/User-Parameters) PHY、AXI GPIO、异步 FIFO、位宽转换和 [PG195](https://docs.amd.com/r/en-US/pg195-pcie-dma/Basic-Tab) XDMA。IP 名称、参数或回读不匹配须停下复核。Tcl 离线检查仅验证语法完整性和参数清单。
+
+## 仍须集成的硬件
+
+- XDMA 的时钟和复位必须独立于模拟链，枚举后才允许请求模拟供电。需实现 BAR 寄存器、控制总线仲裁、SPI 读回、丢钟检测、状态同步、超时、故障捕获及安全关闭逻辑。不能硬接为合格。
+- JESD 需完成 GTH 实例和引脚绑定、Subclass 1 参数、ILAS 核对、测试码、位序、过量程位、SYSREF 窗口及可重复延迟验证。U2 在片内完成八抽一。64 位总线每拍两对 I/Q，184.375 MHz，对应 1.475 GB/s。4096 × 8 B 仅缓冲约 22.2 µs，DMA 回压必须计丢块和分段。128 位 250 MHz 为接口目标，不能当作 PCIe 实际吞吐。
+- 尚缺板级顶层、[SLIF 2](../../sdr/interface.md) 组帧、样本计数、跨域、DMA 描述符与 Windows/Linux 驱动联调。须分别验证 PCIe 链路、ADC 测试码和 LNB 联合回放。25 MHz 共参考无法提供统一绝对时刻。
+- XDC 只定义球位、电气类型、主参考和配置意图。需在真实 IP 版本中完成复位释放、I/O 延时、生成时钟、跨域、放置与布线、DRC、CDC、时序和功耗报告。不得以全局假路径掩盖时序问题。

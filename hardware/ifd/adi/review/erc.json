@@ -1,127 +1,6 @@
 [
   {
     "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000321",
-        "sheet": "ad27000000000001",
-        "name": "$1N288"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2700000000031e",
-        "sheet": "ad27000000000001",
-        "name": "$1N287"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000324",
-        "sheet": "ad27000000000001",
-        "name": "$1N289"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000327",
-        "sheet": "ad27000000000001",
-        "name": "$1N290"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2700000000033f",
-        "sheet": "ad27000000000001",
-        "name": "$1N295"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000369",
-        "sheet": "ad27000000000001",
-        "name": "$1N309"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2700000000036c",
-        "sheet": "ad27000000000001",
-        "name": "$1N310"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000366",
-        "sheet": "ad27000000000001",
-        "name": "$1N308"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "eda280000000006e",
-        "sheet": "ad27000000000001",
-        "name": "$1N1025"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000375",
-        "sheet": "ad27000000000001",
-        "name": "$1N313"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27000000000399",
-        "sheet": "ad27000000000001",
-        "name": "$1N325"
-      }
-    ]
-  },
-  {
-    "type": "warn",
     "rule": "ATTRMATCHCODE",
     "primitives": [
       {
@@ -586,42 +465,6 @@
         "name": "67"
       },
       {
-        "primitiveId": "ad270000000003f4-p309",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "Y11"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p310",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AD11"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p311",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AC12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p312",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AC11"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p313",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AE11"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p314",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AB11"
-      },
-      {
         "primitiveId": "ad270000000003f4-p315",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -634,34 +477,10 @@
         "name": "T14"
       },
       {
-        "primitiveId": "ad270000000003f4-p317",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "N13"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p318",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "W10"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p319",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "A9"
-      },
-      {
         "primitiveId": "ad270000000003f4-p320",
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "W15"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p321",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "B12"
       },
       {
         "primitiveId": "ad270000000003f4-p322",
@@ -682,28 +501,10 @@
         "name": "W26"
       },
       {
-        "primitiveId": "ad270000000003f4-p325",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "B9"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
-      {
         "primitiveId": "ad270000000003f4-p326",
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "W14"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p327",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "C12"
       },
       {
         "primitiveId": "ad270000000003f4-p328",
@@ -730,18 +531,6 @@
         "name": "AA13"
       },
       {
-        "primitiveId": "ad270000000003f4-p332",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "A12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p333",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "A10"
-      },
-      {
         "primitiveId": "ad270000000003f4-p334",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -766,18 +555,6 @@
         "name": "Y13"
       },
       {
-        "primitiveId": "ad270000000003f4-p338",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "A13"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p339",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "B10"
-      },
-      {
         "primitiveId": "ad270000000003f4-p340",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -788,7 +565,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "K22"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p342",
         "sheet": "ad27000000000001",
@@ -800,18 +583,6 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "W13"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p344",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "A14"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p345",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "B11"
       },
       {
         "primitiveId": "ad270000000003f4-p346",
@@ -838,18 +609,6 @@
         "name": "W12"
       },
       {
-        "primitiveId": "ad270000000003f4-p350",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "B14"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p351",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "C11"
-      },
-      {
         "primitiveId": "ad270000000003f4-p352",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -872,13 +631,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "AE20"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p356",
         "sheet": "ad27000000000001",
@@ -998,18 +751,18 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "F24"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p376",
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "U26"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p377",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AF17"
       },
       {
         "primitiveId": "ad270000000003f4-p378",
@@ -1058,13 +811,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "R26"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p386",
         "sheet": "ad27000000000001",
@@ -1190,7 +937,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "U19"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p407",
         "sheet": "ad27000000000001",
@@ -1244,13 +997,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "R21"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p416",
         "sheet": "ad27000000000001",
@@ -1376,7 +1123,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "J10"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p437",
         "sheet": "ad27000000000001",
@@ -1430,13 +1183,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "U21"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p446",
         "sheet": "ad27000000000001",
@@ -1562,7 +1309,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "J15"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p467",
         "sheet": "ad27000000000001",
@@ -1616,13 +1369,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "T23"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p476",
         "sheet": "ad27000000000001",
@@ -1670,12 +1417,6 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "AB16"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p484",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "F13"
       },
       {
         "primitiveId": "ad270000000003f4-p485",
@@ -1744,12 +1485,6 @@
         "name": "AA15"
       },
       {
-        "primitiveId": "ad270000000003f4-p496",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "E12"
-      },
-      {
         "primitiveId": "ad270000000003f4-p497",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -1760,7 +1495,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "L23"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p499",
         "sheet": "ad27000000000001",
@@ -1802,30 +1543,12 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "Y22"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
-      {
-        "primitiveId": "ad270000000003f4-p506",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "D10"
       },
       {
         "primitiveId": "ad270000000003f4-p507",
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "AB14"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p508",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "D13"
       },
       {
         "primitiveId": "ad270000000003f4-p509",
@@ -1858,12 +1581,6 @@
         "name": "AA14"
       },
       {
-        "primitiveId": "ad270000000003f4-p514",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "D14"
-      },
-      {
         "primitiveId": "ad270000000003f4-p515",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -1880,12 +1597,6 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "Y25"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p518",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "C9"
       },
       {
         "primitiveId": "ad270000000003f4-p519",
@@ -1916,12 +1627,6 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "AA25"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p524",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "D9"
       },
       {
         "primitiveId": "ad270000000003f4-p525",
@@ -1976,7 +1681,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "AF20"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p534",
         "sheet": "ad27000000000001",
@@ -1988,13 +1699,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "AA23"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p536",
         "sheet": "ad27000000000001",
@@ -2030,30 +1735,6 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "T19"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p542",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AA10"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p543",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AA9"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p544",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AF12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p545",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AD8"
       },
       {
         "primitiveId": "ad270000000003f4-p546",
@@ -2174,13 +1855,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "G4"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p566",
         "sheet": "ad27000000000001",
@@ -2192,7 +1867,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "N5"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p568",
         "sheet": "ad27000000000001",
@@ -2278,12 +1959,6 @@
         "name": "M7"
       },
       {
-        "primitiveId": "ad270000000003f4-p582",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AD9"
-      },
-      {
         "primitiveId": "ad270000000003f4-p583",
         "sheet": "ad27000000000001",
         "designator": "U6",
@@ -2360,13 +2035,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "B15"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p596",
         "sheet": "ad27000000000001",
@@ -2384,7 +2053,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "B19"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p599",
         "sheet": "ad27000000000001",
@@ -2546,13 +2221,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "D6"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p626",
         "sheet": "ad27000000000001",
@@ -2570,7 +2239,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "E16"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p629",
         "sheet": "ad27000000000001",
@@ -2732,13 +2407,7 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "H7"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "ad270000000003f4-p656",
         "sheet": "ad27000000000001",
@@ -2756,79 +2425,13 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "K7"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p659",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "Y12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p660",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AB9"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p661",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "W9"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p662",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AA12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p663",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AE12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p664",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AB12"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p665",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "Y10"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p666",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "AB10"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p667",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "Y9"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p668",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "N14"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p669",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "R13"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p670",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "P14"
-      },
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
       {
         "primitiveId": "ad270000000003f4-p671",
         "sheet": "ad27000000000001",
@@ -2846,18 +2449,6 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "J18"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p674",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "P13"
-      },
-      {
-        "primitiveId": "ad270000000003f4-p675",
-        "sheet": "ad27000000000001",
-        "designator": "U6",
-        "name": "R14"
       },
       {
         "primitiveId": "eda2800000000004-pB5",
@@ -2918,13 +2509,7 @@
         "sheet": "ad27000000000001",
         "designator": "J3",
         "name": "A6"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "CHECKFLOATPIN",
-    "primitives": [
+      },
       {
         "primitiveId": "eda2800000000004-pA7",
         "sheet": "ad27000000000001",
@@ -2948,6 +2533,114 @@
         "sheet": "ad27000000000001",
         "designator": "J3",
         "name": "A32"
+      },
+      {
+        "primitiveId": "ad29000000000162-p37",
+        "sheet": "ad27000000000001",
+        "designator": "U7",
+        "name": "F3"
+      },
+      {
+        "primitiveId": "ad29000000000162-p55",
+        "sheet": "ad27000000000001",
+        "designator": "U7",
+        "name": "H7"
+      },
+      {
+        "primitiveId": "ad29000000000162-p58",
+        "sheet": "ad27000000000001",
+        "designator": "U7",
+        "name": "J3"
+      },
+      {
+        "primitiveId": "ad29000000000162-p76",
+        "sheet": "ad27000000000001",
+        "designator": "U7",
+        "name": "L7"
+      },
+      {
+        "primitiveId": "ad29000000000322-p13",
+        "sheet": "ad27000000000001",
+        "designator": "U8",
+        "name": "B7"
+      },
+      {
+        "primitiveId": "ad29000000000322-p34",
+        "sheet": "ad27000000000001",
+        "designator": "U8",
+        "name": "E7"
+      },
+      {
+        "primitiveId": "ad29000000000322-p37",
+        "sheet": "ad27000000000001",
+        "designator": "U8",
+        "name": "F3"
+      },
+      {
+        "primitiveId": "ad29000000000322-p55",
+        "sheet": "ad27000000000001",
+        "designator": "U8",
+        "name": "H7"
+      },
+      {
+        "primitiveId": "ad29000000000322-p58",
+        "sheet": "ad27000000000001",
+        "designator": "U8",
+        "name": "J3"
+      },
+      {
+        "primitiveId": "ad29000000000322-p76",
+        "sheet": "ad27000000000001",
+        "designator": "U8",
+        "name": "L7"
+      },
+      {
+        "primitiveId": "ad2900000000077e-p0",
+        "sheet": "ad27000000000001",
+        "designator": "U15",
+        "name": "1"
+      },
+      {
+        "primitiveId": "ad29000000000948-p3",
+        "sheet": "ad27000000000001",
+        "designator": "U10",
+        "name": "4"
+      },
+      {
+        "primitiveId": "ad290000000009d4-p3",
+        "sheet": "ad27000000000001",
+        "designator": "U11",
+        "name": "4"
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
+      {
+        "primitiveId": "ad29000000000a60-p3",
+        "sheet": "ad27000000000001",
+        "designator": "U12",
+        "name": "4"
+      },
+      {
+        "primitiveId": "ad29000000000aed-p3",
+        "sheet": "ad27000000000001",
+        "designator": "U13",
+        "name": "4"
+      },
+      {
+        "primitiveId": "ad29000000000b79-p3",
+        "sheet": "ad27000000000001",
+        "designator": "U14",
+        "name": "4"
+      },
+      {
+        "primitiveId": "ad29000000000c05-p3",
+        "sheet": "ad27000000000001",
+        "designator": "U19",
+        "name": "4"
       }
     ]
   }

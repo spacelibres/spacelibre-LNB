@@ -10,7 +10,8 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |---|---|
 |firmware/src/|Rust no_std 固件核心|
 |firmware/board/|唯一 V1 板级 Rust 启动程序、链接脚本和 U7 引脚表。ELF 仅写入 Cargo 目标目录|
-|tools/sdr/src/|接收卡离线 Rust 数字下变频参考、SLIF 数据检查和只读设计计算。测试向量只在临时目录。用户派生文件置于 data/derived/ 下的新目录，禁止覆盖。|
+|hardware/ifd/adi/fpga/|AMD 工程 Tcl、板级 XDC 和逐球分类。构建写到新的 data/derived/ 子目录，禁止提交许可证、缓存、原厂 IP 产物或未验证位流。|
+|tools/sdr/src/|接收卡离线 Rust 启动 ROM 输出、数字下变频参考、SLIF 数据检查和只读设计计算。测试向量只在临时目录。用户派生文件置于 data/derived/ 下的新目录，禁止覆盖。|
 |tools/plan/src/|Rust 规划工具。新工具独立建目录|
 |tools/mcp/src/、tools/model/src/|只读 MCP 和共享计算模型|
 |proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|
