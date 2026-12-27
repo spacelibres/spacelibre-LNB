@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-lnb"
-version = "0.0.25"
+version = "0.0.26"
 edition = "2021"
 publish = false
 repository = "https://github.com/spacelibres/spacelibre-LNB"
@@ -29,7 +29,13 @@ required-features = ["u585"]
 test = false
 bench = false
 
+[[bin]]
+name = "ifd-sdr"
+path = "tools/sdr/src/main.rs"
+required-features = ["sdr"]
+
 [features]
+sdr = ["dep:serde_json"]
 u585 = []
 iq = ["dep:serde_json", "dep:rustfft", "dep:sha2", "dep:png"]
 mcp = ["iq"]

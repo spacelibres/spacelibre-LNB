@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1010" viewBox="0 0 1600 1010" role="img" aria-labelledby="title desc">
+<title id="title">SpaceLibre IFD • 单通道软件定义接收机</title>
+<desc id="desc">接收带通、数字衰减、增益和巴伦送 ADC。八通道 JESD204B 经 FPGA 下变频、计时并通过 PCIe 送往主机。采样域统一源自 LNB 的 25 MHz，PCIe 使用插槽时钟。</desc>
+<defs><style>
+text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#102f44}
+.small{font-size:17px}.body{font-size:20px}.label{font-size:18px;letter-spacing:1.3px;font-weight:600}.head{font-size:25px;font-weight:650}.title{font-size:39px;font-weight:650}
+.mute{fill:#48627a}.white{fill:white}.teal{fill:#03756f}.blue{fill:#1464a6}.brown{fill:#965313}
+</style>
+<marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#087c76"/></marker>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#2475b0"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#a1621b"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#617487"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1010" rx="0" fill="#f2f6f9" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1600" height="122" rx="0" fill="#0e3147" stroke="none" stroke-width="1.5"/>
+<text class="title white" x="48" y="57" text-anchor="start">SpaceLibre   /   IFD     单通道 SDR 接收机</text>
+<text class="label white" x="50" y="96" text-anchor="start">IF DIGITIZER     •     RX ONLY      /      FULL HEIGHT      /      PCIe GEN3 ×4      /      250 MHz SLOT</text>
+<text class="head white" x="1548" y="54" text-anchor="end">系统设计   01 / 01</text>
+<text class="body white" x="1548" y="92" text-anchor="end">候选器件  ·  未定脚  ·  禁止投产</text>
+<text class="head teal" x="48" y="168" text-anchor="start">01    中频输入与连续采集</text>
+<text class="body mute" x="1550" y="168" text-anchor="end">1.475 GS/s  实数     →     368.75 MS/s  复数     →     1.47644 GB/s  含块头</text>
+<rect x="46" y="196" width="211" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
+<text class="label teal" x="65" y="230" text-anchor="start">01    LNB  /  J2</text>
+<text class="head" x="65" y="270" text-anchor="start">Ku 下变频</text>
+<text class="body" x="65" y="314" text-anchor="start">V1    1975 MHz</text>
+<text class="body" x="65" y="351" text-anchor="start">V2    2000 MHz</text>
+<text class="body" x="65" y="388" text-anchor="start">一次一个频槽</text>
+<text class="body teal" x="65" y="425" text-anchor="start">50 Ω   /   无直流</text>
+<rect x="311" y="196" width="243" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
+<text class="label teal" x="330" y="230" text-anchor="start">02    J1  /  IF</text>
+<text class="head" x="330" y="270" text-anchor="start">模拟前端</text>
+<text class="body" x="330" y="314" text-anchor="start">预选   1850–2125</text>
+<text class="body" x="330" y="351" text-anchor="start">衰减   ARW621A</text>
+<text class="body" x="330" y="388" text-anchor="start">增益   BR9549TA</text>
+<text class="body teal" x="330" y="425" text-anchor="start">匹配   单端 → 差分</text>
+<rect x="608" y="196" width="236" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
+<text class="label teal" x="627" y="230" text-anchor="start">03    ADC</text>
+<text class="head" x="627" y="270" text-anchor="start">AAD12S2000</text>
+<text class="body" x="627" y="314" text-anchor="start">12 bit   /   实采样</text>
+<text class="body" x="627" y="351" text-anchor="start">1475 MS/s</text>
+<text class="body" x="627" y="388" text-anchor="start">8 × 3.6875 Gb/s</text>
+<text class="body teal" x="627" y="425" text-anchor="start">JESD204B   →</text>
+<rect x="898" y="196" width="339" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
+<text class="label teal" x="917" y="230" text-anchor="start">04    FPGA  /  PG2T390H</text>
+<text class="head" x="917" y="270" text-anchor="start">数字下变频与计时</text>
+<text class="body" x="917" y="314" text-anchor="start">解帧   →   59 点数控振荡器</text>
+<text class="body" x="917" y="351" text-anchor="start">193 抽头 FIR   →   四抽一</text>
+<text class="body" x="917" y="388" text-anchor="start">样本计数   →   256 KiB FIFO</text>
+<text class="body teal" x="917" y="425" text-anchor="start">时钟域跨越   →   SG DMA</text>
+<rect x="1291" y="196" width="263" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
+<text class="label teal" x="1310" y="230" text-anchor="start">05    PCIe  /  HOST</text>
+<text class="head" x="1310" y="270" text-anchor="start">Windows · Linux</text>
+<text class="body" x="1310" y="314" text-anchor="start">Gen3 ×4   /   MSI-X</text>
+<text class="body" x="1310" y="351" text-anchor="start">SLIF 2   /   1 GiB 环</text>
+<text class="body" x="1310" y="388" text-anchor="start">归档   →   OFDM 分析</text>
+<text class="body teal" x="1310" y="425" text-anchor="start">USB 单独控制 LNB</text>
+<path d="M257 323 h51" stroke="#087c76" stroke-width="3" fill="none" marker-end="url(#a0)" />
+<path d="M554 323 h51" stroke="#087c76" stroke-width="3" fill="none" marker-end="url(#a0)" />
+<path d="M844 323 h51" stroke="#087c76" stroke-width="3" fill="none" marker-end="url(#a0)" />
+<path d="M1237 323 h51" stroke="#087c76" stroke-width="3" fill="none" marker-end="url(#a0)" />
+<text class="head blue" x="48" y="533" text-anchor="start">02    采样参考与失锁监视</text>
+<rect x="46" y="562" width="260" height="164" rx="14" fill="#e4f0fa" stroke="#c3dceb" stroke-width="1.5"/>
+<text class="head blue" x="64" y="598" text-anchor="start">J4 → J2  排线</text>
+<text class="body" x="64" y="636" text-anchor="start">18    25 MHz  高阻</text>
+<text class="body" x="64" y="669" text-anchor="start">11    LO 锁定监视</text>
+<text class="body" x="64" y="702" text-anchor="start">20    预留断开</text>
+<rect x="358" y="562" width="265" height="164" rx="14" fill="#e4f0fa" stroke="#c3dceb" stroke-width="1.5"/>
+<text class="head blue" x="376" y="598" text-anchor="start">缓冲 → FSJ04832</text>
+<text class="body" x="376" y="636" text-anchor="start">VCO    2950 MHz</text>
+<text class="body" x="376" y="669" text-anchor="start">采样与 GT 同源</text>
+<text class="body" x="376" y="702" text-anchor="start">SYSREF   待定窗</text>
+<rect x="676" y="562" width="561" height="164" rx="14" fill="#e4f0fa" stroke="#c3dceb" stroke-width="1.5"/>
+<text class="head blue" x="694" y="598" text-anchor="start">采样时钟域    /    184.375 MHz 逻辑</text>
+<text class="body" x="694" y="636" text-anchor="start">÷2     ADC 设备时钟       ÷16     GT 参考候选</text>
+<text class="body" x="694" y="669" text-anchor="start">失锁锁存、停止入队、重新同步、换轮次</text>
+<text class="body" x="694" y="702" text-anchor="start">相对计时    ·    未标定 UTC 或卫星发射时刻</text>
+<rect x="1291" y="562" width="263" height="164" rx="14" fill="#e4f0fa" stroke="#c3dceb" stroke-width="1.5"/>
+<text class="head blue" x="1309" y="598" text-anchor="start">插槽时钟域</text>
+<text class="body" x="1309" y="636" text-anchor="start">PCIe REFCLK</text>
+<text class="body" x="1309" y="669" text-anchor="start">PERST#  /  枚举</text>
+<text class="body" x="1309" y="702" text-anchor="start">独立于 LNB 启动</text>
+<path d="M306 619 h49" stroke="#2475b0" stroke-width="3" fill="none" marker-end="url(#a1)" />
+<path d="M623 619 h50" stroke="#2475b0" stroke-width="3" fill="none" marker-end="url(#a1)" />
+<path d="M728 562 V464" stroke="#2475b0" stroke-width="3" fill="none" marker-end="url(#a1)" />
+<path d="M1040 562 V464" stroke="#2475b0" stroke-width="3" fill="none" marker-end="url(#a1)" />
+<path d="M1422 562 V464" stroke="#2475b0" stroke-width="3" fill="none" marker-end="url(#a1)" />
+<text class="body blue" x="742" y="514" text-anchor="start">1475 MHz</text>
+<text class="body blue" x="1055" y="514" text-anchor="start">GT  +  SYSREF</text>
+<path d="M153 726 v14 q0 16 16 16 h841 q16 0 16 -16 v-11" stroke="#617487" stroke-width="3" fill="none" marker-end="url(#a3)" stroke-dasharray="8 6"/>
+<rect x="344" y="740" width="305" height="29" rx="14" fill="#f2f6f9" stroke="none" stroke-width="1.5"/>
+<text class="small mute" x="354" y="763" text-anchor="start">锁定指示单向输入  /  异步捕获</text>
+<text class="head brown" x="48" y="808" text-anchor="start">03    插槽供电与启动顺序</text>
+<rect x="46" y="832" width="294" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
+<text class="head brown" x="64" y="868" text-anchor="start">12 V 入口</text>
+<text class="body" x="64" y="906" text-anchor="start">限流、浪涌与欠压检查</text>
+<rect x="396" y="832" width="324" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
+<text class="head brown" x="414" y="868" text-anchor="start">先配置，后枚举</text>
+<text class="body" x="414" y="906" text-anchor="start">FPGA · 启动存储 · PCIe</text>
+<rect x="776" y="832" width="343" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
+<text class="head brown" x="794" y="868" text-anchor="start">核定功耗后开启采集</text>
+<text class="body" x="794" y="906" text-anchor="start">分别净化时钟与 ADC 电源</text>
+<rect x="1175" y="832" width="379" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
+<text class="head brown" x="1193" y="868" text-anchor="start">通过自检才进入接收</text>
+<text class="body" x="1193" y="906" text-anchor="start">监视电源、温升、锁定与溢出</text>
+<path d="M340 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
+<path d="M720 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
+<path d="M1119 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
+<text class="small mute" x="48" y="978" text-anchor="start">SL  /  IFD     •     设计目标，非实测值。V1 冻结，V2 只保留接口预置。连线表示功能关系，非 PCB 走线。</text>
+<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.26</text>
+</svg>

@@ -12,7 +12,7 @@
 
 ## SpaceLibre-IFD 计算工作点
 
-[接收卡设计](../hardware/ifd/README.md)的 [Rust 只读模型](../tools/mcp/src/ifd.rs)和 [Rust no_std 双模式核心](../firmware/src/ifd.rs)共用 RF 频槽。MCP lnb_ifd 接受整数 slot 1～8，lnb_revision 可为字符串 V1 或 V2。旧请求省略该参数时只计算 V1 并保留原响应格式。显式指定时返回 lnb_revision 和 nco_preset，拒绝未知值和多余字段。不能写设备。频率数组顺序为下沿、中点、上沿，test_Hz 只列既有窗口两端。所有 ratio 字段均以 [分子, 分母] 保存。Bps 为字节每秒，bps 为比特每秒，Sps 为样本每秒。stage=design、hardware_run=false 表示未运行硬件。
+[接收卡设计](../hardware/ifd/README.md)的 [Rust 只读模型](../tools/mcp/src/ifd.rs)和 [Rust no_std 双模式核心](../firmware/src/ifd.rs)共用 RF 频槽。原图 TI 参考模型 MCP lnb_ifd 接受整数 slot 1～8，lnb_revision 可为字符串 V1 或 V2。旧请求省略该参数时只计算 V1 并保留原响应格式。显式指定时返回 lnb_revision 和 nco_preset，拒绝未知值和多余字段。不能写设备。频率数组顺序为下沿、中点、上沿，test_Hz 只列既有窗口两端。所有 ratio 字段均以 [分子, 分母] 保存。Bps 为字节每秒，bps 为比特每秒，Sps 为样本每秒。stage=design、hardware_run=false 表示未运行硬件。
 
 - `frequencies` 给出 V1 的槽与测试窗映射。`ifd_band` 覆盖整个实频区间的第三奈奎斯特区平移、最近两侧镜像、固定 Fs/4 杂散间隔与理想数字通带余量。
 - `ifd_v2_band` 和 `ifd_v2_nco` 覆盖 V2 的 1875～2125 MHz、400～650 MHz 折叠与 525 MHz 下移。两档频率字乘积均小于 2⁶³，按最近整数取值。预置 0、1 分别关联 V1、V2。独立测试分别遍历 2501 个频点并用原厂八个本振点核对 RF 频率。`ifd_wrong_mode` 验证误选时边缘超出保护带以及模拟通带并集。真实滤波器响应和模式切换尚无硬件证据。
@@ -145,6 +145,7 @@ lake env lean -DwarningAsError=true LNB.lean
 |---|---|---|
 |lnb_ifd_routes|{"segments":[[0,0,100000,0,0],[100000,0,200000,100000,90000000]]}|单网单层公共端点几何检查，示例为相切四分之一圆弧|
 |lnb_v2|{"slot":4}|V2 中频 2000 MHz，科塔目录候选及八槽计算|
+|lnb_sdr|{"lnb_revision":"V1","slot":4}|两参数必填，国产八路目标、定点下变频、SLIF 2 与传输预算。只读计算，不访问设备|
 |lnb_ifd|{"slot":4,"lnb_revision":"V2"}|V2 预置 1。V1 为预置 0。输出接收卡频带、采样、NCO 残差、论文网格与 PCIe 预算，均为计算值|
 |lnb_channel|{"slot":4}|频槽、RF/LO/IF（MHz）、分频值和按顺序排列的十进制 [地址, 数据]|
 |lnb_attenuation|{"db":20}|db 和 0x300 的 code|
@@ -174,3 +175,17 @@ lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.
 对比单页 PDF 的独立文本对象与 126 个 BOM 位号，核对正面文字位置是否有 Gerber 笔画，分别计算两面丝印到开窗轮廓、开窗外接矩形的距离。Gerber 笔画抽查不能识别字符内容。默认回归还比对源工程的 G1、接口、按键和背面参数行，检查 [V1-drc.json](../hardware/lnb-v1/pcb/V1-review/V1-drc.json) 中的图纸指纹。改图后须重新导出和目视复核，不能单独更新指纹。最终生产需板厂独立 CAM 复核。
 
 V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/V1-review/simulation/README.md)。
+
+## SDR 数字接收与记录
+
+[系统](../hardware/ifd/sdr/README.md) · [接口](../hardware/ifd/sdr/interface.md) · [独立测试](../tests/test_sdr.py) · [Rust 实现](../tools/sdr/src/ddc.rs) · [no_std 解析器](../firmware/src/sdr.rs) · [数学规格](../proofs/LNB.lean)
+
+|规格|结论与检查边界|
+|---|---|
+|`sdr_mixer`、`sdr_period`、`sdr_modes`|两档采样折叠与频移，59 项相位递推及周期，时钟、并行度和八路 8b/10b 速率等式。原厂工作模式须另证。|
+|`sdr_alias`|在每个整数采样点，2400 与 2025 MHz 相位周数互为相反数加整数。实余弦发生混叠。|
+|`sdr_fold`、`sdr_dc`、`sdr_accum`|对称抽头折叠、中心归一化、给定系数绝对值和与混频幅值上界时的整数累加界。系数通过独立三角函数构造和逐项比较核定。|
+|`sdr_round`、`sdr_flag`、`sdr_clip`、`sdr_pack`|两种定点缩放绝对误差界、193 点影响窗口、饱和区间及低位标志可分离性。直接卷积与环形缓存逐字节对照。|
+|`sdr_centers`、`sdr_fifo`、`sdr_consecutive`|有效中心、抽取、块长度、环容量、带头流量、半小时空间及相邻块时间步进。回绕、缺块和失锁由独立负例验证。|
+
+Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物、浮点三角库、频响全域、RTL、硬件时序及驱动。量化频点与 CH4/CH6 试验使用[独立本地脚本](../tests/check_sdr_recordings.py)，见[回放范围](../hardware/ifd/sdr/validation.md)。MCP lnb_sdr 可选 raw_words（193～1024 个规范化 u16），输出 offline_iqw_u16。可选 headers（1～8 个各 64 字节的 u8 数组），核头、版本、槽和相邻步进，返回 valid_header_count。两个检查互相独立，不检查对应载荷。拒绝文件路径和远程写入。

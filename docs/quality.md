@@ -10,13 +10,14 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |---|---|
 |firmware/src/|Rust no_std 固件核心|
 |firmware/board/|唯一 V1 板级 Rust 启动程序、链接脚本和 U7 引脚表。ELF 仅写入 Cargo 目标目录|
+|tools/sdr/src/|接收卡离线 Rust 数字下变频参考、SLIF 数据检查和只读设计计算。测试向量只在临时目录。用户派生文件置于 data/derived/ 下的新目录，禁止覆盖。|
 |tools/plan/src/|Rust 规划工具。新工具独立建目录|
 |tools/mcp/src/、tools/model/src/|只读 MCP 和共享计算模型|
 |proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|
 |.agents/skills/|仓库级 AI 技能，每项技能独立目录|
 |hardware/lnb-v1/|设计说明；后续按 schematic、pcb、bom、fabrication 分类，制板输出按硬件修订号隔离|
 |hardware/lnb-v2/|V2 唯一设计入口。ports.csv 是接口目标，control-pins.csv 是候选引脚，migration.csv 按原位号分组，qualification.csv 按用途登记候选及缺证。不得充当装配 BOM、生产网表或出货记录|
-|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。SpaceLibre-IFD/ 存放唯一的嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
+|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。sdr/ 保存国产目标、功能图、接口表、信号处理和验证要求，不混入原厂文件、批次实测或旧图导出。SpaceLibre-IFD/ 存放唯一的嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
 |docs/|工程规范、接口、方法说明|
 |data/reference/|经评审的计算基准与同名来源说明。改动应列出旧值、新值、依据及影响|
 |data/raw/<采集编号>/|本地原始仪器文件及采集清单，禁止 Git 自动收录，须另行备份|
@@ -52,3 +53,7 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 ## 每次改动
 
 执行 `python tests/verify.py`。检查主机和目标库构建、输入拒绝、输出基准、预算复算、归档和版本。记录命令、环境、结果与限制。任何失败先定位原因再复测。软件回归、交叉编译、硬件实测和 DFM 各自独立。没有执行的项目不得标为通过。
+
+## SDR 工具输入输出
+
+[ifd-sdr](../tools/sdr/src/main.rs) 在 sdr 特性下构建。plan 显式指定 V1 或 V2 及槽 1～8。coefficients 输出定点 ROM。ddc 只读规范化输入，输出新建的无头 .iqw 交错字，禁止覆盖已有文件。临时 .iqw.partial 需与目标同目录并支持硬链接。inspect 只读完整 SLIF 2 文件。详见[记录规范](../hardware/ifd/sdr/interface.md)。成功退出 0，标准输出单行 JSON。输入或 I/O 错误退出 2，标准错误单行 JSON。测例使用独立临时目录，派生数据禁止写入 data/raw。MCP lnb_sdr 只做设计计算和有界内存向量检查，不读文件。

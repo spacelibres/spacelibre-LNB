@@ -4,6 +4,7 @@
 
 pub mod v1;
 pub mod ifd;
+pub mod sdr;
 pub mod clock;
 pub mod continuity;
 pub mod receiver;

@@ -676,4 +676,88 @@ theorem v2_gate (deny request healthy onReq : Bool) :
       deny = false ∧ request = true ∧ healthy = true ∧ onReq = true := by
   cases deny <;> cases request <;> cases healthy <;> cases onReq <;> decide
 
+-- Direct IF samples, exact period-59 negative mixer and decimation by four.
+theorem sdr_mixer (f c step : ℝ) (hs : c = 1475 + 25 * step) :
+    (f - 1475) - 1475 * step / 59 = f - c := by
+  linarith
+
+theorem sdr_period (n k : ℕ) :
+    ((n + 59) * k) % 59 = (n * k) % 59 ∧
+    ((n * k % 59) + k) % 59 = ((n + 1) * k) % 59 := by
+  constructor
+  · rw [add_mul, Nat.add_mul_mod_self_left]
+  · rw [Nat.mod_add_mod, add_mul, one_mul]
+
+theorem sdr_modes :
+    (1975 : ℕ) = 1475 + 25 * 20 ∧ (2000 : ℕ) = 1475 + 25 * 21 ∧
+    (1475000000 : ℕ) = 8 * 184375000 ∧
+    (1475000000 : ℕ) * 5 = 2 * 3687500000 ∧
+    (3687500000 : ℕ) * 8 * 8 = 1475000000 * 16 * 10 ∧
+    (184375000 : ℕ) * 2 = 368750000 := by norm_num
+
+-- One symmetric pair in the folded integer FIR; center remains unpaired.
+theorem sdr_fold (x y h : ℤ) : h * (x + y) = h*x + h*y := by ring
+
+theorem sdr_dc (pairs : ℤ) : 2*pairs + (131072 - 2*pairs) = 131072 := by ring
+
+theorem sdr_centers (m : ℕ) :
+    192 + 4*m - 96 = 96 + 4*m ∧ 192 + 4*(m+16384) = 192 + 4*m + 65536 := by
+  omega
+
+-- Round the magnitude to nearest, ties away from zero, before restoring the sign.
+theorem sdr_round (x : ℕ) :
+    ((x + 4096) / 8192) * 8192 ≤ x + 4096 ∧
+    x ≤ ((x + 4096) / 8192) * 8192 + 4096 ∧
+    ((x + 32768) / 65536) * 65536 ≤ x + 32768 ∧
+    x ≤ ((x + 32768) / 65536) * 65536 + 32768 := by omega
+
+theorem sdr_pack (x b : ℕ) (hx : x < 32768) (hb : b < 2) :
+    (2*x + b) / 2 = x ∧ (2*x+b) % 2 = b ∧ 2*x+b < 65536 := by omega
+
+theorem sdr_fifo :
+    (16384 : ℕ) * 4 + 64 = 65600 ∧
+    (1073741824 : ℕ) / 65600 = 16368 ∧
+    (1073741824 : ℕ) % 65600 = 1024 ∧
+    (262144 : ℕ) = 4 * 65536 ∧
+    (368750000 : ℕ) * 65600 = 24190000000000 ∧
+    (24190000000000 : ℕ) < 1800000000 * 16384 ∧
+    (368750000 : ℕ) * 1800 ≤ 40512085 * 16384 ∧
+    (40512085 : ℕ) * 65600 = 2657592776000 := by norm_num
+
+theorem sdr_consecutive (a b t u q r : ℕ)
+    (ha : a + 16384 = b) (ht : t + 65536 = u) (hq : q + 1 = r) :
+    b > a ∧ u > t ∧ r > q ∧ u - t = 4 * (b - a) ∧ t + 4 * 16383 < u := by omega
+
+-- Raw tick of the newest word determines the entire 193-word validity window.
+theorem sdr_flag (hit k : ℕ) (h : hit ≤ 192 + 4*k) :
+    192 + 4*k - hit < 193 ↔ 4*k ≤ hit := by omega
+
+theorem sdr_clip (x : ℤ) :
+    -16384 ≤ min 16383 (max (-16384) x) ∧
+    min 16383 (max (-16384) x) ≤ 16383 ∧
+    (min 16383 (max (-16384) x) = x ↔ -16384 ≤ x ∧ x ≤ 16383) := by omega
+
+-- Any taps with this checked l1 bound and bounded mixer output fit a 34-bit sum.
+theorem sdr_accum (h x : Fin 193 → ℤ)
+    (hh : ∑ i, |h i| ≤ 260816) (hx : ∀ i, |x i| ≤ 16384) :
+    |∑ i, h i * x i| < 2^33 := by
+  calc
+    _ ≤ ∑ i, |h i * x i| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i, |h i| * 16384 := by
+      apply Finset.sum_le_sum
+      intro i _
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (hx i) (abs_nonneg _)
+    _ = (∑ i, |h i|) * 16384 := (Finset.sum_mul _ _ _).symm
+    _ < 2^33 := by omega
+
+-- The blocker and the wanted tone have opposite phase modulo integer turns.
+theorem sdr_alias (n : ℕ) :
+    (2400 / 1475 : ℝ) * n = -(2025 / 1475 : ℝ) * n + ((3*n : ℕ) : ℝ) ∧
+    (2025 : ℕ) - 1975 = 50 ∧ 2025 - 2000 = 25 := by
+  push_cast
+  constructor
+  · ring
+  · norm_num
+
 end LNB

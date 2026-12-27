@@ -1,5 +1,7 @@
 # SpaceLibre-IFD 模拟采集电路审查
 
+本文仅对应现存 TI 参考图。当前[国产 SDR 接收卡](../sdr/README.md)改用八路目标和 FPGA 数字下变频。[迁移审查](../sdr/handoff.csv)不改变以下原始检查结果。
+
 **2026-12-27 · 设计输入，不能下单。** 此页截至 ADC 数据输出。未画整机时钟合成、电源转换、FPGA、配置存储或 PCIe 插槽，尚无 PCB。图中电源网络名代表供电需求。不能据此通电，也不能把原理图的正交连线当作铜线。
 
 [系统工作点](../README.md) · [嘉立创工程入口](../SpaceLibre-IFD/SpaceLibre-IFD.eprj3) · [单页原理图](IFD.pdf) · [候选物料](bom.csv) · [逐脚设计表](pins.csv) · [嘉立创原生网表](native.json)

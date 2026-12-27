@@ -159,6 +159,16 @@ class McpTests(unittest.TestCase):
         for n in range(1, 7):
             request("tools/call", dict(name="lnb_budget", arguments={"scenario": n}))
         for name, args in [
+            ("lnb_sdr", {"slot": 4}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "raw_words": [0]*192}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "raw_words": [0]*1025}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "raw_words": [4096]*193}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "headers": [[0]*64]}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "headers": []}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V3"}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "write": True}),
+            ("lnb_sdr", {"slot": 0, "lnb_revision": "V1"}),
+            ("lnb_sdr", {"slot": 9, "lnb_revision": "V2"}),
             ("lnb_ifd_routes", {"segments": []}),
             ("lnb_ifd_routes", {"segments": [[1, 2, 1, 2, 1]]}),
             ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 360000000]]}),
@@ -218,7 +228,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_ifd_routes", "lnb_receiver"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_routes", "lnb_receiver"])
         ifd = next(t for t in replies[2]["result"]["tools"] if t["name"] == "lnb_ifd")
         self.assertEqual(ifd["inputSchema"]["properties"]["lnb_revision"],
                          dict(type="string", enum=["V1", "V2"], default="V1"))

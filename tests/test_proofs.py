@@ -34,6 +34,7 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"v2_bands", "v2_clock", "v2_gate", "ifd_v2_band", "ifd_v2_nco", "ifd_wrong_mode"} <= names)
         self.assertTrue({"ifd_band", "ifd_nco", "ifd_transport", "ifd_clock", "ifd_grid"} <= names)
         self.assertTrue({"ifd_tangent", "ifd_straight", "ifd_arc_join"} <= names)
+        self.assertTrue({"sdr_mixer", "sdr_period", "sdr_modes", "sdr_fold", "sdr_dc", "sdr_centers", "sdr_round", "sdr_pack", "sdr_fifo", "sdr_consecutive", "sdr_flag", "sdr_clip", "sdr_accum", "sdr_alias"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

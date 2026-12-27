@@ -12,6 +12,11 @@ mod analysis;
 
 mod ifd;
 mod ifd_routes;
+#[path = "../../sdr/src/profile.rs"]
+mod profile;
+#[path = "../../sdr/src/ddc.rs"]
+mod ddc;
+mod sdr;
 mod receiver;
 mod section;
 mod thermal;
@@ -37,6 +42,9 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_sdr" {
+        return calculated(sdr::check(&params["arguments"])?);
+    }
     if name == "lnb_ifd_routes" {
         return calculated(ifd_routes::check(&params["arguments"])?);
     }
@@ -216,6 +224,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                 "inputSchema":{"type":"object","additionalProperties":false,"required":["blocks"],
                 "properties":{"blocks":{"type":"array","minItems":1,"maxItems":128,
                     "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));
+            tools.push(sdr::schema());
             tools.push(ifd_routes::schema());
             tools.push(receiver::schema());
             json!({"tools":tools})
