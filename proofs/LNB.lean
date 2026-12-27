@@ -622,15 +622,44 @@ theorem ifd_arc_join (dot cross : ℝ) (h : dot < 0) :
     |cross| * 10000 ≤ -dot ↔ |cross| / (-dot) ≤ 1 / 10000 := by
   rw [div_le_div_iff₀ (neg_pos.mpr h) (by norm_num), one_mul]
 
--- V2 reuses only the frequency contract, independently of any V1 register map.
+-- V2 uses the same RF slots as V1 with the eight KTD1025QA catalog LOs.
+def v2Lo (s : ℕ) := rf s - 2000
+
 theorem v2_bands (s : ℕ) (h : 1 ≤ s ∧ s ≤ 8) :
-    lo s * 1000000 = 25000000 * (354 + 10 * (s - 1)) ∧
-    6750 ≤ lo s - 2100 ∧ lo s - 1850 ≤ 8750 ∧
-    lo s - 1975 - 125 = lo s - 2100 ∧ lo s - 1975 + 125 = lo s - 1850 ∧
-    rf s - 125 = lo s + 1850 ∧ rf s + 125 = lo s + 2100 ∧
-    lo s - 1850 < 10700 ∧ rf s + 125 ≤ 12700 := by
-  unfold lo rf
+    v2Lo s = 8825 + 250 * (s - 1) ∧ v2Lo s + 25 = lo s ∧
+    v2Lo s * 1000000 = 25000000 * (353 + 10 * (s - 1)) ∧
+    6700 ≤ v2Lo s - 2125 ∧ v2Lo s - 1875 ≤ 8700 ∧
+    v2Lo s - 2000 - 125 = v2Lo s - 2125 ∧ v2Lo s - 2000 + 125 = v2Lo s - 1875 ∧
+    rf s - 125 = v2Lo s + 1875 ∧ rf s + 125 = v2Lo s + 2125 ∧
+    rf s - 120 = v2Lo s + 1880 ∧ rf s + 120 = v2Lo s + 2120 ∧
+    v2Lo s - 1875 < 10700 ∧ rf s + 125 ≤ 12700 := by
+  unfold v2Lo lo rf
   omega
+
+theorem ifd_v2_band (f : ℝ) (h₁ : 1875000000 ≤ f) (h₂ : f ≤ 2125000000) :
+    400000000 ≤ f - 1475000000 ∧ f - 1475000000 ≤ 650000000 ∧
+    1475000000 / 4 + 31250000 ≤ f - 1475000000 ∧
+    f - 1475000000 < 1475000000 / 2 ∧
+    825000000 ≤ 2 * 1475000000 - f ∧ 2 * 1475000000 - f ≤ 1075000000 ∧
+    2300000000 ≤ 3 * 1475000000 - f ∧ 3 * 1475000000 - f ≤ 2550000000 ∧
+    (f - 1475000000) - 525000000 = f - 2000000000 ∧
+    -147500000 + 22500000 ≤ f - 2000000000 ∧
+    f - 2000000000 ≤ 147500000 - 22500000 := by
+  repeat' apply And.intro
+  all_goals linarith
+
+theorem ifd_v2_nco :
+    (950000000 * 2^32 + 1475000000 / 2) / (1475000000 : ℕ) = 2766250123 ∧
+    (2766250123 * 1475000000 : ℕ) = 950000000 * 2^32 + 225000000 ∧
+    (225000000 : ℚ) / 2^32 < 1 / 10 ∧
+    (525000000 : ℚ) + 2766250123 * 1475000000 / 2^32 - 1475000000 =
+      225000000 / 2^32 := by norm_num
+
+-- Mixing with the other revision cuts into the nominal 295 MHz output band.
+theorem ifd_wrong_mode :
+    (650000000 : ℕ) - 500000000 > 147500000 ∧
+    (525000000 : ℕ) - 375000000 > 147500000 ∧
+    (2125000000 : ℕ) - 1850000000 = 275000000 := by norm_num
 
 theorem v2_clock :
     (1000000 : ℚ) < 25000000 / 15 ∧ (25000000 : ℚ) / 15 < 2000000 ∧

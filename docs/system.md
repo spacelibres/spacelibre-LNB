@@ -4,7 +4,7 @@
 
 [SpaceLibre-IFD 接收卡](../hardware/ifd/README.md)承接下文的外部采样职责。[连接表](../hardware/ifd/lnb-interface.csv)列出板间逐脚对应关系。[采集电路](../hardware/ifd/review/IFD.pdf)已画至 ADC 和 JESD 端口，时钟合成、FPGA、供电和 PCB 尚未完成。规划由主机通过 PCIe 采集一槽 I/Q，U7 保留调谐权。下文 240 和 250 MS/s 为速率比较，IFD 设计工作点为 368.75 MS/s，含过量程位的净载荷 1.475 GB/s。
 
-[LNB V2](../hardware/lnb-v2/README.md)沿用 J2 中频、J4 参考及锁定接口目标。V2 的国产主控与射频器件单独评审。本文的 STM32、寄存器、计时和仿真只适用于 V1。
+[LNB V2](../hardware/lnb-v2/README.md)沿用 J2 同轴端口和 J4 参考及锁定接口目标。J2 中心改为 2000 MHz。IFD 以独立模式保留 V1 的 1975 MHz，详见[接收预置](../hardware/ifd/README.md#频率和采样)。V2 的国产主控与射频器件单独评审。本文的 STM32、寄存器、计时和仿真只适用于 V1。
 
 ## 系统边界
 

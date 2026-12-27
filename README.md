@@ -1,6 +1,6 @@
 # SpaceLibre-LNB
 
-**[硬件 V2 · 国产控制 SoC 架构](hardware/lnb-v2/README.md)** 保留八槽、模拟 IF 和 25 MHz 共参考。已形成[候选引脚分配](hardware/lnb-v2/control-pins.csv)与[国产化审查](hardware/lnb-v2/qualification.md)，下变频料号、整板减件及产地尚未核实，不能投板。
+**[硬件 V2 · 国产控制 SoC 架构](hardware/lnb-v2/README.md)** 采用科塔 KTD1025QA 目录八档本振规划 2000 MHz 模拟 IF，保留 25 MHz 共参考。已形成[候选引脚分配](hardware/lnb-v2/control-pins.csv)与[国产化审查](hardware/lnb-v2/qualification.md)，原厂引脚、整板减件及产地尚未核实，不能投板。
 
 ## 冻结基线 V1
 
@@ -20,7 +20,7 @@
 
 ## 配套接收卡
 
-[SpaceLibre-IFD · 单通道 PCIe 中频数字化接收卡](hardware/ifd/README.md)从 V1 的 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。已绘制[模拟采集原理图](hardware/ifd/review/IFD.pdf)，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。[嘉立创源工程](hardware/ifd/SpaceLibre-IFD/SpaceLibre-IFD.eprj3)尚缺时钟合成、FPGA、PCIe、供电和 PCB。
+[SpaceLibre-IFD · 单通道 PCIe 中频数字化接收卡](hardware/ifd/README.md)新增 [V1 1975 MHz 与 V2 2000 MHz 两种接收模式](hardware/ifd/README.md#频率和采样)，从 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。已绘制[模拟采集原理图](hardware/ifd/review/IFD.pdf)，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。[嘉立创源工程](hardware/ifd/SpaceLibre-IFD/SpaceLibre-IFD.eprj3)尚缺时钟合成、FPGA、PCIe、供电和 PCB。
 
 ## 工程结构
 

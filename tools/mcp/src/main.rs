@@ -20,7 +20,7 @@ mod v2;
 const PROTOCOL: &str = "2025-06-18";
 const TOOLS: [(&str, &str, &str, u8, u8); 10] = [
     ("lnb_v2", "LNB V2 candidate clock and RF plan. Design only, no register writes or hardware", "slot", 1, 8),
-    ("lnb_ifd", "SpaceLibre-IFD PCIe design budget for one V1 slot. Calculated only, no hardware", "slot", 1, 8),
+    ("lnb_ifd", "IFD plan by LNB revision V1 (legacy default) or V2. No hardware", "slot", 1, 8),
     ("lnb_channel", "Calculate ADMV4640 tuning writes, 25 MHz PFD; no hardware IO", "slot", 1, 8),
     ("lnb_attenuation", "Encode integer attenuation in dB for 0x300", "db", 0, 31),
     ("lnb_lock", "Decode supplied 0x24D status byte; no device read", "status", 0, 255),
@@ -114,12 +114,13 @@ fn call(params: &Value) -> Option<Value> {
     let (_, _, key, min, max) = TOOLS[index];
     let args = params["arguments"].as_object()?;
     let n = u8::try_from(args.get(key)?.as_u64()?).ok()?;
-    if args.len() != 1 || !(min..=max).contains(&n) {
+    let revision = args.get("lnb_revision").filter(|_| name == "lnb_ifd");
+    if args.len() != 1 + usize::from(revision.is_some()) || !(min..=max).contains(&n) {
         return None;
     }
     let result = match name {
         "lnb_v2" => v2::plan(n)?,
-        "lnb_ifd" => ifd::plan(n)?,
+        "lnb_ifd" => ifd::plan(n, revision)?,
         "lnb_thermal" => thermal::load(n)?,
         "lnb_wav" => analysis::wav::load().ok()?.meta,
         "lnb_v1" => {
@@ -195,10 +196,14 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
             let mut tools: Vec<_> = TOOLS.iter().map(|&(name,description,key,min,max)| {
                 let schema = if name == "lnb_iq" { json!({"type":"integer","enum":[4,6]}) }
                     else { json!({"type":"integer","minimum":min,"maximum":max}) };
+                let mut properties = json!({(key):schema});
+                if name == "lnb_ifd" {
+                    properties["lnb_revision"] = json!({"type":"string","enum":["V1","V2"],"default":"V1"});
+                }
                 json!({
                 "name":name, "description":description,"annotations":{"readOnlyHint":true},
                 "inputSchema":{"type":"object","required":[key],"additionalProperties":false,
-                    "properties":{(key):schema}}
+                    "properties":properties}
             })}).collect();
             let cap = json!({"type":"integer","minimum":1,"maximum":10000000});
             tools.push(json!({"name":"lnb_section","annotations":{"readOnlyHint":true},

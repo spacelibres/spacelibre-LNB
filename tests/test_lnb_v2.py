@@ -100,9 +100,14 @@ class RevisionTwo(unittest.TestCase):
         actual = re.findall(r"^\|(\d+)\|(\d+)–(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)–(\d+)\|$",
                             table, re.M)
         expected = []
-        for row in read(ROOT / "data/reference/channels.csv"):
+        catalog = [8825, 9075, 9325, 9575, 9825, 10075, 10325, 10575]
+        for row, lo in zip(read(ROOT / "data/reference/channels.csv"), catalog, strict=True):
+            self.assertEqual(int(row["LO"]) - lo, 25)
+            self.assertEqual([int(row["RF_" + k]) - lo for k in
+                              ("low", "test_low", "mid", "test_high", "high")],
+                             [1875, 1880, 2000, 2120, 2125])
             expected.append((row["CH"], row["RF_low"], row["RF_high"], row["RF_mid"],
-                             row["LO"], str(int(row["LO"]) // 25), row["Image_low"], row["Image_high"]))
+                             str(lo), str(lo // 25), str(lo-2125), str(lo-1875)))
         self.assertEqual(len(expected), 8)
         self.assertEqual(actual, expected)
 
@@ -112,7 +117,8 @@ class RevisionTwo(unittest.TestCase):
         proposed = {(r["ref"], r["model"]) for r in rows if r["status"] in ("candidate", "conditional")}
         self.assertEqual(placed, proposed)
         self.assertNotIn("U2", {r for r, _ in placed})
-        self.assertTrue(any(r["ref"] == "U2" and r["status"] == "inquiry" for r in rows))
+        inquiry = {(r["ref"], r["model"]) for r in rows if r["status"] == "inquiry"}
+        self.assertTrue({("U1", "KTD358"), ("U2", "KTD1025QA")} <= inquiry)
         for row in rows:
             self.assertIn(row["status"], {"candidate", "conditional", "family", "excluded", "open", "inquiry"})
             self.assertEqual([row[k] for k in ("lot", "origin_evidence", "quote_1_3_5")], ["-"] * 3)

@@ -108,14 +108,27 @@ class McpTests(unittest.TestCase):
                 jesd_lanes=4, jesd_lane_bps=3_687_500_000, pcie_gen=3, pcie_lanes=4,
                 pcie_encoding_ceiling_Bps_floor=3_938_461_538,
                 payload_Bps=1_475_000_000, payload_B_per_min=88_500_000_000))
+            legacy = expected[-1]
+            request("tools/call", dict(name="lnb_ifd", arguments={"slot": slot, "lnb_revision": "V1"}))
+            expected.append(dict(legacy, lnb_revision="V1", nco_preset=0))
+            request("tools/call", dict(name="lnb_ifd", arguments={"slot": slot, "lnb_revision": "V2"}))
+            lo = (8825, 9075, 9325, 9575, 9825, 10075, 10325, 10575)[slot-1] * 10**6
+            w2 = round(Fraction(-525_000_000 * 2**32, rate)) % 2**32
+            expected.append(dict(
+                legacy, lnb_revision="V2", nco_preset=1, lo_Hz=lo,
+                if_Hz=[1_875_000_000, 2_000_000_000, 2_125_000_000],
+                test_Hz=[1_880_000_000, 2_120_000_000], nco_word=w2,
+                alias_Hz=[400_000_000, 525_000_000, 650_000_000],
+                fs_over_4_clearance_Hz=31_250_000,
+                residual_Hz_ratio=[w2*rate - 950_000_000*2**32, 2**32]))
             request("tools/call", dict(name="lnb_v2", arguments={"slot": slot}))
-            lo = rf - 1_975_000_000
             image = [lo - freq for freq in reversed(expected[-1]["if_Hz"])]
             vco = Fraction(25_000_000, 15) * 144
             self.assertEqual((vco, vco/4, vco/5), (240_000_000, 60_000_000, 48_000_000))
             expected.append(dict(
                 board="SpaceLibre-LNB V2", stage="architecture", slot=slot, hardware_run=False,
                 origin_verified=False, pcb_released=False, soc_candidate="GD32F405RET6",
+                converter_candidate="KTD1025QA", lna_candidate="KTD358",
                 converter_mpn=None, rf_Hz=expected[-1]["rf_Hz"], if_Hz=expected[-1]["if_Hz"],
                 lo_Hz=lo, lo_over_ref=Fraction(lo, 25_000_000), image_Hz=image,
                 ref_Hz=25_000_000, pll_vco_Hz=vco, cpu_Hz=vco/4, usb_Hz=vco/5,
@@ -153,6 +166,12 @@ class McpTests(unittest.TestCase):
             ("lnb_v2", {"slot": 0}), ("lnb_v2", {"slot": 9}),
             ("lnb_v2", {"slot": True}), ("lnb_v2", {"slot": 2.5}),
             ("lnb_v2", {"slot": "4"}), ("lnb_v2", {"slot": 1, "write": True}),
+            ("lnb_ifd", {"slot": 4, "lnb_revision": None}),
+            ("lnb_ifd", {"slot": 4, "lnb_revision": "V3"}),
+            ("lnb_ifd", {"slot": 4, "lnb_revision": 2}),
+            ("lnb_ifd", {"slot": 4, "lnb_revision": "V2", "write": True}),
+            ("lnb_channel", {"slot": 4, "lnb_revision": "V2"}),
+            ("lnb_v2", {"slot": 4, "lnb_revision": "V1"}),
             ("lnb_ifd", {"slot": 0}), ("lnb_ifd", {"slot": 9}),
             ("lnb_ifd", {"slot": "4"}), ("lnb_ifd", {"slot": 1, "write": True}),
             ("lnb_channel", {"slot": 0}), ("lnb_channel", {"slot": 9}),
@@ -200,6 +219,9 @@ class McpTests(unittest.TestCase):
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
                           "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_ifd_routes", "lnb_receiver"])
+        ifd = next(t for t in replies[2]["result"]["tools"] if t["name"] == "lnb_ifd")
+        self.assertEqual(ifd["inputSchema"]["properties"]["lnb_revision"],
+                         dict(type="string", enum=["V1", "V2"], default="V1"))
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])
             self.assertEqual(value, dict(kind="calculated", version=version, result=data))

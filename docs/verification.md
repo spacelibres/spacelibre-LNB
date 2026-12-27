@@ -4,7 +4,7 @@
 
 ## LNB V2 共参考与频率约束
 
-[架构](../hardware/lnb-v2/README.md) · [器件审核](../hardware/lnb-v2/qualification.md)。只读 MCP `lnb_v2` 仅接受整数 slot 1～8。tools/mcp/src/v2.rs 复用 Channel 的频率几何，按 Hz 输出 RF、IF、镜像的低中高三点、本振和参考、候选控制器与时钟。lo_over_ref 是比值，converter_mpn 为空。无写操作、无寄存器生成。V1 的 lnb_channel 只适用于其原有器件。
+[架构](../hardware/lnb-v2/README.md) · [器件审核](../hardware/lnb-v2/qualification.md)。只读 MCP `lnb_v2` 仅接受整数 slot 1～8。tools/mcp/src/v2.rs 复用 Channel 的频率几何，按 Hz 输出 RF、IF、镜像的低中高三点、本振和参考、候选控制器与时钟。lo_over_ref 是比值，converter_mpn 为空。converter_candidate 与 lna_candidate 只表示优先核实对象。无写操作、无寄存器生成。V1 的 lnb_channel 只适用于其原有器件。
 
 - `v2_bands`、`frequencies` 与 `tuning` 证明八槽的混频与镜像边界。最大 RF 12700 MHz，先转 u64 再换算 Hz，镜像减法没有下溢。
 - `v2_clock` 证明分频输入和 240/60/48 MHz 标称值。u64 先乘再除，编译时检查整除。此处未建模晶振容差、附加相噪、USB 枚举或锁定动态。
@@ -12,9 +12,10 @@
 
 ## SpaceLibre-IFD 计算工作点
 
-[接收卡设计](../hardware/ifd/README.md)的 [Rust 只读模型](../tools/mcp/src/ifd.rs)复用 V1 的 Channel。MCP 输入只接受 1～8 整数槽号，不写设备。频率数组顺序为下沿、中点、上沿，test_Hz 只列既有窗口两端。所有 ratio 字段均以 [分子, 分母] 保存。Bps 为字节每秒，bps 为比特每秒，Sps 为样本每秒。stage=design、hardware_run=false 表示未运行硬件。
+[接收卡设计](../hardware/ifd/README.md)的 [Rust 只读模型](../tools/mcp/src/ifd.rs)和 [Rust no_std 双模式核心](../firmware/src/ifd.rs)共用 RF 频槽。MCP lnb_ifd 接受整数 slot 1～8，lnb_revision 可为字符串 V1 或 V2。旧请求省略该参数时只计算 V1 并保留原响应格式。显式指定时返回 lnb_revision 和 nco_preset，拒绝未知值和多余字段。不能写设备。频率数组顺序为下沿、中点、上沿，test_Hz 只列既有窗口两端。所有 ratio 字段均以 [分子, 分母] 保存。Bps 为字节每秒，bps 为比特每秒，Sps 为样本每秒。stage=design、hardware_run=false 表示未运行硬件。
 
 - `frequencies` 给出 V1 的槽与测试窗映射。`ifd_band` 覆盖整个实频区间的第三奈奎斯特区平移、最近两侧镜像、固定 Fs/4 杂散间隔与理想数字通带余量。
+- `ifd_v2_band` 和 `ifd_v2_nco` 覆盖 V2 的 1875～2125 MHz、400～650 MHz 折叠与 525 MHz 下移。两档频率字乘积均小于 2⁶³，按最近整数取值。预置 0、1 分别关联 V1、V2。独立测试分别遍历 2501 个频点并用原厂八个本振点核对 RF 频率。`ifd_wrong_mode` 验证误选时边缘超出保护带以及模拟通带并集。真实滤波器响应和模式切换尚无硬件证据。
 - `ifd_nco` 给出正指数下的负移频字及标称残差。通带余量按理想中心计算，使用实际频率时还需扣除残差和偏差。`ifd_clock` 核对采样和多帧时钟比。
 - `ifd_transport` 证明四通道编码数据率、主机净载荷、块头预算和 PCIe 编码后上限。`ifd_grid` 核算论文网格的半子载波位置、非整数帧长及名义速率换算，未实现重采样器。
 - [独立回归](../tests/test_ifd.py)按冻结网表核对 31 条焊盘记录，遍历八槽，在 2501 个频点以实数采样的折叠关系独立复算。另查重叠反例、交织杂散、帧计数、链路与主机预算。[协议测试](../tests/test_mcp.py)比对八槽输出和拒绝路径。Lean 证明限于上述精确数学关系，不证明器件响应、硬件时延、射频质量、可持续 DMA 或现场帧同步。
@@ -143,7 +144,8 @@ lake env lean -DwarningAsError=true LNB.lean
 |工具|arguments|返回的 result|
 |---|---|---|
 |lnb_ifd_routes|{"segments":[[0,0,100000,0,0],[100000,0,200000,100000,90000000]]}|单网单层公共端点几何检查，示例为相切四分之一圆弧|
-|lnb_ifd|{"slot":4}|接收卡频带、采样、NCO 残差、论文网格与 PCIe 预算，均为计算值|
+|lnb_v2|{"slot":4}|V2 中频 2000 MHz，科塔目录候选及八槽计算|
+|lnb_ifd|{"slot":4,"lnb_revision":"V2"}|V2 预置 1。V1 为预置 0。输出接收卡频带、采样、NCO 残差、论文网格与 PCIe 预算，均为计算值|
 |lnb_channel|{"slot":4}|频槽、RF/LO/IF（MHz）、分频值和按顺序排列的十进制 [地址, 数据]|
 |lnb_attenuation|{"db":20}|db 和 0x300 的 code|
 |lnb_lock|{"status":1}|输入字节与 locked 布尔值|

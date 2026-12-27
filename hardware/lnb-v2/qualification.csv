@@ -6,10 +6,15 @@ synth_rails,U3,SGM2206-RYUDX6G/TR,conditional,https://www.sg-micro.com/rect/asse
 rx_rail,U4,SGM2053,family,https://www.sg-micro.com/product/SGM2053,-,-,-,未锁定输出电压后缀。需整链最大负载和温升
 always_on,U9,SGM2053,family,https://www.sg-micro.com/product/SGM2053,-,-,-,独立常开实例。需待机电流与 VBUS 上限及瞬态
 oscillator,G1,TC-3225HC,family,https://www.sztkd.com/cmos_tcxo/,-,-,-,需 25 MHz 3.3 V 温补具体订货码、负载、相噪和全误差
-converter,U2,KTD1051 KTD1052,inquiry,https://www.ktdel.com/%E9%94%80%E5%94%AE%E4%B8%9A%E7%BB%A9%E8%8E%B7%E5%BE%97%E6%96%B0%E7%9A%84%E7%AA%81%E7%A0%B4/,-,-,-,仅原厂双输出系列线索。优先询单通道可编程版，未证明八档、本振锁定输出及增益控制
+converter,U2,KTD1025QA,inquiry,https://www.ktdel.com/wp-content/uploads/2026/10/%E5%8F%98%E9%A2%91%E5%99%A8%E9%94%81%E7%9B%B8%E7%8E%AF-2.jpg,-,-,-,八档与 V2 2000 MHz 对应。缺参考输入、锁定输出、SPI、完整手册和样品
+converter,-,KTD1101,excluded,https://www.ktdel.com/wp-content/uploads/2026/10/%E5%8F%98%E9%A2%91%E5%99%A8%E9%94%81%E7%9B%B8%E7%8E%AF-2.jpg,-,-,-,公开本振不匹配且标示供电 6 V
+oscillator,-,KT10-25M,excluded,https://www.ktdel.com/wp-content/uploads/2026/10/6-1.jpg,-,-,-,目录列 10 MHz 输入。不能确认无外部参考时的运行能力
 cc,-,SGM7220,excluded,https://www.sg-micro.com/rect/assets/bec47c84-84b4-4015-8d61-9433e0d76583/SGM7220.pdf,-,-,-,第 9 页说明 GPIO 仅通告初始电流。不能独立保证供电降档时撤销许可
 control,-,CH32L103C8T6,excluded,https://ch32-riscv-ug.github.io/CH32L103/datasheet_en/CH32L103RM.PDF,-,-,-,按手册第 3 章直接由 25 MHz 不能生成规定的 USB 系统频率
-ku,U1 FL1,-,open,-,-,-,-,低噪放大和镜像抑制，需封装、压缩、噪声、稳定性及散射参数
+ku,U1,KTD358,inquiry,https://www.ktdel.com/wp-content/uploads/2026/10/%E4%BD%8E%E5%99%AA%E6%94%BE-1.jpg,-,-,-,9～13 GHz 单通道。2 V 供电，核对稳定性与阻塞余量
+ku,-,KTD357FA,inquiry,https://www.ktdel.com/wp-content/uploads/2026/10/%E4%BD%8E%E5%99%AA%E6%94%BE-1.jpg,-,-,-,宽带备选。缺全带压缩和噪声实测条件
+ku,FL1,-,open,-,-,-,-,6700～8700 MHz 镜像预选及邻槽阻塞评审
+lna_rail,-,-,open,-,-,-,-,KTD358 的 2 V 低噪电源与偏置须单列，计入整板减件评估
 gate,U12,-,open,-,-,-,-,斜率受控负载开关、动态 CC 许可、复位和独立看门狗。不得靠软件补救硬件缺口
 owner,-,-,open,-,-,-,-,八线仲裁及失电保护，含反灌、关断时序与电平匹配
 connectors,J1 J2 J3 J4,-,open,-,-,-,-,两同轴座与线束要有互配及插损证据。另核 USB-C 与 FPC 接触面

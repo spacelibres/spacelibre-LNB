@@ -17,8 +17,8 @@ description: 审查国产控制 SoC 的 LNB V2 和 SpaceLibre-IFD 单通道 PCIe
 - 实际录波按 docs/iq.md 操作。查询使用 lnb_iq，slot 仅支持 4 或 6。读取 kind=derived，先检查覆盖范围、来源与校验状态。返回 isError 时禁止编造结果。需要图表时运行 iq 并用新编号保存。不得把含噪功率宽度当作发射带宽、把强峰当作卫星多普勒或把注入测试当成观测。禁止上传原始录波。
 
 - 时间与周跳用只读 lnb_continuity，blocks 九列及标志见 docs/verification.md。必须使用真实同步计数、时间戳、锁定观测和累计相位，缺失时报告未知。仅 Track 可连接，Slip 是候选。不得补写原始 IQ。
-- 设计或审查国产 LNB V2 时先读 hardware/lnb-v2/README.md、qualification.md、qualification.csv、control-pins.csv、ports.csv 和 migration.csv。用只读 lnb_v2 输入整数 slot 1～8，核对八档 LO、镜像、IF、共参考和电源许可。lo_over_ref 不是寄存器，禁止套用 V1 的寄存器、固件或生产包。重算全装数量，检查动态降档、断钟、掉电与外控。缺射频原厂表、批次产地、基板和测试记录时明确未验证。不得把候选或局部合并当作量产结论。
-- 设计配套接收卡时，先读 hardware/ifd/README.md 和 hardware/ifd/lnb-interface.csv。调用只读 lnb_ifd，slot 为 1～8 的整数。逐项核对 V1 的 J2、J4、时钟负载、锁定、频槽几何中点与论文网格、PCIe 和持续写盘。ratio 为分子及分母。J4.20 预留不驱动，没有本轮硬件事件不得给出 Stream 结论。区分计算、候选器件与实测，禁止修改 hardware/lnb-v1/ 或以板名代替放行结论。
+- 设计或审查国产 LNB V2 时先读 hardware/lnb-v2/README.md、qualification.md、qualification.csv、control-pins.csv、ports.csv 和 migration.csv。用只读 lnb_v2 输入整数 slot 1～8，核对科塔 KTD1025QA 八档 LO、镜像、2000 MHz 中频、共参考和电源许可。KTD358 与 KTD1025QA 仍需询证。lo_over_ref 不是寄存器，禁止套用 V1 的寄存器、固件或生产包。重算全装数量，检查动态降档、断钟、掉电与外控。缺射频原厂表、批次产地、基板和测试记录时明确未验证。不得把候选或局部合并当作量产结论。
+- 设计配套接收卡时，先读 hardware/ifd/README.md 和 hardware/ifd/lnb-interface.csv。调用只读 lnb_ifd，slot 为 1～8 的整数，显式传 lnb_revision 为 V1 或 V2。省略仅复现旧 V1 计算。核对 V1 1975 MHz 预置 0 与 V2 2000 MHz 预置 1、错档风险和切换断段。逐项核对对应 LNB 的 J2、J4、时钟负载、锁定、频槽几何中点与论文网格、PCIe 和持续写盘。ratio 为分子及分母。J4.20 预留不驱动，没有本轮硬件事件不得给出 Stream 结论。区分计算、候选器件与实测，禁止修改 hardware/lnb-v1/ 或以板名代替放行结论。
 - 审查 IFD 时核对 hardware/ifd/review/README.md、原理图、原厂停产通告和可订购料号。重导嘉立创网表与检查，逐脚核对再更新散列。保留真实的未接边界和警告。不要把同尺寸替代件当成引脚兼容。
 - IFD 所有线网转弯只能用相切圆弧。按 docs/verification.md 向只读 lnb_ifd_routes 分网分层提交完整线段及真实弧段，坐标为 nm，逆时针角为正，单位为百万分之一度。缺 PCB、存在违规、尖角、未解释的端点或覆盖不全时不能宣称整板通过。另查回流、过孔、阻抗与回波。
 - V1 单槽计算优先调用 MCP 的 lnb_channel，slot 为 1～8 的整数。先列 before_tuning 的失锁静音与 MUXOUT 配置，再按 writes 顺序列出十六进制地址和数据，0x200 最后写。CH4 校核点为 RF 11575 MHz、LO 9600 MHz、IF 1975 MHz。

@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod v1;
+pub mod ifd;
 pub mod clock;
 pub mod continuity;
 pub mod receiver;

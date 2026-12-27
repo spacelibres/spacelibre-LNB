@@ -4,11 +4,15 @@
 
 [系统工作点](../README.md) · [嘉立创工程入口](../SpaceLibre-IFD/SpaceLibre-IFD.eprj3) · [单页原理图](IFD.pdf) · [候选物料](bom.csv) · [逐脚设计表](pins.csv) · [嘉立创原生网表](native.json)
 
+## 双模式对图纸的影响
+
+本次保留原始 V1 采集图及其导出文件的散列。新增 [V2 预置](../README.md#频率和采样)使用相同采样率、相同接口与单路 ADC，数字选择不需另开一张原理图。V2 通过模拟链的条件尚未验证。台架必须将扫频上限延伸到 2125 MHz。按 [BFCN-1860+ 手册](https://www.minicircuits.com/pdfs/BFCN-1860%2B.pdf)，标称通带 1580～2200 MHz 可以覆盖两档，但 2400 MHz 干扰会同时折入两个模式。还须检查放大器、巴伦、保护和布线在整个 1850～2125 MHz 的响应。不得按目录通带放行。
+
 ## U1 选型和上电
 
 原先列为候选的 ADL5240ACPZ-R7 已停产。[ADI 21_0026 通告](https://www.analog.com/media/en/PCN/ADI_PDN_21_0026_Rev_-_Form.pdf)于 2021-03-16 发布。晶圆厂撤销相关工艺，未找到替代生产设施。客户末次订购日为 2021-12-12，末次出货日为 2022-12-19。原厂列出的 HMC625BLP5E、HMC742ALP5E 均不兼容原引脚。分销余货不能用作持续供货依据。
 
-选用 [HMC625BLP5E](https://www.analog.com/en/products/hmc625b.html)，原厂标为推荐用于新设计。工作范围覆盖 1850～2100 MHz，6 位衰减器步进 0.5 dB、范围 31.5 dB。原厂标称的芯片最大增益 18 dB 不等于接收卡实测增益。LCSC 对应 C1525937，未确认库存、交期或工厂代贴。按[原厂手册第 4～8 页](https://www.analog.com/media/en/technical-documentation/data-sheets/hmc625b.pdf#page=4)重画。
+选用 [HMC625BLP5E](https://www.analog.com/en/products/hmc625b.html)，原厂标为推荐用于新设计。工作范围覆盖 1850～2125 MHz，6 位衰减器步进 0.5 dB、范围 31.5 dB。原厂标称的芯片最大增益 18 dB 不等于接收卡实测增益。LCSC 对应 C1525937，未确认库存、交期或工厂代贴。按[原厂手册第 4～8 页](https://www.analog.com/media/en/technical-documentation/data-sheets/hmc625b.pdf#page=4)重画。
 
 |电路|本页实现|验收要求|
 |---|---|---|
@@ -20,8 +24,8 @@
 
 ## 输入与采样链的未决项
 
-- FL1 采用 BFCN-1860+ 宽带预选。其[原厂典型曲线](https://www.minicircuits.com/pages/s-params/BFCN-1860%2B_VIEW.pdf)在 2400 MHz 仅衰减约 4 dB。该频点落在 2325～2575 MHz 混叠带，不能由抽取滤波分离。需要实测上游阻塞电平、允许的同带干扰及串级响应，再决定是否更换或追加滤波。封装借用同系列四端模型，须按原厂 PL-454 核对。
-- T1 采用 TCM2-43X+，初级 3 脚输入，1、2 脚接地，次级 6、4 脚经 C4、C5 交流耦合至 U2.8、U2.9，5 脚不接。[原厂典型数据](https://minicircuits.com/WebStore/dashboardPdf?model=TCM2-43X%2B#page=4)在 1900、2000、2100 MHz 的相位不平衡分别为 6.89°、7.01°、7.08°，超过 [TI 输入平衡目标](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf#page=32)的 2.5°。布局预留两臂相切圆弧调相空间。先取得有符号的三端口模型，连同 TI 负载、焊盘、两侧隔直及补偿元件仿真。不能靠相差绝对值猜测哪侧需要加长。全带幅差和相差不能达标时更换巴伦。
+- FL1 采用 BFCN-1860+ 宽带预选。其[原厂典型曲线](https://www.minicircuits.com/pages/s-params/BFCN-1860%2B_VIEW.pdf)在 2400 MHz 仅衰减约 4 dB。该频点落在 V1 的 2325～2575 MHz 和 V2 的 2300～2550 MHz 混叠带，不能由抽取滤波分离。需要实测上游阻塞电平、允许的同带干扰及串级响应，再决定是否更换或追加滤波。封装借用同系列四端模型，须按原厂 PL-454 核对。
+- T1 采用 TCM2-43X+，初级 3 脚输入，1、2 脚接地，次级 6、4 脚经 C4、C5 交流耦合至 U2.8、U2.9，5 脚不接。[原厂典型数据](https://minicircuits.com/WebStore/dashboardPdf?model=TCM2-43X%2B#page=4)在 1900、2000、2100 MHz 的相位不平衡分别为 6.89°、7.01°、7.08°，超过 [TI 输入平衡目标](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf#page=32)的 2.5°。布局预留两臂相切圆弧调相空间。先取得有符号的三端口模型，连同 TI 负载、焊盘、两侧隔直及补偿元件仿真。不能靠相差绝对值猜测哪侧需要加长。必须补查 2125 MHz 和全带两臂响应，不能把 2100 MHz 的典型值当作 V2 上边界证据。全带幅差和相差不能达标时更换巴伦。
 - U2 按 [TI ADC12J1600](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf) 的 NKE 封装建立符号和焊盘，69 为裸露地。R1 用 3.30 kΩ、0.1%。5、12、29 脚共用 VNEG，C16、C17、C18 就近。VA12、VA19、VD12 三组各有 10 µF 与两个 1 µF，另有 7、8、10 个逐脚 100 nF。EP 开窗与工厂钢网、过孔填孔方式待核对。需检查实际工作电压下的有效电容及电源阻抗。
 - DS0～3 经 C8～C15 到四对接收通道。DS4～7 预留上电输出负载，各跨接 100 Ω。DS5～7 负端另有弱下拉，须复核复位输出及 NCO 控制复用状态。SYSREF 端接、共模、SYNC 模式、SPI 电平及上电次序与时钟、FPGA 联合确认。1475 MS/s、每路 3.6875 Gb/s 是设计工作点。
 - [J2.18 和 J2.11](../lnb-interface.csv)分别送 U3、U4，选用 [74LVC1G34GW](https://assets.nexperia.com/documents/data-sheet/74LVC1G34.pdf)，供电 1.8 V。每路输入 100 kΩ 下拉，输出串联 33 Ω。确认排线及输入电容、单侧断电漏电、锁定指示电平和新增时钟抖动。J2.20 断开，没有联合时间标记。J1 按 I-PEX 20981-001E-02 复核，不能凭库中外观模型确定插合间隙。

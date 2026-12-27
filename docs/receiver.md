@@ -4,7 +4,7 @@
 
 配套接收卡采用 [SpaceLibre-IFD](../hardware/ifd/README.md) 的 PCIe 方案。[IFD 原理图](../hardware/ifd/review/IFD.pdf)中 J4.11 和 J4.18 经排线分别接 U4、U3 高阻输入，负载和断电状态待测，J4.20 暂不接通。硬件同步条件仍未满足，IFD 独立试采不得作为本页 Stream 放行证据。
 
-[V2 接收与时钟设计](../hardware/lnb-v2/README.md)独立分配主控、定时器和锁定接口。本文的 V1 时序与寄存器不能直接写入 V2。
+[V2 接收与时钟设计](../hardware/lnb-v2/README.md)采用 2000 MHz 中频，独立分配主控、定时器和锁定接口。IFD 按[上游版本](../hardware/ifd/README.md#频率和采样)选用 1975 或 2000 MHz，模式变化必须划分新的观测段。本文的 V1 时序与寄存器不能直接写入 V2。
 
 ## 时钟边界
 
