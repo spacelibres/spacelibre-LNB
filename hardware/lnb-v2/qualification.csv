@@ -1,0 +1,16 @@
+block,ref,model,status,source,origin_evidence,lot,quote_1_3_5,gate
+control,U7,GD32F405RET6,candidate,https://www.gd32mcu.com/data/documents/datasheet/GD32F405xx%20Datasheet_Rev2.7.pdf,-,-,-,25 MHz 外部旁路和 USB 同源。需签核上电、调试、VBUS、供电及实物批次
+fanout,U5,74LVC125AXTS14G/TR,candidate,https://www.sg-micro.com/rect/assets/4b7a8120-52cf-47e2-8306-3625471d4ad1/74LVC125A.pdf,-,-,-,三路时钟加一路授权门。需验证输出间串扰、时延、附加抖动和总负载
+gate,U15,74LVC2G08XVS8G/TR,candidate,https://www.sg-micro.com/rect/assets/988acd44-561b-4984-8568-068a5b2efc80/74LVC2G08.pdf,-,-,-,需校验失电、误脉冲、看门狗和有效电平
+synth_rails,U3,SGM2206-RYUDX6G/TR,conditional,https://www.sg-micro.com/rect/assets/860a83a8-7f93-4844-a0da-bb131b9343b9/SGM2206.pdf,-,-,-,两路独立输出。待变频器供电确定后核查噪声、相噪、热和串扰
+rx_rail,U4,SGM2053,family,https://www.sg-micro.com/product/SGM2053,-,-,-,未锁定输出电压后缀。需整链最大负载和温升
+always_on,U9,SGM2053,family,https://www.sg-micro.com/product/SGM2053,-,-,-,独立常开实例。需待机电流与 VBUS 上限及瞬态
+oscillator,G1,TC-3225HC,family,https://www.sztkd.com/cmos_tcxo/,-,-,-,需 25 MHz 3.3 V 温补具体订货码、负载、相噪和全误差
+converter,U2,KTD1051 KTD1052,inquiry,https://www.ktdel.com/%E9%94%80%E5%94%AE%E4%B8%9A%E7%BB%A9%E8%8E%B7%E5%BE%97%E6%96%B0%E7%9A%84%E7%AA%81%E7%A0%B4/,-,-,-,仅原厂双输出系列线索。优先询单通道可编程版，未证明八档、本振锁定输出及增益控制
+cc,-,SGM7220,excluded,https://www.sg-micro.com/rect/assets/bec47c84-84b4-4015-8d61-9433e0d76583/SGM7220.pdf,-,-,-,第 9 页说明 GPIO 仅通告初始电流。不能独立保证供电降档时撤销许可
+control,-,CH32L103C8T6,excluded,https://ch32-riscv-ug.github.io/CH32L103/datasheet_en/CH32L103RM.PDF,-,-,-,按手册第 3 章直接由 25 MHz 不能生成规定的 USB 系统频率
+ku,U1 FL1,-,open,-,-,-,-,低噪放大和镜像抑制，需封装、压缩、噪声、稳定性及散射参数
+gate,U12,-,open,-,-,-,-,斜率受控负载开关、动态 CC 许可、复位和独立看门狗。不得靠软件补救硬件缺口
+owner,-,-,open,-,-,-,-,八线仲裁及失电保护，含反灌、关断时序与电平匹配
+connectors,J1 J2 J3 J4,-,open,-,-,-,-,两同轴座与线束要有互配及插损证据。另核 USB-C 与 FPC 接触面
+support,-,-,open,-,-,-,-,被动、保护器件、按键、板材、制板及全装均需批次文件和 1/3/5 片报价

@@ -1,8 +1,12 @@
-# SpaceLibre-LNB V1
+# SpaceLibre-LNB
+
+**[硬件 V2 · 国产控制 SoC 架构](hardware/lnb-v2/README.md)** 保留八槽、模拟 IF 和 25 MHz 共参考。已形成[候选引脚分配](hardware/lnb-v2/control-pins.csv)与[国产化审查](hardware/lnb-v2/qualification.md)，下变频料号、整板减件及产地尚未核实，不能投板。
+
+## 冻结基线 V1
 
 **硬件 V1 已冻结，可询价和提交制造评审。首板下单待确认，上电与性能验收未完成。**
 
-[冻结结论和证据](hardware/lnb-v1/README.md) · [唯一嘉立创工程](hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-V1/SpaceLibre-LNB-RF-V1.eprj3) · [冻结文件清单](hardware/lnb-v1/V1.lock.json)
+[冻结结论和证据](hardware/lnb-v1/README.md) · [V1 嘉立创工程](hardware/lnb-v1/pcb/SpaceLibre-LNB-RF-V1/SpaceLibre-LNB-RF-V1.eprj3) · [冻结文件清单](hardware/lnb-v1/V1.lock.json)
 
 [GitHub 仓库](https://github.com/spacelibres/spacelibre-LNB) · [设计说明](hardware/lnb-v1/design.md) · [频率表](data/reference/channels.csv) · [变更记录](CHANGELOG.md)
 

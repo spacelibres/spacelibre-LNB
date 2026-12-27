@@ -1,0 +1,15 @@
+block,v1_refs,action,review
+ku,J1 U1 FL1 R1 R2 C38 C39 C40 C1,reselect,国产按扣与前置低噪放大、镜像预选和匹配。只在整链噪声和过载达标时考虑把前置级并入变频器
+converter,U2 C4 C5 C6 R5 R6 C7 C8 C9 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31,replace_block,优先国产可调集成 Ku 下变频。环滤、偏置和逐脚去耦按新原厂电路重建
+if,C2 J2,reselect,50 Ω 输出及隔直。保留接收卡边界
+synth_rails,U3 U27 C32 C33 C34 C94 C95 C98,conditional_merge,若仍需两路 3.3 V 则评估双路稳压。先验证相噪与交叉耦合
+rx_rail,U4 C35 C36 C37,reselect,接收主电源独立。按最大电流和热阻重选
+oscillator,G1 R40 C41 C42,reselect,国产 TCXO 常开。核实输入电容和隔离
+fanout,U5 U19 U16 R11 R12 C3 R21 R39 R63 C44 C73 C99 C69,conditional_merge,独立三路时钟加硬件许可门控。禁止直接复用参考匹配值
+control,U7 C52 C53 C54 C55 C56 C57 C58 C59 C60 R26 R27 S1 S2,replace_block,国产控制 SoC 与启动复位。重核供电脚和按键，禁止把旧 VCAP 电容接 NC
+usb,J3 D1 D2 C49 C78 C80,reselect,USB-C 5 V 数据与保护。校验插入浪涌和 ESD
+always_on,U9 C45 C46,reselect,常电 3.3 V 与模拟电源旁路。RF 断电仍供时钟
+cc,U14 R28 R29 R30 R31 C70,replace_block,正反插持续检测和失效禁止。保留独立硬件许可
+gate,U15 U12 C48 C67 C68 C79 R32 R33 R37,redesign,硬件与门及受控斜率开关。计入新增看门狗、状态检测与下拉
+owner,U17 U18 C71 C72 R7 R8 R9 R10 R38 R42 R57 R58 R59 R60 R61 R62,reselect,保留外控仲裁及掉电隔离。不得用 GPIO 争用代替开关
+fpc,J4,reselect,24 位加两机械脚。保留原有管脚和方向

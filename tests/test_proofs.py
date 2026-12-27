@@ -31,6 +31,7 @@ class ProofIndex(unittest.TestCase):
                          "rx_grant", "rx_revoke", "rx_stale", "rx_hold", "rx_status", "rx_block", "pass_shutdown"} <= names)
         self.assertTrue({"hse_readback", "hse_startup", "hse_epoch", "frame_ticks"} <= names)
         self.assertTrue({"tim2_wrap", "tim2_us", "tim2_reject", "land_spread"} <= names)
+        self.assertTrue({"v2_bands", "v2_clock", "v2_gate"} <= names)
         self.assertTrue({"ifd_band", "ifd_nco", "ifd_transport", "ifd_clock", "ifd_grid"} <= names)
         self.assertTrue({"ifd_tangent", "ifd_straight", "ifd_arc_join"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")

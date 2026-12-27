@@ -2,7 +2,7 @@
 
 ## 硬件基线与软件版本
 
-LNB 硬件版号为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardware/lnb-v1/V1.lock.json)记录本次工程、物料、制造与评审文件的 SHA-256。软件版本由 Cargo.toml 和 Cargo.lock 确定。Git 标签 V1 固定硬件快照，不表示软件发布或工厂放行。对照试验版本查历史提交及 CHANGELOG，不在工作树维护同一 LNB 的第二套工程。需要变更冻结硬件时应明确新修订，保留原标签和原始证据。
+LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardware/lnb-v1/V1.lock.json)记录本次工程、物料、制造与评审文件的 SHA-256。软件版本由 Cargo.toml 和 Cargo.lock 确定。Git 标签 V1 固定硬件快照，不表示软件发布或工厂放行。对照试验版本查历史提交及 CHANGELOG，同一硬件修订只维护一套工程。[V2](../hardware/lnb-v2/README.md)是另一个硬件修订，保留 V1 冻结证据。需要变更冻结硬件时应明确新修订，保留原标签和原始证据。
 
 ## 归档边界
 
@@ -15,6 +15,7 @@ LNB 硬件版号为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |proofs/|Lean 规格与 mathlib 依赖锁，忽略本地 .lake 缓存|
 |.agents/skills/|仓库级 AI 技能，每项技能独立目录|
 |hardware/lnb-v1/|设计说明；后续按 schematic、pcb、bom、fabrication 分类，制板输出按硬件修订号隔离|
+|hardware/lnb-v2/|V2 唯一设计入口。ports.csv 是接口目标，control-pins.csv 是候选引脚，migration.csv 按原位号分组，qualification.csv 按用途登记候选及缺证。不得充当装配 BOM、生产网表或出货记录|
 |hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。SpaceLibre-IFD/ 存放唯一的嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
 |docs/|工程规范、接口、方法说明|
 |data/reference/|经评审的计算基准与同名来源说明。改动应列出旧值、新值、依据及影响|

@@ -15,9 +15,11 @@ mod ifd_routes;
 mod receiver;
 mod section;
 mod thermal;
+mod v2;
 
 const PROTOCOL: &str = "2025-06-18";
-const TOOLS: [(&str, &str, &str, u8, u8); 9] = [
+const TOOLS: [(&str, &str, &str, u8, u8); 10] = [
+    ("lnb_v2", "LNB V2 candidate clock and RF plan. Design only, no register writes or hardware", "slot", 1, 8),
     ("lnb_ifd", "SpaceLibre-IFD PCIe design budget for one V1 slot. Calculated only, no hardware", "slot", 1, 8),
     ("lnb_channel", "Calculate ADMV4640 tuning writes, 25 MHz PFD; no hardware IO", "slot", 1, 8),
     ("lnb_attenuation", "Encode integer attenuation in dB for 0x300", "db", 0, 31),
@@ -116,6 +118,7 @@ fn call(params: &Value) -> Option<Value> {
         return None;
     }
     let result = match name {
+        "lnb_v2" => v2::plan(n)?,
         "lnb_ifd" => ifd::plan(n)?,
         "lnb_thermal" => thermal::load(n)?,
         "lnb_wav" => analysis::wav::load().ok()?.meta,

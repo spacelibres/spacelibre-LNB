@@ -108,6 +108,18 @@ class McpTests(unittest.TestCase):
                 jesd_lanes=4, jesd_lane_bps=3_687_500_000, pcie_gen=3, pcie_lanes=4,
                 pcie_encoding_ceiling_Bps_floor=3_938_461_538,
                 payload_Bps=1_475_000_000, payload_B_per_min=88_500_000_000))
+            request("tools/call", dict(name="lnb_v2", arguments={"slot": slot}))
+            lo = rf - 1_975_000_000
+            image = [lo - freq for freq in reversed(expected[-1]["if_Hz"])]
+            vco = Fraction(25_000_000, 15) * 144
+            self.assertEqual((vco, vco/4, vco/5), (240_000_000, 60_000_000, 48_000_000))
+            expected.append(dict(
+                board="SpaceLibre-LNB V2", stage="architecture", slot=slot, hardware_run=False,
+                origin_verified=False, pcb_released=False, soc_candidate="GD32F405RET6",
+                converter_mpn=None, rf_Hz=expected[-1]["rf_Hz"], if_Hz=expected[-1]["if_Hz"],
+                lo_Hz=lo, lo_over_ref=Fraction(lo, 25_000_000), image_Hz=image,
+                ref_Hz=25_000_000, pll_vco_Hz=vco, cpu_Hz=vco/4, usb_Hz=vco/5,
+                j4_18="always_on_high_z_load", j4_20="reserved_high_z"))
             request("tools/call", dict(name="lnb_channel", arguments={"slot": slot}))
             n = 172 + slot * 5
             expected.append(dict(slot=slot, rf_mid_MHz=10575+250*slot, lo_MHz=n*50,
@@ -138,6 +150,9 @@ class McpTests(unittest.TestCase):
             ("lnb_ifd_routes", {"segments": [[1, 2, 1, 2, 1]]}),
             ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 360000000]]}),
             ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 1.25]]}),
+            ("lnb_v2", {"slot": 0}), ("lnb_v2", {"slot": 9}),
+            ("lnb_v2", {"slot": True}), ("lnb_v2", {"slot": 2.5}),
+            ("lnb_v2", {"slot": "4"}), ("lnb_v2", {"slot": 1, "write": True}),
             ("lnb_ifd", {"slot": 0}), ("lnb_ifd", {"slot": 9}),
             ("lnb_ifd", {"slot": "4"}), ("lnb_ifd", {"slot": 1, "write": True}),
             ("lnb_channel", {"slot": 0}), ("lnb_channel", {"slot": 9}),
@@ -183,7 +198,7 @@ class McpTests(unittest.TestCase):
         version = tomllib.loads((ROOT/"Cargo.toml").read_text("utf8"))["package"]["version"]
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
-                         ["lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
+                         ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
                           "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_ifd_routes", "lnb_receiver"])
         for idx, data in enumerate(expected, 3):
             value = json.loads(replies[idx]["result"]["content"][0]["text"])

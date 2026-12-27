@@ -2,6 +2,14 @@
 
 [V1 冻结清单和放行结论](../hardware/lnb-v1/README.md)由 tests/test_baseline.py 核对文件散列、位号统计、网表、引用及放行阶段。板级接口采用 lnb_v1、v1_replay、v1-clock、V1_SIM_OUT 和 V1_CLOCK_FINE。命名迁移不改变联锁位、热模型方程、频率或 IQ 数值含义。旧调用端需同步更新名称。
 
+## LNB V2 共参考与频率约束
+
+[架构](../hardware/lnb-v2/README.md) · [器件审核](../hardware/lnb-v2/qualification.md)。只读 MCP `lnb_v2` 仅接受整数 slot 1～8。tools/mcp/src/v2.rs 复用 Channel 的频率几何，按 Hz 输出 RF、IF、镜像的低中高三点、本振和参考、候选控制器与时钟。lo_over_ref 是比值，converter_mpn 为空。无写操作、无寄存器生成。V1 的 lnb_channel 只适用于其原有器件。
+
+- `v2_bands`、`frequencies` 与 `tuning` 证明八槽的混频与镜像边界。最大 RF 12700 MHz，先转 u64 再换算 Hz，镜像减法没有下溢。
+- `v2_clock` 证明分频输入和 240/60/48 MHz 标称值。u64 先乘再除，编译时检查整除。此处未建模晶振容差、附加相噪、USB 枚举或锁定动态。
+- `v2_gate` 证明授权高阻经下拉解析为低后的布尔条件。只针对稳定逻辑电平，不能证明模拟瞬态或看门狗有效。tests/test_lnb_v2.py 从引脚表独立核对门级连接和 16 种组合、装配位号、端口与缺证状态。tests/test_mcp.py 用独立分数运算和 IFD 边界检查八槽，并拒绝越界、类型错误和额外字段。
+
 ## SpaceLibre-IFD 计算工作点
 
 [接收卡设计](../hardware/ifd/README.md)的 [Rust 只读模型](../tools/mcp/src/ifd.rs)复用 V1 的 Channel。MCP 输入只接受 1～8 整数槽号，不写设备。频率数组顺序为下沿、中点、上沿，test_Hz 只列既有窗口两端。所有 ratio 字段均以 [分子, 分母] 保存。Bps 为字节每秒，bps 为比特每秒，Sps 为样本每秒。stage=design、hardware_run=false 表示未运行硬件。

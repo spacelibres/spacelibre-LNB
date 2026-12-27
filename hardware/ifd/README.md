@@ -6,6 +6,8 @@
 
 **阶段为模拟采集原理图审查，尚无 PCB。** 直接查看[单页图纸](review/IFD.pdf)或[电路审查记录](review/README.md)。用嘉立创 EDA 专业版打开[源工程](SpaceLibre-IFD/SpaceLibre-IFD.eprj3)，须保留同目录下的 sch 文件夹。本文定义接收卡的第一个计算工作点。板名采用 [NASA/JPL 深空网 810-005 模块 209 第 2.2 节](https://deepspace.jpl.nasa.gov/dsndocs/810-005/209/209E.pdf#page=7) 使用的 IF Digitizer（IFD）。IF 指中频。名称描述输入与数字化功能，无特定接口认证含义。接收卡独立于冻结的 SpaceLibre-LNB V1，尚无 IFD 硬件修订号、生产 BOM 或制造文件。
 
+[LNB V2 端口约定](../lnb-v2/ports.csv)复用 J2/J4 逻辑接口。IFD 未修改接线，V2 互配、幅度、负载与时序均待验证。
+
 ## 从天线到主机
 
 设计目标是保留一个 250 MHz 频槽的连续复样本、硬件计时和故障证据，送入电脑或工控机。八选一。更换频槽只调 V1，本卡保持同一中频与采样率。首轮按机内短线、全高 PCIe 插卡和可用 Gen3 ×4 电气槽位规划。板框、挡板、供电额度及散热空间等机箱核对后再定。

@@ -622,4 +622,29 @@ theorem ifd_arc_join (dot cross : ℝ) (h : dot < 0) :
     |cross| * 10000 ≤ -dot ↔ |cross| / (-dot) ≤ 1 / 10000 := by
   rw [div_le_div_iff₀ (neg_pos.mpr h) (by norm_num), one_mul]
 
+-- V2 reuses only the frequency contract, independently of any V1 register map.
+theorem v2_bands (s : ℕ) (h : 1 ≤ s ∧ s ≤ 8) :
+    lo s * 1000000 = 25000000 * (354 + 10 * (s - 1)) ∧
+    6750 ≤ lo s - 2100 ∧ lo s - 1850 ≤ 8750 ∧
+    lo s - 1975 - 125 = lo s - 2100 ∧ lo s - 1975 + 125 = lo s - 1850 ∧
+    rf s - 125 = lo s + 1850 ∧ rf s + 125 = lo s + 2100 ∧
+    lo s - 1850 < 10700 ∧ rf s + 125 ≤ 12700 := by
+  unfold lo rf
+  omega
+
+theorem v2_clock :
+    (1000000 : ℚ) < 25000000 / 15 ∧ (25000000 : ℚ) / 15 < 2000000 ∧
+    (25000000 : ℚ) / 15 * 144 = 240000000 ∧
+    (25000000 : ℕ) * 144 = 240000000 * 15 ∧
+    (240000000 : ℕ) = 60000000 * 4 ∧ (240000000 : ℕ) = 48000000 * 5 := by
+  norm_num
+
+-- Ideal, resolved Boolean levels only. An inactive fourth channel requires the pull-down.
+theorem v2_gate (deny request healthy onReq : Bool) :
+    let grant := if deny then false else request
+    let enabled := grant && healthy
+    (enabled && onReq) = true ↔
+      deny = false ∧ request = true ∧ healthy = true ∧ onReq = true := by
+  cases deny <;> cases request <;> cases healthy <;> cases onReq <;> decide
+
 end LNB
