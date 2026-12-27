@@ -15,6 +15,38 @@ INPUTS = {
 }
 
 
+def adi_image(exe, name, slot, x, rate):
+    """Ideal rectangular analysis mask, NOT a silicon filter or an RF/Rust model."""
+    wave = resample_poly(x[:, 0]+1j*x[:, 1], 2950, rate, window=("kaiser", 10))
+    wave *= 4600/np.max(abs(wave))
+    n = np.arange(len(wave))
+    keep = abs(np.fft.fftfreq(len(n), d=1/2950)) <= 125
+    for rev, center in (("V1", 1975), ("V2", 2000)):
+        plan = json.loads(subprocess.check_output([exe, "adi", rev, str(slot)]))
+        ftw = int(plan["ftw_hex"], 16) - 2**48
+        mixer = np.exp(-2j*np.pi*n*(ftw/2**48))
+        wanted = (wave*np.exp(2j*np.pi*n*(center/2950))).real
+        def receive(signal):
+            if not np.isfinite(signal).all() or np.max(abs(signal)) > 8191:
+                raise ValueError("14-bit range")
+            spectrum = np.fft.fft(np.rint(signal)*mixer)
+            return 2*np.fft.ifft(spectrum*keep)[::8]
+        clean = receive(wanted)
+        def tone(f):
+            return receive(wanted+2400*np.cos(2*np.pi*n*(f/2950))) - clean
+        def db(y):
+            return float(20*np.log10(np.sqrt(np.mean(abs(y)**2))/2400))
+        image_mhz = 2950-center-50
+        alias = tone(image_mhz)
+        other = tone(2400)
+        peak = np.fft.fftfreq(len(alias), d=1/368.75)[np.argmax(abs(np.fft.fft(alias)))]
+        print(json.dumps(dict(kind="adi_ideal_mask", source=name, revision=rev, samples=len(n),
+                              hardware_run=False, image_MHz=image_mhz, peak_MHz=float(peak),
+                              alias_db=db(alias), blocker2400_db=db(other)), allow_nan=False))
+        if abs(peak-50) > .001 or abs(db(alias)) > .01 or db(other) > -55:
+            raise ValueError("ADI image or sideband")
+
+
 def run(exe, name, tmp):
     slot, rate, fmt, digest = INPUTS[name]
     folder = ROOT / "data/raw" / name
@@ -26,6 +58,7 @@ def run(exe, name, tmp):
             or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
         raise ValueError("source mismatch")
     x = np.fromfile(path, dtype=fmt, count=2*40*rate).astype(float).reshape(40*rate, 2)
+    adi_image(exe, name, slot, x, rate)
     # Use the recorded baseband as an uncalibrated test waveform centered at zero.
     # Do not claim the generated IF was the original LO or actual satellite center.
     wave = resample_poly(x[:, 0] + 1j*x[:, 1], 1475, rate, window=("kaiser", 10))

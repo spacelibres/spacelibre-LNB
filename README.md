@@ -20,9 +20,9 @@
 
 ## 配套接收卡
 
-**[SpaceLibre-IFD 单通道 SDR 接收卡](hardware/ifd/sdr/README.md)** 采用全高 PCIe Gen3 ×4 方案，八路原始数据进入 FPGA，输出 368.75 MS/s 复样本。已完成 [Windows 与 Linux 共用的 SLIF 2 格式](hardware/ifd/sdr/interface.md)、Rust 定点参考和[录波回放](hardware/ifd/sdr/validation.md)。国产器件与产地待核，无整卡 PCB、驱动或实测。V1 保持冻结，V2 等待器件参数。
+**[SpaceLibre-IFD 单通道 SDR 接收卡 · ADI 主版](hardware/ifd/adi/README.md)** 采用全高 PCIe Gen3 ×4、HMC625B、AD9699、HMC7044B 与 AMD Artix UltraScale+。查看[单页原理图](hardware/ifd/adi/review/IFD-ADI.pdf)及[嘉立创工程](hardware/ifd/adi/SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3)。2950 MS/s 实采、片内八抽一，输出 368.75 MS/s 复样本。供电和接口未接全，尚无 PCB、驱动或实测，不可投板。[国产备选](hardware/ifd/sdr/README.md)独立审查资料与产地。两版共用 [SLIF 2](hardware/ifd/sdr/interface.md)。V1 保持冻结，V2 等待器件参数。
 
-[接收卡接口与原图](hardware/ifd/README.md)列出[V1 1975 MHz 与 V2 2000 MHz 两种接收模式](hardware/ifd/README.md#频率和采样)，从 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。已绘制[进口器件模拟采集参考图](hardware/ifd/review/IFD.pdf)，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。[嘉立创源工程](hardware/ifd/SpaceLibre-IFD/SpaceLibre-IFD.eprj3)尚缺时钟合成、FPGA、PCIe、供电和 PCB。
+[接收卡接口与原图](hardware/ifd/README.md)列出[V1 1975 MHz 与 V2 2000 MHz 两种接收模式](hardware/ifd/README.md#频率和采样)，从 J2 接收模拟中频，经 J4.18 共用 25 MHz 参考，规划通过 PCIe Gen3 ×4 向电脑或工控机连续传输 I/Q。已绘制[早期 TI 模拟采集参考图](hardware/ifd/review/IFD.pdf)，计算净载荷 1.475 GB/s。[逐脚连接表](hardware/ifd/lnb-interface.csv)与 V1 网表交叉核对。[TI 历史工程](hardware/ifd/SpaceLibre-IFD/SpaceLibre-IFD.eprj3)尚缺时钟合成、FPGA、PCIe、供电和 PCB。
 
 ## 工程结构
 

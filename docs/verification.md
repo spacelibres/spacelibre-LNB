@@ -145,6 +145,7 @@ lake env lean -DwarningAsError=true LNB.lean
 |---|---|---|
 |lnb_ifd_routes|{"segments":[[0,0,100000,0,0],[100000,0,200000,100000,90000000]]}|单网单层公共端点几何检查，示例为相切四分之一圆弧|
 |lnb_v2|{"slot":4}|V2 中频 2000 MHz，科塔目录候选及八槽计算|
+|lnb_sdr|{"variant":"ADI","lnb_revision":"V1","slot":4}|ADI 主版，两路 JESD204B、片内 DDC、格式 2。支持 headers，拒绝 raw_words。省略 variant 沿用 CN。|
 |lnb_sdr|{"lnb_revision":"V1","slot":4}|两参数必填，国产八路目标、定点下变频、SLIF 2 与传输预算。只读计算，不访问设备|
 |lnb_ifd|{"slot":4,"lnb_revision":"V2"}|V2 预置 1。V1 为预置 0。输出接收卡频带、采样、NCO 残差、论文网格与 PCIe 预算，均为计算值|
 |lnb_channel|{"slot":4}|频槽、RF/LO/IF（MHz）、分频值和按顺序排列的十进制 [地址, 数据]|
@@ -176,7 +177,18 @@ lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.
 
 V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/V1-review/simulation/README.md)。
 
+## ADI 主版验证
+
+[主版](../hardware/ifd/adi/README.md) · [调谐与速率](../firmware/src/ifd_adi.rs) · [引脚回归](../tests/test_ifd_adi.py) · [时基与协议](../tests/test_sdr.py)
+
+- `adi_sideband`、`adi_bands` 核实采样相位等价与频带几何。在 2950 MS/s 下保留负频谱，使用 AD9699 图 83 的混频符号。独立扫频检查 V1、V2 各八个预置及侧带方向。
+- `adi_tuning` 检查两个 48 位调谐字的舍入和残差。`adi_link` 核对抽取、串行链路、参考和多帧关系。`adi_ticks` 核对格式 2 的原始时间增量。回归拒绝跨格式拼接，MCP 区分 ADI 和 CN。器件内部延迟、时钟相噪和确定性均需验证。
+- `adi_pll_order` 对正的角频率平方 x 证明开环模平方与 1 之差的分子除以 x 严格递减。`adi_pll_nominal` 验证标称根夹在 443000 与 444000 rad/s。Rust 逐角点检查括区并二分，Python 直接用并联复阻抗另算。该近似模型不含内部极点、延迟或杂散，不证明物理环路稳定性。
+- [本地录波测试](../tests/check_sdr_recordings.py)分开列出 ADI 理想数字掩模和国产定点计算。ADC 内部滤波、抖动、压缩和模拟阻塞能力未建模。单页电路比对原生网表、焊盘号、关键器件、引脚表与真实警告，无上电或量产结论。
+
 ## SDR 数字接收与记录
+
+以下八路、59 相位与 193 抽头仅适用于国产备选。
 
 [系统](../hardware/ifd/sdr/README.md) · [接口](../hardware/ifd/sdr/interface.md) · [独立测试](../tests/test_sdr.py) · [Rust 实现](../tools/sdr/src/ddc.rs) · [no_std 解析器](../firmware/src/sdr.rs) · [数学规格](../proofs/LNB.lean)
 

@@ -17,7 +17,7 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |.agents/skills/|仓库级 AI 技能，每项技能独立目录|
 |hardware/lnb-v1/|设计说明；后续按 schematic、pcb、bom、fabrication 分类，制板输出按硬件修订号隔离|
 |hardware/lnb-v2/|V2 唯一设计入口。ports.csv 是接口目标，control-pins.csv 是候选引脚，migration.csv 按原位号分组，qualification.csv 按用途登记候选及缺证。不得充当装配 BOM、生产网表或出货记录|
-|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。sdr/ 保存国产目标、功能图、接口表、信号处理和验证要求，不混入原厂文件、批次实测或旧图导出。SpaceLibre-IFD/ 存放唯一的嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
+|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。adi/ 保存优先 ADI 设计、嘉立创单页工程和对应 review/ 导出，电源表和寄存器表仅供评审。sdr/ 保存国产备选目标、功能图、接口表、信号处理和验证要求，不混入原厂文件、批次实测或旧图导出。SpaceLibre-IFD/ 保留早期 TI 嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
 |docs/|工程规范、接口、方法说明|
 |data/reference/|经评审的计算基准与同名来源说明。改动应列出旧值、新值、依据及影响|
 |data/raw/<采集编号>/|本地原始仪器文件及采集清单，禁止 Git 自动收录，须另行备份|
@@ -56,4 +56,4 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 
 ## SDR 工具输入输出
 
-[ifd-sdr](../tools/sdr/src/main.rs) 在 sdr 特性下构建。plan 显式指定 V1 或 V2 及槽 1～8。coefficients 输出定点 ROM。ddc 只读规范化输入，输出新建的无头 .iqw 交错字，禁止覆盖已有文件。临时 .iqw.partial 需与目标同目录并支持硬链接。inspect 只读完整 SLIF 2 文件。详见[记录规范](../hardware/ifd/sdr/interface.md)。成功退出 0，标准输出单行 JSON。输入或 I/O 错误退出 2，标准错误单行 JSON。测例使用独立临时目录，派生数据禁止写入 data/raw。MCP lnb_sdr 只做设计计算和有界内存向量检查，不读文件。
+[ifd-sdr](../tools/sdr/src/main.rs) 在 sdr 特性下构建。adi 计算主版调谐字和时钟，plan 计算国产备选，均显式指定 V1 或 V2 及槽 1～8。coefficients 和 ddc 限国产方案。coefficients 输出定点 ROM。ddc 只读规范化输入，输出新建的无头 .iqw 交错字，禁止覆盖已有文件。临时 .iqw.partial 需与目标同目录并支持硬链接。inspect 只读完整 SLIF 2 文件。详见[记录规范](../hardware/ifd/sdr/interface.md)。成功退出 0，标准输出单行 JSON。输入或 I/O 错误退出 2，标准错误单行 JSON。测例使用独立临时目录，派生数据禁止写入 data/raw。MCP lnb_sdr 只做设计计算和有界内存向量检查，不读文件。

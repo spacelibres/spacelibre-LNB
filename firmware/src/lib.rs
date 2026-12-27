@@ -4,6 +4,7 @@
 
 pub mod v1;
 pub mod ifd;
+pub mod ifd_adi;
 pub mod sdr;
 pub mod clock;
 pub mod continuity;

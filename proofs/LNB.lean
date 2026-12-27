@@ -760,4 +760,58 @@ theorem sdr_alias (n : ℕ) :
   · ring
   · norm_num
 
+-- AD9699 zone 2. Left/right edges stay in order under the negative FTW.
+theorem adi_sideband (f c : ℝ) :
+    (f - 2950) - (c - 2950) = f - c ∧
+    (2950 - f) + f = 2950 := by constructor <;> ring
+
+theorem adi_bands :
+    (1850 : ℕ) > 1475 ∧ 2125 < 2950 ∧
+    (2950 : ℕ) - 1975 = 25 * 39 ∧ 2950 - 2000 = 25 * 38 ∧
+    2950 - 2125 = 825 ∧ 2950 - 1850 = 1100 ∧
+    2400 - 2000 > 125 ∧ 2400 - 1975 > 125 := by norm_num
+
+theorem adi_tuning (m : ℕ) (h : m = 39 ∨ m = 38) :
+    let q := (m * 2^48 + 59) / 118
+    0 < q ∧ q < 2^47 ∧ 118*q ≤ m*2^48 + 59 ∧
+    m*2^48 ≤ 118*q + 59 ∧
+    ((m = 39 ∧ 2^48-q = 188445111526626) ∨ (m = 38 ∧ 2^48-q = 190830492685191)) := by
+  rcases h with rfl | rfl <;> norm_num
+
+theorem adi_link :
+    (25 : ℕ) * 118 = 2950 ∧
+    2950000000 = 8 * 368750000 ∧
+    368750000 * 2 * 16 * 10 = 2 * 7375000000 * 8 ∧
+    7375000000 = 40 * 184375000 ∧
+    368750000 = 32 * 11523437 + 16 ∧
+    2950000000 * 32 * 4 = 368750000 * 1024 ∧
+    368750000 * 8 = 295000000 * 10 ∧
+    295000000 = 250000000 + 2 * 22500000 := by norm_num
+
+theorem adi_ticks (q t : ℕ) :
+    (t + 8*(q+16384)) - (t + 8*q) = 131072 ∧
+    t + 8*(q+16383) < t + 8*(q+16384) ∧
+    131072 * 1475 = 65536 * 2950 := by omega
+
+-- For x = angular frequency squared, D(x) is the numerator of
+-- |L|^2 - 1 after multiplying by x^2 (1 + b^2 x).
+def pllResidual (g a b x : ℝ) : ℝ :=
+  g^2 * (1 + a^2*x) - x^2 * (1 + b^2*x)
+
+theorem adi_pll_order (g a b x y : ℝ) (hx : 0 < x) (hxy : x < y) :
+    x * pllResidual g a b y < y * pllResidual g a b x := by
+  have hy : 0 < y := lt_trans hx hxy
+  rw [← sub_pos]
+  have he : y * pllResidual g a b x - x * pllResidual g a b y =
+      (y - x) * (g^2 + x*y + b^2*x*y*(x+y)) := by unfold pllResidual; ring
+  rw [he]
+  exact mul_pos (sub_pos.mpr hxy) (by positivity)
+
+theorem adi_pll_nominal :
+    let a : ℝ := 560 * 22 / 10^9
+    let b := a * 680 / 22680
+    let g : ℝ := 256 / 100000 * 37500000 / (118 * (22680 / 10^12))
+    0 < pllResidual g a b (443000^2) ∧ pllResidual g a b (444000^2) < 0 := by
+  norm_num [pllResidual]
+
 end LNB

@@ -17,6 +17,7 @@ pub struct Stamp {
     pub first: u64,
     pub ticks: u64,
     pub synchronized: bool,
+    pub format: u8,
 }
 
 impl Stamp {
@@ -25,7 +26,7 @@ impl Stamp {
     pub fn read(h: &[u8; HEADER]) -> Result<Self, &'static str> {
         let u64_at = |i: usize| u64::from_le_bytes(core::array::from_fn(|j| h[i + j]));
         let u32_at = |i: usize| u32::from_le_bytes(core::array::from_fn(|j| h[i + j]));
-        if &h[..8] != b"SLIF\x02\x00\x40\x00" || h[54] != 1 || h[55] != 0 {
+        if &h[..8] != b"SLIF\x02\x00\x40\x00" || !matches!(h[54], 1 | 2) || h[55] != 0 {
             return Err("format");
         }
         let mode = match h[53] {
@@ -55,23 +56,36 @@ impl Stamp {
             first: u64_at(24),
             ticks: u64_at(32),
             synchronized,
+            format: h[54],
         };
         if result.first.checked_add(u64::from(PAIRS) - 1).is_none()
-            || result.ticks.checked_add(TICKS - 4).is_none()
+            || result
+                .ticks
+                .checked_add(result.stride() * (u64::from(PAIRS) - 1))
+                .is_none()
         {
             return Err("wrap");
         }
         Ok(result)
     }
 
+    pub const fn stride(self) -> u64 {
+        if self.format == 2 {
+            crate::ifd_adi::DECIMATION
+        } else {
+            4
+        }
+    }
+
     /// One file covers one uninterrupted epoch. The origin may be a mid-run cut.
     pub fn follows(self, prev: Self) -> bool {
-        self.mode == prev.mode
+        self.format == prev.format
+            && self.mode == prev.mode
             && self.slot == prev.slot
             && self.epoch == prev.epoch
             && self.synchronized == prev.synchronized
             && prev.seq.checked_add(1) == Some(self.seq)
             && prev.first.checked_add(u64::from(PAIRS)) == Some(self.first)
-            && prev.ticks.checked_add(TICKS) == Some(self.ticks)
+            && prev.ticks.checked_add(self.stride() * u64::from(PAIRS)) == Some(self.ticks)
     }
 }

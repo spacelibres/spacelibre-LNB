@@ -1,0 +1,163 @@
+"""Independent checks of the ADI schematic capture. Never claim a powered card."""
+from collections import Counter, defaultdict
+import csv
+from decimal import Decimal
+import hashlib
+import json
+from pathlib import Path
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1] / "hardware/ifd/adi"
+PROJ = ROOT / "SpaceLibre-IFD-ADI"
+REVIEW = ROOT / "review"
+
+
+def rows(name):
+    with (ROOT / name).open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+class AdiCapture(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raw = list(read(REVIEW / "native.json")["components"].values())
+        cls.parts = {c["props"]["Designator"]: c for c in raw}
+        cls.nets = {(ref, n): p["net"] or "-" for ref, c in cls.parts.items()
+                    for n, p in c["pinInfoMap"].items()}
+
+    def test_export(self):
+        diagram = " ".join(ET.parse(ROOT / "system.svg").getroot().itertext())
+        for label in ("HMC7044B", "AD9699", "XCAU15P", "2950 MS/s", "2 × 7.375 Gb/s"):
+            self.assertIn(label, diagram)
+        hashes = read(REVIEW / "sha256.json")
+        expected = {p.relative_to(ROOT).as_posix() for p in PROJ.rglob("*") if p.is_file()}
+        expected.update("review/" + n for n in ("IFD-ADI.pdf", "native.json", "erc.json",
+                                                "signal-map.csv", "bom.csv"))
+        self.assertEqual(set(hashes), expected)
+        for name, digest in hashes.items():
+            self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
+        self.assertEqual(len(self.parts), 92)
+        self.assertEqual(len(self.nets), 1187)
+        refs, pads, pages = [], defaultdict(set), []
+        for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
+            h, v = map(json.loads, line.removesuffix("|").split("||", 1))
+            if h["type"] == "DOCHEAD":
+                doc, uid = v["docType"], v["uuid"]
+                if doc == "SCH_PAGE":
+                    pages.append(uid)
+            if doc == "FOOTPRINT" and h["type"] == "PAD":
+                pads[uid].add(v["num"])
+            if doc == "SCH_PAGE" and v.get("key") == "Designator":
+                refs.append(v["value"])
+        profile = read(PROJ / "SpaceLibre-IFD-ADI.eprj3")["profile"]
+        self.assertEqual(list(profile["sheets"]), pages)
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(profile["pcbs"], {})
+        self.assertCountEqual(refs, list(self.parts))
+        bom = rows("review/bom.csv")
+        self.assertCountEqual([r["ref"] for r in bom], refs)
+        for r in bom:
+            part = self.parts[r["ref"]]
+            props = part["props"]
+            self.assertEqual(r["mpn"], props.get("Manufacturer Part") or "")
+            self.assertEqual(r["value"], props.get("Value") or "")
+            self.assertTrue(r["mpn"] and r["mpn"] != r["value"], r["ref"])
+            self.assertEqual(r["status"], "review")
+            self.assertEqual(r["lcsc"], props.get("Supplier Part") or "")
+            self.assertEqual(r["footprint_uuid"], props["Footprint"])
+            self.assertEqual(pads[props["Footprint"]], set(part["pinInfoMap"]), r["ref"])
+        for ref, mpn in dict(U1="HMC625BLP5E", U2="AD9699BBPZ-3000", U5="HMC7044BLP10BE",
+                             U6="XCAU15P-2FFVB676I", T1="BAL-0006SMG").items():
+            self.assertEqual(self.parts[ref]["props"]["Manufacturer Part"], mpn)
+
+    def test_pin_table_and_boundaries(self):
+        signals = rows("review/signal-map.csv")
+        part_sizes = {"T1": 4, "U2": 196, "U5": 69, "U6": 676}
+        self.assertEqual(Counter(r["ref"] for r in signals), part_sizes)
+        self.assertCountEqual([(r["ref"], r["pin"], r["net"]) for r in signals],
+                              [(r, p, n) for (r, p), n in self.nets.items() if r in part_sizes])
+        for r in rows("../review/pins.csv"):
+            if r["ref"] in self.parts and r["ref"] not in part_sizes:
+                self.assertEqual(self.nets[r["ref"], r["pin"]], r["net"])
+        self.assertEqual(self.nets["J2", "18"], "REF25_IN")
+        self.assertEqual(self.nets["J2", "11"], "LO_LOCK_SENSE")
+        self.assertEqual(self.nets["J2", "20"], "-")
+        errors = read(REVIEW / "erc.json")
+        self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
+                         {("warn", "SHOWDANDLING"): 28, ("warn", "CHECKFLOATPIN"): 15,
+                          ("warn", "ATTRMATCHCODE"): 1})
+        unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
+                     for p in e["primitives"]]
+        self.assertEqual(unmatched, ["U6"])
+        self.assertEqual(self.parts["U6"]["props"]["Supplier Part"], "C6755022")
+        floats = [(p["designator"], p["name"]) for e in errors if e["rule"] == "CHECKFLOATPIN"
+                  for p in e["primitives"]]
+        self.assertCountEqual(floats, [k for k, n in self.nets.items() if n == "-"])
+        counts = Counter(self.nets.values())
+        self.assertEqual(counts["-"], 440)
+        open_nets = {"ADC_CS_N", "ADC_PDWN", "ADC_SDIO", "ADC_SCLK", "CLK_RESET", "CLK_SLEN",
+                     "CLK_SCLK", "CLK_SDIO", "PLL2_LOCK", "SYSREF_REQ", "PCIE_REF_P", "PCIE_REF_N"}
+        open_nets.update(f"{p}{i}_{s}" for i in range(4) for s in "PN" for p in ("PCIE_RX", "EDGE_TX"))
+        self.assertEqual({n for n, count in counts.items() if count == 1}, open_nets)
+
+    def component(self, ref, value, a, b):
+        self.assertEqual(self.parts[ref]["props"]["Value"], value)
+        self.assertCountEqual([self.nets[ref, "1"], self.nets[ref, "2"]], [a, b], ref)
+
+    def test_signal_and_clock(self):
+        for i, s in enumerate("PN"):
+            self.component(f"R{21+i}", "25R", "BAL_"+s, "MATCH_"+s)
+            self.component(f"R{23+i}", "25R", "BAL_CT", "MATCH_"+s)
+            self.component(f"C{64+i}", "100nF", "MATCH_"+s, "FIL_"+s)
+            self.component(f"C{67+i}", "0.4pF", "FIL_"+s, "GND")
+            self.component(f"R{25+i}", "10Ω", "FIL_"+s, "AIN_"+s)
+            self.assertEqual(self.nets["U2", ("F14", "E14")[i]], "AIN_"+s)
+            for j, gt in enumerate([("Y2", "Y1"), ("V2", "V1")]):
+                self.component(f"C{70+2*j+i}", "100nF", self.nets["U2", "NP"[i]+str(11-j)],
+                               self.nets["U6", gt[i]])
+            self.component(f"C{74+i}", "100pF", self.nets["U5", str(1+i)], self.nets["U2", f"A{7+i}"])
+            self.component(f"C{76+i}", "100nF", self.nets["U5", str(15+i)], self.nets["U6", f"V{7-i}"])
+            self.assertEqual(self.nets["U5", str(3+i)], self.nets["U2", f"F{7+i}"])
+            self.assertEqual(self.nets["U5", str(13+i)], self.nets["U6", ("AC19", "AD19")[i]])
+            self.assertEqual(self.nets["U2", ("N13", "P13")[i]], self.nets["U6", ("Y17", "AA17")[i]])
+            for j in range(4):
+                self.component(f"C{107+2*j+i}", "220nF", f"PCIE_TX{j}_{s}", f"EDGE_TX{j}_{s}")
+        self.component("C66", "100nF", "BAL_CT", "GND")
+        self.component("C69", "0.4pF", "FIL_P", "FIL_N")
+        self.component("C84", "100nF", self.nets["U5", "11"], self.nets["U5", "12"])
+        self.component("R9", "270Ω", "REF25_BUF_DRV", "REF25_BUF")
+        self.component("R27", "270Ω", "REF25_BUF", "GND")
+        self.component("C105", "680p", self.nets["U5", "50"], "GND")
+        self.component("R28", "560Ω", self.nets["U5", "50"], "PLL2_RC")
+        self.component("C106", "22nF", "PLL2_RC", "GND")
+
+    def test_rail_and_ddc_contract(self):
+        rails = rows("power.csv")
+        domains = Counter(n for r in rails for n in r["net"].split())
+        self.assertEqual(set(domains) - set(self.nets.values()), set())
+        currents = defaultdict(Decimal)
+        adc = set()
+        for r in rails:
+            if r["load"].startswith("U2 "):
+                adc.update(r["net"].split())
+                currents[r["V_nom"]] += Decimal(r["table_max_mA"])
+                self.assertLess(Decimal(r["design_min_V"]), Decimal(r["V_nom"]))
+                self.assertGreater(Decimal(r["design_max_V"]), Decimal(r["V_nom"]))
+        self.assertEqual(currents, {"0.975": Decimal("1452.5"), "1.9": Decimal("518.396"),
+                                    "2.5": Decimal("62.57")})
+        self.assertEqual({self.nets[f"C{n}", "1"] for n in range(87, 96)}, adc)
+        for n in range(96, 105):
+            self.component(f"C{n}", "100nF", "V3V3_CLK", "GND")
+        regs = {r["field"]: r for r in rows("registers.csv")}
+        for rev, f in (("V1", 1975), ("V2", 2000)):
+            k = rev + "_hex"
+            v = bytes.fromhex(regs["0316..031B"][k])
+            self.assertEqual(int.from_bytes(v, "little", signed=True), round((f-2950)*2**48/2950))
+            self.assertEqual(int(regs["N2"][k], 16)*25, 2950)
+            self.assertEqual([int(regs[r][k], 16) for r in ["058B", "058C", "058D[4:0]", "058E",
+                                                            "058F", "0590"]], [129, 1, 31, 1, 78, 47])

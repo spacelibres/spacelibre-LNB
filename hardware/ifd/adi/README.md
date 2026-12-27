@@ -1,0 +1,67 @@
+# SpaceLibre-IFD · ADI 主版
+
+**全高 PCIe Gen3 ×4 单通道 SDR 接收卡。首批目标 1～5 张，当前处于电路评审，禁止按本清单投板或采购整套物料。**
+
+[单页原理图 PDF](review/IFD-ADI.pdf) · [嘉立创专业版工程](SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [审查物料](review/bom.csv) · [引脚表](review/signal-map.csv) · [电源表](power.csv) · [寄存器字段](registers.csv) · [主机接口](../sdr/interface.md) · [国产备选](../sdr/README.md)
+
+推进入口为本目录。打开工程须连同 sch 子目录检出。上游 LNB V1 维持冻结，V2 等器件资料，只预留 2000 MHz。主版与国产备选共用全高卡和 Windows/Linux 记录目标，不能混装或互刷初始化表。[早期 TI 图](../review/README.md)用于追溯。
+
+![ADI 主版信号、时钟、电源及 PCIe 数据路径](system.svg)
+
+## 从中频到主机
+
+|级别|主版器件和动作|关键约束|
+|---|---|---|
+|J1 → FL1|I-PEX MHF 7S，50 Ω，BFCN-1860+ 暂列|输入无直流馈电。1850～2125 MHz 联合通带、825～1100 MHz 镜像和 2.4 GHz 阻塞待验证|
+|U1 → T1|[ADI HMC625B](https://www.analog.com/en/products/hmc625b.html) 先衰减后放大，Marki BAL-0006SMG 单端转差分|上电先最大衰减，0～31.5 dB、步进 0.5 dB。校核 LNB 实际输出、OFDM 峰均比与 ADC 满量程后逐步释放|
+|U2|[ADI AD9699BBPZ-3000](https://www.analog.com/en/products/ad9699.html) 14 位实采，片内单路复数 DDC|2950 MS/s → 368.75 MS/s，片内八抽一，降低 FPGA 输入通道和滤波运算量|
+|U5|[ADI HMC7044BLP10BE](https://www.analog.com/en/products/hmc7044b.html) 合成并分配采样、GTH 参考与 SYSREF|仅 25 MHz 为采样母基准。PCIe 时钟来自主机独立域|
+|U6|AMD XCAU15P-2FFVB676I，JESD204B 解帧、过量程、计数、跨域、DMA|两条 7.375 Gb/s RX。PCIe Gen3 ×4 与前端独立，主机做 OFDM 同步、频偏和周跳监测|
+|电源|ADI ADP5054 + ADP1763、ADP7159、ADP151，FPGA 另评 LTC3309A|供电方案和分域已定义，稳压器及启动电路尚未接入图纸|
+
+非 ADI 项包括 AMD FPGA、候选配置存储、I-PEX 和排线座、无源滤波器与巴伦、逻辑缓冲及必要配套件。保留 J2 侧 U3、U4 两个 74LVC1G34 的高阻及掉电隔离设计。LNB 保有调谐权，[板间定义](../lnb-interface.csv)在两个版本沿用，J4.11 只读，J4.18 高阻接收，J4.20 断开。不得通过 50 Ω 输入拖载 LNB。
+
+## 单槽工作点
+
+[AD9699 Rev. B](https://www.analog.com/media/en/technical-documentation/data-sheets/ad9699.pdf) 第 8 页规定 2500～3100 MS/s。把 25 MHz 乘 118 后，第二奈奎斯特区涵盖两个预置。第 37 页图 83 的复混频符号为 exp(−jθ)，保留正 IF 的负频折叠分量，混频后偏移为 f − f中心。若用正的镜像频率做同向混频，会导致边带反向。
+
+|上游|输入 MHz|折叠中心 MHz|重合的低侧实频带 MHz|48 位 FTW|
+|---|---:|---:|---:|---|
+|V1|1850～2100|−975|850～1100|0xAB63CBEEA4E2|
+|V2 预留|1875～2125|−950|825～1075|0xAD8F2FBA9387|
+
+- 依据第 23 页图 54 与表 10，T1 的每臂串 25 Ω，分压中点经 100 nF 接地，每臂隔直 100 nF、对地 0.4 pF、串入 10 Ω，跨差分线 0.4 pF，ADC 内部 200 Ω。须带巴伦、走线和焊盘寄生仿真，尤其是 0.4 pF 节点。C3 隔断 U1 偏置。[Mini-Circuits 典型数据](https://www.minicircuits.com/pages/s-params/BFCN-1860%2B_VIEW.pdf)在 2000 MHz 插损 1.56 dB，在 1100 MHz 为 25.45 dB，在 2400 MHz 仅 4.00 dB。2.4 GHz 强信号可能先使模拟级压缩。FL1 需用具体批次 S 参数确认，输入电平和阻塞指标缺失时不能给出所需抑制或灵敏度合格结论。
+- DDC0 使用 HB3 → HB2 → HB1。按 80% 名义通带计 295 MHz，250 MHz 两侧各余 22.5 MHz。按第 64 页表 32 核对 L/M/F/S/K = 2/2/2/1/32，HD=0，N=15，N′=16，CS=1，开启扰码和 subclass 1。CS=1 取控制位 2，指定为过量程。15 位为输出字段宽度。寄存器表为字段审查，禁止按整表直接写总线。通道映射、NCO 同步、时钟校准、链路复位、SYSREF 窗口和回读顺序仍待实现。
+- 两条 RX 经 C70～C73 到 Quad 225 的 Y2/Y1 和 V2/V1。GTREF 为 V7/V6。Bank 64 的 AC19/AD19 接 SYSREF，Y17/AA17 出 SYNCB，Y18 读锁定。按 [AMD PG213](https://docs.amd.com/r/en-US/pg213-pcie4-ultrascale-plus/Artix-UltraScale-Devices-Available-GT-Quads) 选 Quad 224 评估 PCIe。C107～C114 是发送对的 220 nF 隔直候选。禁止在板端 RX 重复加主机的 TX 隔直。需在 Vivado 用准确料号验证 IP、PLL、速率、管脚方向、引脚约束、时序、配置时限及授权。
+- 两版的每个块均为 16384 对 IQ，含头 65600 B，约 1.47644 GB/s。SLIF 2 偏移 54 取 2 表示 ADI，每对跨 8 个原始 tick，每块加 131072。国产备选为 1、4、65536。运行期切换版本、失锁或停钟必须终止本段，不能按 PCIe 到达时刻推算采样时间。片内群延迟和起始相位须标定，J4.20 无共同事件，不能授权同步采集或宣称 UTC 对齐。
+
+## 参考与环路
+
+[HMC7044B Rev. 0](https://www.analog.com/media/en/technical-documentation/data-sheets/HMC7044B.pdf) 第 8～10、15～16、32 页。U3 输出后 R9 与 R27 位于缓冲侧，C78 交流送 47 脚，48 脚 C79 交流接地。R9 和 R27 均取 270 Ω ±1%。按理想高电平 1.8 V 估算，原 33 Ω 加 47 Ω 的静态负载为 22.5 mA。调整后约 3.33 mA，在 1.95 V 和两电阻负偏 1% 时为 3.65 mA。参照 [U3 手册第 5 页](https://assets.nexperia.com/documents/data-sheet/74LVC1G34.pdf#page=5)中 1.65 V、4 mA 的输出保证条件。这里只计算静态分压支路。按 HMC7044B 表 34 使能交流输入且不启用 100 Ω 终端，近似 1 kΩ 交流负载时估算 0.79 Vpp。板上仍须检查实际共模、峰值电流、占空比、至少 300 mV/ns 边沿目标及 0.2～1.4 Vpp 摆幅。PLL1 旁路，使用 PLL2 高段 VCO，R2=1，N2=118，不倍频。CLKOUT0 除 1 到 ADC，CLKOUT2 除 16 得 184.375 MHz，SCLKOUT1 和 3 除 1024 得 2.880859375 MHz，为 LMFC 的四分之一。按需脉冲同步，采集中避免连续 SYSREF 杂散。用实际驱动模式确认输出摆幅、端接、共模及接收窗口。C84 跨接 12 与 11 脚。
+
+按图 44，50 脚外接 C105=680 pF，与 R28=560 Ω 串 C106=22 nF 的支路并联。电荷泵标称 2.56 mA，按 ±25% 扫描。用手册 2949.12 MHz 的 35～40 MHz/V 作为 2950 MHz 邻近估计，电阻 ±1%，两电容分别 ±5%、±10%。这些是选型约束，需核温漂和有效电容。以 s=jω，Z=1/(sC105+1/(R28+1/(sC106)))，开环 L=Icp·Kvco·Z/(118s)。[Rust 计算](../../../tools/sdr/src/profile.rs)与[独立复数回归](../../../tests/test_sdr.py)核对标称交越 70.56 kHz、相位裕度 70.32°。32 组端点组合给出约 49.81～93.80 kHz、67.01～71.68°。这是外部 RC 连续模型，未含芯片内部极点、采样延迟、板级寄生、相噪、供电耦合和失锁重捕。交越频率不能直接当成闭环带宽。
+
+## 电源和制造状态
+
+[电源表](power.csv)采用 AD9699 第 5 页与第 119 页表 46 的交集，空格表示未定。按各项最大值相加，0.975 V、1.9 V、2.5 V 分别为 1452.5、518.396、62.57 mA。AVDD1 包含时钟域只计一次。这是元件额定筛选输入，整卡功耗还需加入 FPGA、时钟、模拟与转换损耗。
+
+- 从插槽 12 V 经输入限流与电源许可，按图 126 评估 [ADP5054](https://www.analog.com/en/products/adp5054.html) 预降压，再由 [ADP1763](https://www.analog.com/en/products/adp1763.html) 可调版供 0.975 V，[ADP7159](https://www.analog.com/en/products/adp7159.html) 供 1.9 V，ADP151 供 2.5 V。评估预降压 1.4、2.6、3.8 和 5 V，后两路兼顾独立 3.3 V 时钟稳压与 IF 偏置。图中同标称电压的分域网不可直接短接。对每个支路验证 LDO 压差、精度、直流损耗、负载阶跃、纹波和结温后再定是否共源。C87～C104 只覆盖局部去耦。
+- [ADI Artix 电源参考](https://www.analog.com/en/resources/reference-designs/circuits-from-the-lab/artix-ultrascale.html)仅用于拓扑。按 [AMD DS931](https://docs.amd.com/r/en-US/ds931-artix-ultrascale-plus) 和实际速度级重核 0.85 V 核心、I/O、配置、监控和 GT 分轨、电源时序、插槽额度与散热。尚缺配置存储、控制电平转换、掉电防反灌、复位和金手指。U1 不能由未验证的 FPGA 电平直接驱动。
+- [AMD 管脚库](https://www.amd.com/en/developer/resources/adaptive-socs-and-fpgas/package-pinout-files/ultrascale-package-device-pinout-files.html) 中 xcau15pffvb676pkg.csv 对应 U6 全部 676 球。[UG575](https://docs.amd.com/api/khub/documents/GnuVZDIoTcrlIuu8Aok5XQ/content#page=541) 表 8-1 评审 1 mm 栅距、0.50 mm 焊盘和 0.65 mm 阻焊开窗。U2 参见 AD9699 图 129 和 [ADI BGA 指南](https://www.analog.com/en/resources/app-notes/ball-grid-array-bga-packages-and-pcb-design-guidelines.html)。U5 参见 [HCP-68-1](https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/hittite-legacy-packages/HCP-68-1.pdf)。[T1 原图](https://markimicrowave.com/assets/d2210483-bc8a-4335-9218-361d4f7a23a7/BAL-0006SMG-SURFACE-MOUNT%20BROADBAND%20BALUN.pdf) 的地焊盘凹口目前以矩形近似。上述自建焊盘、EP 分窗与钢网仍需复核，不能直接用于贴装。
+- 布板前取得嘉立创叠层与阻抗参数，按 50 Ω IF、100 Ω JESD、85 Ω PCIe 分别核算，转弯必须用相切圆弧，禁直角。优先直达、连续参考平面、换层配回流孔，独立检查过孔残桩、差分偏斜、回波、串扰与热。无 PCB 时不能声明阻抗、走线或 DRC 通过。
+
+## 验证与采购
+
+[嘉立创专业版 4.1.140 原生网表](review/native.json)有 92 个位号、1187 个引脚、127 个命名网络。U2、U5 含裸露焊盘、U6 和 T1 共 945 条[逐脚记录](review/signal-map.csv)。[电气检查原件](review/erc.json)的 44 组警告须保留。28 个单端点网为 ADC 控制 4、时钟控制及状态 6、PCIe 边界 18。另 15 组覆盖 440 个未联网脚，含 DNC、空闲通道、未分配 I/O 和必须完成的配置、监控及电源脚。还有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
+
+```text
+cargo run --locked --features sdr --bin ifd-sdr -- adi V1 4
+cargo run --locked --features sdr --bin ifd-sdr -- adi V2 6
+python tests/check_sdr_recordings.py
+```
+
+只读 MCP lnb_sdr 显式传入 `{"variant":"ADI","lnb_revision":"V1","slot":4}`。支持 headers，禁止将国产原始字送入 ADI 模式。返回设计与计算结果，未向硬件写入。
+
+[录波来源与限制](../sdr/validation.md)沿用 CH4 和 CH6 两份指纹核对的数据。各取最前 40 μs，生成 118000 点实中频，分别叠加 925 或 900 MHz 镜像干扰和独立的 2400 MHz 干扰，使用 Rust 频率字及理想 ±125 MHz 数字掩模。四组预置的镜像都落在 +50 MHz，差分响应相对注入幅度约 0 dB。2400 MHz 一组约 −79.60～−79.52 dB，只描述本次理想掩模和量化测试。不能据此给模拟滤波器、芯片或实板标出阻塞性能。
+
+采购优先核实 [AD9699](https://www.analog.com/en/products/ad9699.html)、[HMC7044B](https://www.analog.com/en/products/hmc7044b.html) 和 [AMD C6755022](https://jlcpcb.com/partdetail/AMDXILINX-UltraScale/C6755022)。前两者原厂列为推荐新设计，不能用旧 HMC7044 的库存替代带 B 型号。[HMC7044B 经销商条目](https://www.digikey.com/en/products/detail/analog-devices-inc/HMC7044BLP10BE/27544020)有零库存记录，首批交期、最小包装、报价和嘉立创代贴可用性均未确认。92 个位号均已填写候选料号。0.4 pF 选 GJM1555C1HR40WB01D，公差 ±0.05 pF。25 Ω 选 [Vishay 高频薄膜](https://www.digikey.com/en/products/detail/vishay-dale-thin-film/FC0402E25R0BST0/7102839)，不以 24.9 Ω 自动替代。C105 选 [KEMET C0G](https://jlcpcb.com/partdetail/KEMET-C0402C681J3GAC7867/C2178669)。R9 与 R27 采用 [YAGEO 270 Ω](https://jlcpcb.com/partdetail/YAGEO-RC0402FR07270RL/C163474)。需逐项核查库存、包装、替代风险、射频寄生、偏压降容及钢网。合作厂商确认前不生成生产 BOM、坐标或下单包。

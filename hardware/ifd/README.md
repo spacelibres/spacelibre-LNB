@@ -4,11 +4,17 @@
 
 [整机分工](../../docs/system.md) · [上游 LNB V1](../lnb-v1/README.md) · [逐脚连接表](lnb-interface.csv) · [运算规格与验证](../../docs/verification.md)
 
-**当前接收卡按[国产 SDR 系统设计](sdr/README.md)推进，标准全高 PCIe Gen3 ×4。** [Windows 与 Linux 共用接口](sdr/interface.md) · [数字回放与硬件验收](sdr/validation.md)
+**[ADI 主版](adi/README.md)为首批 1～5 张的设计主线，标准全高 PCIe Gen3 ×4。** [主版单页原理图](adi/review/IFD-ADI.pdf) · [主版源工程](adi/SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [Windows 与 Linux 共用接口](sdr/interface.md) · [国产 SDR 备选](sdr/README.md)
 
-![单通道 SDR 接收机](sdr/system.svg)
+|方案|实采 MS/s|数字下变频|JESD204B|用途|
+|---|---:|---|---|---|
+|ADI|2950|AD9699 片内 ÷8|2 × 7.375 Gb/s|首选，电路评审中|
+|国产|1475|FPGA ÷4|八路目标|资料与产地待核|
+|早期 TI|1475|片内 ÷4|四路|仅供下文设计追溯|
 
-**现有进口器件图纸仅作历史电路审查，尚无 PCB。** 直接查看[单页图纸](review/IFD.pdf)或[电路审查记录](review/README.md)。用嘉立创 EDA 专业版打开[源工程](SpaceLibre-IFD/SpaceLibre-IFD.eprj3)，须保留同目录下的 sch 文件夹。本文定义接收卡的第一个计算工作点。板名采用 [NASA/JPL 深空网 810-005 模块 209 第 2.2 节](https://deepspace.jpl.nasa.gov/dsndocs/810-005/209/209E.pdf#page=7) 使用的 IF Digitizer（IFD）。IF 指中频。名称描述输入与数字化功能，无特定接口认证含义。接收卡独立于冻结的 SpaceLibre-LNB V1，尚无 IFD 硬件修订号、生产 BOM 或制造文件。
+## 早期 TI 参考电路及共用需求
+
+**原 TI 图纸仅作历史电路审查，尚无 PCB。** 直接查看[单页图纸](review/IFD.pdf)或[电路审查记录](review/README.md)。用嘉立创 EDA 专业版打开[源工程](SpaceLibre-IFD/SpaceLibre-IFD.eprj3)，须保留同目录下的 sch 文件夹。本文定义接收卡的第一个计算工作点。板名采用 [NASA/JPL 深空网 810-005 模块 209 第 2.2 节](https://deepspace.jpl.nasa.gov/dsndocs/810-005/209/209E.pdf#page=7) 使用的 IF Digitizer（IFD）。IF 指中频。名称描述输入与数字化功能，无特定接口认证含义。接收卡独立于冻结的 SpaceLibre-LNB V1，尚无 IFD 硬件修订号、生产 BOM 或制造文件。
 
 [LNB V2 端口约定](../lnb-v2/ports.csv)复用 J2/J4 逻辑接口。IFD 增加 2000 MHz 数字接收配置，保留 V1 的 1975 MHz。现有图纸仍记录 V1 模拟输入评审，V2 互配、幅度、负载与时序均待验证。
 
@@ -28,11 +34,11 @@ flowchart LR
   end
   subgraph D["SpaceLibre-IFD"]
     F["50 Ω 带通与增益"]
-    A["AAD12S2000<br/>原始实采样候选"]
-    T["高阻缓冲 → FSJ04832"]
-    P["PG2T390H<br/>JESD、DDC ÷4、计时、DMA"]
+    A["AD9699<br/>2950 MS/s、DDC ÷8"]
+    T["高阻缓冲 → HMC7044B"]
+    P["XCAU15P<br/>JESD、计时、DMA"]
     F --> A
-    A -->|"8 × 3.6875 Gb/s"| P
+    A -->|"2 × 7.375 Gb/s"| P
     T -->|"DEVCLK + SYSREF"| A
     T -->|"GT 参考 + SYSREF"| P
   end
@@ -69,7 +75,11 @@ flowchart LR
 
 ## 频率和采样
 
-新设计用 `lnb_sdr` 和 FPGA 精确周期 59 的 20、21 两档负频移。以下 TI 的 32 位字和寄存器仅供原图复核，由旧工具 `lnb_ifd` 计算，禁止写入国产候选。
+主版用 `lnb_sdr` 指定 `variant=ADI`，按[主版工作点](adi/README.md#单槽工作点)选 AD9699 的 48 位调谐字。国产备选使用 FPGA 精确周期 59 的 20、21 两档负频移。
+
+### 下表与 32 位字仅供早期 TI 方案追溯
+
+以下 TI 的 32 位字和寄存器仅供原图复核，由旧工具 `lnb_ifd` 计算，禁止写入 ADI 或国产候选。
 
 [V1 八槽](../../data/reference/channels.csv)和 [V2 八槽](../lnb-v2/README.md#射频工作点)共用 RF 网格与 25 MHz 参考。下表为单通道二选一设计，不同时采集两路。单位 MHz，预置字采用 [TI SLAS969D](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf#page=36) 的基本模式，供原图 ADC 参考方案使用。
 
@@ -92,7 +102,7 @@ flowchart LR
 
 ## 模拟前端与器件
 
-本节为旧图元件与评审输入。新选型、功耗和供电全部以[国产接收设计](sdr/README.md)为准。
+本节为旧图元件与评审输入。主版见 [ADI 设计](adi/README.md)与[电源表](adi/power.csv)。[国产备选](sdr/README.md)单独评审。
 
 [原理图](review/IFD.pdf)已包含 J1、J2、FL1、U1 至 U4、T1 和相关无源件。时钟合成和 FPGA 仍在选型。候选[物料表](review/bom.csv)仅供审查，型号、引脚、封装和供货没有冻结。
 
@@ -110,15 +120,15 @@ flowchart LR
 ## 时钟、同步与异常
 
 1. 插槽时钟仅服务 PCIe。参考和 ADC 尚未就绪时，主机仍须能枚举、读取故障并保持采集关闭。数据经异步 FIFO 跨到 PCIe 域。PCIe 的扩频、主机时钟和 USB 到达时间都不得用作样本时基。
-2. J4.18 → 高阻缓冲 → 参考清理与合成。拟用 VCO1 2950 MHz，÷2 得到 ADC DEVCLK，÷16 得到 184.375 MHz 候选 GT 参考。仅按旧 TI 模式每帧 2 个复样本及 K=32，多帧频率 5.76171875 MHz。÷1024 得到 2.880859375 MHz 的 SYSREF 基准，按子类 1 同步 ADC 与 FPGA，验证建立保持、确定性延迟及门控后杂散。SYSREF 不连接任一 LNB 的预留脚。
+2. J4.18 → 高阻缓冲 → 参考清理与合成。ADI 主版 2950 MHz 不分频送 ADC，÷16 得到 184.375 MHz 候选 GT 参考，LMFC 为 11.5234375 MHz。旧 TI 采用 ÷2 送 ADC。仅按旧 TI 模式每帧 2 个复样本及 K=32，多帧频率 5.76171875 MHz。÷1024 得到 2.880859375 MHz 的 SYSREF 基准，按子类 1 同步 ADC 与 FPGA，验证建立保持、确定性延迟及门控后杂散。SYSREF 不连接任一 LNB 的预留脚。
 3. PCIe 链路就绪后，先配时钟、校准 ADC、设置 DDC、建立 JESD、丢弃启动和滤波瞬态。检查对应 LNB 参考、ADC 锁定、JESD 对齐、DMA 空间、同轮次 LO 资格和 IF 稳定。V1 U7 的两次有效 SPI 锁定读回及失锁锁存继续有效，MUXOUT 高电平不能单独放行。
 4. **同步接口未启用。** 建议将来经失效安全缓冲由 IFD 发单次硬件标记，V1 预留 PA5/TIM2_CH1，V2 预留 PA0/TIMER1_CH0，FPGA 同时锁存标记对应的样本序号。仅在方向、逻辑电平、上电态、负载、延迟及固件均通过验证后装通。当前只能安排独立采集试验。没有本轮新硬件事件时，[现有 Arm 条件](../../docs/receiver.md)必须阻止进入联合 Stream。不得伪造事件或把 USB ACK 当作硬件时间。
-5. 原始块首样本序号由解帧侧计数，独立硬件时间戳在采集时钟域锁存，SLIF 2 按 ADC 原始采样周期记，每对复样本递增 4，连续运行且不受 DMA 反压暂停。校准 DDC 群延迟与 JESD 延迟后才能回推输入时刻。共参考不保证初始相位或 UTC。需要 UTC 时另行提供可追溯秒标、秒号及延迟标定。
+5. 原始块首样本序号由解帧侧计数，独立硬件时间戳在采集时钟域锁存，SLIF 2 按 ADC 原始采样周期记，每对复样本主版递增 8，国产备选递增 4，连续运行且不受 DMA 反压暂停。校准 DDC 群延迟与 JESD 延迟后才能回推输入时刻。共参考不保证初始相位或 UTC。需要 UTC 时另行提供可追溯秒标、秒号及延迟标定。
 6. 失参考即使 PLL 暂时保持输出也必须撤销资格。切频、CSS 故障、MUXOUT 失锁、JESD 重同步、缓存溢出或计数不符均中断拼接并记录原因。硬件丢失块序号不可补零冒充连续。新轮次重新锁定、校准并捕获标记。主机参照[连续性检查](../../docs/verification.md)重捕获频率和相位，只有可信的 Track 段才拼接。
 
 ## 数据链与内存
 
-旧图在 ADC 中下变频。下文四路 JESD 映射只对应 TI。新设计目标为八路原始采样加 FPGA 下变频，PCIe 输出速率相同。
+旧图在 ADC 中下变频。下文四路 JESD 映射只对应 TI。主版由 AD9699 下变频后用两路输出。国产备选为八路原始采样加 FPGA 下变频。三者 PCIe 输出速率相同。
 
 [ADC 手册表 11、15 及第 7.3.6.4 节](https://www.ti.com/lit/ds/symlink/adc12j1600.pdf#page=43)的候选模式为 D=4、DDR=1、P54=1，L/M/F/S=4/2/2/2，N=15，CS=1，N′=16，K=32。每条链路 3.6875 Gb/s，四条合计 14.75 Gb/s，含 8b/10b 开销。解帧映射为 lane 0、1 分别承载偶、奇 I，lane 2、3 分别承载偶、奇 Q。每路低位分别保留 OR_T0 与 OR_T1。用传输层测试向量验证字节序、符号和通道顺序后才能转浮点，禁止直接当作纯有符号 16 位幅度。
 
@@ -135,7 +145,7 @@ flowchart LR
 ## 原理图与布板规则
 
 - **供电与启动**　插槽 12 V、3.3 V 按主机可用电流、上电顺序与浪涌校核。先做 FPGA 功耗估算和 GT 电源噪声预算。仅旧图 TI ADC VA12、VD12 为 1.2 V，VA19 为 1.9 V，模拟和数字分别去耦。时钟与模拟前端另核噪声及热耗。确认配置存储器、复位、PCIe 枚举和各接口断电状态。禁止从 J4 取电。
-- **信号完整性**　J1、滤波、增益、巴伦、ADC 排成短链，避开开关节点、GT 和 PCIe。按嘉立创确认的实际叠层求解 50 Ω 输入、100 Ω 差分模拟与 [JESD](https://www.ti.com/lit/ml/slap162/slap162.pdf)、[85 Ω PCIe](https://docs.amd.com/api/khub/documents/Uoc4S9pQd1uve6kiGiG2kA/content#page=67) 目标。保持连续参考地，无 T 形测试支路。换层旁设回流地孔，按包络、过孔残桩、材料损耗和连接器模型检查 S 参数、眼图和偏斜。层数按 BGA 逃线、回流与报价决定。
+- **信号完整性**　J1、滤波、增益、巴伦、ADC 排成短链，避开开关节点、GT 和 PCIe。按嘉立创确认的实际叠层求解 50 Ω 输入、[主版模拟输入匹配](adi/README.md)及 100 Ω [JESD](https://www.ti.com/lit/ml/slap162/slap162.pdf)、[85 Ω PCIe](https://docs.amd.com/api/khub/documents/Uoc4S9pQd1uve6kiGiG2kA/content#page=67) 目标。保持连续参考地，无 T 形测试支路。换层旁设回流地孔，按包络、过孔残桩、材料损耗和连接器模型检查 S 参数、眼图和偏斜。层数按 BGA 逃线、回流与报价决定。
 - **硬性走线规则**　全部铜层、全部线网都适用，包括电源、地、低速控制、扇出、差分对和调长段。能直达就直走，转向只用相切圆弧。禁直角、折线切角、用短线段逼近弧线及不相切的弧段。空间不足先改布局。用[几何检查](../../docs/verification.md)逐网逐层检查，再审查焊盘、过孔、分支、回流、差分间距和制造输出。原理图的正交连线只表示电气连接。
 - **电气验证**　先验证双侧独立上掉电、时钟负载和失锁锁存。VNA 校准到线缆和 J1 参考面，扫通带、混叠带与相邻阻塞。用扫频、非对称双音和调制测试核验频谱方向、满量程、交织杂散、丢锁恢复及增益。压测 PRBS、传输层斜坡、重复复位延迟、DMA 注入断流和长时温升。
-- **证据边界**　[离线检查](../../tests/test_ifd.py)验证接口表与数学模型，[电路回归](../../tests/test_ifd_hardware.py)核对当前图纸和导出记录。既有 CH4/CH6 录波可用于主机侧算法回归，采样参数不明的 WAV 只做相对分析。录波不能替代经校准的模拟输入、实际 ADC、PCIe 和磁盘测试。尚未完成接收卡整机原理图、布局布线、RTL/IP 集成、固件、主机驱动、生产 DRC/DFM 或实测，不能下单。
+- **证据边界**　[离线检查](../../tests/test_ifd.py)验证接口表与数学模型，[电路回归](../../tests/test_ifd_hardware.py)核对 TI 原图，[主版电路回归](../../tests/test_ifd_adi.py)核对 ADI 图及导出记录。既有 CH4/CH6 录波可用于主机侧算法回归，采样参数不明的 WAV 只做相对分析。录波不能替代经校准的模拟输入、实际 ADC、PCIe 和磁盘测试。尚未完成接收卡整机原理图、布局布线、RTL/IP 集成、固件、主机驱动、生产 DRC/DFM 或实测，不能下单。

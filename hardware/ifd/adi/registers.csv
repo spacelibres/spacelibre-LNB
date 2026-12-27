@@ -1,0 +1,25 @@
+device,field,V1_hex,V2_hex,review
+AD9699,0200[5:0],01,01,one DDC with I and Q
+AD9699,0201[3:0],03,03,chip decimation 8
+AD9699,0310[6:0],01,01,real mixer variable IF complex output HB3 to HB1 no gain boost
+AD9699,0316..031B,E2 A4 EE CB 63 AB,87 93 BA 2F 8F AD,DDC0 FTW low byte first
+AD9699,055A[3:0],1,1,control bit 2 overrange
+AD9699,0561[2:0],1,1,twos complement no inversion
+AD9699,056E[7:4],0,0,7375 Mbps per lane
+AD9699,058B,81,81,scrambling plus L minus 1
+AD9699,058C,01,01,F minus 1
+AD9699,058D[4:0],1F,1F,K minus 1
+AD9699,058E,01,01,M minus 1
+AD9699,058F,4E,4E,CS 1 and N 15
+AD9699,0590,2F,2F,subclass 1 and NP 16
+AD9699,0591[4:0],0,0,read back S minus 1
+AD9699,0592[7],0,0,read back HD
+HMC7044B,0003[4:3],1,1,high frequency VCO
+HMC7044B,000E[4:0],05,05,enable AC coupled reference with 100 ohm termination off
+HMC7044B,R2,001,001,25 MHz input without doubler
+HMC7044B,N2,0076,0076,integer feedback divider 118
+HMC7044B,ICP2[3:0],F,F,2.56 mA target
+HMC7044B,CLKOUT0_DIV,001,001,ADC sample
+HMC7044B,CLKOUT2_DIV,010,010,GTH reference
+HMC7044B,SCLKOUT1_DIV,400,400,ADC SYSREF
+HMC7044B,SCLKOUT3_DIV,400,400,FPGA SYSREF

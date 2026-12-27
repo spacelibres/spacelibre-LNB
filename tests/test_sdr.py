@@ -61,6 +61,40 @@ class Sdr(unittest.TestCase):
         cls.bin = {x["target"]["name"]: x["executable"] for x in map(json.loads, log.splitlines())
                    if x.get("executable")}
 
+    def test_adi_external_loop(self):
+        import cmath
+        import itertools
+
+        # Evaluate the two parallel impedances directly in the frequency domain.
+        def check(r, c1, c2, current, sensitivity):
+            def gain(f):
+                s = 1j * math.tau * f
+                z = 1 / (s*c1 + 1/(r + 1/(s*c2)))
+                return current * sensitivity * z / (118*s)
+            low, high = 1e4, 2e5
+            self.assertGreater(abs(gain(low)), 1)
+            self.assertLess(abs(gain(high)), 1)
+            for _ in range(52):
+                f = math.sqrt(low*high)
+                if abs(gain(f)) > 1:
+                    low = f
+                else:
+                    high = f
+            return f, 180 + math.degrees(cmath.phase(gain(f)))
+
+        p = self.cli("adi", "V1", "4")["pll2"]
+        self.assertEqual((p["model"], p["corner_count"]), ("external_rc_only", 32))
+        nominal = check(560, 680e-12, 22e-9, .00256, 37.5e6)
+        self.assertTrue(443000 < math.tau * nominal[0] < 444000)
+        points = [check(*v) for v in itertools.product(
+            (554.4, 565.6), (646e-12, 714e-12), (19.8e-9, 24.2e-9),
+            (.00192, .00320), (35e6, 40e6))]
+        for i, key in enumerate(["crossover_Hz", "margin_deg"]):
+            self.assertAlmostEqual(p["nominal_" + key], nominal[i], places=6)
+            results = [x[i] for x in points]
+            for actual, expected in zip(p["corner_" + key], (min(results), max(results)), strict=True):
+                self.assertAlmostEqual(actual, expected, places=6)
+
     def cli(self, *args, bad=False):
         p = subprocess.run([self.bin["ifd-sdr"], *args], capture_output=True)
         self.assertEqual(p.returncode, 2 if bad else 0, (args, p.stderr))
@@ -91,6 +125,35 @@ class Sdr(unittest.TestCase):
                 wanted.append(x)
                 msgs.append(dict(jsonrpc="2.0", method="tools/call", id=len(msgs),
                                  params=dict(name="lnb_sdr", arguments=dict(slot=i, lnb_revision=rev))))
+        for rev, center in (("V1", 1975), ("V2", 2000)):
+            for i in range(1, 9):
+                x = self.cli("adi", rev, str(i))
+                ftw = round((center-2950)*(2**48)/2950) % 2**48
+                delta = (ftw - 2**48) * 2950000000 - (center-2950)*10**6 * 2**48
+                self.assertLessEqual(abs(delta), 2950000000//2)
+                self.assertEqual(int(x["ftw_hex"], 16), ftw)
+                self.assertEqual(bytes(x["ftw_0316_to_031b"]), ftw.to_bytes(6, "little"))
+                self.assertEqual(x["nco_error_Hz_ratio"], [delta, 2**48])
+                self.assertEqual(x["rf_center_Hz"] - x["lo_Hz"], center*10**6)
+                self.assertEqual(x["alias_signed_Hz"], (center-2950)*10**6)
+                self.assertEqual(x["adc_Sps"], 2950000000)
+                self.assertEqual(x["adc_Sps"]//x["decimation"], x["iq_Sps"])
+                self.assertEqual(x["iq_Sps"], 368750000)
+                self.assertEqual(x["lmfsk"], [2, 2, 2, 1, 32])
+                self.assertEqual(x["lane_bps"], 7375000000)
+                self.assertEqual(x["lmfc_Hz_ratio"], [368750000, 32])
+                self.assertEqual(x["sysref_Hz_ratio"], [2950000000, 1024])
+                self.assertEqual(x["ticks_per_record"], 131072)
+                self.assertEqual(x["sample_format"], 2)
+                self.assertFalse(x["stream_authorized"] or x["manufacturing_released"])
+                for offset in range(-1250, 1251):
+                    f = center*10 + offset
+                    self.assertTrue(14750 < f < 29500)
+                    self.assertEqual(f - 29500 - x["alias_signed_Hz"]//100000, offset)
+                wanted.append(x)
+                msgs.append(dict(jsonrpc="2.0", method="tools/call", id=len(msgs),
+                                 params=dict(name="lnb_sdr", arguments=dict(variant="ADI",
+                                                                            slot=i, lnb_revision=rev))))
         words = [n*907 % 4096 for n in range(221)]
         words[20] |= 32768
         pairs = reference([(w+2048) % 4096 - 2048 for w in words], 20, {20})
@@ -164,6 +227,12 @@ class Sdr(unittest.TestCase):
                 x = self.cli("inspect", path)
                 self.assertEqual((x["records"], x["flagged_pairs"], x["header_sync_claim"],
                                   x["stream_authorized"]), (3, 6, state == 31, False))
+            path.write_bytes(block(0, fmt=2) + block(1, fmt=2, ticks=262240+131072))
+            self.assertEqual(self.cli("inspect", path)["ticks_per_pair"], 8)
+            for bad in [block(0, fmt=2)+block(1, fmt=2), block(0, fmt=3),
+                        block(0, fmt=2, ticks=2**64-65536)]:
+                path.write_bytes(bad)
+                self.cli("inspect", path, bad=True)
             for key, value in dict(magic=b"FIIS", version=1, size=63, epoch=0, seq=4, first=81921,
                                    ticks=327777, count=1, status=31, rate=250000000, slot=8,
                                    rev=2, fmt=2, zero=1, loss=1).items():

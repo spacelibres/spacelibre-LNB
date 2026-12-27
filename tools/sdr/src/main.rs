@@ -57,7 +57,7 @@ fn inspect(path: &str) -> Result<Value> {
     let s = first.ok_or("empty")?;
     Ok(
         json!({"format":"SLIF2","revision":if s.mode == Mode::V1 {"V1"} else {"V2"},
-        "slot":s.slot,"epoch":s.epoch,"records":records,"first_sample":s.first,
+        "sample_format":s.format,"ticks_per_pair":s.stride(),"slot":s.slot,"epoch":s.epoch,"records":records,"first_sample":s.first,
         "first_tick":s.ticks,"first_sequence":s.seq,"flagged_pairs":flagged,
         "header_sync_claim":s.synchronized,"continuous_headers":true,"stream_authorized":false}),
     )
@@ -96,7 +96,7 @@ fn replay(mode: Mode, input: &str, output: &str) -> Result<Value> {
         w.flush()?;
         w.get_ref().sync_all()?;
         fs::hard_link(&tmp, out)?;
-        Ok(json!({"kind":"offline_ddc","hardware_run":false,
+        Ok(json!({"kind":"offline_ddc","variant":"CN","hardware_run":false,
             "revision":if mode == Mode::V1 {"V1"} else {"V2"},
             "raw_samples":len/2,"first_center_tick":96,"pairs":pairs,"flagged_pairs":flagged}))
     })();
@@ -108,6 +108,9 @@ fn replay(mode: Mode, input: &str, output: &str) -> Result<Value> {
 fn run() -> Result<Value> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd, rev, slot] if cmd == "adi" => {
+            profile::adi(profile::mode(rev).ok_or("revision")?, slot.parse()?).ok_or("slot".into())
+        }
         [cmd, rev, slot] if cmd == "plan" => {
             let mode = profile::mode(rev).ok_or("revision")?;
             profile::profile(mode, slot.parse()?).ok_or("slot".into())
@@ -118,7 +121,7 @@ fn run() -> Result<Value> {
         }
         [cmd, rev, src, dst] if cmd == "ddc" => replay(profile::mode(rev).ok_or("revision")?, src, dst),
         [cmd, src] if cmd == "inspect" => inspect(src),
-        _ => Err("expected plan V1|V2 SLOT | coefficients | ddc V1|V2 INPUT OUTPUT.iqw | inspect FILE.slif".into()),
+        _ => Err("expected adi|plan V1|V2 SLOT | coefficients | ddc V1|V2 INPUT OUTPUT.iqw | inspect FILE.slif".into()),
     }
 }
 

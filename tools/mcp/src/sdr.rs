@@ -8,14 +8,21 @@ pub fn check(args: &Value) -> Option<Value> {
     if a.keys().any(|k| {
         !matches!(
             k.as_str(),
-            "lnb_revision" | "slot" | "raw_words" | "headers"
+            "lnb_revision" | "slot" | "raw_words" | "headers" | "variant"
         )
     }) {
         return None;
     }
     let mode = profile::mode(a.get("lnb_revision")?.as_str()?)?;
     let slot = u8::try_from(a.get("slot")?.as_u64()?).ok()?;
-    let mut plan = profile::profile(mode, slot)?;
+    let (format, mut plan) = match a.get("variant") {
+        None => (1, profile::profile(mode, slot)?),
+        Some(v) if v.as_str()? == "CN" => (1, profile::profile(mode, slot)?),
+        Some(v) if v.as_str()? == "ADI" && !a.contains_key("raw_words") => {
+            (2, profile::adi(mode, slot)?)
+        }
+        _ => return None,
+    };
     if let Some(input) = a.get("raw_words") {
         let words = input.as_array()?;
         if !(193..=1024).contains(&words.len()) {
@@ -47,7 +54,8 @@ pub fn check(args: &Value) -> Option<Value> {
                 *out = u8::try_from(byte.as_u64()?).ok()?;
             }
             let stamp = Stamp::read(&raw).ok()?;
-            if stamp.mode != mode
+            if stamp.format != format
+                || stamp.mode != mode
                 || stamp.slot != slot
                 || previous.is_some_and(|p| !stamp.follows(p))
             {
@@ -63,9 +71,10 @@ pub fn check(args: &Value) -> Option<Value> {
 
 pub fn schema() -> Value {
     json!({"name":"lnb_sdr","annotations":{"readOnlyHint":true},
-        "description":"SDR design. Optional independent DDC word and SLIF2 header checks. No device or file access.",
+        "description":"Specify ADI for the primary receiver. Legacy CN alone accepts raw_words. Read-only SLIF2 headers.",
         "inputSchema":{"type":"object","additionalProperties":false,
             "required":["slot","lnb_revision"],"properties":{
+                "variant":{"type":"string","enum":["ADI","CN"],"default":"CN"},
                 "slot":{"type":"integer","minimum":1,"maximum":8},
                 "lnb_revision":{"type":"string","enum":["V1","V2"]},
                 "raw_words":{"type":"array","minItems":193,"maxItems":1024,

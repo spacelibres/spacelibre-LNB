@@ -1,4 +1,6 @@
-# SpaceLibre-IFD 单通道 SDR 接收机
+# SpaceLibre-IFD 单通道 SDR 接收机 · 国产备选
+
+[ADI 主版](../adi/README.md)优先进入工程验证。本目录的八路、1475 MS/s、定点滤波器及采购约束限定在国产备选。两版共用 PCIe 目标和 SLIF 2。
 
 [系统图](system.svg) · [分区图](floorplan.svg) · [FPGA 与双平台接口](interface.md) · [验证与录波结果](validation.md) · [信号交接表](handoff.csv) · [旧料处置表](parts.csv) · [板间逐脚连接](../lnb-interface.csv)
 

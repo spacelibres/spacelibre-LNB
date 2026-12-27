@@ -160,6 +160,8 @@ class McpTests(unittest.TestCase):
             request("tools/call", dict(name="lnb_budget", arguments={"scenario": n}))
         for name, args in [
             ("lnb_sdr", {"slot": 4}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "variant": "other"}),
+            ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "variant": "ADI", "raw_words": [0]*193}),
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "raw_words": [0]*192}),
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "raw_words": [0]*1025}),
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "raw_words": [4096]*193}),
