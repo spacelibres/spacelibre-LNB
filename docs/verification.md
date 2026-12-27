@@ -28,7 +28,7 @@
 
 - 按精确公共端点分组，反向遍历时圆心角变号。`ifd_tangent` 证明弦向量旋转半角的模长及反向关系。`ifd_straight` 证明直线判据等价于两个出射方向共线且反向。Rust 对两条直线用 i128 点积和行列式，任何折角或原路折返均拒绝。
 - 弧线接头用 f64，要求出射切向量点积为负且行列式绝对值乘 10000 不超过负点积。`ifd_arc_join` 证明该界等价于偏角正切绝对值不超过 0.0001 的比值判据。此限只容纳坐标量化。Lean 覆盖实数恒等式，未验证浮点库、EDA 单位转换或电磁模型。
-- tips 为独立端点数，smooth_joins 为合格接头数，violations 标明坐标、从 0 起的段号和原因。三段及以上共端点报 branch，必须逐个查铜形。无违规仅覆盖提交的公共端点，断线、段内交叉、端点落在线中、焊盘内转向、阻抗、最小半径和回流均需另查。当前尚无 IFD PCB 数据。[协议回归](../tests/test_mcp.py)覆盖顺逆弧、反向排序、双折线、直角、分支、断开端点和容差边界。
+- tips 为独立端点数，smooth_joins 为合格接头数，violations 标明坐标、从 0 起的段号和原因。三段及以上共端点报 branch，必须逐个查铜形。无违规仅覆盖提交的公共端点，断线、段内交叉、端点落在线中、焊盘内转向、阻抗、最小半径和回流均需另查。[ADI 主版板级回归](../tests/test_ifd_pcb.py)对原生板图按网络、铜层提交全部直线和弧线。[协议回归](../tests/test_mcp.py)覆盖顺逆弧、反向排序、双折线、直角、分支、断开端点和容差边界。
 
 ## 整机时序与 USB 常电
 
@@ -178,6 +178,10 @@ lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.
 V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主线。端口额外并联电容仅作敏感性扫描，不能用均匀主线的结果代替。MCP lnb_section、lnb_iq 以及独立 NumPy 回放使用同一版输入，功率比不代表板上实测。仿真条件见[记录](../hardware/lnb-v1/pcb/V1-review/simulation/README.md)。
 
 ## ADI 主版验证
+
+[原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
+
+185 组检查保留 34 个分支记录。逐一限定为 31 个地孔汇聚、C60.1 的 ACG123、ADC 时钟电源孔和 R23/R24 的中心抽头。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 [主版](../hardware/ifd/adi/README.md) · [调谐与速率](../firmware/src/ifd_adi.rs) · [引脚回归](../tests/test_ifd_adi.py) · [时基与协议](../tests/test_sdr.py)
 

@@ -1,0 +1,254 @@
+[
+  {
+    "name": "Clearance Error",
+    "list": [
+      {
+        "name": "Board Outline to SMD Pad",
+        "list": [
+          {
+            "visible": true,
+            "errorType": "Clearance Error",
+            "errorObjType": "Board Outline to SMD Pad",
+            "ruleName": "copperThickness1oz",
+            "ruleTypeName": "Safe Spacing",
+            "obj1": {
+              "typeName": "Board Outline",
+              "suffix": ": e0"
+            },
+            "obj2": {
+              "typeName": "SMD Pad",
+              "suffix": ": J3_B12"
+            },
+            "layer": "Top Layer",
+            "explanation": {
+              "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "param": {
+                "minDistance": "0.2mm",
+                "shouldBe": ">= 0.3mm",
+                "obj1": "Object 1",
+                "obj2": "object 2",
+                "type": "ClearanceError"
+              },
+              "errData": {
+                "globalIndex": "err0",
+                "position": {
+                  "x": 229.133858275,
+                  "y": 5.51181105
+                },
+                "name": "copperThickness1oz",
+                "obj1": "eda2800000002711",
+                "obj1Type": "Board Outline",
+                "obj2": "eda2800000002714e34",
+                "obj2Type": "SMD Pad",
+                "minDistance": 0.7874015500000269,
+                "clearance": 1.1800000000000002,
+                "errorType": "Safe Spacing",
+                "isInSameComponent": false,
+                "layerIds": [
+                  1
+                ],
+                "obj1Suffix": ": e0",
+                "obj2Suffix": ": J3_B12"
+              }
+            },
+            "objs": [
+              "eda2800000002711",
+              "eda2800000002714e34"
+            ],
+            "globalIndex": "err0",
+            "pos": {
+              "x": 229.133858275,
+              "y": 5.51181105
+            },
+            "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+          },
+          {
+            "visible": true,
+            "errorType": "Clearance Error",
+            "errorObjType": "Board Outline to SMD Pad",
+            "ruleName": "copperThickness1oz",
+            "ruleTypeName": "Safe Spacing",
+            "obj1": {
+              "typeName": "Board Outline",
+              "suffix": ": e0"
+            },
+            "obj2": {
+              "typeName": "SMD Pad",
+              "suffix": ": J3_B11"
+            },
+            "layer": "Top Layer",
+            "explanation": {
+              "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "param": {
+                "minDistance": "0.2mm",
+                "shouldBe": ">= 0.3mm",
+                "obj1": "Object 1",
+                "obj2": "object 2",
+                "type": "ClearanceError"
+              },
+              "errData": {
+                "globalIndex": "err1",
+                "position": {
+                  "x": 220.866141725,
+                  "y": 22.047244149999997
+                },
+                "name": "copperThickness1oz",
+                "obj1": "eda2800000002711",
+                "obj1Type": "Board Outline",
+                "obj2": "eda2800000002714e33",
+                "obj2Type": "SMD Pad",
+                "minDistance": 0.7874015500000269,
+                "clearance": 1.1800000000000002,
+                "errorType": "Safe Spacing",
+                "isInSameComponent": false,
+                "layerIds": [
+                  1
+                ],
+                "obj1Suffix": ": e0",
+                "obj2Suffix": ": J3_B11"
+              }
+            },
+            "objs": [
+              "eda2800000002711",
+              "eda2800000002714e33"
+            ],
+            "globalIndex": "err1",
+            "pos": {
+              "x": 220.866141725,
+              "y": 22.047244149999997
+            },
+            "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+          },
+          {
+            "visible": true,
+            "errorType": "Clearance Error",
+            "errorObjType": "Board Outline to SMD Pad",
+            "ruleName": "copperThickness1oz",
+            "ruleTypeName": "Safe Spacing",
+            "obj1": {
+              "typeName": "Board Outline",
+              "suffix": ": e0"
+            },
+            "obj2": {
+              "typeName": "SMD Pad",
+              "suffix": "(GND): J3_A12"
+            },
+            "layer": "Bottom Layer",
+            "explanation": {
+              "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "param": {
+                "minDistance": "0.2mm",
+                "shouldBe": ">= 0.3mm",
+                "obj1": "Object 1",
+                "obj2": "object 2",
+                "type": "ClearanceError"
+              },
+              "errData": {
+                "globalIndex": "err2",
+                "position": {
+                  "x": 229.133858275,
+                  "y": 5.51181105
+                },
+                "name": "copperThickness1oz",
+                "obj1": "eda2800000002711",
+                "obj1Type": "Board Outline",
+                "obj2": "eda2800000002714e66",
+                "obj2Type": "SMD Pad",
+                "minDistance": 0.7874015500000269,
+                "clearance": 1.1800000000000002,
+                "errorType": "Safe Spacing",
+                "isInSameComponent": false,
+                "layerIds": [
+                  2
+                ],
+                "obj1Suffix": ": e0",
+                "obj2Suffix": "(GND): J3_A12"
+              }
+            },
+            "objs": [
+              "eda2800000002711",
+              "eda2800000002714e66"
+            ],
+            "globalIndex": "err2",
+            "pos": {
+              "x": 229.133858275,
+              "y": 5.51181105
+            },
+            "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+          },
+          {
+            "visible": true,
+            "errorType": "Clearance Error",
+            "errorObjType": "Board Outline to SMD Pad",
+            "ruleName": "copperThickness1oz",
+            "ruleTypeName": "Safe Spacing",
+            "obj1": {
+              "typeName": "Board Outline",
+              "suffix": ": e0"
+            },
+            "obj2": {
+              "typeName": "SMD Pad",
+              "suffix": "(PERST_N): J3_A11"
+            },
+            "layer": "Bottom Layer",
+            "explanation": {
+              "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+              "param": {
+                "minDistance": "0.2mm",
+                "shouldBe": ">= 0.3mm",
+                "obj1": "Object 1",
+                "obj2": "object 2",
+                "type": "ClearanceError"
+              },
+              "errData": {
+                "globalIndex": "err3",
+                "position": {
+                  "x": 220.866141725,
+                  "y": 22.047244149999997
+                },
+                "name": "copperThickness1oz",
+                "obj1": "eda2800000002711",
+                "obj1Type": "Board Outline",
+                "obj2": "eda2800000002714e65",
+                "obj2Type": "SMD Pad",
+                "minDistance": 0.7874015500000269,
+                "clearance": 1.1800000000000002,
+                "errorType": "Safe Spacing",
+                "isInSameComponent": false,
+                "layerIds": [
+                  2
+                ],
+                "obj1Suffix": ": e0",
+                "obj2Suffix": "(PERST_N): J3_A11"
+              }
+            },
+            "objs": [
+              "eda2800000002711",
+              "eda2800000002714e65"
+            ],
+            "globalIndex": "err3",
+            "pos": {
+              "x": 220.866141725,
+              "y": 22.047244149999997
+            },
+            "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Board Outline to SMD Pad"
+          }
+        ],
+        "count": 4,
+        "title": [
+          "Board Outline",
+          "to",
+          "SMD Pad",
+          "(4)"
+        ],
+        "visible": true
+      }
+    ],
+    "visible": true,
+    "count": 4,
+    "title": [
+      "Clearance Error",
+      "(4)"
+    ]
+  }
+]

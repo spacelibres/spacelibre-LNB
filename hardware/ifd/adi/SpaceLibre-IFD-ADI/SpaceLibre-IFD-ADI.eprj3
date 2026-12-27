@@ -5,7 +5,7 @@
   "created_at": "2026-12-27 13:15:00",
   "updated_at": "2026-12-27 13:15:00",
   "modifier_uuid": "1fd70000000000001fd7000000000000",
-  "content": "ADI ADC, clock and transceiver interfaces / not released",
+  "content": "IFD ADI   /   PCI Express x4 board engineering review - manufacturing hold",
   "archive": false,
   "cbb_project": 0,
   "thumb": "",
@@ -15,7 +15,7 @@
   "block_symbol_attrs_groups": {},
   "default_sheet": "",
   "branch_uuid": "",
-  "pcb_count": 0,
+  "pcb_count": 1,
   "format": "folder",
   "profile": {
     "boards": {
@@ -46,7 +46,17 @@
         "updateTime": 1798348500000
       }
     },
-    "pcbs": {},
+    "pcbs": {
+      "ad28000000000001": {
+        "uuid": "ad28000000000001",
+        "title": "PCB1",
+        "board": "ad27000000000002",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798357974366",
+        "updateTime": 1798357974366
+      }
+    },
     "panels": {},
     "blockSymbols": {},
     "owner": {

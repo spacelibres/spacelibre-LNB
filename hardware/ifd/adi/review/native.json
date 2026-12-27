@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "999b53dee7676268cf73a5783354ba871d681164f10e6292b40b2e68cd8d7e96",
+    "projectId": "f934492d119d85bdf93899c747e00507595d119393d9273e1568c2073bebb995",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -15316,6 +15316,672 @@
                     }
                 }
             }
+        },
+        "sleda2800000000004": {
+            "props": {
+                "Add into BOM": "no",
+                "Convert to PCB": "yes",
+                "Device": "eda2800000000003",
+                "Footprint": "eda2800000000001",
+                "PCB Layer": "Default",
+                "Symbol": "eda2800000000002",
+                "Designator": "J3",
+                "Unique ID": "sleda2800000000004",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "SpaceLibre",
+                "Manufacturer Part": "PCB-EDGE-X4",
+                "Group ID": "",
+                "Channel ID": "$1eda98",
+                "Reuse Block": "",
+                "DeviceName": "SL28_PCIE_X4",
+                "FootprintName": "SL_PCIE_X4_CEM"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "B1": {
+                    "name": "+12V",
+                    "number": "B1",
+                    "net": "SLOT12",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B1"
+                    }
+                },
+                "B2": {
+                    "name": "+12V",
+                    "number": "B2",
+                    "net": "SLOT12",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B2"
+                    }
+                },
+                "B3": {
+                    "name": "+12V",
+                    "number": "B3",
+                    "net": "SLOT12",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B3"
+                    }
+                },
+                "B4": {
+                    "name": "GND",
+                    "number": "B4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B4"
+                    }
+                },
+                "B5": {
+                    "name": "SMCLK",
+                    "number": "B5",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B5"
+                    }
+                },
+                "B6": {
+                    "name": "SMDAT",
+                    "number": "B6",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B6"
+                    }
+                },
+                "B7": {
+                    "name": "GND",
+                    "number": "B7",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B7"
+                    }
+                },
+                "B8": {
+                    "name": "+3V3",
+                    "number": "B8",
+                    "net": "SLOT3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B8"
+                    }
+                },
+                "B9": {
+                    "name": "TRST#",
+                    "number": "B9",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B9"
+                    }
+                },
+                "B10": {
+                    "name": "AUX",
+                    "number": "B10",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B10"
+                    }
+                },
+                "B11": {
+                    "name": "WAKE#",
+                    "number": "B11",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B11"
+                    }
+                },
+                "B12": {
+                    "name": "RSVD",
+                    "number": "B12",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B12"
+                    }
+                },
+                "B13": {
+                    "name": "GND",
+                    "number": "B13",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B13"
+                    }
+                },
+                "B14": {
+                    "name": "PETp0",
+                    "number": "B14",
+                    "net": "PCIE_RX0_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B14"
+                    }
+                },
+                "B15": {
+                    "name": "PETn0",
+                    "number": "B15",
+                    "net": "PCIE_RX0_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B15"
+                    }
+                },
+                "B16": {
+                    "name": "GND",
+                    "number": "B16",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B16"
+                    }
+                },
+                "B17": {
+                    "name": "PRSNT2#",
+                    "number": "B17",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B17"
+                    }
+                },
+                "B18": {
+                    "name": "GND",
+                    "number": "B18",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B18"
+                    }
+                },
+                "B19": {
+                    "name": "PETp1",
+                    "number": "B19",
+                    "net": "PCIE_RX1_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B19"
+                    }
+                },
+                "B20": {
+                    "name": "PETn1",
+                    "number": "B20",
+                    "net": "PCIE_RX1_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B20"
+                    }
+                },
+                "B21": {
+                    "name": "GND",
+                    "number": "B21",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B21"
+                    }
+                },
+                "B22": {
+                    "name": "GND",
+                    "number": "B22",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B22"
+                    }
+                },
+                "B23": {
+                    "name": "PETp2",
+                    "number": "B23",
+                    "net": "PCIE_RX2_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B23"
+                    }
+                },
+                "B24": {
+                    "name": "PETn2",
+                    "number": "B24",
+                    "net": "PCIE_RX2_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B24"
+                    }
+                },
+                "B25": {
+                    "name": "GND",
+                    "number": "B25",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B25"
+                    }
+                },
+                "B26": {
+                    "name": "GND",
+                    "number": "B26",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B26"
+                    }
+                },
+                "B27": {
+                    "name": "PETp3",
+                    "number": "B27",
+                    "net": "PCIE_RX3_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B27"
+                    }
+                },
+                "B28": {
+                    "name": "PETn3",
+                    "number": "B28",
+                    "net": "PCIE_RX3_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B28"
+                    }
+                },
+                "B29": {
+                    "name": "GND",
+                    "number": "B29",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B29"
+                    }
+                },
+                "B30": {
+                    "name": "RSVD",
+                    "number": "B30",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B30"
+                    }
+                },
+                "B31": {
+                    "name": "PRSNT2#",
+                    "number": "B31",
+                    "net": "PRES",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B31"
+                    }
+                },
+                "B32": {
+                    "name": "GND",
+                    "number": "B32",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B32"
+                    }
+                },
+                "A1": {
+                    "name": "PRSNT1#",
+                    "number": "A1",
+                    "net": "PRES",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A1"
+                    }
+                },
+                "A2": {
+                    "name": "+12V",
+                    "number": "A2",
+                    "net": "SLOT12",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A2"
+                    }
+                },
+                "A3": {
+                    "name": "+12V",
+                    "number": "A3",
+                    "net": "SLOT12",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A3"
+                    }
+                },
+                "A4": {
+                    "name": "GND",
+                    "number": "A4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A4"
+                    }
+                },
+                "A5": {
+                    "name": "TCK",
+                    "number": "A5",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A5"
+                    }
+                },
+                "A6": {
+                    "name": "TDI",
+                    "number": "A6",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A6"
+                    }
+                },
+                "A7": {
+                    "name": "TDO",
+                    "number": "A7",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A7"
+                    }
+                },
+                "A8": {
+                    "name": "TMS",
+                    "number": "A8",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A8"
+                    }
+                },
+                "A9": {
+                    "name": "+3V3",
+                    "number": "A9",
+                    "net": "SLOT3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A9"
+                    }
+                },
+                "A10": {
+                    "name": "+3V3",
+                    "number": "A10",
+                    "net": "SLOT3V3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A10"
+                    }
+                },
+                "A11": {
+                    "name": "PERST#",
+                    "number": "A11",
+                    "net": "PERST_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A11"
+                    }
+                },
+                "A12": {
+                    "name": "GND",
+                    "number": "A12",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A12"
+                    }
+                },
+                "A13": {
+                    "name": "REF+",
+                    "number": "A13",
+                    "net": "PCIE_REF_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A13"
+                    }
+                },
+                "A14": {
+                    "name": "REF-",
+                    "number": "A14",
+                    "net": "PCIE_REF_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A14"
+                    }
+                },
+                "A15": {
+                    "name": "GND",
+                    "number": "A15",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A15"
+                    }
+                },
+                "A16": {
+                    "name": "PERp0",
+                    "number": "A16",
+                    "net": "EDGE_TX0_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A16"
+                    }
+                },
+                "A17": {
+                    "name": "PERn0",
+                    "number": "A17",
+                    "net": "EDGE_TX0_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A17"
+                    }
+                },
+                "A18": {
+                    "name": "GND",
+                    "number": "A18",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A18"
+                    }
+                },
+                "A19": {
+                    "name": "RSVD",
+                    "number": "A19",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A19"
+                    }
+                },
+                "A20": {
+                    "name": "GND",
+                    "number": "A20",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A20"
+                    }
+                },
+                "A21": {
+                    "name": "PERp1",
+                    "number": "A21",
+                    "net": "EDGE_TX1_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A21"
+                    }
+                },
+                "A22": {
+                    "name": "PERn1",
+                    "number": "A22",
+                    "net": "EDGE_TX1_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A22"
+                    }
+                },
+                "A23": {
+                    "name": "GND",
+                    "number": "A23",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A23"
+                    }
+                },
+                "A24": {
+                    "name": "GND",
+                    "number": "A24",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A24"
+                    }
+                },
+                "A25": {
+                    "name": "PERp2",
+                    "number": "A25",
+                    "net": "EDGE_TX2_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A25"
+                    }
+                },
+                "A26": {
+                    "name": "PERn2",
+                    "number": "A26",
+                    "net": "EDGE_TX2_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A26"
+                    }
+                },
+                "A27": {
+                    "name": "GND",
+                    "number": "A27",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A27"
+                    }
+                },
+                "A28": {
+                    "name": "GND",
+                    "number": "A28",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A28"
+                    }
+                },
+                "A29": {
+                    "name": "PERp3",
+                    "number": "A29",
+                    "net": "EDGE_TX3_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A29"
+                    }
+                },
+                "A30": {
+                    "name": "PERn3",
+                    "number": "A30",
+                    "net": "EDGE_TX3_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A30"
+                    }
+                },
+                "A31": {
+                    "name": "GND",
+                    "number": "A31",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A31"
+                    }
+                },
+                "A32": {
+                    "name": "RSVD",
+                    "number": "A32",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A32"
+                    }
+                }
+            }
         }
     },
     "designRule": {
@@ -16104,6 +16770,30 @@
             },
             "EDGE_TX3_N": {
                 "net": "EDGE_TX3_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SLOT12": {
+                "net": "SLOT12",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SLOT3V3": {
+                "net": "SLOT3V3",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PRES": {
+                "net": "PRES",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PERST_N": {
+                "net": "PERST_N",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }

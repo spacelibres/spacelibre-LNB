@@ -1,4 +1,4 @@
-"""Independent checks of the ADI schematic capture. Never claim a powered card."""
+"""Independent checks of the ADI schematic and PCB. Never claim a powered card."""
 from collections import Counter, defaultdict
 import csv
 from decimal import Decimal
@@ -37,12 +37,13 @@ class AdiCapture(unittest.TestCase):
         hashes = read(REVIEW / "sha256.json")
         expected = {p.relative_to(ROOT).as_posix() for p in PROJ.rglob("*") if p.is_file()}
         expected.update("review/" + n for n in ("IFD-ADI.pdf", "native.json", "erc.json",
-                                                "signal-map.csv", "bom.csv"))
+                                                "signal-map.csv", "bom.csv", "board.json",
+                                                "contacts.csv", "pcb-drc.json", "PCB.svg"))
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 92)
-        self.assertEqual(len(self.nets), 1187)
+        self.assertEqual(len(self.parts), 93)
+        self.assertEqual(len(self.nets), 1251)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -57,10 +58,11 @@ class AdiCapture(unittest.TestCase):
         profile = read(PROJ / "SpaceLibre-IFD-ADI.eprj3")["profile"]
         self.assertEqual(list(profile["sheets"]), pages)
         self.assertEqual(len(pages), 1)
-        self.assertEqual(profile["pcbs"], {})
+        self.assertEqual(len(profile["pcbs"]), 1)
         self.assertCountEqual(refs, list(self.parts))
         bom = rows("review/bom.csv")
-        self.assertCountEqual([r["ref"] for r in bom], refs)
+        self.assertEqual(self.parts["J3"]["props"]["Add into BOM"], "no")
+        self.assertCountEqual([r["ref"] for r in bom], [r for r in refs if r != "J3"])
         for r in bom:
             part = self.parts[r["ref"]]
             props = part["props"]
@@ -89,7 +91,7 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(self.nets["J2", "20"], "-")
         errors = read(REVIEW / "erc.json")
         self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
-                         {("warn", "SHOWDANDLING"): 28, ("warn", "CHECKFLOATPIN"): 15,
+                         {("warn", "SHOWDANDLING"): 11, ("warn", "CHECKFLOATPIN"): 16,
                           ("warn", "ATTRMATCHCODE"): 1})
         unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
                      for p in e["primitives"]]
@@ -99,10 +101,9 @@ class AdiCapture(unittest.TestCase):
                   for p in e["primitives"]]
         self.assertCountEqual(floats, [k for k, n in self.nets.items() if n == "-"])
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 440)
+        self.assertEqual(counts["-"], 454)
         open_nets = {"ADC_CS_N", "ADC_PDWN", "ADC_SDIO", "ADC_SCLK", "CLK_RESET", "CLK_SLEN",
-                     "CLK_SCLK", "CLK_SDIO", "PLL2_LOCK", "SYSREF_REQ", "PCIE_REF_P", "PCIE_REF_N"}
-        open_nets.update(f"{p}{i}_{s}" for i in range(4) for s in "PN" for p in ("PCIE_RX", "EDGE_TX"))
+                     "CLK_SCLK", "CLK_SDIO", "PLL2_LOCK", "SYSREF_REQ", "PERST_N"}
         self.assertEqual({n for n, count in counts.items() if count == 1}, open_nets)
 
     def component(self, ref, value, a, b):

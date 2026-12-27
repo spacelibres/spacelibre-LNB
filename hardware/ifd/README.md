@@ -4,11 +4,11 @@
 
 [整机分工](../../docs/system.md) · [上游 LNB V1](../lnb-v1/README.md) · [逐脚连接表](lnb-interface.csv) · [运算规格与验证](../../docs/verification.md)
 
-**[ADI 主版](adi/README.md)为首批 1～5 张的设计主线，标准全高 PCIe Gen3 ×4。** [主版单页原理图](adi/review/IFD-ADI.pdf) · [主版源工程](adi/SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [Windows 与 Linux 共用接口](sdr/interface.md) · [国产 SDR 备选](sdr/README.md)
+**[ADI 主版](adi/README.md)为首批 1～5 张的设计主线，标准全高 PCIe Gen3 ×4。** [主版单页原理图](adi/review/IFD-ADI.pdf) · [PCB 预览](adi/review/PCB.svg) · [主版源工程](adi/SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [Windows 与 Linux 共用接口](sdr/interface.md) · [国产 SDR 备选](sdr/README.md)
 
 |方案|实采 MS/s|数字下变频|JESD204B|用途|
 |---|---:|---|---|---|
-|ADI|2950|AD9699 片内 ÷8|2 × 7.375 Gb/s|首选，电路评审中|
+|ADI|2950|AD9699 片内 ÷8|2 × 7.375 Gb/s|首选，PCB 评审中，禁止插机|
 |国产|1475|FPGA ÷4|八路目标|资料与产地待核|
 |早期 TI|1475|片内 ÷4|四路|仅供下文设计追溯|
 
@@ -148,4 +148,4 @@ flowchart LR
 - **信号完整性**　J1、滤波、增益、巴伦、ADC 排成短链，避开开关节点、GT 和 PCIe。按嘉立创确认的实际叠层求解 50 Ω 输入、[主版模拟输入匹配](adi/README.md)及 100 Ω [JESD](https://www.ti.com/lit/ml/slap162/slap162.pdf)、[85 Ω PCIe](https://docs.amd.com/api/khub/documents/Uoc4S9pQd1uve6kiGiG2kA/content#page=67) 目标。保持连续参考地，无 T 形测试支路。换层旁设回流地孔，按包络、过孔残桩、材料损耗和连接器模型检查 S 参数、眼图和偏斜。层数按 BGA 逃线、回流与报价决定。
 - **硬性走线规则**　全部铜层、全部线网都适用，包括电源、地、低速控制、扇出、差分对和调长段。能直达就直走，转向只用相切圆弧。禁直角、折线切角、用短线段逼近弧线及不相切的弧段。空间不足先改布局。用[几何检查](../../docs/verification.md)逐网逐层检查，再审查焊盘、过孔、分支、回流、差分间距和制造输出。原理图的正交连线只表示电气连接。
 - **电气验证**　先验证双侧独立上掉电、时钟负载和失锁锁存。VNA 校准到线缆和 J1 参考面，扫通带、混叠带与相邻阻塞。用扫频、非对称双音和调制测试核验频谱方向、满量程、交织杂散、丢锁恢复及增益。压测 PRBS、传输层斜坡、重复复位延迟、DMA 注入断流和长时温升。
-- **证据边界**　[离线检查](../../tests/test_ifd.py)验证接口表与数学模型，[电路回归](../../tests/test_ifd_hardware.py)核对 TI 原图，[主版电路回归](../../tests/test_ifd_adi.py)核对 ADI 图及导出记录。既有 CH4/CH6 录波可用于主机侧算法回归，采样参数不明的 WAV 只做相对分析。录波不能替代经校准的模拟输入、实际 ADC、PCIe 和磁盘测试。尚未完成接收卡整机原理图、布局布线、RTL/IP 集成、固件、主机驱动、生产 DRC/DFM 或实测，不能下单。
+- **证据边界**　[离线检查](../../tests/test_ifd.py)验证接口表与数学模型，[电路回归](../../tests/test_ifd_hardware.py)核对 TI 原图，[主版电路回归](../../tests/test_ifd_adi.py)核对 ADI 图及导出记录。既有 CH4/CH6 录波可用于主机侧算法回归，采样参数不明的 WAV 只做相对分析。录波不能替代经校准的模拟输入、实际 ADC、PCIe 和磁盘测试。主版已完成现有网络的板级布线，仍缺供电源、复位、控制与配置电路和相应布线。尚未完成 RTL/IP 集成、固件、主机驱动、生产 DRC/DFM 或实测，不能下单。

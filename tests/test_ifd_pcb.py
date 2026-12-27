@@ -1,0 +1,192 @@
+"""Regression checks on the native JLCEDA PCB and both independent exports."""
+from collections import Counter, defaultdict
+import csv
+import json
+import math
+import subprocess
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1] / "hardware/ifd/adi"
+PROJECT = ROOT / "SpaceLibre-IFD-ADI"
+REVIEW = ROOT / "review"
+
+
+def records(path):
+    for row in path.read_text(encoding="utf8").splitlines():
+        if row and not row.endswith("|||"):
+            h, v = row.removesuffix("|").split("||", 1)
+            yield json.loads(h), json.loads(v)
+
+
+def load(name):
+    return json.loads((REVIEW / name).read_bytes())["components"]
+
+
+class AdiBoard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sch, cls.pcb = load("native.json"), load("board.json")
+        cls.footprints = defaultdict(dict)
+        cls.objects = defaultdict(list)
+        cls.boards = []
+        for h, v in records(PROJECT / "pcb/PCB1.epcb2"):
+            if h["type"] == "DOCHEAD":
+                kind, uid = v["docType"], v["uuid"]
+                if kind == "PCB":
+                    cls.boards.append(uid)
+            if kind == "FOOTPRINT" and h["type"] == "PAD":
+                cls.footprints[uid][h["id"]] = v
+            if kind == "PCB":
+                cls.objects[h["type"]].append((h.get("id"), v))
+        cls.refs = {v["value"]: v["parentId"] for _, v in cls.objects["ATTR"]
+                    if v["key"] == "Designator" and v["valueVisible"]}
+
+    def test_physical_pad_to_schematic(self):
+        prof = json.loads((PROJECT / (PROJECT.name + ".eprj3")).read_bytes())["profile"]
+        self.assertEqual(self.boards, list(prof["pcbs"]))
+        self.assertEqual(prof["pcbs"][self.boards[0]]["board"], self.objects["META"][0][1]["board"])
+        self.assertEqual(self.sch.keys(), self.pcb.keys())
+        instances = dict(self.objects["COMPONENT"])
+        self.assertEqual(len(instances), 93)
+        self.assertEqual(set(instances), set(self.refs.values()))
+        expected = {}
+        for uid, c in self.sch.items():
+            props, board = c["props"], self.pcb[uid]
+            ref = props["Designator"]
+            part = self.refs[ref]
+            self.assertEqual(instances[part]["attrs"]["Unique ID"], uid)
+            for attr in ("Device", "Footprint", "Designator", "Manufacturer Part", "Supplier Part"):
+                self.assertEqual(props.get(attr) or "", board["props"].get(attr) or "", ref)
+            pins = {i: p["net"] for i, p in c["pinInfoMap"].items()}
+            self.assertEqual(pins, {i: p["net"] for i, p in board["pinInfoMap"].items()}, ref)
+            pads = self.footprints[props["Footprint"]]
+            self.assertEqual({p["num"] for p in pads.values()}, set(pins), ref)
+            for pid, pad in pads.items():
+                expected[part, pad["num"], pid] = pins[pad["num"]]
+        actual = self.objects["PAD_NET"]
+        self.assertEqual(len(actual), 1256)
+        self.assertEqual({tuple(json.loads(i)[1:]): v["padNet"] for i, v in actual}, expected)
+
+    def test_edge_fingers(self):
+        edge = next(c for c in self.sch.values() if c["props"]["Designator"] == "J3")
+        with (REVIEW / "contacts.csv").open(encoding="utf8", newline="") as f:
+            table = list(csv.DictReader(f))
+        nets = {r["pin"]: r["net"] for r in table}
+        self.assertEqual(len(table), 64)
+        self.assertEqual(nets, {n: p["net"] or "-" for n, p in edge["pinInfoMap"].items()})
+        for k in ("A1", "B31"):
+            self.assertEqual(nets[k], "PRES")
+        self.assertEqual(nets["A11"], "PERST_N")
+        for i, (rx, tx) in enumerate(zip([14, 19, 23, 27], [16, 21, 25, 29])):
+            for j, side in enumerate("PN"):
+                self.assertEqual(nets[f"B{rx+j}"], f"PCIE_RX{i}_{side}")
+                self.assertEqual(nets[f"A{tx+j}"], f"EDGE_TX{i}_{side}")
+        for p in self.footprints[edge["props"]["Footprint"]].values():
+            key = p["num"]
+            self.assertEqual(p["layerId"], 1 if key[0] == "B" else 2)
+            self.assertAlmostEqual(p["defaultPad"]["width"] * .0254, .7, places=4)
+            self.assertAlmostEqual(p["defaultPad"]["height"] * .0254,
+                                   3.2 if key in {"A1", "B31"} else 4.2, places=4)
+            self.assertAlmostEqual((p["centerY"] + p["defaultPad"]["height"]/2)*.0254,
+                                   5.6, places=4)
+            self.assertLess(p["topPasteExpansion"], -100)
+            self.assertLess(p["bottomPasteExpansion"], -100)
+
+    def test_stack_and_copper(self):
+        layers = {v["layerId"] for _, v in self.objects["LAYER"]
+                  if v["use"] and 15 <= v["layerId"] <= 46}
+        self.assertEqual(layers, set(range(15, 21)))
+        self.assertEqual(len([v for _, v in self.objects["POLY"] if v["layerId"] == 11]), 3)
+        self.assertEqual({v["layerId"] for _, v in self.objects["POUR"] if v["netName"] == "GND"},
+                         {1, 15, 17, 20})
+        self.assertEqual(len(self.objects["POUR"]), len(self.objects["POURED"]))
+        self.assertEqual([v["netName"] for _, v in self.objects["VIA"] if v["ruleName"]],
+                         ["IF_IN", "IF_IN"])
+        ends, routed = defaultdict(list), set()
+        for kind in ("LINE", "ARC"):
+            self.assertTrue(self.objects[kind])
+            for _, v in self.objects[kind]:
+                layer, net = v["layerId"], v["netName"]
+                self.assertNotIn(layer, {17, 20})
+                if layer == 15:
+                    self.assertEqual(net, "IF_IN")
+                self.assertGreaterEqual(v["width"]*.0254, .12699)
+                routed.add(net)
+                if kind == "ARC":
+                    self.assertTrue(0 < abs(v["angle"]) < 180)
+                    continue
+                a, b = [(v[p+"X"], v[p+"Y"]) for p in ("start", "end")]
+                for x, y in [(a, b), (b, a)]:
+                    ends[net, layer, x].append((y[0]-x[0], y[1]-x[1]))
+        for k, vectors in ends.items():
+            if len(vectors) == 2:
+                (x, y), (u, v) = vectors
+                self.assertGreater(abs(x*u+y*v), 1e-7, k)
+        for stem in ("DCLK", "SR_ADC", "GTREF", "SR_FPGA", "SYNCB", "GT_RX0", "GT_RX1",
+                     "PCIE_REF", *(f"PCIE_{d}{i}" for d in ("RX", "TX") for i in range(4))):
+            self.assertLessEqual({stem+"_P", stem+"_N"}, routed)
+        reports = json.loads((REVIEW / "pcb-drc.json").read_bytes())
+        self.assertIsInstance(reports, list)
+        for group in reports:
+            self.assertEqual(group["name"], "Clearance Error")
+            for category in group["list"]:
+                self.assertEqual(category["name"], "Board Outline to SMD Pad")
+                for item in category["list"]:
+                    # Still on hold. Fail on any issue outside the documented keyway.
+                    self.assertIn(item["obj2"]["suffix"].split()[-1],
+                                  {"J3_A11", "J3_A12", "J3_B11", "J3_B12"})
+                    self.assertEqual(item["explanation"]["param"]["minDistance"], "0.2mm")
+                    self.assertEqual(item["explanation"]["param"]["shouldBe"], ">= 0.3mm")
+                    self.assertTrue(item["visible"])
+
+    def test_routes_by_net_and_layer(self):
+        groups = defaultdict(list)
+        lengths = Counter()
+        for kind in ("LINE", "ARC"):
+            for _, seg in self.objects[kind]:
+                net, layer = seg["netName"], seg["layerId"]
+                points = [seg[key] for key in ("startX", "startY", "endX", "endY")]
+                deg = seg.get("angle", 0)
+                groups[net, layer].append([round(x*25400) for x in points]+[round(deg*1e6)])
+                a = abs(math.radians(deg))
+                chord = math.dist(points[:2], points[2:])*.0254
+                lengths[net] += chord if not a else chord*a/(2*math.sin(a/2))
+        # Same P/N polarity through the two equal-value coupling capacitors.
+        paths = [("CLK2950", "DCLK"), ("CLK184", "GTREF"), ("SR_ADC",), ("SR_FPGA",),
+                 ("SYNCB",), ("PCIE_REF",)]
+        paths.extend((f"TX{i}", f"GT_RX{i}") for i in range(2))
+        for i in range(4):
+            paths.extend([(f"PCIE_RX{i}",), (f"PCIE_TX{i}", f"EDGE_TX{i}")])
+        for stems in paths:
+            totals = [sum(lengths[s+"_"+p] for s in stems) for p in "PN"]
+            self.assertGreater(min(totals), 0)
+            self.assertLess(abs(totals[0]-totals[1]), .05, stems)
+
+        output = subprocess.check_output(
+            ["cargo", "build", "--locked", "--features", "mcp", "--bin", "lnb-mcp",
+             "--message-format=json"], cwd=ROOT.parents[2], text=True)
+        exe = next(obj["executable"] for obj in map(json.loads, output.splitlines())
+                   if obj.get("executable") and obj["target"]["name"] == "lnb-mcp")
+        req = [dict(jsonrpc="2.0", id=0, method="initialize", params=dict(
+            protocolVersion="2025-06-18", capabilities={}, clientInfo=dict(name="pcb", version="1"))),
+            dict(jsonrpc="2.0", method="notifications/initialized")]
+        for i, rows in enumerate(groups.values(), 1):
+            req.append(dict(jsonrpc="2.0", id=i, method="tools/call",
+                            params=dict(name="lnb_ifd_routes", arguments=dict(segments=rows))))
+        payload = "".join(json.dumps(x)+"\n" for x in req)
+        responses = subprocess.check_output([exe], input=payload, text=True, timeout=60)
+        results = {r["id"]: r["result"] for r in map(json.loads, responses.splitlines())}
+        self.assertEqual(set(results), set(range(len(groups)+1)))
+        ground_vias = {(round(v["centerX"]*25400), round(v["centerY"]*25400))
+                       for _, v in self.objects["VIA"] if v["netName"] == "GND"}
+        branches = {"BAL_CT": {(40360000, 65400000)}, "ACG123": {(18930000, 69829880)},
+                    "A0V975_CLK": {(56400000, 61400000)}, "GND": ground_vias}
+        for i, ((net, layer), rows) in enumerate(groups.items(), 1):
+            self.assertFalse(results[i]["isError"])
+            report = json.loads(results[i]["content"][0]["text"])["result"]
+            self.assertEqual(report["segments"], len(rows))
+            for finding in report["violations"]:
+                self.assertEqual(finding["reason"], "branch", (net, layer, finding))
+                self.assertEqual(layer, 1)
+                self.assertIn(tuple(finding["at_nm"]), branches.get(net, set()), net)

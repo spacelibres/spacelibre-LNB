@@ -1,10 +1,14 @@
 # SpaceLibre-IFD · ADI 主版
 
-**全高 PCIe Gen3 ×4 单通道 SDR 接收卡。首批目标 1～5 张，当前处于电路评审，禁止按本清单投板或采购整套物料。**
+**全高 PCIe Gen3 ×4 单通道 SDR 接收卡。首批目标 1～5 张，当前处于 PCB 评审，禁止按本清单投板或采购整套物料。**
 
-[单页原理图 PDF](review/IFD-ADI.pdf) · [嘉立创专业版工程](SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [审查物料](review/bom.csv) · [引脚表](review/signal-map.csv) · [电源表](power.csv) · [寄存器字段](registers.csv) · [主机接口](../sdr/interface.md) · [国产备选](../sdr/README.md)
+[PCB 布线预览](review/PCB.svg) · [板图与检查报告](PCB.md) · [原生板图](SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) · [单页原理图 PDF](review/IFD-ADI.pdf) · [嘉立创专业版工程](SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [审查物料](review/bom.csv) · [引脚表](review/signal-map.csv) · [电源表](power.csv) · [寄存器字段](registers.csv) · [主机接口](../sdr/interface.md) · [国产备选](../sdr/README.md)
 
-推进入口为本目录。打开工程须连同 sch 子目录检出。上游 LNB V1 维持冻结，V2 等器件资料，只预留 2000 MHz。主版与国产备选共用全高卡和 Windows/Linux 记录目标，不能混装或互刷初始化表。[早期 TI 图](../review/README.md)用于追溯。
+推进入口为本目录。打开工程须保留 sch 和 pcb 子目录，在同一板下选择 PCB1。右侧供电和配置区域仍为空，严禁插机。
+
+![已绘制的铜线与器件位置](review/PCB.svg)
+
+上游 LNB V1 维持冻结，V2 等器件资料，只预留 2000 MHz。主版与国产备选共用全高卡和 Windows/Linux 记录目标，不能混装或互刷初始化表。[早期 TI 图](../review/README.md)用于追溯。
 
 ![ADI 主版信号、时钟、电源及 PCIe 数据路径](system.svg)
 
@@ -46,13 +50,13 @@
 [电源表](power.csv)采用 AD9699 第 5 页与第 119 页表 46 的交集，空格表示未定。按各项最大值相加，0.975 V、1.9 V、2.5 V 分别为 1452.5、518.396、62.57 mA。AVDD1 包含时钟域只计一次。这是元件额定筛选输入，整卡功耗还需加入 FPGA、时钟、模拟与转换损耗。
 
 - 从插槽 12 V 经输入限流与电源许可，按图 126 评估 [ADP5054](https://www.analog.com/en/products/adp5054.html) 预降压，再由 [ADP1763](https://www.analog.com/en/products/adp1763.html) 可调版供 0.975 V，[ADP7159](https://www.analog.com/en/products/adp7159.html) 供 1.9 V，ADP151 供 2.5 V。评估预降压 1.4、2.6、3.8 和 5 V，后两路兼顾独立 3.3 V 时钟稳压与 IF 偏置。图中同标称电压的分域网不可直接短接。对每个支路验证 LDO 压差、精度、直流损耗、负载阶跃、纹波和结温后再定是否共源。C87～C104 只覆盖局部去耦。
-- [ADI Artix 电源参考](https://www.analog.com/en/resources/reference-designs/circuits-from-the-lab/artix-ultrascale.html)仅用于拓扑。按 [AMD DS931](https://docs.amd.com/r/en-US/ds931-artix-ultrascale-plus) 和实际速度级重核 0.85 V 核心、I/O、配置、监控和 GT 分轨、电源时序、插槽额度与散热。尚缺配置存储、控制电平转换、掉电防反灌、复位和金手指。U1 不能由未验证的 FPGA 电平直接驱动。
+- [ADI Artix 电源参考](https://www.analog.com/en/resources/reference-designs/circuits-from-the-lab/artix-ultrascale.html)仅用于拓扑。按 [AMD DS931](https://docs.amd.com/r/en-US/ds931-artix-ultrascale-plus) 和实际速度级重核 0.85 V 核心、I/O、配置、监控和 GT 分轨、电源时序、插槽额度与散热。尚缺配置存储、控制电平转换、掉电防反灌、和复位接收电路。J3 已画入两侧，PERST_N 仅到触点。U1 不能由未验证的 FPGA 电平直接驱动。
 - [AMD 管脚库](https://www.amd.com/en/developer/resources/adaptive-socs-and-fpgas/package-pinout-files/ultrascale-package-device-pinout-files.html) 中 xcau15pffvb676pkg.csv 对应 U6 全部 676 球。[UG575](https://docs.amd.com/api/khub/documents/GnuVZDIoTcrlIuu8Aok5XQ/content#page=541) 表 8-1 评审 1 mm 栅距、0.50 mm 焊盘和 0.65 mm 阻焊开窗。U2 参见 AD9699 图 129 和 [ADI BGA 指南](https://www.analog.com/en/resources/app-notes/ball-grid-array-bga-packages-and-pcb-design-guidelines.html)。U5 参见 [HCP-68-1](https://www.analog.com/media/en/package-pcb-resources/package/pkg_pdf/hittite-legacy-packages/HCP-68-1.pdf)。[T1 原图](https://markimicrowave.com/assets/d2210483-bc8a-4335-9218-361d4f7a23a7/BAL-0006SMG-SURFACE-MOUNT%20BROADBAND%20BALUN.pdf) 的地焊盘凹口目前以矩形近似。上述自建焊盘、EP 分窗与钢网仍需复核，不能直接用于贴装。
-- 布板前取得嘉立创叠层与阻抗参数，按 50 Ω IF、100 Ω JESD、85 Ω PCIe 分别核算，转弯必须用相切圆弧，禁直角。优先直达、连续参考平面、换层配回流孔，独立检查过孔残桩、差分偏斜、回波、串扰与热。无 PCB 时不能声明阻抗、走线或 DRC 通过。
+- 定版前取得嘉立创叠层与阻抗参数，按 50 Ω IF、100 Ω JESD、85 Ω PCIe 分别核算，转弯必须用相切圆弧，禁直角。优先直达、连续参考平面、换层配回流孔，独立检查过孔残桩、差分偏斜、回波、串扰与热。详见[现有走线及限制](PCB.md)。
 
 ## 验证与采购
 
-[嘉立创专业版 4.1.140 原生网表](review/native.json)有 92 个位号、1187 个引脚、127 个命名网络。U2、U5 含裸露焊盘、U6 和 T1 共 945 条[逐脚记录](review/signal-map.csv)。[电气检查原件](review/erc.json)的 44 组警告须保留。28 个单端点网为 ADC 控制 4、时钟控制及状态 6、PCIe 边界 18。另 15 组覆盖 440 个未联网脚，含 DNC、空闲通道、未分配 I/O 和必须完成的配置、监控及电源脚。还有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
+[嘉立创专业版 4.1.140 原生网表](review/native.json)有 93 个位号、1251 个逻辑引脚、131 个命名网络。J3 属于 PCB 本体，不计入 92 项采购位号。U2、U5 含裸露焊盘、U6 和 T1 共 945 条[逐脚记录](review/signal-map.csv)。[电气检查原件](review/erc.json)的 28 组警告须保留。11 个单端点网为 ADC 控制 4、时钟控制及状态 6、PERST_N 复位 1。另 16 组覆盖 454 个未联网脚，含 DNC、空闲通道、未分配 I/O 和必须完成的配置、监控及电源脚。还有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
 
 ```text
 cargo run --locked --features sdr --bin ifd-sdr -- adi V1 4
@@ -64,4 +68,4 @@ python tests/check_sdr_recordings.py
 
 [录波来源与限制](../sdr/validation.md)沿用 CH4 和 CH6 两份指纹核对的数据。各取最前 40 μs，生成 118000 点实中频，分别叠加 925 或 900 MHz 镜像干扰和独立的 2400 MHz 干扰，使用 Rust 频率字及理想 ±125 MHz 数字掩模。四组预置的镜像都落在 +50 MHz，差分响应相对注入幅度约 0 dB。2400 MHz 一组约 −79.60～−79.52 dB，只描述本次理想掩模和量化测试。不能据此给模拟滤波器、芯片或实板标出阻塞性能。
 
-采购优先核实 [AD9699](https://www.analog.com/en/products/ad9699.html)、[HMC7044B](https://www.analog.com/en/products/hmc7044b.html) 和 [AMD C6755022](https://jlcpcb.com/partdetail/AMDXILINX-UltraScale/C6755022)。前两者原厂列为推荐新设计，不能用旧 HMC7044 的库存替代带 B 型号。[HMC7044B 经销商条目](https://www.digikey.com/en/products/detail/analog-devices-inc/HMC7044BLP10BE/27544020)有零库存记录，首批交期、最小包装、报价和嘉立创代贴可用性均未确认。92 个位号均已填写候选料号。0.4 pF 选 GJM1555C1HR40WB01D，公差 ±0.05 pF。25 Ω 选 [Vishay 高频薄膜](https://www.digikey.com/en/products/detail/vishay-dale-thin-film/FC0402E25R0BST0/7102839)，不以 24.9 Ω 自动替代。C105 选 [KEMET C0G](https://jlcpcb.com/partdetail/KEMET-C0402C681J3GAC7867/C2178669)。R9 与 R27 采用 [YAGEO 270 Ω](https://jlcpcb.com/partdetail/YAGEO-RC0402FR07270RL/C163474)。需逐项核查库存、包装、替代风险、射频寄生、偏压降容及钢网。合作厂商确认前不生成生产 BOM、坐标或下单包。
+采购优先核实 [AD9699](https://www.analog.com/en/products/ad9699.html)、[HMC7044B](https://www.analog.com/en/products/hmc7044b.html) 和 [AMD C6755022](https://jlcpcb.com/partdetail/AMDXILINX-UltraScale/C6755022)。前两者原厂列为推荐新设计，不能用旧 HMC7044 的库存替代带 B 型号。[HMC7044B 经销商条目](https://www.digikey.com/en/products/detail/analog-devices-inc/HMC7044BLP10BE/27544020)有零库存记录，首批交期、最小包装、报价和嘉立创代贴可用性均未确认。92 个采购位号均已填写候选料号。0.4 pF 选 GJM1555C1HR40WB01D，公差 ±0.05 pF。25 Ω 选 [Vishay 高频薄膜](https://www.digikey.com/en/products/detail/vishay-dale-thin-film/FC0402E25R0BST0/7102839)，不以 24.9 Ω 自动替代。C105 选 [KEMET C0G](https://jlcpcb.com/partdetail/KEMET-C0402C681J3GAC7867/C2178669)。R9 与 R27 采用 [YAGEO 270 Ω](https://jlcpcb.com/partdetail/YAGEO-RC0402FR07270RL/C163474)。需逐项核查库存、包装、替代风险、射频寄生、偏压降容及钢网。合作厂商确认前不生成生产 BOM、坐标或下单包。

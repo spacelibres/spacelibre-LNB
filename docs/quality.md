@@ -17,7 +17,7 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |.agents/skills/|仓库级 AI 技能，每项技能独立目录|
 |hardware/lnb-v1/|设计说明；后续按 schematic、pcb、bom、fabrication 分类，制板输出按硬件修订号隔离|
 |hardware/lnb-v2/|V2 唯一设计入口。ports.csv 是接口目标，control-pins.csv 是候选引脚，migration.csv 按原位号分组，qualification.csv 按用途登记候选及缺证。不得充当装配 BOM、生产网表或出货记录|
-|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。adi/ 保存优先 ADI 设计、嘉立创单页工程和对应 review/ 导出，电源表和寄存器表仅供评审。sdr/ 保存国产备选目标、功能图、接口表、信号处理和验证要求，不混入原厂文件、批次实测或旧图导出。SpaceLibre-IFD/ 保留早期 TI 嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
+|hardware/ifd/|配套接收卡的系统设计及与 LNB 的接口约定。adi/ 保存优先 ADI 设计、嘉立创单页原理图、同工程 pcb/ 板图以及 review/ 下两侧网表、引脚表、布线预览与原始检查报告，电源表和寄存器表仅供评审。sdr/ 保存国产备选目标、功能图、接口表、信号处理和验证要求，不混入原厂文件、批次实测或旧图导出。SpaceLibre-IFD/ 保留早期 TI 嘉立创源工程，review/ 保存对应 PDF、网表、电气检查、重叠报告、物料与引脚表及 SHA-256 清单。修改图纸必须重新导出和复核，再更新清单。单独管理成熟度，不能写入 V1 冻结目录或制造包|
 |docs/|工程规范、接口、方法说明|
 |data/reference/|经评审的计算基准与同名来源说明。改动应列出旧值、新值、依据及影响|
 |data/raw/<采集编号>/|本地原始仪器文件及采集清单，禁止 Git 自动收录，须另行备份|

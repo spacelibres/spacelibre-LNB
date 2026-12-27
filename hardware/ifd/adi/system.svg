@@ -106,5 +106,5 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <path d="M720 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <path d="M1119 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <text class="small mute" x="48" y="978" text-anchor="start">SL  /  IFD     •     设计目标，非实测值。V1 冻结，V2 只保留接口预置。连线表示功能关系，非 PCB 走线。</text>
-<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.27</text>
+<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.28</text>
 </svg>

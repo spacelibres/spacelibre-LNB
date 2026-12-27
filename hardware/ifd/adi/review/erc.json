@@ -92,196 +92,9 @@
     "rule": "SHOWDANDLING",
     "primitives": [
       {
-        "primitiveId": "ad27100000000813",
+        "primitiveId": "eda280000000006e",
         "sheet": "ad27000000000001",
-        "name": "$1N986"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000806",
-        "sheet": "ad27000000000001",
-        "name": "$1N984"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2710000000082d",
-        "sheet": "ad27000000000001",
-        "name": "$1N990"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000820",
-        "sheet": "ad27000000000001",
-        "name": "$1N988"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000847",
-        "sheet": "ad27000000000001",
-        "name": "$1N994"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2710000000083a",
-        "sheet": "ad27000000000001",
-        "name": "$1N992"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad271000000007f9",
-        "sheet": "ad27000000000001",
-        "name": "$1N982"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad271000000007ec",
-        "sheet": "ad27000000000001",
-        "name": "$1N980"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000683",
-        "sheet": "ad27000000000001",
-        "name": "$1N915"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000686",
-        "sheet": "ad27000000000001",
-        "name": "$1N916"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2710000000068f",
-        "sheet": "ad27000000000001",
-        "name": "$1N919"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000692",
-        "sheet": "ad27000000000001",
-        "name": "$1N920"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000695",
-        "sheet": "ad27000000000001",
-        "name": "$1N921"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000698",
-        "sheet": "ad27000000000001",
-        "name": "$1N922"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2710000000069b",
-        "sheet": "ad27000000000001",
-        "name": "$1N923"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2710000000069e",
-        "sheet": "ad27000000000001",
-        "name": "$1N924"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad27100000000689",
-        "sheet": "ad27000000000001",
-        "name": "$1N917"
-      }
-    ]
-  },
-  {
-    "type": "warn",
-    "rule": "SHOWDANDLING",
-    "primitives": [
-      {
-        "primitiveId": "ad2710000000068c",
-        "sheet": "ad27000000000001",
-        "name": "$1N918"
+        "name": "$1N1025"
       }
     ]
   },
@@ -3045,6 +2858,96 @@
         "sheet": "ad27000000000001",
         "designator": "U6",
         "name": "R14"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB5",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B5"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB6",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B6"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB9",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B9"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB10",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B10"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB11",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B11"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB12",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B12"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB17",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B17"
+      },
+      {
+        "primitiveId": "eda2800000000004-pB30",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "B30"
+      },
+      {
+        "primitiveId": "eda2800000000004-pA5",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "A5"
+      },
+      {
+        "primitiveId": "eda2800000000004-pA6",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "A6"
+      }
+    ]
+  },
+  {
+    "type": "warn",
+    "rule": "CHECKFLOATPIN",
+    "primitives": [
+      {
+        "primitiveId": "eda2800000000004-pA7",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "A7"
+      },
+      {
+        "primitiveId": "eda2800000000004-pA8",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "A8"
+      },
+      {
+        "primitiveId": "eda2800000000004-pA19",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "A19"
+      },
+      {
+        "primitiveId": "eda2800000000004-pA32",
+        "sheet": "ad27000000000001",
+        "designator": "J3",
+        "name": "A32"
       }
     ]
   }
