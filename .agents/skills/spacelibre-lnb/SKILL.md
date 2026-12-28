@@ -5,6 +5,8 @@ description: 审查 ADI 主版与国产备选、国产控制 SoC 的 LNB V2 和 
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。硬件版号读取 hardware/lnb-v1/V1.lock.json，见 hardware/lnb-v1/README.md。软件版本以 Cargo.toml 为准。先核对冻结清单，严格区分询价、首板下单、上电和整机验收。
 
+- 每次提交都核对 HEAD 的软件版本，只将补丁号加 1。同步 Cargo.toml、Cargo.lock 和 CHANGELOG.md，顶部只增一条中文记录，依次列出变更、验证和限制。暂存后执行 python tests/check_version.py --staged、python tests/verify.py 及 README 交叉构建。核对 MCP 初始化响应的 serverInfo.version 和工具结果中的 version。补写验证结果后再次暂存检查。提交后报告版本、提交号和记录链接。硬件标签和发布授权单独管理。
+
 - 每次先读 docs/receiver.md，核对天线、时钟、电源、热、时序、采样、制造及失效传播。按文档用只读 lnb_receiver 回放 steps、同长度 clocks、tim2 与可选 blocks。按 docs/receiver.md 传每步九个寄存器和粘滞故障位。tim2 为更新高字前值、CNT、更新高字后值与 UIF/失续位。检查 docs/system.md 及 firmware/board/u7-pins.csv，分清实装布线、SWD 时钟程序、离线接收控制与外机职责。缺测用 null，绝不补正常值。核查 36 个 ngspice 负载工况时分别报告 HSE 零个、J4.18 四个边界偏离，不能推定 30 pF 是实测值或接收机上限。核验 HSE 切回、CSS、计时器异常时拒收并换轮次。分开报告本地频率、采样历元和空口载波，验证关射频前关闭 U2 参考，验证采样和周跳标志。硬件观测缺失时标未知，合成故障数据只作回归。不得把 USB 常电等同于实测 25 MHz 连续或 ADC 同步。
 
 - 机械检查以 V1 左下为原点，M2 四个 Ø2.40 mm 非金属化孔中心在 x=3/62、y=3/52 mm。核对四层铜、两面丝印和开窗避让半径 2.60 mm。J3 原有两个 Ø0.60 mm 孔另算。LINE 和 ARC 都要统计。用 lnb_thermal 场景 0 的 arc_degrees 核对 323 段电源弧，按弧长求电阻，另查 land_edges 的 41 条焊盘扩散假设与 Gerber 覆盖，禁止把分支裁进弧段。复查 L1 六段直线、L2 两段引出及回流，不能把圆角、仿真或 DRC 视为实测回波。四层一阶 HDI。只允许 RF_IN、IF_PORT 在 L2 各 1.15 mm，四个 Ø0.10/0.26 mm L1–L2 填铜盲孔。核对独立盲孔表、环形地、五个钢网开口和板厂签核，不得把贯穿孔当盲孔。

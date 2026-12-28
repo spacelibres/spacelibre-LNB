@@ -51,10 +51,14 @@ python tests/verify.py
 
 接收卡另有[联合诊断测试](hardware/ifd/sdr/validation.md#adi-主版联合回归)和[供电故障注入](hardware/ifd/adi/startup.md#电源故障注入)。常规回归包括启动、单轮监测、时基、块头和回压检查。需要本地录波或 ngspice 的试验分别运行 `python tests/check_sdr_recordings.py` 和 `python tests/check_ifd_power.py`，独立报告结果。
 
-首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。每次修改后暂存待提交文件并运行第三条，执行主机构建、两个 ARM 目标的固件库交叉构建、Python 回归及 Lean 验证。需有 Git 历史。尚无可烧录镜像和实测记录。
+首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。第三条链接时钟固件。每次修改后先暂存待提交文件，再运行最后一条，检查版本历史、主机构建、两个 ARM 目标的固件库交叉构建、Python 回归及 Lean 证明。需有完整 Git 历史。
 
 ## 版本和变更记录
 
-Cargo.toml 的 package.version 是唯一版本源，固件和主机程序自动读取。首版 0.0.0，之后每个新版本只将最右一段加一，例如 0.0.1、0.0.2、0.0.3。提交次数与版本号独立。
+**每次提交都必须更新版本和变更记录，文档、测试和硬件变更也适用。** 首次提交为 0.0.0。后续每次提交以父提交的 `Cargo.toml` 中 `package.version` 为准，仅将补丁号加 1。固件、主机工具和 MCP 读取同一软件版本。硬件 V1 保持冻结。
 
-每个新版本同步更新 Cargo.toml、Cargo.lock 和 CHANGELOG.md，在最上方增加日期、具体变更、验证和限制。保留历史记录。发布标签使用 v0.0.N，必须匹配当前版本。设置 LNB_BASE 为上一版本的 Git 引用可检查相对上版的增量。
+1. 同步更新 `Cargo.toml` 和 `Cargo.lock` 中本项目的版本，核对依赖项没有无关变化。
+2. 在 [CHANGELOG.md](CHANGELOG.md) 顶部新增且仅新增一条 `## [0.0.N] - YYYY-MM-DD`。依次填写中文的“变更”“验证”“限制”，记录失败、复测、跳过项和未实测范围。原有记录保持不变。
+3. 三个文件随实际改动一起暂存。运行 `python tests/check_version.py --staged` 和完整验证。若补写测试结果，重新暂存并复核。提交后核对提交号、版本及记录。未获授权不打发布标签。
+
+提交前检查读取 Git 暂存区。本地启用方式和 CI 复核范围见[提交检查](docs/quality.md#提交检查)。发布标签使用 v0.0.N，必须匹配软件版本。

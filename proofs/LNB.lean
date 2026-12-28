@@ -986,4 +986,11 @@ theorem ifd_trim_dc :
       312000 * (1 + (19100 * 101) / (10000 * 99)) < 99 * lo - 2000 := by
   norm_num
 
+-- One new entry at the front keeps the previous log intact.
+theorem patch_log_step (patch : ℕ) (entry : String) (history : List String)
+    (h : history.length = patch + 1) :
+    (entry :: history).length = (patch + 1) + 1 ∧
+      (entry :: history).tail = history := by
+  simp [h]
+
 end LNB

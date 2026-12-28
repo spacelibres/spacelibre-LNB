@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+python=$(git config --local --get lnb.python || printf '%s' python3)
+exec "$python" tests/check_version.py --staged

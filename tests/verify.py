@@ -1,5 +1,4 @@
 """Single validation entry point for local work and CI. Does not test hardware."""
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -15,12 +14,8 @@ def run(*cmd):
 
 if __name__ == "__main__":
     version = tomllib.loads((ROOT / "Cargo.toml").read_text("utf8"))["package"]["version"]
-    if not os.getenv("LNB_BASE") and version != "0.0.0":
-        # Compare an uncommitted release with HEAD, a committed one with its parent.
-        head = subprocess.check_output(["git", "show", "HEAD:Cargo.toml"], cwd=ROOT)
-        old = tomllib.loads(head.decode())["package"]["version"]
-        os.environ["LNB_BASE"] = "HEAD^" if old == version else "HEAD"
-    print("version", version, "base", os.getenv("LNB_BASE", "initial"), flush=True)
+    print("version", version, flush=True)
+    run(sys.executable, "tests/check_version.py")
     run("rustc", "--version")
     run(sys.executable, "--version")
     run("cargo", "build", "--locked", "--bin", "plan")

@@ -250,6 +250,10 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 
 独立 Python 使用有理数回算速率和调谐字。另对一组包含四个合成实音的样本用复数混频，分别检查 ±5、±10、±15、±20 MHz 两侧的谱线。两份原生网表及 test_ifd_pcb.py 交叉核对选择极性、扩展端点、线长、过孔和层号。证明不包含模拟滤波、混叠带宽、JESD 链路训练、FPGA 硬件或实测。
 
+## 版本和历史记录
+
+Lean `patch_log_step` 证明首版为零时，若条目数为补丁号加一，前插一项后条目数和下一补丁号仍满足同一关系，去掉新项可原样恢复之前的列表。该证明不验证 Git 文件和日志陈述。实际文件由 [Python 版本检查](../tests/check_version.py)和[临时仓库回归](../tests/test_version.py)核对。MCP 沿用初始化响应 serverInfo.version 和结果 version 字段，tests/test_mcp.py 以 Cargo.toml 版本独立比对。
+
 ## 接收卡三路 0.975 V 供电调整
 
 Lean `ifd_trim_dc` 使用有理数对照 LT3041 设定的最小与最大端点、最大负载 518.4 mA 在 30 mΩ 的压降，以及 PG 分压上界。tests/test_ifd_adi.py 用整数微欧检查 R66、R69、R72 与 R99～R101 的实际串联网络和料号。tests/check_ifd_power.py 对同版 Gerber 独立运行负载升降阶跃。以上仅核验指定静态极限和简化电路，不证明实际负载下环路稳定、时序或温升。

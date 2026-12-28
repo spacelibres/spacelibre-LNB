@@ -4,6 +4,14 @@
 
 LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardware/lnb-v1/V1.lock.json)记录本次工程、物料、制造与评审文件的 SHA-256。软件版本由 Cargo.toml 和 Cargo.lock 确定。Git 标签 V1 固定硬件快照，不表示软件发布或工厂放行。对照试验版本查历史提交及 CHANGELOG，同一硬件修订只维护一套工程。[V2](../hardware/lnb-v2/README.md)是另一个硬件修订，保留 V1 冻结证据。需要变更冻结硬件时应明确新修订，保留原标签和原始证据。
 
+## 提交检查
+
+每次提交的版本由 `Cargo.toml` 的 `package.version` 决定。`Cargo.lock` 的本项目条目与之相同。补丁号从零连续递增。变更记录日期采用有效的 YYYY-MM-DD，不能倒退。新增记录必须保留以前所有条目的原文。在“验证”中写实际执行结果，避免把设计目标写成结果。
+
+- [暂存区检查](../tests/check_version.py)读取 HEAD 与本次提交的 Git 索引。工作区中尚未暂存的变更不会补进提交。失败时返回非零退出码，不改写任何文件。此检查只核对结构和一致性，验证结论仍需比对原始日志。
+- 本地克隆可用 `git config --local core.hooksPath tests/hooks` 启用[提交前检查](../tests/hooks/pre-commit)。若已有自定义钩子，保留原配置并在原钩子中调用相同的检查。默认使用 python3，其他解释器可用 `git config --local lnb.python "解释器绝对路径"` 指定 Python 3.11 以上版本。Git 不会把这些本地配置复制到新克隆。
+- `python tests/verify.py` 在本地和 CI 逐笔核对完整提交历史。每笔都与其第一父提交比较，合并前的各分支也逐笔核对。可选环境变量 LNB_BASE 必须是待验历史中的祖先。GitHub 拉取请求的临时合并只核对版本三文件与提交分支一致，避免把临时合并多算一版。工作区有已跟踪文件的改动时，同时要求暂存版本通过且版本三文件没有未暂存的差异。
+
 ## 归档边界
 
 |目录|允许内容|
@@ -25,6 +33,7 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |data/raw/<采集编号>/|本地原始仪器文件及采集清单，禁止 Git 自动收录，须另行备份|
 |data/derived/<分析编号>/|本地处理结果，引用原始编号、原始散列、代码提交与参数|
 |tests/|Python 验证，测试用合成输入仅存临时目录|
+|tests/hooks/|Git 钩子入口，只启动 Python 检查，解释器路径保存在本地 Git 配置|
 |hardware/lnb-v1/pcb/V1-review/simulation/|V1 仿真电路、测试环境、输入假设及经复核的仿真结果。运行输出先写入新的 V1_SIM_OUT，不写 data/raw。|
 |target/plan/run-<ID>/|可再生的计算结果。清理 Cargo 构建目录会一并删除，禁止存放原始记录|
 
