@@ -48,7 +48,7 @@ class AdiBoard(unittest.TestCase):
         self.assertEqual(prof["pcbs"][self.boards[0]]["board"], self.objects["META"][0][1]["board"])
         self.assertEqual(self.sch.keys(), self.pcb.keys())
         instances = dict(self.objects["COMPONENT"])
-        self.assertEqual(len(instances), 264)
+        self.assertEqual(len(instances), 281)
         self.assertEqual(set(instances), set(self.refs.values()))
         expected = {}
         for uid, c in self.sch.items():
@@ -65,7 +65,7 @@ class AdiBoard(unittest.TestCase):
             for pid, pad in pads.items():
                 expected[part, pad["num"], pid] = pins[pad["num"]]
         actual = self.objects["PAD_NET"]
-        self.assertEqual(len(actual), 1887)
+        self.assertEqual(len(actual), 1941)
         self.assertEqual({tuple(json.loads(i)[1:]): v["padNet"] for i, v in actual}, expected)
 
     def test_edge_fingers(self):
@@ -182,7 +182,8 @@ class AdiBoard(unittest.TestCase):
                        for _, v in self.objects["VIA"] if v["netName"] == "GND"}
         branches = {"BAL_CT": {(40360000, 65400000)}, "ACG123": {(18930000, 69829880)},
                     "A0V975_CLK": {(56400000, 61400000)}, "GND": ground_vias,
-                    "V1V8_IO": {(22100000,54300000), (97400000,55800000)},
+                    # U18.1, U18.16 (bias/bypass and diagnostic buffer supplies) and core auxiliary feed.
+                    "V1V8_IO": {(22100000,54300000), (27900000,54300000), (97400000,55800000)},
                     "V5_IF": {(135200000,37900000)}, "F_VCCINT": {(103200000,45500000)},
                     "F_MGTAVCC_R": {(103200000,41700000)}, "F_MGTAVTT_R": {(103200000,37900000)},
                     "ANALOG_EN": {(141500000,39200000)}}

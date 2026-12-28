@@ -181,7 +181,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-363 组检查保留 41 个分支记录。31 个地孔汇聚，其余 10 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+415 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 
@@ -239,3 +239,7 @@ Lean 中 `session_pending` 和 `session_deadline` 证明零相位等待仍计时
 |`sdr_centers`、`sdr_fifo`、`sdr_consecutive`|有效中心、抽取、块长度、环容量、带头流量、半小时空间及相邻块时间步进。回绕、缺块和失锁由独立负例验证。|
 
 Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物、浮点三角库、频响全域、RTL、硬件时序及驱动。量化频点与 CH4/CH6 试验使用[独立本地脚本](../tests/check_sdr_recordings.py)，见[回放范围](../hardware/ifd/sdr/validation.md)。MCP lnb_sdr 可选 raw_words（193～1024 个规范化 u16），输出 offline_iqw_u16。可选 headers（1～8 个各 64 字节的 u8 数组），核头、版本、槽和相邻步进，返回 valid_header_count。两个检查互相独立，不检查对应载荷。拒绝文件路径和远程写入。
+
+## ADI 芯片辅助接口
+
+[引脚、模式与输入字段](../hardware/ifd/adi/auxiliary.md)对应 Rust ifd_aux、只读 MCP `lnb_ifd_aux` 和 tests/test_ifd_aux.py。Lean `aux_gain` 证明六位衰减互补编码范围及回读等价性。`aux_polarity` 和 `aux_stuck` 证明两根线的交叉挑战编码和固定电平排除。`aux_direction` 验证可选配置内读写掩码均小于 16 且互斥。`aux_inhibit` 给出任一资格缺失时禁止使能的条件。这些规格不涵盖 FPGA 实例化、时延、寄存器总线真实性或模拟裕量。Python 分别核验网表、全部 64×64 组指令和回读、6 种模式、256 个告警字及单比特故障。

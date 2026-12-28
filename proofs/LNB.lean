@@ -933,4 +933,27 @@ theorem session_fifo_step (entered read pending : ℕ)
     entered + 1 = read + (pending + 1) ∧
     (pending + 1 ≤ 4096 ↔ pending < 4096) := by omega
 
+-- LUT fields are checked against the generated pin table separately.
+theorem aux_gain (loss echo : ℕ) (h : loss ≤ 63) :
+    63 - loss ≤ 63 ∧ (echo = 63 - loss ↔ echo + loss = 63) := by omega
+
+theorem aux_polarity (a b : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) :
+    a + 2*b ≤ 3 ∧ (a + 2*b = 2 ↔ a = 0 ∧ b = 1) ∧
+    (a + 2*b = 1 ↔ a = 1 ∧ b = 0) ∧
+    (a + 2*b = 3 ↔ a = 1 ∧ b = 1) := by omega
+
+theorem aux_stuck (a b c d : ℕ) (ha : a ≤ 1) (hc : c ≤ 1)
+    (stuck : a = c ∨ b = d) :
+    ¬ (a + 2*b = 2 ∧ c + 2*d = 1) := by omega
+
+theorem aux_direction (d r : ℕ)
+    (profile : (d = 0 ∧ r = 0) ∨ (d = 0 ∧ r = 3) ∨
+      (d = 15 ∧ r = 0) ∨ (d = 2 ∧ r = 1) ∨ (d = 8 ∧ r = 4)) :
+    d &&& r = 0 ∧ d < 16 ∧ r < 16 := by
+  rcases profile with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> decide
+
+theorem aux_inhibit (clock adc echo active : Prop) :
+    ¬ (clock ∧ adc ∧ echo ∧ active) ↔ ¬clock ∨ ¬adc ∨ ¬echo ∨ ¬active := by
+  tauto
+
 end LNB

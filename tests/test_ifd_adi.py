@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 264)
-        self.assertEqual(len(self.nets), 1882)
+        self.assertEqual(len(self.parts), 281)
+        self.assertEqual(len(self.nets), 1936)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -80,7 +80,9 @@ class AdiCapture(unittest.TestCase):
 
     def test_pin_table_and_boundaries(self):
         signals = rows("review/signal-map.csv")
-        part_sizes = {"T1": 4, "U2": 196, "U5": 69, "U6": 676, "U7": 77, "U8": 77,
+        part_sizes = {"T1": 4, "U1": 33, "U2": 196, "U3": 5, "U4": 5,
+                      "U20": 5, "U21": 16, "U22": 5,
+                      "U5": 69, "U6": 676, "U7": 77, "U8": 77,
                       "U9": 8, "U15": 5, "TP1": 12, "U16": 16, "U17": 16, "U18": 16,
                       **{f"U{i}": 15 for i in (10,11,12,13,14,19)}}
         self.assertEqual(Counter(r["ref"] for r in signals), part_sizes)
@@ -94,7 +96,7 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(self.nets["J2", "20"], "-")
         errors = read(REVIEW / "erc.json")
         self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
-                         {("warn", "CHECKFLOATPIN"): 15,
+                         {("warn", "CHECKFLOATPIN"): 14,
                           ("warn", "ATTRMATCHCODE"): 1})
         unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
                      for p in e["primitives"]]
@@ -104,8 +106,8 @@ class AdiCapture(unittest.TestCase):
                   for p in e["primitives"]]
         self.assertCountEqual(floats, [k for k, n in self.nets.items() if n == "-"])
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 424)
-        self.assertEqual(len(counts) - 1, 196)
+        self.assertEqual(counts["-"], 407)
+        self.assertEqual(len(counts) - 1, 215)
         self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 
     def component(self, ref, value, a, b):

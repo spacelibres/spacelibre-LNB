@@ -744,7 +744,7 @@
         "14": {
           "name": "",
           "number": "14",
-          "net": "",
+          "net": "DSA_ECHO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -2877,7 +2877,7 @@
         "L2": {
           "name": "",
           "number": "L2",
-          "net": "",
+          "net": "ADC_B1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -2891,7 +2891,7 @@
         "L4": {
           "name": "",
           "number": "L4",
-          "net": "",
+          "net": "ADC_B0",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -2926,7 +2926,7 @@
         "L9": {
           "name": "",
           "number": "L9",
-          "net": "",
+          "net": "ADC_A0",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -2940,7 +2940,7 @@
         "L11": {
           "name": "",
           "number": "L11",
-          "net": "",
+          "net": "ADC_A1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -3899,7 +3899,7 @@
         "6": {
           "name": "",
           "number": "6",
-          "net": "GND",
+          "net": "CLK_SYNC",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -4221,7 +4221,7 @@
         "52": {
           "name": "",
           "number": "52",
-          "net": "",
+          "net": "CLK_STATUS",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -4291,7 +4291,7 @@
         "62": {
           "name": "",
           "number": "62",
-          "net": "GND",
+          "net": "CLK_SLEEP",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7105,7 +7105,7 @@
         "E26": {
           "name": "",
           "number": "E26",
-          "net": "",
+          "net": "F_ADC_B1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7273,7 +7273,7 @@
         "D25": {
           "name": "",
           "number": "D25",
-          "net": "",
+          "net": "DIR_B1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7294,7 +7294,7 @@
         "D24": {
           "name": "",
           "number": "D24",
-          "net": "",
+          "net": "DIR_A1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7315,7 +7315,7 @@
         "C24": {
           "name": "",
           "number": "C24",
-          "net": "",
+          "net": "DIR_B0",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7336,7 +7336,7 @@
         "D23": {
           "name": "",
           "number": "D23",
-          "net": "",
+          "net": "AUX_OE_N",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7350,7 +7350,7 @@
         "C26": {
           "name": "",
           "number": "C26",
-          "net": "",
+          "net": "F_ADC_B0",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7364,7 +7364,7 @@
         "D26": {
           "name": "",
           "number": "D26",
-          "net": "",
+          "net": "F_ADC_A1",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7385,7 +7385,7 @@
         "B26": {
           "name": "",
           "number": "B26",
-          "net": "",
+          "net": "F_ADC_A0",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7399,7 +7399,7 @@
         "B25": {
           "name": "",
           "number": "B25",
-          "net": "",
+          "net": "DIR_A0",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7497,7 +7497,7 @@
         "H9": {
           "name": "",
           "number": "H9",
-          "net": "",
+          "net": "CLK_SYNC",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7539,7 +7539,7 @@
         "J9": {
           "name": "",
           "number": "J9",
-          "net": "",
+          "net": "CLK_SLEEP",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7581,7 +7581,7 @@
         "G11": {
           "name": "",
           "number": "G11",
-          "net": "",
+          "net": "F_DSA_ECHO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -7623,7 +7623,7 @@
         "H11": {
           "name": "",
           "number": "H11",
-          "net": "",
+          "net": "F_CLK_STATUS",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -17527,17 +17527,17 @@
         "Footprint": "ad29000000000125",
         "Designator": "R57",
         "Manufacturer": "Yageo",
-        "Manufacturer Part": "RC0603FR-0710KL",
+        "Manufacturer Part": "RC0603FR-074K7L",
         "Add into BOM": "yes",
-        "Name": "RC0603FR-0710KL",
-        "Value": "10000R",
+        "Name": "RC0603FR-074K7L",
+        "Value": "4700R",
         "Unique ID": "ifdad290000000008d2",
         "Channel ID": "$1I200",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL29_R10000",
+        "DeviceName": "SL31_R4700",
         "FootprintName": "SL_R0603",
-        "Device": "ad2900000000012f",
+        "Device": "ef03100000000002",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -17565,17 +17565,17 @@
         "Footprint": "ad29000000000125",
         "Designator": "R58",
         "Manufacturer": "Yageo",
-        "Manufacturer Part": "RC0603FR-0710KL",
+        "Manufacturer Part": "RC0603FR-074K7L",
         "Add into BOM": "yes",
-        "Name": "RC0603FR-0710KL",
-        "Value": "10000R",
+        "Name": "RC0603FR-074K7L",
+        "Value": "4700R",
         "Unique ID": "ifdad290000000008df",
         "Channel ID": "$1I201",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL29_R10000",
+        "DeviceName": "SL31_R4700",
         "FootprintName": "SL_R0603",
-        "Device": "ad2900000000012f",
+        "Device": "ef03100000000002",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -17641,17 +17641,17 @@
         "Footprint": "ad29000000000125",
         "Designator": "R60",
         "Manufacturer": "Yageo",
-        "Manufacturer Part": "RC0603FR-0710KL",
+        "Manufacturer Part": "RC0603FR-074K7L",
         "Add into BOM": "yes",
-        "Name": "RC0603FR-0710KL",
-        "Value": "10000R",
+        "Name": "RC0603FR-074K7L",
+        "Value": "4700R",
         "Unique ID": "ifdad290000000008f9",
         "Channel ID": "$1I203",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL29_R10000",
+        "DeviceName": "SL31_R4700",
         "FootprintName": "SL_R0603",
-        "Device": "ad2900000000012f",
+        "Device": "ef03100000000002",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -17679,17 +17679,17 @@
         "Footprint": "ad29000000000125",
         "Designator": "R61",
         "Manufacturer": "Yageo",
-        "Manufacturer Part": "RC0603FR-0710KL",
+        "Manufacturer Part": "RC0603FR-074K7L",
         "Add into BOM": "yes",
-        "Name": "RC0603FR-0710KL",
-        "Value": "10000R",
+        "Name": "RC0603FR-074K7L",
+        "Value": "4700R",
         "Unique ID": "ifdad29000000000906",
         "Channel ID": "$1ad204",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL29_R10000",
+        "DeviceName": "SL31_R4700",
         "FootprintName": "SL_R0603",
-        "Device": "ad2900000000012f",
+        "Device": "ef03100000000002",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -17755,17 +17755,17 @@
         "Footprint": "ad29000000000125",
         "Designator": "R63",
         "Manufacturer": "Yageo",
-        "Manufacturer Part": "RC0603FR-0710KL",
+        "Manufacturer Part": "RC0603FR-071KL",
         "Add into BOM": "yes",
-        "Name": "RC0603FR-0710KL",
-        "Value": "10000R",
+        "Name": "RC0603FR-071KL",
+        "Value": "1000R",
         "Unique ID": "ifdad29000000000920",
         "Channel ID": "$1ad206",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL29_R10000",
+        "DeviceName": "SL31_R1000",
         "FootprintName": "SL_R0603",
-        "Device": "ad2900000000012f",
+        "Device": "ef03100000000001",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -17781,7 +17781,7 @@
         "2": {
           "name": "",
           "number": "2",
-          "net": "GND",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -20721,6 +20721,789 @@
         }
       },
       "altLibs": {}
+    },
+    "ifdef0310000000003c": {
+      "props": {
+        "Footprint": "ad2900000000010e",
+        "Designator": "U20",
+        "Manufacturer": "Nexperia",
+        "Manufacturer Part": "74LVC1G34GW,125",
+        "Add into BOM": "yes",
+        "Name": "74LVC1G34GW,125",
+        "Unique ID": "ifdef0310000000003c",
+        "Channel ID": "$1I270",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_LVC",
+        "FootprintName": "SL_SOT353",
+        "Device": "ad29000000000115",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "DSA_ECHO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "F_DSA_ECHO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef0310000000004f": {
+      "props": {
+        "Footprint": "ad290000000000fb",
+        "Designator": "U21",
+        "Manufacturer": "Texas Instruments",
+        "Manufacturer Part": "SN74AXC4T774PWR",
+        "Add into BOM": "yes",
+        "Name": "SN74AXC4T774PWR",
+        "Unique ID": "ifdef0310000000004f",
+        "Channel ID": "$1I271",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_XLT",
+        "FootprintName": "SL_TSSOP16_PW",
+        "Device": "ad2900000000010d",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "DIR_A0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "DIR_B0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "F_ADC_A0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "F_ADC_B0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "F_ADC_A1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "F_ADC_B1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "DIR_A1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "DIR_B1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "9": {
+          "name": "",
+          "number": "9",
+          "net": "AUX_OE_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "10": {
+          "name": "",
+          "number": "10",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "11": {
+          "name": "",
+          "number": "11",
+          "net": "ADC_B1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "12": {
+          "name": "",
+          "number": "12",
+          "net": "ADC_A1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "13": {
+          "name": "",
+          "number": "13",
+          "net": "ADC_B0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "14": {
+          "name": "",
+          "number": "14",
+          "net": "ADC_A0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "15": {
+          "name": "",
+          "number": "15",
+          "net": "IO1V9",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "16": {
+          "name": "",
+          "number": "16",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef03100000000086": {
+      "props": {
+        "Footprint": "ad2900000000010e",
+        "Designator": "U22",
+        "Manufacturer": "Nexperia",
+        "Manufacturer Part": "74LVC1G34GW,125",
+        "Add into BOM": "yes",
+        "Name": "74LVC1G34GW,125",
+        "Unique ID": "ifdef03100000000086",
+        "Channel ID": "$1ef272",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_LVC",
+        "FootprintName": "SL_SOT353",
+        "Device": "ad29000000000115",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "CLK_STATUS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "F_CLK_STATUS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef03100000000099": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R88",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-071KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-071KL",
+        "Value": "1000R",
+        "Unique ID": "ifdef03100000000099",
+        "Channel ID": "$1ef273",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL31_R1000",
+        "FootprintName": "SL_R0603",
+        "Device": "ef03100000000001",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CLK_SDIO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "V3V3_CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000a6": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R89",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef031000000000a6",
+        "Channel ID": "$1I274",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CLK_SYNC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000b3": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R90",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef031000000000b3",
+        "Channel ID": "$1I275",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CLK_SLEEP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000c0": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R91",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef031000000000c0",
+        "Channel ID": "$1I276",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CLK_STATUS",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000cd": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R92",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef031000000000cd",
+        "Channel ID": "$1I277",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "AUX_OE_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000da": {
+      "props": {
+        "Footprint": "ad29000000000146",
+        "Designator": "C211",
+        "Manufacturer": "Murata",
+        "Manufacturer Part": "GRM188R71H104KA93D",
+        "Add into BOM": "yes",
+        "Name": "GRM188R71H104KA93D",
+        "Value": "100nF",
+        "Unique ID": "ifdef031000000000da",
+        "Channel ID": "$1I278",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_C100n",
+        "FootprintName": "SL_C0603",
+        "Device": "ad2900000000014a",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000e7": {
+      "props": {
+        "Footprint": "ad29000000000146",
+        "Designator": "C212",
+        "Manufacturer": "Murata",
+        "Manufacturer Part": "GRM188R71H104KA93D",
+        "Add into BOM": "yes",
+        "Name": "GRM188R71H104KA93D",
+        "Value": "100nF",
+        "Unique ID": "ifdef031000000000e7",
+        "Channel ID": "$1I279",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_C100n",
+        "FootprintName": "SL_C0603",
+        "Device": "ad2900000000014a",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "IO1V9",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef031000000000f4": {
+      "props": {
+        "Footprint": "ad29000000000146",
+        "Designator": "C213",
+        "Manufacturer": "Murata",
+        "Manufacturer Part": "GRM188R71H104KA93D",
+        "Add into BOM": "yes",
+        "Name": "GRM188R71H104KA93D",
+        "Value": "100nF",
+        "Unique ID": "ifdef031000000000f4",
+        "Channel ID": "$1I280",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_C100n",
+        "FootprintName": "SL_C0603",
+        "Device": "ad2900000000014a",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef03100000000101": {
+      "props": {
+        "Footprint": "ad29000000000146",
+        "Designator": "C214",
+        "Manufacturer": "Murata",
+        "Manufacturer Part": "GRM188R71H104KA93D",
+        "Add into BOM": "yes",
+        "Name": "GRM188R71H104KA93D",
+        "Value": "100nF",
+        "Unique ID": "ifdef03100000000101",
+        "Channel ID": "$1ef281",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_C100n",
+        "FootprintName": "SL_C0603",
+        "Device": "ad2900000000014a",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef0310000000010e": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R93",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef0310000000010e",
+        "Channel ID": "$1I282",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "DSA_ECHO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef0310000000011b": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R94",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef0310000000011b",
+        "Channel ID": "$1I283",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "DIR_A0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef03100000000128": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R95",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef03100000000128",
+        "Channel ID": "$1ef284",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "DIR_B0",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef03100000000135": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R96",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef03100000000135",
+        "Channel ID": "$1ef285",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "DIR_A1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdef03100000000142": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R97",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0710KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0710KL",
+        "Value": "10000R",
+        "Unique ID": "ifdef03100000000142",
+        "Channel ID": "$1ef286",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL29_R10000",
+        "FootprintName": "SL_R0603",
+        "Device": "ad2900000000012f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "DIR_B1",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
     }
   },
   "designRule": {
@@ -21923,6 +22706,120 @@
       },
       "U19_SET": {
         "net": "U19_SET",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DSA_ECHO": {
+        "net": "DSA_ECHO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_A0": {
+        "net": "ADC_A0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_B0": {
+        "net": "ADC_B0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_A1": {
+        "net": "ADC_A1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_B1": {
+        "net": "ADC_B1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CLK_SYNC": {
+        "net": "CLK_SYNC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CLK_SLEEP": {
+        "net": "CLK_SLEEP",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CLK_STATUS": {
+        "net": "CLK_STATUS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_ADC_A0": {
+        "net": "F_ADC_A0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_ADC_B0": {
+        "net": "F_ADC_B0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_ADC_A1": {
+        "net": "F_ADC_A1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_ADC_B1": {
+        "net": "F_ADC_B1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DIR_A0": {
+        "net": "DIR_A0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DIR_B0": {
+        "net": "DIR_B0",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DIR_A1": {
+        "net": "DIR_A1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DIR_B1": {
+        "net": "DIR_B1",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "AUX_OE_N": {
+        "net": "AUX_OE_N",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_DSA_ECHO": {
+        "net": "F_DSA_ECHO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_CLK_STATUS": {
+        "net": "F_CLK_STATUS",
         "ruleMap": {
           "TrackPhysics": ""
         }

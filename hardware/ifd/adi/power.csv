@@ -9,7 +9,9 @@ U2 SPIVDD,IO1V9,1.9,1.8525,1.9475,0.996,U13 R86,check translator and power-off i
 U2 AVDD3,A2V5,2.5,2.44,2.56,62.57,U14 LT3041,check DC and transient tolerance
 U5,V3V3_CLK,3.3,3.135,3.465,,U19 LT3041,select range for 3.3 V and budget all active outputs
 U1,V5_IF,5,,,,U8 CH4,check ripple and bias feed
-U3 U4 U6 U9 U15 U16 U17 U18,V1V8_IO,1.8,,,,U8 CH1,VCCO 0 64 65 66 84 85 86 plus VCCAUX and VCCAUX_IO
+U3 U4 U6 U9 U15 U16 U17 U18 U20 U21 U22,V1V8_IO,1.8,,,,U8 CH1,VCCO 0 64 65 66 84 85 86 plus VCCAUX and VCCAUX_IO and digital buffers
+U16 U21 B,IO1V9,1.9,,,,R86 from U13,translator load extra to ADC-only load step
+U17 U18 B and pullups,V3V3_CLK,3.3,3.135,3.465,,U19 LT3041,include activity and open drain loads
 U6 core,F_VCCINT,0.85,,,,U7 CH1+2,VCCINT VCCINT_IO VCCBRAM
 U6 GTH,F_MGTAVCC_R,0.9,,,,U7 CH3,verify ripple at BGA
 U6 GTH,F_MGTAVTT_R,1.2,,,,U7 CH4,includes R42 calibration path

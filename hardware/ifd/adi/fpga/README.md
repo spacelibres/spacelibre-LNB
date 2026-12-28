@@ -12,10 +12,11 @@
 |TP1|按 1～12 顺序为 1.8 V 参考、地、TCK、地、TMS、地、TDI、TDO、PROGRAM_B、DONE、INIT_B、地。用 1.8 V 调试器和弹针夹具，禁止由调试器反向供电|
 |插槽与数字域|Quad 224 接 PCIe RX/TX 四对各四路，AB7/AB6 接主机 100 MHz。PERST_N 经 U15 至 AF17，断言复位及跨域释放需单独实现。E12 读 DIG_PG，F13 读 ANA_PG，D14 控模拟启动，C12 控低有效总线使能|
 |时钟与增益|U17 驱动 HMC7044B，U18 驱动 HMC625B 并回送 PLL2_LOCK。D13 经 R65 到 SYSREF_REQ，需核对 GPIO4 电平、关断钳位与模式。Y18 读 LNB 锁定。LO 锁定不可代替 25 MHz 参考有效检测|
-|ADC 与同步|U16 驱动 AD9699。三片 [SN74AXC4T774](https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf#page=3) 共用低有效使能。传输前先配置片选、时钟空闲态、PDWN 和方向。F_ADC_WRITE 或 F_CLK_WRITE 为高时写，读数据前先将 FPGA 输出设为高阻再转向，禁止两端争用|
+|ADC 与同步|U16 驱动 AD9699。U16～U18 三片 [SN74AXC4T774](https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf#page=3) 共用低有效使能。传输前先配置片选、时钟空闲态、PDWN 和方向。F_ADC_WRITE 或 F_CLK_WRITE 为高时写，读数据前先将 FPGA 输出设为高阻再转向，禁止两端争用|
+|[扩展自检](../auxiliary.md)|U20 接收增益移位回读。U21 独立使能，四路可逆控制 ADC 复用脚。U22 回读时钟相位状态。U6.H9、J9 驱动同步与睡眠，默认均低。新增 13 项板级端口仍须接入 FPGA 顶层|
 |采集|Quad 225 由 Y2/Y1、V2/V1 接收两路，V7/V6 为 184.375 MHz 参考。AC19/AD19 接 SYSREF，Y17/AA17 输出 SYNCB。参考 [UG576](https://docs.amd.com/api/khub/documents/X8hVhAx~JVBkxiZRAjsdRg/content) 和 [PG213](https://docs.amd.com/r/en-US/pg213-pcie4-ultrascale-plus/Artix-UltraScale-Devices-Available-GT-Quads) 核验 PLL、时钟区域和可用通道|
 
-U6 有 356 个联网球，包含 205 个接地和固定低电平、89 个电源及参考或固定高电平、13 个专用配置调试和 49 个 XDC 端口。剩余 320 球为 76 个 NC、203 个未用 I/O、36 个未用收发器/参考引脚、3 个未用 VREF 和 2 个温度二极管脚。分组见 U6.csv。闲置普通用户引脚请求 Pullnone。专用配置、SYSMON、保留脚和 GT 分开审核，不能靠该选项处理。W11 接地，W9 拉高，POR_OVERRIDE 与 VBATT 接地。需用对应速度级库核对每球属性和未用终端。禁止将所有空脚统一接地。
+U6 有 369 个联网球，包含 205 个接地和固定低电平、89 个电源及参考或固定高电平、13 个专用配置调试和 62 个 XDC 端口。剩余 307 球为 76 个 NC、190 个未用 I/O、36 个未用收发器/参考引脚、3 个未用 VREF 和 2 个温度二极管脚。分组见 U6.csv。闲置普通用户引脚请求 Pullnone。专用配置、SYSMON、保留脚和 GT 分开审核，不能靠该选项处理。W11 接地，W9 拉高，POR_OVERRIDE 与 VBATT 接地。需用对应速度级库核对每球属性和未用终端。禁止将所有空脚统一接地。
 
 ## 启动控制
 

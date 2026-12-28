@@ -70,8 +70,10 @@ def check(name, ref, step):
     assert np.max(np.abs(K@drops[free]-current[free]))<1e-7
     print("SIM",name,"step_mm",step,"nodes",int(free.sum()),"mOhm min/max",
           round(1000*min(drops[dst]),3),round(1000*max(drops[dst]),3),flush=True)
+    return round(1000*max(drops[dst]),3)
 
 
+forward_mohm = {}
 for net,r in [("D0V975","U11"),("TX0V975","U12"),("A0V975","U10"),("A1V9","U13"),("A2V5","U14")]:
     for pitch in ([.060,.045] if len(sys.argv)==2 else [float(sys.argv[2])]):
-        check(net,r,pitch)
+        forward_mohm[net,pitch] = check(net,r,pitch)

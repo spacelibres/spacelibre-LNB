@@ -30,14 +30,14 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <text class="label teal" x="330" y="230" text-anchor="start">02    J1  /  IF</text>
 <text class="head" x="330" y="270" text-anchor="start">模拟前端</text>
 <text class="body" x="330" y="314" text-anchor="start">预选   1850–2125</text>
-<text class="body" x="330" y="351" text-anchor="start">衰减 + 增益</text>
+<text class="body" x="330" y="351" text-anchor="start">增益与移位回读</text>
 <text class="body" x="330" y="388" text-anchor="start">U1   HMC625B</text>
 <text class="body teal" x="330" y="425" text-anchor="start">T1   BAL-0006SMG</text>
 <rect x="608" y="196" width="236" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
 <text class="label teal" x="627" y="230" text-anchor="start">03    ADC</text>
 <text class="head" x="627" y="270" text-anchor="start">AD9699</text>
 <text class="body" x="627" y="314" text-anchor="start">14 bit  /  DDC ÷8</text>
-<text class="body" x="627" y="351" text-anchor="start">2950 MS/s</text>
+<text class="body" x="627" y="351" text-anchor="start">2950 MS/s · 4 GPIO</text>
 <text class="body" x="627" y="388" text-anchor="start">2 × 7.375 Gb/s</text>
 <text class="body teal" x="627" y="425" text-anchor="start">JESD204B   →</text>
 <rect x="898" y="196" width="339" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
@@ -88,7 +88,7 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <text class="body blue" x="1055" y="514" text-anchor="start">GT  +  SYSREF</text>
 <path d="M153 726 v14 q0 16 16 16 h841 q16 0 16 -16 v-11" stroke="#617487" stroke-width="3" fill="none" marker-end="url(#a3)" stroke-dasharray="8 6"/>
 <rect x="344" y="740" width="305" height="29" rx="14" fill="#f2f6f9" stroke="none" stroke-width="1.5"/>
-<text class="small mute" x="354" y="763" text-anchor="start">锁定指示单向输入  /  异步捕获</text>
+<text class="small mute" x="354" y="763" text-anchor="start">锁定与相位回读  /  同步、睡眠控制</text>
 <text class="head brown" x="48" y="808" text-anchor="start">03    插槽供电与启动顺序</text>
 <rect x="46" y="832" width="294" height="99" rx="14" fill="#fff4de" stroke="#ecd5aa" stroke-width="1.5"/>
 <text class="head brown" x="64" y="868" text-anchor="start">12 V 入口</text>
@@ -106,5 +106,5 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <path d="M720 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <path d="M1119 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <text class="small mute" x="48" y="978" text-anchor="start">SL  /  IFD     •     设计目标，非实测值。V1 冻结，V2 只保留接口预置。连线表示功能关系，非 PCB 走线。</text>
-<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.29</text>
+<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.31</text>
 </svg>

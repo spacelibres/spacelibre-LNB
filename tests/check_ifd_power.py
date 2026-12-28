@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 if not __debug__:
@@ -17,6 +18,13 @@ with (root/"power.csv").open(encoding="utf8") as f:
 spice = shutil.which("ngspice_con") or shutil.which("ngspice")
 if not spice:
     raise SystemExit("ngspice is required for this separate simulation")
+if len(sys.argv) > 2:
+    raise SystemExit("usage: check_ifd_power.py [fresh-Gerber.zip]")
+if len(sys.argv) == 2:
+    # Same physical copper and probe checks as the standalone DC audit.
+    from check_ifd_dc import forward_mohm
+else:
+    forward_mohm = {}
 
 
 def pin(r, k):
@@ -37,6 +45,32 @@ def simulate(deck):
             raise RuntimeError(log[-1200:])
         return {name:float(v) for name,v in re.findall(r"(?m)^(m\w+)\s*=\s*([-+\deE.]+)",log)}
 
+
+# U5 open-drain readback into SN74AXC4T774. No package or IBIS model.
+# R_on = 60 ohm (typical), B inputs have a typical 71k pulldown.
+for ref, net in [(63, "PLL2_LOCK"), (88, "CLK_SDIO")]:
+    assert [pin("R"+str(ref),i) for i in (1,2)] == [net, "V3V3_CLK"]
+    edges = []
+    for supply in (3.261733, 3.338333):
+        for scale in (.99,1.01):
+            pu = resistor(ref)*scale
+            assert supply/pu < .005
+            for pf in (10,50,100):
+                result = simulate(f"""U5 OD {net}
+Vcc rail 0 {supply}
+Rpu rail line {pu}
+Rin line 0 71k
+Cl line 0 {pf}p
+Vctrl ctrl 0 PULSE(1 0 1u 1n 1n 2u 4u)
+Sout line 0 ctrl 0 drain
+.model drain SW(Ron=60 Roff=1e10 Vt=0.5 Vh=0)
+.tran .1n 2.1u
+.meas tran mlow FIND v(line) AT=.8u
+.meas tran mhigh FIND v(line) AT=2u
+.meas tran medge WHEN v(line)=2 RISE=1""")
+                assert result["mlow"] < .8 and result["mhigh"] > 2
+                edges.append((result["medge"]-1e-6)*1e9)
+    print("SIM OD",net,"corners",len(edges),"max_to_VIH_ns",round(max(edges),2))
 
 # Capacitive branch only. 50 milliohm lumped fixture is a sensitivity input.
 cin = [r for r in parts if r.startswith("C") and pin(r,1)=="VIN12_F"]
@@ -132,7 +166,11 @@ for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
     vin = vout[4 if j<3 else 5]
     print("CALC loss_W",round((vin-.0001*resistor(r))*imax,5),
           "max_DC_loop_mOhm",round((low-vmin)*1e3/imax,3))
-    for mr in (5,30):
+    series = [5,30]
+    if forward_mohm:
+        # These return/contact increments are sensitivity inputs, not measured resistance.
+        series.extend(forward_mohm[rail,.045]+extra for extra in (0,5,10))
+    for mr in series:
         m = simulate(f"""ADC load step {ref}
 Vset reg 0 {low}
 Rloop reg mid {mr}m
@@ -140,8 +178,8 @@ Lloop mid ball 1n
 Resr ball cc 5m
 Ceff cc 0 10u
 Iload ball 0 PWL(0 {imax*.1} 1u {imax*.1} 1.1u {imax})
-.tran 1n 10u
-.meas tran mball MIN v(ball) FROM=1u TO=10u
-.meas tran mdc FIND v(ball) AT=10u""")
+.tran 1n 50u
+.meas tran mball MIN v(ball) FROM=1u TO=50u
+.meas tran mdc FIND v(ball) AT=50u""")
         assert abs(m["mdc"]-(low-mr*.001*imax))<.0001
         print("SIM",rail,mr,"mOhm min_V",m["mball"],"margin_mV",round(1e3*(m["mball"]-vmin),3))

@@ -4,7 +4,7 @@
 
 [PCB 布线预览](review/PCB.svg) · [板图与检查报告](PCB.md) · [原生板图](SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) · [单页原理图 PDF](review/IFD-ADI.pdf) · [嘉立创专业版工程](SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [审查物料](review/bom.csv) · [引脚表](review/signal-map.csv) · [电源表](power.csv) · [寄存器字段](registers.csv) · [主机接口](../sdr/interface.md) · [国产备选](../sdr/README.md)
 
-推进入口为本目录。打开工程须保留 sch 和 pcb 子目录，在同一板下选择 PCB1。查看[供电与启动审查](startup.md)、[U6 全引脚与 FPGA 工程](fpga/README.md)。严禁插机。
+推进入口为本目录。打开工程须保留 sch 和 pcb 子目录，在同一板下选择 PCB1。查看[供电与启动审查](startup.md)、[U6 全引脚与 FPGA 工程](fpga/README.md)。新增[芯片接口、自检与未接功能](auxiliary.md)。严禁插机。
 
 ![已绘制的铜线与器件位置](review/PCB.svg)
 
@@ -55,7 +55,7 @@
 
 ## 验证与采购
 
-[嘉立创专业版 4.1.140 原生网表](review/native.json)有 264 个位号、1882 个逻辑引脚和 196 个命名网络。J3 和 TP1 属于板上触点，另有 262 项采购位号。[逐脚记录](review/signal-map.csv)覆盖 T1、U2、U5～U19 和 TP1，共 1262 项。[电气检查原件](review/erc.json)仍有 16 组警告。15 组覆盖 424 个未接脚，含 DNC、未用通道、未分配 I/O 和未用功能。另有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
+[嘉立创专业版 4.1.140 原生网表](review/native.json)有 281 个位号、1936 个逻辑引脚和 215 个命名网络。J3 和 TP1 属于板上触点，另有 279 项采购位号。[逐脚记录](review/signal-map.csv)覆盖 T1、U1～U22 和 TP1，共 1331 项。[电气检查原件](review/erc.json)仍有 15 组警告。14 组覆盖 407 个未接脚，含 DNC、未用通道、未分配 I/O 和未用功能。另有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
 
 ```text
 cargo run --locked --features sdr --bin ifd-sdr -- adi V1 4

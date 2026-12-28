@@ -42,3 +42,5 @@ description: 审查 ADI 主版与国产备选、国产控制 SoC 的 LNB V2 和 
 ### ADMV4640 冷启动与调谐
 
 lnb_channel 只输出寄存器计划。仅冷启动依次使用 cold_init（Rev.B 第 23 页的 11 对地址和数据）及 after_cold_init（V1 初始 20 dB），每次调谐再执行 before_tuning、writes。保持静音并核对掩码、配置读回、供电与独立锁定观测。不得在热切频时重发复位。tests/test_mcp.py 校验八个槽位的静态写表，tests/test_admv4640.py 对照厂家 IPC 和 V1 连接。跳过 IPC 时不得报告官方对照通过。
+
+- ADI 主卡辅助口先读 hardware/ifd/adi/auxiliary.md。只读 lnb_ifd_aux 接受 profile、half_db、echo、adc、clock、alarm。只接受实际三阶段独立观测或明确标为合成的测试向量。核对 U21 先隔离再转向、开漏读回与 GPO 交叉挑战，重跑 test_ifd_aux.py 和 check_ifd_power.py。不能把辅助使能等同于采集授权。不要将未接的 ADC 六对输出或 HMC 备用通道写成已接。

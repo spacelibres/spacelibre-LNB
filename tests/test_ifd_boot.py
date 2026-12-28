@@ -136,9 +136,9 @@ class Boot(unittest.TestCase):
         def assignments(prop):
             return re.findall(r"set_property "+prop+r" (\w+) \[get_ports \{(\w+)\}\]",design)
         package = assignments("PACKAGE_PIN")
-        self.assertEqual(len(package),49)
-        self.assertEqual(len(set(p for p,n in package)),49)
-        self.assertEqual(len(set(n for p,n in package)),49)
+        self.assertEqual(len(package),62)
+        self.assertEqual(len(set(p for p,n in package)),62)
+        self.assertEqual(len(set(n for p,n in package)),62)
         self.assertCountEqual(package,[(r["pin"], r["net"]) for r in u6
                                      if r["disposition"] in ("gt","LVDS","LVCMOS18")])
         self.assertCountEqual(assignments("IOSTANDARD"),

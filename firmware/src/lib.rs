@@ -7,6 +7,7 @@ pub mod ifd;
 pub mod ifd_adi;
 pub mod ifd_boot;
 pub mod ifd_session;
+pub mod ifd_aux;
 pub mod sdr;
 pub mod clock;
 pub mod continuity;
