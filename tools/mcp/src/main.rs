@@ -17,6 +17,7 @@ mod profile;
 #[path = "../../sdr/src/ddc.rs"]
 mod ddc;
 mod sdr;
+mod ifd_session;
 mod receiver;
 mod section;
 mod thermal;
@@ -42,6 +43,9 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_ifd_session" {
+        return calculated(ifd_session::check(&params["arguments"])?);
+    }
     if name == "lnb_ifd_boot" {
         let input = params.get("arguments")?.as_object()?;
         if input.len() != 1 { return None; }
@@ -248,6 +252,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                 "inputSchema":{"type":"object","additionalProperties":false,"required":["steps"],
                     "properties":{"steps":{"type":"array","minItems":1,"maxItems":256,
                         "items":{"type":"integer","minimum":0,"maximum":511}}}}}));
+            tools.push(ifd_session::schema());
             json!({"tools":tools})
         }
         "tools/call" => match call(p) {

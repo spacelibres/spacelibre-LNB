@@ -43,6 +43,14 @@ vivado -mode batch -source hardware/ifd/adi/fpga/project.tcl -tclargs data/deriv
 
 第二条需要已授权的 Vivado 和全新输出目录。工程脚本生成 BRAM 状态反馈子图，并分别申请 [PG242](https://docs.amd.com/r/4.2-English/pg242-jesd204c/User-Parameters) 8b/10b 接收、[PG198](https://docs.amd.com/r/en-US/pg198-jesd204-phy/User-Parameters) PHY、AXI GPIO、异步 FIFO、位宽转换和 [PG195](https://docs.amd.com/r/en-US/pg195-pcie-dma/Basic-Tab) XDMA。IP 名称、参数或回读不匹配须停下复核。Tcl 离线检查仅验证语法完整性和参数清单。
 
+## 数据通道与回压
+
+64 位 × 184.375 MHz 恰好承载每秒 368750000 对 I/Q。跨域前只发送载荷，8192 个 64 位字组成一块，末字置 TLAST。计数与状态另需握手跨域。在 pack_dma 后按 250 MHz 目标、128 位数据宽度核算，每块 4096 拍载荷，另预留 4 拍提交 64 字节块头。保证主机可见的载荷先完成，再提交对应的头。磁盘布局保持头在前。此为接口约定，顶层及 DMA 写入顺序尚未实现。
+
+[回压测试](../../../../tests/test_ifd_boot.py)每个接收时钟产生一个窄字，DMA 域每拍最多读一个窄字，每块末尾暂停四拍模拟独立提交。空 FIFO 起步，不计隐藏缓存，保守地先写后读。8 块测试中，入口停读 0 和 20 µs 时最大占用为 4 和 3689 个窄字，均能排空。停读 24 µs 时第 4097 个字无法接收。该模型不覆盖真实 CDC 同步延时、主机调度或 XDMA 效率。应独立锁存溢出并终止本轮。
+
+见[单轮诊断监测](../../../../docs/verification.md#单轮诊断联检)及[联合回归](../../sdr/validation.md#adi-主版联合回归)。原始启动 ROM 保持不变，监控与失效处理目前是 Rust 离线参考。
+
 ## 仍须集成的硬件
 
 - XDMA 的时钟和复位必须独立于模拟链，枚举后才允许请求模拟供电。需实现 BAR 寄存器、控制总线仲裁、SPI 读回、丢钟检测、状态同步、超时、故障捕获及安全关闭逻辑。不能硬接为合格。

@@ -49,6 +49,8 @@ cargo rustc --locked --release --bin v1-clock --features u585 --target thumbv8m.
 python tests/verify.py
 ```
 
+接收卡另有[联合诊断测试](hardware/ifd/sdr/validation.md#adi-主版联合回归)和[供电故障注入](hardware/ifd/adi/startup.md#电源故障注入)。常规回归包括启动、单轮监测、时基、块头和回压检查。需要本地录波或 ngspice 的试验分别运行 `python tests/check_sdr_recordings.py` 和 `python tests/check_ifd_power.py`，独立报告结果。
+
 首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。每次修改后暂存待提交文件并运行第三条，执行主机构建、两个 ARM 目标的固件库交叉构建、Python 回归及 Lean 验证。需有 Git 历史。尚无可烧录镜像和实测记录。
 
 ## 版本和变更记录

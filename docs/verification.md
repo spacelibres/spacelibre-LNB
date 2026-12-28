@@ -185,6 +185,34 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 ### ADI 主版启动和电源
 
+#### 单轮诊断联检
+
+[Rust 状态机](../firmware/src/ifd_session.rs)、[只读 MCP](../tools/mcp/src/ifd_session.rs)、[独立回归](../tests/test_ifd_session.py)共同检查一轮诊断。入口为 `lnb_ifd_session`。每次调用从关闭态开始，输入包含 slot 1～8、lnb_revision 为 V1 或 V2、非零 u64 epoch、非零 u64 timeout_ticks，以及 1～256 条 steps。示例仅是合成测试，未指向板卡。
+
+```json
+{
+  "slot": 4, "lnb_revision": "V1", "epoch": 9, "timeout_ticks": 10,
+  "steps": [
+    {"tick": 0, "word": 3, "health": 15, "header": null},
+    {"tick": 1, "word": 7, "health": 15, "header": null},
+    {"tick": 2, "word": 15, "health": 15, "header": null},
+    {"tick": 3, "word": 31, "health": 15, "header": null},
+    {"tick": 4, "word": 63, "health": 15, "header": null},
+    {"tick": 5, "word": 255, "health": 255, "header": null},
+    {"tick": 6, "word": 255, "health": 191, "header": null}
+  ]
+}
+```
+
+- tick 是独立监控时钟的严格递增 u64 计数。与 ADC 时间戳分开。word 为 0～511，定义见[启动表](../hardware/ifd/adi/fpga/README.md)。发出配置时，时钟、ADC、链路对应的完成标志须先清零。不得用上轮的高电平通过本轮。超时从请求开始，只有阶段推进或通过完整块头检查才刷新。达到期限即超时。该接口仅在提供下一条观测时检查，不能代替独立硬件看门狗。
+- health 位 0～7 依次为复位已解除、PCIe 就绪、主机功率许可、热状态合格、LO 合格、采样时钟合格、跟踪连续、DMA 有空间。请求和运行期间要求低四位，进入和保持诊断传输以及从传输退出时要求全部八位。未知位必须清零，绝不补正常值。
+- header 必填，取 null 表示此步无完成块，或传 [SLIF 2](../hardware/ifd/sdr/interface.md) 64 字节数组。仅接受前后相位都为 6 的 ADI 诊断块，核对预置、槽、轮次和连续性。J4.20 未接，拒收同步声明。主动停机后同次调用禁止再启动。跨调用唯一 epoch 由调用方维护。
+- 返回 trace、首个故障 first_fault 和已通过的块头数 valid_header_count。示例 trace 为 [25,26,43,76,141,270,535]，故障下标 6，原因为 continuity。故障保持 535，后续块无效。参数格式错误返回 -32602。只核查观测，不校验载荷、操作硬件、授权采样或放行生产。
+
+Lean 中 `session_pending` 和 `session_deadline` 证明零相位等待仍计时及超时边界，`session_latch` 证明故障锁存，`session_issue` 证明发起配置时确认位必须低。`session_grant` 对已通过身份、诊断与故障检查的输入证明连续相位准入条件。`session_adi_block` 证明 ADI 计数增量和块间无重叠。`session_transport` 和 `session_fifo_step` 证明速率、容量界和单步队列守恒。未对 Rust 编译结果、硬件亚稳态、预测器精度或 DMA 实际服务延迟作证明。
+
+#### 原始启动控制及电源模型
+
 [启动规格](../hardware/ifd/adi/fpga/README.md)对应 Rust 的 ifd_boot、只读 MCP lnb_ifd_boot 和 [Python 独立状态表](../tests/test_ifd_boot.py)。`boot_address` 证明地址范围和拆分。`boot_range`、`boot_encoding` 证明相位闭合、输出宽度和关键位定义。`boot_fault`、`boot_sticky` 证明故障优先和保持。`boot_transfer` 给出下一拍诊断采集的充要条件。逐一核对全部 4096 个地址以及拒绝输入和掉锁路径。未证明物理信号可信、异步复位、时序、IP 或编译器行为。
 
 电源测试复用 `copper_segment`、`copper_loss` 等规格。`grid_kcl` 证明无源电阻支路电流守恒、耗散恒等式与非负性。`grid_limit` 证明正负载时的直流压降判据。[独立离线检查](../hardware/ifd/adi/startup.md)使用 ngspice 和 SciPy。网格误差、器件公差全集和厂商模型有效性不在证明内。原始资料缺失时不可生成替代测量。

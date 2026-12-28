@@ -17,7 +17,7 @@ def rows(path):
 
 
 class Boot(unittest.TestCase):
-    def test_tcl_input(self):
+    def tcl_input(self):
         try:
             import tkinter
         except ImportError:
@@ -35,9 +35,73 @@ class Boot(unittest.TestCase):
             fields = t.splitlist(args)
             self.assertEqual(len(fields)%2,0)
             config[instance] = dict(zip(fields[::2],fields[1::2]))
+        return config
+
+    def test_tcl_input(self):
+        config = self.tcl_input()
         self.assertEqual(config["jesd_rx"]["C_ENCODING"],"0")
         self.assertEqual(config["jesd_gt"]["RX_GT_Line_Rate"],"7.375")
         self.assertEqual(config["endpoint"]["pl_link_cap_max_link_width"],"X4")
+
+    def test_transport_capacity(self):
+        cfg = self.tcl_input()
+        fifo,pack = cfg["samples_cdc"],cfg["pack_dma"]
+        self.assertEqual(fifo["IS_ACLK_ASYNC"],"1")
+        self.assertEqual(fifo["HAS_TLAST"],pack["HAS_TLAST"])
+        self.assertEqual(pack["HAS_TLAST"],"1")
+        self.assertEqual(fifo["TDATA_NUM_BYTES"],pack["S_TDATA_NUM_BYTES"])
+        self.assertEqual(cfg["endpoint"]["axi_data_width"],"128_bit")
+        self.assertEqual(cfg["endpoint"]["xdma_axi_intf"],"AXI_Stream")
+        self.assertEqual(cfg["jesd_rx"]["C_NODE_IS_TRANSMIT"],"0")
+        self.assertEqual(cfg["jesd_rx"]["C_LANES"],cfg["jesd_gt"]["C_LANES"])
+        rx = int(float(cfg["jesd_gt"]["RX_GT_REFCLK_FREQ"])*1_000_000)
+        dma = int(cfg["endpoint"]["axisten_freq"])*1_000_000
+        self.assertEqual((rx,dma),(184375000,250000000))
+        tcl = (FPGA/"project.tcl").read_text("utf8")
+        self.assertIn(f"rx {rx} S_AXIS_0 dma {dma} M_AXIS_0",tcl)
+        self.assertIn("samples_cdc/M_AXIS] [get_bd_intf_pins pack_dma/S_AXIS",tcl)
+        incoming = int(fifo["TDATA_NUM_BYTES"])*rx
+        outgoing = int(pack["M_TDATA_NUM_BYTES"])*dma
+        self.assertEqual(incoming,368750000*4)
+        self.assertEqual(incoming*10,int(cfg["jesd_rx"]["C_LANES"])*7_375_000_000)
+        self.assertLess(incoming*16384,368750000*65600)
+        self.assertGreater(outgoing*16384,368750000*65600)
+
+    def test_transport_backpressure(self):
+        # Ideal queues, not IP simulation. One 64-bit FIFO read per DMA clock,
+        # no hidden converter capacity. Reserve four writes after each payload.
+        cfg = self.tcl_input()
+        depth = int(cfg["samples_cdc"]["FIFO_DEPTH"])
+        narrow = int(cfg["samples_cdc"]["TDATA_NUM_BYTES"])
+        wide = int(cfg["pack_dma"]["M_TDATA_NUM_BYTES"])
+        self.assertEqual((depth,narrow,wide),(4096,8,16))
+        def trial(stall):
+            stored = received = sent = peak = headers = busy = 0
+            for tick in range(8192*9):
+                if received < 8192*8:
+                    if stored==depth:
+                        return ("overflow",received,peak)
+                    received += 1
+                    stored += 1
+                    peak = max(peak,stored)
+                # 250 MHz / 184.375 MHz = 80/59. Conservative write first.
+                for cycle in range(tick*80//59,(tick+1)*80//59):
+                    if cycle < stall:
+                        continue
+                    if busy:
+                        busy -= 1
+                        headers += int(busy==0)
+                    elif stored:
+                        stored -= 1
+                        sent += 1
+                        if sent*narrow % 65536==0:
+                            busy = 64//wide
+                self.assertEqual(received,sent+stored)
+            self.assertEqual((sent,headers,stored),(8*8192,8,0))
+            return ("complete",received,peak)
+        self.assertEqual(trial(0),("complete",65536,4))
+        self.assertEqual(trial(5000),("complete",65536,3689))
+        self.assertEqual(trial(6000),("overflow",4096,4096))
 
     def test_rom(self):
         data = subprocess.check_output(["cargo", "run", "--quiet", "--locked", "--bin", "ifd-boot"],

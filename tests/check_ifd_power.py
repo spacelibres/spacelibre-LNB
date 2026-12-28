@@ -74,6 +74,42 @@ assert times[0] < times[1] < min(times[2:4]) <= max(times[2:4]) < 12 < min(times
 assert pg["moff"]<.01
 print("SIM CH1+2,3,4 / CH1,2,3,4","nominal_V",[round(v,6) for v in vout],"90pct_ms",times)
 
+# Isolate permission versus power-good propagation in the same ideal deck.
+# Fault injection clamps a PG output, not the regulated supply. There is no
+# automatic U6 response here. Do not infer rail shutdown from ANA_PG alone.
+def gate_test(fault=None, host=True, start_ms=17):
+    scenario = []
+    for line in lines:
+        if line.startswith(".meas"):
+            continue
+        if not host and line.startswith("Vhost "):
+            line = "Vhost host 0 0"
+        if fault is not None and line.startswith(f"Bok{fault} "):
+            line = line.replace("V=(", f"V=(time<{start_ms}m && ")
+        scenario.append(line)
+    for j in range(7):
+        scenario.append(f".meas tran mbefore{j} FIND v(g{j}) AT=16m")
+        scenario.append(f".meas tran mafter{j} FIND v(g{j}) AT=20m")
+    for j in (4,5,6):
+        scenario.append(f".meas tran mpeak{j} MAX v(out{j}) FROM=1u TO=24m")
+    values = simulate("\n".join(scenario))
+    before, after = (tuple(values[f"m{when}{j}"]>.5 for j in range(7))
+                     for when in ("before","after"))
+    return before,after,max(values[f"mpeak{j}"] for j in (4,5,6))
+
+
+digital_only = (True,)*4 + (False,)*3
+before,after,peak = gate_test(host=False)
+assert before==after==digital_only and peak<.01
+for fault,down in enumerate(({0,1,2,3,4,5,6},{1,2,3,4,5,6},{2,4,5,6},{3,4,5,6},{4},{5},{6})):
+    before,after,peak = gate_test(fault)
+    expected = tuple(j not in down for j in range(7))
+    assert all(before) and after==expected and peak>4.9,(fault,before,after)
+    if fault<4:
+        before,after,peak = gate_test(fault,start_ms=0)
+        assert before==after==expected and peak<.01,(fault,before,after)
+print("SIM PG clamp: 1 permission denial, 4 cold faults, 7 running faults OK")
+
 # SET current, offset and 0.1% resistor extrema. DC lower bound then a
 # lumped 1 nH, 10 uF effective capacitor with 5 mOhm ESR and a 100 ns step.
 for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):

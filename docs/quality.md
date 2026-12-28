@@ -9,6 +9,7 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |目录|允许内容|
 |---|---|
 |firmware/src/|Rust no_std 固件核心|
+|firmware/src/ifd_session.rs|仅离线重放一轮 ADI 观测。输入、输出及超时定义见[验证规格](verification.md#单轮诊断联检)。监控 tick、ADC tick、样本号分别记录，不以到达时间补造采样时间。|
 |firmware/board/|唯一 V1 板级 Rust 启动程序、链接脚本和 U7 引脚表。ELF 仅写入 Cargo 目标目录|
 |hardware/ifd/adi/fpga/|AMD 工程 Tcl、板级 XDC 和逐球分类。构建写到新的 data/derived/ 子目录，禁止提交许可证、缓存、原厂 IP 产物或未验证位流。|
 |tools/sdr/src/|接收卡离线 Rust 启动 ROM 输出、数字下变频参考、SLIF 数据检查和只读设计计算。测试向量只在临时目录。用户派生文件置于 data/derived/ 下的新目录，禁止覆盖。|

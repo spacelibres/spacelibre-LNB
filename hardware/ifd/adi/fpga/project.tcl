@@ -79,8 +79,10 @@ validate_bd_design
 save_bd_design
 generate_target all [get_files ifd_supervisor.bd]
 
-# Separate AXI4-Stream subsystem. Framing, overflow accounting and a
-# non-backpressurable JESD source adapter must precede S_AXIS.
+# Payload only: 184.375 MHz x 8 B has no spare cycles for headers.
+# Before S_AXIS: account for loss, set TLAST every 8192 beats, and capture
+# metadata in a separate CDC path. After pack_dma: commit the 64 B header
+# at 250 MHz only after the associated 65536 B payload completes.
 create_bd_design ifd_transport
 foreach row $ip_plan {
     lassign $row ip instance cfg

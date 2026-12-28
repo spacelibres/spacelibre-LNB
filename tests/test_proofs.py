@@ -38,6 +38,9 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"adi_sideband", "adi_bands", "adi_tuning", "adi_link", "adi_ticks", "adi_pll_order", "adi_pll_nominal"} <= names)
         self.assertTrue({"boot_address","boot_fault","boot_sticky","boot_transfer","boot_range",
                          "boot_encoding","grid_kcl","grid_limit"} <= names)
+        self.assertTrue({"session_pending","session_deadline","session_latch","session_issue",
+                         "session_grant","session_adi_block","session_transport",
+                         "session_fifo_step"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

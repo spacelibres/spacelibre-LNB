@@ -7,6 +7,7 @@ import tempfile
 
 import numpy as np
 from scipy.signal import resample_poly
+from test_ifd_session import batch, binary as build_binary, case, header, start, step
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = {
@@ -15,7 +16,49 @@ INPUTS = {
 }
 
 
-def adi_image(exe, name, slot, x, rate):
+def transport(exe, monitor, name, slot, rev, scratch, iq):
+    """Pack complete diagnostic records only. No artificial tail or loss repair."""
+    count, tail = divmod(len(iq), 16384)
+    if (count,tail)!=(3,9848) or not np.isfinite(iq).all():
+        raise ValueError("unexpected ADI diagnostic shape")
+    values = np.rint(np.column_stack((iq.real,iq.imag))[:count*16384])
+    if values.min() < -16384 or values.max() > 16383:
+        raise ValueError("unrepresentable signed payload")
+    words = (values*2).astype("<i2").reshape(count,16384,2)
+    heads = [header(i,slot,int(rev[1:])) for i in range(count)]
+    records = [bytes(h)+w.tobytes() for h,w in zip(heads,words,strict=True)]
+    file = scratch / f"{name}-{rev}.slif"
+    file.write_bytes(b"".join(records))
+    report = json.loads(subprocess.check_output([exe,"inspect",file]))
+    if (report["records"]!=count or report["slot"]!=slot or report["revision"]!=rev
+            or report["ticks_per_pair"]!=8 or report["flagged_pairs"]!=0
+            or report["stream_authorized"] or report["header_sync_claim"]):
+        raise ValueError("invalid diagnostic transport")
+    recovered = np.frombuffer(file.read_bytes(),dtype="<i2").reshape(count,-1)[:,32:]
+    np.testing.assert_array_equal(recovered.reshape(-1,2)>>1,values)
+    # Exact byte order and independent CLI rejection on missing, reordered,
+    # duplicated or torn DMA completions. The payload itself has no CRC.
+    a,b,c = records
+    for bad in (a+c, a+c+b, a+b+b+c, (a+b+c)[:-1]):
+        damaged = scratch / "fault.slif"
+        damaged.write_bytes(bad)
+        run = subprocess.run([exe,"inspect",damaged],capture_output=True)
+        if run.returncode!=2 or run.stdout or not json.loads(run.stderr)["error"]:
+            raise ValueError("DMA corruption not rejected")
+    def replay(blocks):
+        return case(start()+[step(i+6,block=h) for i,h in enumerate(blocks)],
+                    slot=slot,lnb_revision=rev)
+    good,gap = batch(monitor,[replay(heads),replay(heads[::2])])
+    if (good["first_fault"] is not None or good["valid_header_count"]!=count
+            or gap["first_fault"]["reason"]!="discontinuity" or gap["valid_header_count"]!=1
+            or any(r["hardware_run"] or r["stream_authorized"] for r in (good,gap))):
+        raise ValueError("session mismatch")
+    print(json.dumps(dict(kind="synthetic_adi_slif",hardware_run=False,source=name,revision=rev,
+                          pairs=len(iq),complete_blocks=count,discarded_tail_pairs=tail,
+                          invalid_files_rejected=4,stream_authorized=False)))
+
+
+def adi_image(exe, name, slot, x, rate, capture=None):
     """Ideal rectangular analysis mask, NOT a silicon filter or an RF/Rust model."""
     wave = resample_poly(x[:, 0]+1j*x[:, 1], 2950, rate, window=("kaiser", 10))
     wave *= 4600/np.max(abs(wave))
@@ -32,6 +75,20 @@ def adi_image(exe, name, slot, x, rate):
             spectrum = np.fft.fft(np.rint(signal)*mixer)
             return 2*np.fft.ifft(spectrum*keep)[::8]
         clean = receive(wanted)
+        if capture is not None:
+            monitor,scratch = capture
+            # Synthetic ADC codes. Seed fixed for a reproducible stress vector.
+            image = 2950-center-50
+            perturb = (1200*np.cos(2*np.pi*n*(image/2950))
+                       +1200*np.cos(2*np.pi*n*(2400/2950))
+                       +np.random.default_rng(20261228).normal(0,80,len(n)))
+            mixed = receive(wanted+perturb)
+            delta = mixed-clean
+            peak = np.fft.fftfreq(len(delta),d=1/368.75)[np.argmax(abs(np.fft.fft(delta)))]
+            if abs(peak-50)>.001:
+                raise ValueError("unexpected image location")
+            transport(exe,monitor,name,slot,rev,scratch,mixed)
+            continue
         def tone(f):
             return receive(wanted+2400*np.cos(2*np.pi*n*(f/2950))) - clean
         def db(y):
@@ -47,7 +104,7 @@ def adi_image(exe, name, slot, x, rate):
             raise ValueError("ADI image or sideband")
 
 
-def run(exe, name, tmp):
+def run(exe, name, tmp, monitor):
     slot, rate, fmt, digest = INPUTS[name]
     folder = ROOT / "data/raw" / name
     m = json.loads((folder / "manifest.json").read_bytes())
@@ -57,7 +114,9 @@ def run(exe, name, tmp):
             or m["files"][m["payload"]]["sha256"] != digest
             or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
         raise ValueError("source mismatch")
-    x = np.fromfile(path, dtype=fmt, count=2*40*rate).astype(float).reshape(40*rate, 2)
+    segment = np.fromfile(path, dtype=fmt, count=2*160*rate).astype(float).reshape(160*rate, 2)
+    adi_image(exe, name, slot, segment, rate, (monitor,tmp))
+    x = segment[:40*rate]
     adi_image(exe, name, slot, x, rate)
     # Use the recorded baseband as an uncalibrated test waveform centered at zero.
     # Do not claim the generated IF was the original LO or actual satellite center.
@@ -113,5 +172,6 @@ if __name__ == "__main__":
     if max(abs(db[:2])) >= .001 or db[2] >= -80:
         raise ValueError("FIR response")
     with tempfile.TemporaryDirectory() as folder:
+        monitor = build_binary("lnb-mcp","mcp")
         for dataset in INPUTS:
-            run(binary, dataset, Path(folder))
+            run(binary, dataset, Path(folder),monitor)

@@ -872,4 +872,65 @@ theorem grid_limit (supply floor load path : ℝ) (hi : 0 < load) :
   rw [le_div_iff₀ hi, mul_comm path load]
   constructor <;> intro h <;> linarith
 
+/-- A pending request starts the watchdog even when the digital PG is low
+    and the ROM is still in phase zero. A held level is not progress. -/
+def sessionProgress (old : Option ℕ) (t : ℕ) (request changed header : Bool) : Option ℕ :=
+  if request then
+    if old.isNone || changed || header then some t else old
+  else none
+
+theorem session_pending (t u : ℕ) :
+    sessionProgress none t true false false = some t ∧
+    sessionProgress (some t) u true false false = some t ∧
+    sessionProgress (some t) u false false false = none := by
+  simp [sessionProgress]
+
+theorem session_deadline (start prev now limit : ℕ) (h : start ≤ prev) :
+    (prev < now ∧ now - start < limit) ↔ (prev < now ∧ now < start + limit) := by omega
+
+/-- Once the first failed observation is latched, all suffix actions are safe. -/
+def sessionLatch (old bad : Bool) := old || bad
+
+theorem session_latch (suffix : List Bool) :
+    suffix.foldl sessionLatch true = true ∧ 7 + bootEnable 7 = 535 := by
+  induction suffix with
+  | nil => decide
+  | cons b bs ih => simpa [sessionLatch] using ih
+
+def sessionFresh (prev next w : ℕ) : Prop :=
+  prev = next ∨ next < 3 ∨ 5 < next ∨ w / 2^(next+1) % 2 = 0
+
+theorem session_issue (prev next w : ℕ) (a : prev ≠ next) (b : 3 ≤ next)
+    (c : next ≤ 5) (d : sessionFresh prev next w) :
+    w / 2^(next+1) % 2 = 0 := by unfold sessionFresh at d; omega
+
+/-- Qualified header acceptance is restricted to one established diagnostic epoch. -/
+def sessionHeader (s w health : ℕ) (ok identity diag : Prop) : Prop :=
+  ok ∧ identity ∧ diag ∧ s = 6 ∧ bootPhase s w = 6 ∧ health = 255
+
+theorem session_grant (s w health : ℕ) (ok identity diag : Prop) (hs : s < 8) :
+    sessionHeader s w health ok identity diag ↔
+    ok ∧ identity ∧ diag ∧ s = 6 ∧ w = 255 ∧ health = 255 := by
+  unfold sessionHeader
+  rw [boot_transfer s w hs]
+  tauto
+
+theorem session_adi_block (a b t u q r : ℕ)
+    (ha : a + 16384 = b) (ht : t + 131072 = u) (hq : q + 1 = r) :
+    b > a ∧ u > t ∧ r > q ∧ u - t = 8 * (b - a) ∧ t + 8 * 16383 < u := by omega
+
+theorem session_transport :
+    184375000 * 8 = 368750000 * 4 ∧
+    184375000 * 8 * 16384 < 368750000 * 65600 ∧
+    250000000 * 16 * 16384 > 368750000 * 65600 ∧
+    250000000 * 59 = 184375000 * 80 ∧
+    20 * 184375000 < 4096 * 1000000 ∧ 4096 * 1000000 < 24 * 184375000 := by
+  norm_num
+
+theorem session_fifo_step (entered read pending : ℕ)
+    (conserved : entered = read + pending) (available : 0 < pending) :
+    entered = read + 1 + (pending - 1) ∧
+    entered + 1 = read + (pending + 1) ∧
+    (pending + 1 ≤ 4096 ↔ pending < 4096) := by omega
+
 end LNB
