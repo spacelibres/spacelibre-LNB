@@ -580,7 +580,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "IF_PRE",
+                    "net": "IF_MUX",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5391,7 +5391,7 @@
                 "22": {
                     "name": "SCLKOUT5+",
                     "number": "22",
-                    "net": "",
+                    "net": "XCLK5_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5401,7 +5401,7 @@
                 "23": {
                     "name": "SCLKOUT5-",
                     "number": "23",
-                    "net": "",
+                    "net": "XCLK5_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5411,7 +5411,7 @@
                 "24": {
                     "name": "CLKOUT4+",
                     "number": "24",
-                    "net": "",
+                    "net": "XCLK4_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5421,7 +5421,7 @@
                 "25": {
                     "name": "CLKOUT4-",
                     "number": "25",
-                    "net": "",
+                    "net": "XCLK4_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5441,7 +5441,7 @@
                 "27": {
                     "name": "CLKOUT6+",
                     "number": "27",
-                    "net": "",
+                    "net": "XCLK6_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5451,7 +5451,7 @@
                 "28": {
                     "name": "CLKOUT6-",
                     "number": "28",
-                    "net": "",
+                    "net": "XCLK6_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5461,7 +5461,7 @@
                 "29": {
                     "name": "SCLKOUT7+",
                     "number": "29",
-                    "net": "",
+                    "net": "XCLK7_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5471,7 +5471,7 @@
                 "30": {
                     "name": "SCLKOUT7-",
                     "number": "30",
-                    "net": "",
+                    "net": "XCLK7_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5501,7 +5501,7 @@
                 "33": {
                     "name": "CLKIN3+",
                     "number": "33",
-                    "net": "",
+                    "net": "XREF3_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5511,7 +5511,7 @@
                 "34": {
                     "name": "CLKIN3-",
                     "number": "34",
-                    "net": "",
+                    "net": "XREF3_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5531,7 +5531,7 @@
                 "36": {
                     "name": "CLKIN1+",
                     "number": "36",
-                    "net": "",
+                    "net": "XREF1_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5541,7 +5541,7 @@
                 "37": {
                     "name": "CLKIN1-",
                     "number": "37",
-                    "net": "",
+                    "net": "XREF1_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5561,7 +5561,7 @@
                 "39": {
                     "name": "CLKIN0+",
                     "number": "39",
-                    "net": "",
+                    "net": "XREF0_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5571,7 +5571,7 @@
                 "40": {
                     "name": "CLKIN0-",
                     "number": "40",
-                    "net": "",
+                    "net": "XREF0_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5591,7 +5591,7 @@
                 "42": {
                     "name": "CLKIN2+",
                     "number": "42",
-                    "net": "",
+                    "net": "XREF2_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5601,7 +5601,7 @@
                 "43": {
                     "name": "CLKIN2-",
                     "number": "43",
-                    "net": "",
+                    "net": "XREF2_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5611,7 +5611,7 @@
                 "44": {
                     "name": "OSCOUT1+",
                     "number": "44",
-                    "net": "",
+                    "net": "XOSC1_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5621,7 +5621,7 @@
                 "45": {
                     "name": "OSCOUT1-",
                     "number": "45",
-                    "net": "",
+                    "net": "XOSC1_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5701,7 +5701,7 @@
                 "53": {
                     "name": "SCLKOUT9+",
                     "number": "53",
-                    "net": "",
+                    "net": "XCLK9_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5711,7 +5711,7 @@
                 "54": {
                     "name": "SCLKOUT9-",
                     "number": "54",
-                    "net": "",
+                    "net": "XCLK9_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5721,7 +5721,7 @@
                 "55": {
                     "name": "CLKOUT8+",
                     "number": "55",
-                    "net": "",
+                    "net": "XCLK8_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5731,7 +5731,7 @@
                 "56": {
                     "name": "CLKOUT8-",
                     "number": "56",
-                    "net": "",
+                    "net": "XCLK8_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5751,7 +5751,7 @@
                 "58": {
                     "name": "CLKOUT10+",
                     "number": "58",
-                    "net": "",
+                    "net": "XCLK10_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5761,7 +5761,7 @@
                 "59": {
                     "name": "CLKOUT10-",
                     "number": "59",
-                    "net": "",
+                    "net": "XCLK10_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5771,7 +5771,7 @@
                 "60": {
                     "name": "SCLKOUT11+",
                     "number": "60",
-                    "net": "",
+                    "net": "XCLK11_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5781,7 +5781,7 @@
                 "61": {
                     "name": "SCLKOUT11-",
                     "number": "61",
-                    "net": "",
+                    "net": "XCLK11_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5811,7 +5811,7 @@
                 "64": {
                     "name": "SCLKOUT13+",
                     "number": "64",
-                    "net": "",
+                    "net": "XCLK13_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5821,7 +5821,7 @@
                 "65": {
                     "name": "SCLKOUT13-",
                     "number": "65",
-                    "net": "",
+                    "net": "XCLK13_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5831,7 +5831,7 @@
                 "66": {
                     "name": "CLKOUT12+",
                     "number": "66",
-                    "net": "",
+                    "net": "XCLK12_P",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -5841,7 +5841,7 @@
                 "67": {
                     "name": "CLKOUT12-",
                     "number": "67",
-                    "net": "",
+                    "net": "XCLK12_N",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9132,7 +9132,7 @@
                 "L25": {
                     "name": "IO_L10N_T1U_N7_QBC_AD4N_66",
                     "number": "L25",
-                    "net": "",
+                    "net": "XIO2",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9372,7 +9372,7 @@
                 "J24": {
                     "name": "IO_L12N_T1U_N11_GC_66",
                     "number": "J24",
-                    "net": "",
+                    "net": "XIO10",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9462,7 +9462,7 @@
                 "G25": {
                     "name": "IO_L13N_T2L_N1_GC_QBC_66",
                     "number": "G25",
-                    "net": "",
+                    "net": "XIO4",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9492,7 +9492,7 @@
                 "G24": {
                     "name": "IO_L13P_T2L_N0_GC_QBC_66",
                     "number": "G24",
-                    "net": "",
+                    "net": "XIO5",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9562,7 +9562,7 @@
                 "J26": {
                     "name": "IO_L15N_T2L_N5_AD11N_66",
                     "number": "J26",
-                    "net": "",
+                    "net": "XIO0",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9592,7 +9592,7 @@
                 "J25": {
                     "name": "IO_L15P_T2L_N4_AD11P_66",
                     "number": "J25",
-                    "net": "",
+                    "net": "XIO1",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9622,7 +9622,7 @@
                 "F25": {
                     "name": "IO_L16N_T2U_N7_QBC_AD3N_66",
                     "number": "F25",
-                    "net": "",
+                    "net": "XIO6",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9652,7 +9652,7 @@
                 "F24": {
                     "name": "IO_L16P_T2U_N6_QBC_AD3P_66",
                     "number": "F24",
-                    "net": "",
+                    "net": "XIO7",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9682,7 +9682,7 @@
                 "G26": {
                     "name": "IO_L17N_T2U_N9_AD10N_66",
                     "number": "G26",
-                    "net": "",
+                    "net": "XIO3",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9832,7 +9832,7 @@
                 "E25": {
                     "name": "IO_L19P_T3L_N0_DBC_AD9P_66",
                     "number": "E25",
-                    "net": "",
+                    "net": "XIO8",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9932,7 +9932,7 @@
                 "K10": {
                     "name": "IO_L1P_AD15P_85",
                     "number": "K10",
-                    "net": "",
+                    "net": "SEL_LNB",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9982,7 +9982,7 @@
                 "E23": {
                     "name": "IO_L20N_T3L_N3_AD1N_66",
                     "number": "E23",
-                    "net": "",
+                    "net": "XIO9",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11302,7 +11302,7 @@
                 "F22": {
                     "name": "IO_T3U_N12_66",
                     "number": "F22",
-                    "net": "",
+                    "net": "XIO11",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -23435,20 +23435,20 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012e",
+                "Device": "ef033bbbbbbbbbbb",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
                 "Designator": "R66",
                 "Unique ID": "ifdad29000000000979",
                 "Name": "={Manufacturer Part}",
-                "Manufacturer": "Yageo",
-                "Manufacturer Part": "RT0603BRD079K75L",
-                "Value": "9750R",
+                "Manufacturer": "TE Connectivity",
+                "Manufacturer Part": "RQ73C1J9K76BTD",
+                "Value": "9760R",
                 "Group ID": "",
                 "Channel ID": "$1ad210",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R9750",
+                "DeviceName": "SL32_R9760",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -23469,7 +23469,7 @@
                 "2": {
                     "name": "2",
                     "number": "2",
-                    "net": "GND",
+                    "net": "TRIM10",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -23940,20 +23940,20 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012e",
+                "Device": "ef033bbbbbbbbbbb",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
                 "Designator": "R69",
                 "Unique ID": "ifdad29000000000a05",
                 "Name": "={Manufacturer Part}",
-                "Manufacturer": "Yageo",
-                "Manufacturer Part": "RT0603BRD079K75L",
-                "Value": "9750R",
+                "Manufacturer": "TE Connectivity",
+                "Manufacturer Part": "RQ73C1J9K76BTD",
+                "Value": "9760R",
                 "Group ID": "",
                 "Channel ID": "$1I218",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R9750",
+                "DeviceName": "SL32_R9760",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -23974,7 +23974,7 @@
                 "2": {
                     "name": "2",
                     "number": "2",
-                    "net": "GND",
+                    "net": "TRIM11",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -24445,20 +24445,20 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012e",
+                "Device": "ef033bbbbbbbbbbb",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
                 "Designator": "R72",
                 "Unique ID": "ifdad29000000000a91",
                 "Name": "={Manufacturer Part}",
-                "Manufacturer": "Yageo",
-                "Manufacturer Part": "RT0603BRD079K75L",
-                "Value": "9750R",
+                "Manufacturer": "TE Connectivity",
+                "Manufacturer Part": "RQ73C1J9K76BTD",
+                "Value": "9760R",
                 "Group ID": "",
                 "Channel ID": "$1I226",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R9750",
+                "DeviceName": "SL32_R9760",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -24479,7 +24479,7 @@
                 "2": {
                     "name": "2",
                     "number": "2",
-                    "net": "GND",
+                    "net": "TRIM12",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -27891,6 +27891,1429 @@
                     }
                 }
             }
+        },
+        "ifdef03200000000090": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ac71700000000001",
+                "Footprint": "ac71700000000003",
+                "PCB Layer": "Default",
+                "Name": "={Value}",
+                "Designator": "J4",
+                "Symbol": "ac71700000000002",
+                "Unique ID": "ifdef03200000000090",
+                "Supplier Part": "C3172691",
+                "LCSC Part Name": "20981-001E-02",
+                "Manufacturer": "I-PEX",
+                "Manufacturer Part": "20981-001E-02",
+                "Supplier Footprint": "SMD",
+                "JLCPCB Part Class": "",
+                "Datasheet": "https://www.i-pex.com/sites/default/files/downloads/pdf/2D_MHF_7S_RECEPTACLE_20981.pdf",
+                "Supplier": "LCSC",
+                "3D Model": "993d7ef7b2814e1b98902f9dc313c0b5|0819f05c4eef4c71ace90d822a990e87",
+                "3D Model Title": "CONN-SMD_20449-001E",
+                "3D Model Transform": "78.74,78.74,0,270,0,0,0,-0.59,0",
+                "Connector Type": "板端",
+                "Interface": "MHF 7S",
+                "Number of Ports": "1",
+                "Interface Length/Height": "0.53mm nominal",
+                "Value": "MHF 7S",
+                "RF Series": "MHF 7S",
+                "Impedance": "50Ω",
+                "Style": "SMT",
+                "Rated Voltage (Max)": "60 V",
+                "Operating Temperature Range": "-40 to +90 C",
+                "Description": "MHF 7S SMT coaxial receptacle, 50 ohm DC to 15 GHz. 20981 Rev.6. Microvia drill adapted for HDI, pending DFM.",
+                "Reuse Block": "",
+                "Group ID": "",
+                "Channel ID": "$1ef287",
+                "Assembly": "Top SMT I-PEX MHF 7S. HDI L1-L2 filled microvia. Pins 2-5 are four quadrants of one ground ring. 3D proxy ONLY. Do not substitute.",
+                "Order code": "C3172691",
+                "DeviceName": "20981-001E-02-V1",
+                "FootprintName": "MHF7S-SMD-20981-V1"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "SIG",
+                    "number": "1",
+                    "net": "RF_EXT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "GND",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "GND",
+                    "number": "3",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "GND",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "GND",
+                    "number": "5",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                }
+            }
+        },
+        "ifdef032000000000bf": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ef03200000000003",
+                "Footprint": "ef03200000000002",
+                "PCB Layer": "Default",
+                "Symbol": "ef03200000000001",
+                "Designator": "U23",
+                "Unique ID": "ifdef032000000000bf",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Analog Devices",
+                "Manufacturer Part": "ADG918BRMZ",
+                "Group ID": "",
+                "Channel ID": "$1I288",
+                "Reuse Block": "",
+                "DeviceName": "SL32_ADG918",
+                "FootprintName": "SL32_MSOP8_RM8"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "VDD",
+                    "number": "1",
+                    "net": "V1V8_IO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "CTRL",
+                    "number": "2",
+                    "net": "SEL_LNB",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "GND",
+                    "number": "3",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "RFC",
+                    "number": "4",
+                    "net": "IF_MUX",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "RF2",
+                    "number": "5",
+                    "net": "RF_AC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "GND",
+                    "number": "6",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "GND",
+                    "number": "7",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "RF1",
+                    "number": "8",
+                    "net": "IF_PRE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                }
+            }
+        },
+        "ifdef032000000000de": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "4ed170c9c6246cdf",
+                "Footprint": "e051fd3071ef5347",
+                "PCB Layer": "Default",
+                "Symbol": "324fb9f1dab35ccd",
+                "Designator": "C215",
+                "Unique ID": "ifdef032000000000de",
+                "Name": "={Value}",
+                "LCSC Part Name": "100pF ±5% 50V",
+                "Supplier Part": "C1546",
+                "Manufacturer": "FH(风华)",
+                "Manufacturer Part": "0402CG101J500NT",
+                "Supplier Footprint": "0402",
+                "JLCPCB Part Class": "Basic Part",
+                "Datasheet": "https://item.szlcsc.com/datasheet/0402CG101J500NT/1898.html",
+                "Supplier": "LCSC",
+                "3D Model": "36a51122f27c49738f86b3bfa98863e0",
+                "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+                "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+                "Value": "100pF",
+                "Tolerance": "±5%",
+                "Voltage Rating": "50V",
+                "Temperature Coefficient": "C0G",
+                "Description": "容值:100pF;精度:±5%;额定电压:50V;温度系数:C0G;",
+                "Reuse Block": "",
+                "Group ID": "",
+                "Channel ID": "$1I289",
+                "DeviceName": "0402CG101J500NT",
+                "FootprintName": "C0402"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "RF_EXT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "RF_AC",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdef032000000000fe": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ad2900000000014a",
+                "Footprint": "ad29000000000146",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "C216",
+                "Unique ID": "ifdef032000000000fe",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Murata",
+                "Manufacturer Part": "GRM188R71H104KA93D",
+                "Value": "100nF",
+                "Group ID": "",
+                "Channel ID": "$1I290",
+                "Reuse Block": "",
+                "DeviceName": "SL29_C100n",
+                "FootprintName": "SL_C0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "V1V8_IO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdef0320000000010b": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ad2900000000012f",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R98",
+                "Unique ID": "ifdef0320000000010b",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Yageo",
+                "Manufacturer Part": "RC0603FR-0710KL",
+                "Value": "10000R",
+                "Group ID": "",
+                "Channel ID": "$1I291",
+                "Reuse Block": "",
+                "DeviceName": "SL29_R10000",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SEL_LNB",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "V1V8_IO",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdef03200000000118": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "e3520c5d3c138ffc",
+                "Footprint": "2c927cbf8ffcdddb",
+                "PCB Layer": "Default",
+                "Symbol": "e7be1cbb6dc63bb4",
+                "Designator": "J5",
+                "Unique ID": "ifdef03200000000118",
+                "Name": "FPC-05F-24PH15",
+                "LCSC Part Name": "翻盖式 下接 P数:24P 间距:0.5mm",
+                "Supplier Part": "C2856821",
+                "Manufacturer": "XUNPU(讯普)",
+                "Manufacturer Part": "FPC-05F-24PH15",
+                "Supplier Footprint": "SMD,P=0.5mm,卧贴",
+                "JLCPCB Part Class": "Extended Part",
+                "Datasheet": "https://item.szlcsc.com/datasheet/FPC-05F-24PH15/3056919.html",
+                "Supplier": "LCSC",
+                "3D Model": "eadb47f2988442d686b7fd3dc4c7f65c",
+                "3D Model Title": "FPC-SMD_24P-P0.50_FPC-05F-24PH15",
+                "3D Model Transform": "633.857,192.913,0,0,0,0,0,-34.409,0",
+                "Locking Feature": "翻盖式",
+                "Contact Type": "下接",
+                "Number of Contacts": "24P",
+                "Pitch": "0.5mm",
+                "Mounting Type": "卧贴",
+                "FFC, FCB Thickness": "0.3mm",
+                "Height Above Board": "1.5mm",
+                "Contact Material": "磷青铜",
+                "Contact Plating": "锡",
+                "Operating Temperature": "-25℃~+85℃",
+                "Rated Voltage (Max)": "50V",
+                "Current Rating (Max)": "500mA",
+                "Description": "锁定特性:翻盖式;触点类型:下接;触点数量:24P;间距:0.5mm;安装方式:卧贴;工作温度:-25℃~+85℃;",
+                "Reuse Block": "",
+                "Group ID": "",
+                "Channel ID": "$1ef292",
+                "DeviceName": "FPC-05F-24PH15",
+                "FootprintName": "FPC-SMD_24P-P0.50_FPC-05F-24PH15"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "XCLK5_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "XCLK5_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "XCLK4_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "XCLK4_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "7",
+                    "number": "7",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "8",
+                    "number": "8",
+                    "net": "XCLK6_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                },
+                "9": {
+                    "name": "9",
+                    "number": "9",
+                    "net": "XCLK6_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "9"
+                    }
+                },
+                "10": {
+                    "name": "10",
+                    "number": "10",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "10"
+                    }
+                },
+                "11": {
+                    "name": "11",
+                    "number": "11",
+                    "net": "XCLK7_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "11"
+                    }
+                },
+                "12": {
+                    "name": "12",
+                    "number": "12",
+                    "net": "XCLK7_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "12"
+                    }
+                },
+                "13": {
+                    "name": "13",
+                    "number": "13",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "13"
+                    }
+                },
+                "14": {
+                    "name": "14",
+                    "number": "14",
+                    "net": "XREF3_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "14"
+                    }
+                },
+                "15": {
+                    "name": "15",
+                    "number": "15",
+                    "net": "XREF3_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "15"
+                    }
+                },
+                "16": {
+                    "name": "16",
+                    "number": "16",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "16"
+                    }
+                },
+                "17": {
+                    "name": "17",
+                    "number": "17",
+                    "net": "XREF1_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "17"
+                    }
+                },
+                "18": {
+                    "name": "18",
+                    "number": "18",
+                    "net": "XREF1_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "18"
+                    }
+                },
+                "19": {
+                    "name": "19",
+                    "number": "19",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "19"
+                    }
+                },
+                "20": {
+                    "name": "20",
+                    "number": "20",
+                    "net": "XREF0_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "20"
+                    }
+                },
+                "21": {
+                    "name": "21",
+                    "number": "21",
+                    "net": "XREF0_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "21"
+                    }
+                },
+                "22": {
+                    "name": "22",
+                    "number": "22",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "22"
+                    }
+                },
+                "23": {
+                    "name": "23",
+                    "number": "23",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "23"
+                    }
+                },
+                "24": {
+                    "name": "24",
+                    "number": "24",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "24"
+                    }
+                },
+                "25": {
+                    "name": "25",
+                    "number": "25",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "25"
+                    }
+                },
+                "26": {
+                    "name": "26",
+                    "number": "26",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "26"
+                    }
+                }
+            }
+        },
+        "ifdef03200000000182": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "e3520c5d3c138ffc",
+                "Footprint": "2c927cbf8ffcdddb",
+                "PCB Layer": "Default",
+                "Symbol": "e7be1cbb6dc63bb4",
+                "Designator": "J6",
+                "Unique ID": "ifdef03200000000182",
+                "Name": "FPC-05F-24PH15",
+                "LCSC Part Name": "翻盖式 下接 P数:24P 间距:0.5mm",
+                "Supplier Part": "C2856821",
+                "Manufacturer": "XUNPU(讯普)",
+                "Manufacturer Part": "FPC-05F-24PH15",
+                "Supplier Footprint": "SMD,P=0.5mm,卧贴",
+                "JLCPCB Part Class": "Extended Part",
+                "Datasheet": "https://item.szlcsc.com/datasheet/FPC-05F-24PH15/3056919.html",
+                "Supplier": "LCSC",
+                "3D Model": "eadb47f2988442d686b7fd3dc4c7f65c",
+                "3D Model Title": "FPC-SMD_24P-P0.50_FPC-05F-24PH15",
+                "3D Model Transform": "633.857,192.913,0,0,0,0,0,-34.409,0",
+                "Locking Feature": "翻盖式",
+                "Contact Type": "下接",
+                "Number of Contacts": "24P",
+                "Pitch": "0.5mm",
+                "Mounting Type": "卧贴",
+                "FFC, FCB Thickness": "0.3mm",
+                "Height Above Board": "1.5mm",
+                "Contact Material": "磷青铜",
+                "Contact Plating": "锡",
+                "Operating Temperature": "-25℃~+85℃",
+                "Rated Voltage (Max)": "50V",
+                "Current Rating (Max)": "500mA",
+                "Description": "锁定特性:翻盖式;触点类型:下接;触点数量:24P;间距:0.5mm;安装方式:卧贴;工作温度:-25℃~+85℃;",
+                "Reuse Block": "",
+                "Group ID": "",
+                "Channel ID": "$1ef293",
+                "DeviceName": "FPC-05F-24PH15",
+                "FootprintName": "FPC-SMD_24P-P0.50_FPC-05F-24PH15"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "XCLK12_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "XCLK12_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "XCLK13_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "XCLK13_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "7",
+                    "number": "7",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "8",
+                    "number": "8",
+                    "net": "XCLK11_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                },
+                "9": {
+                    "name": "9",
+                    "number": "9",
+                    "net": "XCLK11_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "9"
+                    }
+                },
+                "10": {
+                    "name": "10",
+                    "number": "10",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "10"
+                    }
+                },
+                "11": {
+                    "name": "11",
+                    "number": "11",
+                    "net": "XCLK10_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "11"
+                    }
+                },
+                "12": {
+                    "name": "12",
+                    "number": "12",
+                    "net": "XCLK10_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "12"
+                    }
+                },
+                "13": {
+                    "name": "13",
+                    "number": "13",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "13"
+                    }
+                },
+                "14": {
+                    "name": "14",
+                    "number": "14",
+                    "net": "XCLK8_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "14"
+                    }
+                },
+                "15": {
+                    "name": "15",
+                    "number": "15",
+                    "net": "XCLK8_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "15"
+                    }
+                },
+                "16": {
+                    "name": "16",
+                    "number": "16",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "16"
+                    }
+                },
+                "17": {
+                    "name": "17",
+                    "number": "17",
+                    "net": "XCLK9_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "17"
+                    }
+                },
+                "18": {
+                    "name": "18",
+                    "number": "18",
+                    "net": "XCLK9_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "18"
+                    }
+                },
+                "19": {
+                    "name": "19",
+                    "number": "19",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "19"
+                    }
+                },
+                "20": {
+                    "name": "20",
+                    "number": "20",
+                    "net": "XOSC1_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "20"
+                    }
+                },
+                "21": {
+                    "name": "21",
+                    "number": "21",
+                    "net": "XOSC1_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "21"
+                    }
+                },
+                "22": {
+                    "name": "22",
+                    "number": "22",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "22"
+                    }
+                },
+                "23": {
+                    "name": "23",
+                    "number": "23",
+                    "net": "XREF2_N",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "23"
+                    }
+                },
+                "24": {
+                    "name": "24",
+                    "number": "24",
+                    "net": "XREF2_P",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "24"
+                    }
+                },
+                "25": {
+                    "name": "25",
+                    "number": "25",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "25"
+                    }
+                },
+                "26": {
+                    "name": "26",
+                    "number": "26",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "26"
+                    }
+                }
+            }
+        },
+        "ifdef032000000001ec": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "e3520c5d3c138ffc",
+                "Footprint": "2c927cbf8ffcdddb",
+                "PCB Layer": "Default",
+                "Symbol": "e7be1cbb6dc63bb4",
+                "Designator": "J7",
+                "Unique ID": "ifdef032000000001ec",
+                "Name": "FPC-05F-24PH15",
+                "LCSC Part Name": "翻盖式 下接 P数:24P 间距:0.5mm",
+                "Supplier Part": "C2856821",
+                "Manufacturer": "XUNPU(讯普)",
+                "Manufacturer Part": "FPC-05F-24PH15",
+                "Supplier Footprint": "SMD,P=0.5mm,卧贴",
+                "JLCPCB Part Class": "Extended Part",
+                "Datasheet": "https://item.szlcsc.com/datasheet/FPC-05F-24PH15/3056919.html",
+                "Supplier": "LCSC",
+                "3D Model": "eadb47f2988442d686b7fd3dc4c7f65c",
+                "3D Model Title": "FPC-SMD_24P-P0.50_FPC-05F-24PH15",
+                "3D Model Transform": "633.857,192.913,0,0,0,0,0,-34.409,0",
+                "Locking Feature": "翻盖式",
+                "Contact Type": "下接",
+                "Number of Contacts": "24P",
+                "Pitch": "0.5mm",
+                "Mounting Type": "卧贴",
+                "FFC, FCB Thickness": "0.3mm",
+                "Height Above Board": "1.5mm",
+                "Contact Material": "磷青铜",
+                "Contact Plating": "锡",
+                "Operating Temperature": "-25℃~+85℃",
+                "Rated Voltage (Max)": "50V",
+                "Current Rating (Max)": "500mA",
+                "Description": "锁定特性:翻盖式;触点类型:下接;触点数量:24P;间距:0.5mm;安装方式:卧贴;工作温度:-25℃~+85℃;",
+                "Reuse Block": "",
+                "Group ID": "",
+                "Channel ID": "$1I294",
+                "DeviceName": "FPC-05F-24PH15",
+                "FootprintName": "FPC-SMD_24P-P0.50_FPC-05F-24PH15"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "XIO0",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "3",
+                    "number": "3",
+                    "net": "XIO1",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "4",
+                    "number": "4",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "5",
+                    "number": "5",
+                    "net": "XIO2",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "6",
+                    "number": "6",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "7",
+                    "number": "7",
+                    "net": "XIO3",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "8",
+                    "number": "8",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                },
+                "9": {
+                    "name": "9",
+                    "number": "9",
+                    "net": "XIO4",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "9"
+                    }
+                },
+                "10": {
+                    "name": "10",
+                    "number": "10",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "10"
+                    }
+                },
+                "11": {
+                    "name": "11",
+                    "number": "11",
+                    "net": "XIO5",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "11"
+                    }
+                },
+                "12": {
+                    "name": "12",
+                    "number": "12",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "12"
+                    }
+                },
+                "13": {
+                    "name": "13",
+                    "number": "13",
+                    "net": "XIO6",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "13"
+                    }
+                },
+                "14": {
+                    "name": "14",
+                    "number": "14",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "14"
+                    }
+                },
+                "15": {
+                    "name": "15",
+                    "number": "15",
+                    "net": "XIO7",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "15"
+                    }
+                },
+                "16": {
+                    "name": "16",
+                    "number": "16",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "16"
+                    }
+                },
+                "17": {
+                    "name": "17",
+                    "number": "17",
+                    "net": "XIO8",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "17"
+                    }
+                },
+                "18": {
+                    "name": "18",
+                    "number": "18",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "18"
+                    }
+                },
+                "19": {
+                    "name": "19",
+                    "number": "19",
+                    "net": "XIO9",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "19"
+                    }
+                },
+                "20": {
+                    "name": "20",
+                    "number": "20",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "20"
+                    }
+                },
+                "21": {
+                    "name": "21",
+                    "number": "21",
+                    "net": "XIO10",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "21"
+                    }
+                },
+                "22": {
+                    "name": "22",
+                    "number": "22",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "22"
+                    }
+                },
+                "23": {
+                    "name": "23",
+                    "number": "23",
+                    "net": "XIO11",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "23"
+                    }
+                },
+                "24": {
+                    "name": "24",
+                    "number": "24",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "24"
+                    }
+                },
+                "25": {
+                    "name": "25",
+                    "number": "25",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "25"
+                    }
+                },
+                "26": {
+                    "name": "26",
+                    "number": "26",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "26"
+                    }
+                }
+            }
+        },
+        "ifdef03300000000002": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ef03300000000001",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R99",
+                "Unique ID": "ifdef03300000000002",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Yageo",
+                "Manufacturer Part": "RC0603FR-0762RL",
+                "Value": "62R",
+                "Group ID": "",
+                "Channel ID": "$1ef295",
+                "Reuse Block": "",
+                "DeviceName": "SL32_R62",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "TRIM10",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdef03300000000013": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ef03300000000001",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R100",
+                "Unique ID": "ifdef03300000000013",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Yageo",
+                "Manufacturer Part": "RC0603FR-0762RL",
+                "Value": "62R",
+                "Group ID": "",
+                "Channel ID": "$1ef296",
+                "Reuse Block": "",
+                "DeviceName": "SL32_R62",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "TRIM11",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdef03300000000024": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "ef03300000000001",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R101",
+                "Unique ID": "ifdef03300000000024",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Yageo",
+                "Manufacturer Part": "RC0603FR-0762RL",
+                "Value": "62R",
+                "Group ID": "",
+                "Channel ID": "$1ef297",
+                "Reuse Block": "",
+                "DeviceName": "SL32_R62",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "TRIM12",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
         }
     },
     "designRule": {
@@ -29207,6 +30630,300 @@
             },
             "F_CLK_STATUS": {
                 "net": "F_CLK_STATUS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SEL_LNB": {
+                "net": "SEL_LNB",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO0": {
+                "net": "XIO0",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO1": {
+                "net": "XIO1",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO2": {
+                "net": "XIO2",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO3": {
+                "net": "XIO3",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO4": {
+                "net": "XIO4",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO5": {
+                "net": "XIO5",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO6": {
+                "net": "XIO6",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO7": {
+                "net": "XIO7",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO8": {
+                "net": "XIO8",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO9": {
+                "net": "XIO9",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO10": {
+                "net": "XIO10",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XIO11": {
+                "net": "XIO11",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK5_P": {
+                "net": "XCLK5_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK5_N": {
+                "net": "XCLK5_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK4_P": {
+                "net": "XCLK4_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK4_N": {
+                "net": "XCLK4_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK6_P": {
+                "net": "XCLK6_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK6_N": {
+                "net": "XCLK6_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK7_P": {
+                "net": "XCLK7_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK7_N": {
+                "net": "XCLK7_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF3_P": {
+                "net": "XREF3_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF3_N": {
+                "net": "XREF3_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF1_P": {
+                "net": "XREF1_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF1_N": {
+                "net": "XREF1_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF0_P": {
+                "net": "XREF0_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF0_N": {
+                "net": "XREF0_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF2_P": {
+                "net": "XREF2_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XREF2_N": {
+                "net": "XREF2_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XOSC1_P": {
+                "net": "XOSC1_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XOSC1_N": {
+                "net": "XOSC1_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK9_P": {
+                "net": "XCLK9_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK9_N": {
+                "net": "XCLK9_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK8_P": {
+                "net": "XCLK8_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK8_N": {
+                "net": "XCLK8_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK10_P": {
+                "net": "XCLK10_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK10_N": {
+                "net": "XCLK10_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK11_P": {
+                "net": "XCLK11_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK11_N": {
+                "net": "XCLK11_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK13_P": {
+                "net": "XCLK13_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK13_N": {
+                "net": "XCLK13_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK12_P": {
+                "net": "XCLK12_P",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "XCLK12_N": {
+                "net": "XCLK12_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "IF_MUX": {
+                "net": "IF_MUX",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RF_EXT": {
+                "net": "RF_EXT",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "RF_AC": {
+                "net": "RF_AC",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "TRIM10": {
+                "net": "TRIM10",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "TRIM11": {
+                "net": "TRIM11",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "TRIM12": {
+                "net": "TRIM12",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }

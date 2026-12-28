@@ -6,6 +6,8 @@
 
 **[ADI 主版](adi/README.md)为首批 1～5 张的设计主线，标准全高 PCIe Gen3 ×4。** [主版单页原理图](adi/review/IFD-ADI.pdf) · [PCB 预览](adi/review/PCB.svg) · [主版源工程](adi/SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3) · [Windows 与 Linux 共用接口](sdr/interface.md) · [国产 SDR 备选](sdr/README.md)
 
+主卡使用单 ADC。卡上 J1 接 LNB，J4 为可切换的外部信号，J2 接时钟排线。下表给出单子带基线。另见[同源多子带及 J5～J7 扩展](adi/multiband.md)。
+
 |方案|实采 MS/s|数字下变频|JESD204B|用途|
 |---|---:|---|---|---|
 |ADI|2950|AD9699 片内 ÷8|2 × 7.375 Gb/s|首选，PCB 评审中，禁止插机|

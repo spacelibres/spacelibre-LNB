@@ -68,18 +68,18 @@ for hole in layer('Drill_PTH_Through.DRL').splitlines():
 blind=layer('Drill_PTH_Top_to_Inner1.DRL').splitlines()
 assert [l for l in blind if l.startswith("T")]==["T01C0.10000","T01"]
 vias=[tuple(map(float,l[1:].split("Y"))) for l in blind if l.startswith("X")]
-assert len(vias) == 2
+assert len(vias) == 4
 for x,y in vias:
     rows.append(island(x,y,'GTL'))
     cols.append(island(x,y,'G1'))
 n,groups=connected_components(coo_matrix(([1]*len(rows),(rows,cols)),shape=(len(pieces),)*2),directed=False)
 
-assert len(rows) == 1139 * 7 + 2
+assert len(rows) == 1284 * 7 + 4
 native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
 pins = json.loads(z.read('FlyingProbeTesting.json'))['pins']['rows']
-assert len(pins) == 1941 and set(by_pin) == {row[1] for row in pins}
+assert len(pins) == 2044 and set(by_pin) == {row[1] for row in pins}
 seen = defaultdict(set)
 aliases = {}
 members = defaultdict(list)
@@ -100,6 +100,6 @@ print('merged',[v[:15] for v in shorts if len(v)>1][:10])
 for key, names in members.items():
     if len(seen[key[0]]) > 1:
         print(key,len(names),names[:12])
-assert len(set(aliases.values())) == len(aliases) == 215
-assert len(seen)==215 + 407 and all(len(v)==1 for v in seen.values())
+assert len(set(aliases.values())) == len(aliases) == 264
+assert len(seen)==264 + 370 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"

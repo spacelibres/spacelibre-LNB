@@ -239,7 +239,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot", "lnb_ifd_session", "lnb_ifd_aux"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot", "lnb_ifd_session", "lnb_ifd_aux", "lnb_ifd_multiband"])
         ifd = next(t for t in replies[2]["result"]["tools"] if t["name"] == "lnb_ifd")
         self.assertEqual(ifd["inputSchema"]["properties"]["lnb_revision"],
                          dict(type="string", enum=["V1", "V2"], default="V1"))

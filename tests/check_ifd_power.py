@@ -144,16 +144,33 @@ for fault,down in enumerate(({0,1,2,3,4,5,6},{1,2,3,4,5,6},{2,4,5,6},{3,4,5,6},{
         assert before==after==expected and peak<.01,(fault,before,after)
 print("SIM PG clamp: 1 permission denial, 4 cold faults, 7 running faults OK")
 
-# SET current, offset and 0.1% resistor extrema. DC lower bound then a
+# SET current, offset and BOM-specific resistor extrema. DC lower bound then a
 # lumped 1 nH, 10 uF effective capacitor with 5 mOhm ESR and a 100 ns step.
 for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
     r = 66 + 3*j
     assert pin("R"+str(r),1)==pin(ref,9) and pin("R"+str(r+1),1)==pin(ref,13)
     assert pin("R"+str(r+1),2)==pin("R"+str(r+2),1)==pin(ref,8)
     rail = pin(ref,13)
-    low = 99e-6*resistor(r)*.999-.002
-    high = 101e-6*resistor(r)*1.001+.002
-    trip = .312*(1+resistor(r+1)*1.001/(resistor(r+2)*.999))
+    rset = resistor(r)
+    rmin, rmax = rset*.999, rset*1.001
+    if j < 3:
+        trim = 99+j
+        assert pin(f"R{r}",2)==pin(f"R{trim}",1)==f"TRIM{10+j}"
+        assert pin(f"R{trim}",2)=="GND"
+        assert parts[f"R{r}"]["props"]["Manufacturer Part"]=="RQ73C1J9K76BTD"
+        assert parts[f"R{trim}"]["props"]["Manufacturer Part"]=="RC0603FR-0762RL"
+        assert (rset,resistor(trim))==(9760,62)
+        # |delta T| <= 100 C from 25 C covers -40 to +125 C. Opposing
+        # endpoint tests include independent initial tolerance and TCR.
+        rmin = rmin*(1-10e-6*100)+resistor(trim)*.99*(1-100e-6*100)
+        rmax = rmax*(1+10e-6*100)+resistor(trim)*1.01*(1+100e-6*100)
+        rset += resistor(trim)
+    low = 99e-6*rmin-.002
+    high = 101e-6*rmax+.002
+    # RC0603FR divider elements have 1% initial tolerance, not 0.1%.
+    for idx in (r+1,r+2):
+        assert parts[f"R{idx}"]["props"]["Manufacturer Part"].startswith("RC0603FR-")
+    trip = .312*(1+resistor(r+1)*1.01/(resistor(r+2)*.99))
     group = [row for row in loads if row["proposed_source"].split()[0]==ref]
     vmin = max(float(x["design_min_V"]) for x in group)
     vmax = min(float(x["design_max_V"]) for x in group)
@@ -164,7 +181,7 @@ for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
         continue
     imax = sum(float(row["table_max_mA"])*.001 for row in group)
     vin = vout[4 if j<3 else 5]
-    print("CALC loss_W",round((vin-.0001*resistor(r))*imax,5),
+    print("CALC loss_W",round((vin-.0001*rset)*imax,5),
           "max_DC_loop_mOhm",round((low-vmin)*1e3/imax,3))
     series = [5,30]
     if forward_mohm:
@@ -183,3 +200,19 @@ Iload ball 0 PWL(0 {imax*.1} 1u {imax*.1} 1.1u {imax})
 .meas tran mdc FIND v(ball) AT=50u""")
         assert abs(m["mdc"]-(low-mr*.001*imax))<.0001
         print("SIM",rail,mr,"mOhm min_V",m["mball"],"margin_mV",round(1e3*(m["mball"]-vmin),3))
+        if j < 3:
+            # High SET corner and reverse step check for load-release overshoot.
+            fall = simulate(f"""ADC load release {ref}
+Vset reg 0 {high}
+Rloop reg mid {mr}m
+Lloop mid ball 1n
+Resr ball cc 5m
+Ceff cc 0 10u
+Iload ball 0 PWL(0 {imax} 1u {imax} 1.1u {imax*.1})
+.tran 1n 50u
+.meas tran mpeak MAX v(ball) FROM=1u TO=50u
+.meas tran mdc FIND v(ball) AT=50u""")
+            assert abs(fall["mdc"]-(high-mr*.001*imax*.1))<.0001
+            print("SIM release",rail,mr,"mOhm max_V",fall["mpeak"],
+                  "margin_mV",round(1e3*(vmax-fall["mpeak"]),3))
+            assert m["mball"] >= vmin and fall["mpeak"] <= vmax, (ref, mr)

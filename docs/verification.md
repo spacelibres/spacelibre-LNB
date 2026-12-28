@@ -181,7 +181,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-415 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+519 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 
@@ -243,3 +243,13 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 ## ADI 芯片辅助接口
 
 [引脚、模式与输入字段](../hardware/ifd/adi/auxiliary.md)对应 Rust ifd_aux、只读 MCP `lnb_ifd_aux` 和 tests/test_ifd_aux.py。Lean `aux_gain` 证明六位衰减互补编码范围及回读等价性。`aux_polarity` 和 `aux_stuck` 证明两根线的交叉挑战编码和固定电平排除。`aux_direction` 验证可选配置内读写掩码均小于 16 且互斥。`aux_inhibit` 给出任一资格缺失时禁止使能的条件。这些规格不涵盖 FPGA 实例化、时延、寄存器总线真实性或模拟裕量。Python 分别核验网表、全部 64×64 组指令和回读、6 种模式、256 个告警字及单比特故障。
+
+## ADI 接收卡输入选择与数字下变频
+
+[两路输入与扩展](../hardware/ifd/adi/multiband.md)对应 no_std Rust ifd_multiband、只读 MCP `lnb_ifd_multiband` 和 tests/test_ifd_multiband.py。Lean `bank_ftw` 证明整数 Hz 在两个奈奎斯特区内的 48 位编码范围及半步舍入误差界。`bank_alias` 证明实输入折叠后的同频关系等价于相等或互为镜像。`bank_transport` 核对三组抽取、两条串行链路的帧容量、位速率界、参考分频、SYSREF 分频范围和净载荷小于 2 GB/s。
+
+独立 Python 使用有理数回算速率和调谐字。另对一组包含四个合成实音的样本用复数混频，分别检查 ±5、±10、±15、±20 MHz 两侧的谱线。两份原生网表及 test_ifd_pcb.py 交叉核对选择极性、扩展端点、线长、过孔和层号。证明不包含模拟滤波、混叠带宽、JESD 链路训练、FPGA 硬件或实测。
+
+## 接收卡三路 0.975 V 供电调整
+
+Lean `ifd_trim_dc` 使用有理数对照 LT3041 设定的最小与最大端点、最大负载 518.4 mA 在 30 mΩ 的压降，以及 PG 分压上界。tests/test_ifd_adi.py 用整数微欧检查 R66、R69、R72 与 R99～R101 的实际串联网络和料号。tests/check_ifd_power.py 对同版 Gerber 独立运行负载升降阶跃。以上仅核验指定静态极限和简化电路，不证明实际负载下环路稳定、时序或温升。

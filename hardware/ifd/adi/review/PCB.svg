@@ -971,6 +971,88 @@
 <path stroke-width="0.13" d="M70.66106,21.1L68.73894,21.1"><title>CLK_SDIO</title></path>
 <path stroke-width="0.13" d="M68.73894,21.1A0.094,0.094 0 0 0 68.67247,21.12753"><title>CLK_SDIO</title></path>
 <path stroke-width="0.13" d="M68.67247,21.12753L67.2,22.6"><title>CLK_SDIO</title></path>
+<path stroke-width="0.13" d="M36.3,41.6L17.03894,41.6"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M17.03894,41.6A0.094,0.094 0 0 0 16.97247,41.62753"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M16.97247,41.62753L16.7,41.9"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M54.2,44.7L54.37247,44.52753"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.37247,44.52753A0.094,0.094 0 0 0 54.4,44.46106"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.4,44.46106L54.4,40.53894"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.4,40.53894A0.094,0.094 0 0 1 54.42753,40.47247"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.42753,40.47247L54.8,40.1"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.2,46.0L54.2,45.83894"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M54.2,45.83894A0.094,0.094 0 0 1 54.22753,45.77247"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M54.22753,45.77247L54.67247,45.32753"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M54.67247,45.32753A0.094,0.094 0 0 0 54.7,45.26106"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M54.7,45.26106L54.7,40.83894"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M54.7,40.83894A0.094,0.094 0 0 1 54.72753,40.77247"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M54.72753,40.77247L55.87247,39.62753"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M55.87247,39.62753A0.094,0.094 0 0 0 55.9,39.56106"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M55.9,39.56106L55.9,35.33894"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M55.9,35.33894A0.094,0.094 0 0 0 55.87247,35.27247"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M55.87247,35.27247L55.5,34.9"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M46.5,46.0L45.82753,45.32753"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M45.82753,45.32753A0.094,0.094 0 0 1 45.8,45.26106"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M45.8,45.26106L45.8,34.13894"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M45.8,34.13894A0.094,0.094 0 0 1 45.82753,34.07247"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M45.82753,34.07247L46.6,33.3"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.2,48.5L54.2,48.23894"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.2,48.23894A0.094,0.094 0 0 1 54.22753,48.17247"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.22753,48.17247L54.47247,47.92753"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.47247,47.92753A0.094,0.094 0 0 0 54.5,47.86106"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.5,47.86106L54.5,46.33894"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.5,46.33894A0.094,0.094 0 0 1 54.52753,46.27247"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.52753,46.27247L54.97247,45.82753"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.97247,45.82753A0.094,0.094 0 0 0 55.0,45.76106"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M55.0,45.76106L55.0,40.93894"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M55.0,40.93894A0.094,0.094 0 0 1 55.02753,40.87247"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M55.02753,40.87247L57.37247,38.52753"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M57.37247,38.52753A0.094,0.094 0 0 0 57.4,38.46106"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M57.4,38.46106L57.4,38.0"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M55.8,49.0L55.02753,48.22753"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.02753,48.22753A0.094,0.094 0 0 1 55.0,48.16106"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.0,48.16106L55.0,46.23894"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.0,46.23894A0.094,0.094 0 0 1 55.02753,46.17247"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.02753,46.17247L55.27247,45.92753"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.27247,45.92753A0.094,0.094 0 0 0 55.3,45.86106"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.3,45.86106L55.3,41.03894"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.3,41.03894A0.094,0.094 0 0 1 55.32753,40.97247"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.32753,40.97247L57.87247,38.42753"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M57.87247,38.42753A0.094,0.094 0 0 0 57.9,38.36106"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M57.9,38.36106L57.9,37.93894"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M57.9,37.93894A0.094,0.094 0 0 0 57.87247,37.87247"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M57.87247,37.87247L57.4,37.4"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M36.1,48.5L33.42753,51.17247"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M33.42753,51.17247A0.094,0.094 0 0 1 33.36106,51.2"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M33.36106,51.2L23.63894,51.2"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M23.63894,51.2A0.094,0.094 0 0 0 23.57247,51.22753"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M23.57247,51.22753L23.32753,51.47247"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M23.32753,51.47247A0.094,0.094 0 0 1 23.26106,51.5"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M23.26106,51.5L16.7,51.5"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M36.6,41.1L18.0,41.1"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M43.9,43.0L42.42753,44.47247"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M42.42753,44.47247A0.094,0.094 0 0 0 42.4,44.53894"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M42.4,44.53894L42.4,46.56106"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M42.4,46.56106A0.094,0.094 0 0 1 42.37247,46.62753"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M42.37247,46.62753L38.9,50.1"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M77.9,57.9L76.63894,57.9"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M76.63894,57.9A0.094,0.094 0 0 0 76.57247,57.92753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M76.57247,57.92753L76.02753,58.47247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M76.02753,58.47247A0.094,0.094 0 0 0 76.0,58.53894"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M76.0,58.53894L76.0,58.66106"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M76.0,58.66106A0.094,0.094 0 0 1 75.97247,58.72753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M75.97247,58.72753L70.72753,63.97247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M70.72753,63.97247A0.094,0.094 0 0 1 70.66106,64.0"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M70.66106,64.0L63.93894,64.0"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M63.93894,64.0A0.094,0.094 0 0 1 63.87247,63.97247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M63.87247,63.97247L62.82753,62.92753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M62.82753,62.92753A0.094,0.094 0 0 0 62.76106,62.9"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M62.76106,62.9L61.23894,62.9"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M61.23894,62.9A0.094,0.094 0 0 1 61.17247,62.87247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M61.17247,62.87247L61.0,62.7"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M96.3,48.5L106.97247,59.17247"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M106.97247,59.17247A0.094,0.094 0 0 0 107.03894,59.2"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M107.03894,59.2L108.5,59.2"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M91.9,50.0L108.1,66.2"><title>XIO7</title></path>
 </g>
 <g fill="none" stroke="#bba1ff">
 <path stroke-width="0.135" d="M53.29,52.2L53.29,53.10166"><title>SR_ADC_P</title></path>
@@ -1513,6 +1595,256 @@
 <path stroke-width="0.13" d="M91.7,70.9L90.92753,71.67247"><title>DIR_B0</title></path>
 <path stroke-width="0.13" d="M90.92753,71.67247A0.094,0.094 0 0 0 90.9,71.73894"><title>DIR_B0</title></path>
 <path stroke-width="0.13" d="M90.9,71.73894L90.9,71.9"><title>DIR_B0</title></path>
+<path stroke-width="0.13" d="M48.6,40.5L47.52753,41.57247"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M47.52753,41.57247A0.094,0.094 0 0 1 47.46106,41.6"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M47.46106,41.6L36.3,41.6"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M49.8,40.4L44.52753,35.12753"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M44.52753,35.12753A0.094,0.094 0 0 0 44.46106,35.1"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M44.46106,35.1L43.8,35.1"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M50.8,40.4L49.02753,38.62753"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M49.02753,38.62753A0.094,0.094 0 0 0 48.96106,38.6"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M48.96106,38.6L48.43894,38.6"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M48.43894,38.6A0.094,0.094 0 0 1 48.37247,38.57247"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M48.37247,38.57247L43.5,33.7"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M51.5,42.0L51.32753,41.82753"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M51.32753,41.82753A0.094,0.094 0 0 1 51.3,41.76106"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M51.3,41.76106L51.3,40.33894"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M51.3,40.33894A0.094,0.094 0 0 0 51.27247,40.27247"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M51.27247,40.27247L49.52753,38.52753"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M49.52753,38.52753A0.094,0.094 0 0 1 49.5,38.46106"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M49.5,38.46106L49.5,38.03894"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M49.5,38.03894A0.094,0.094 0 0 0 49.47247,37.97247"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M49.47247,37.97247L44.72753,33.22753"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M44.72753,33.22753A0.094,0.094 0 0 0 44.66106,33.2"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M44.66106,33.2L43.9,33.2"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M55.8,42.5L54.42753,41.12753"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M54.42753,41.12753A0.094,0.094 0 0 1 54.4,41.06106"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M54.4,41.06106L54.4,35.83894"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M54.4,35.83894A0.094,0.094 0 0 0 54.37247,35.77247"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M54.37247,35.77247L50.82753,32.22753"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M50.82753,32.22753A0.094,0.094 0 0 0 50.76106,32.2"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M50.76106,32.2L43.4,32.2"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M56.1,43.0L54.93894,43.0"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.93894,43.0A0.094,0.094 0 0 1 54.87247,42.97247"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.87247,42.97247L54.22753,42.32753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.22753,42.32753A0.094,0.094 0 0 1 54.2,42.26106"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.2,42.26106L54.2,42.23894"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.2,42.23894A0.094,0.094 0 0 0 54.17247,42.17247"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.17247,42.17247L52.82753,40.82753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M52.82753,40.82753A0.094,0.094 0 0 1 52.8,40.76106"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M52.8,40.76106L52.8,38.43894"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M52.8,38.43894A0.094,0.094 0 0 1 52.82753,38.37247"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M52.82753,38.37247L53.47247,37.72753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M53.47247,37.72753A0.094,0.094 0 0 0 53.5,37.66106"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M53.5,37.66106L53.5,37.23894"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M53.5,37.23894A0.094,0.094 0 0 0 53.47247,37.17247"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M53.47247,37.17247L48.82753,32.52753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M48.82753,32.52753A0.094,0.094 0 0 0 48.76106,32.5"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M48.76106,32.5L44.43894,32.5"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M44.43894,32.5A0.094,0.094 0 0 0 44.37247,32.52753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M44.37247,32.52753L44.3,32.6"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M54.8,40.1L54.8,35.83894"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.8,35.83894A0.094,0.094 0 0 0 54.77247,35.77247"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.77247,35.77247L49.22753,30.22753"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M49.22753,30.22753A0.094,0.094 0 0 0 49.16106,30.2"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M49.16106,30.2L43.8,30.2"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M55.8,45.0L57.17247,43.62753"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.17247,43.62753A0.094,0.094 0 0 1 57.23894,43.6"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.23894,43.6L57.46106,43.6"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.46106,43.6A0.094,0.094 0 0 0 57.52753,43.57247"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.52753,43.57247L57.77247,43.32753"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.77247,43.32753A0.094,0.094 0 0 0 57.8,43.26106"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.8,43.26106L57.8,42.93894"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.8,42.93894A0.094,0.094 0 0 0 57.77247,42.87247"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M57.77247,42.87247L55.92753,41.02753"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.92753,41.02753A0.094,0.094 0 0 1 55.9,40.96106"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.9,40.96106L55.9,37.33894"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.9,37.33894A0.094,0.094 0 0 0 55.87247,37.27247"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.87247,37.27247L55.12753,36.52753"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.12753,36.52753A0.094,0.094 0 0 1 55.1,36.46106"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.1,36.46106L55.1,35.73894"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.1,35.73894A0.094,0.094 0 0 0 55.07247,35.67247"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.07247,35.67247L48.62753,29.22753"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M48.62753,29.22753A0.094,0.094 0 0 0 48.56106,29.2"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M48.56106,29.2L44.8,29.2"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M56.4,45.5L56.57247,45.32753"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M56.57247,45.32753A0.094,0.094 0 0 1 56.63894,45.3"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M56.63894,45.3L57.46106,45.3"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M57.46106,45.3A0.094,0.094 0 0 0 57.52753,45.27247"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M57.52753,45.27247L58.87247,43.92753"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M58.87247,43.92753A0.094,0.094 0 0 0 58.9,43.86106"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M58.9,43.86106L58.9,43.53894"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M58.9,43.53894A0.094,0.094 0 0 0 58.87247,43.47247"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M58.87247,43.47247L56.42753,41.02753"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M56.42753,41.02753A0.094,0.094 0 0 1 56.4,40.96106"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M56.4,40.96106L56.4,37.43894"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M56.4,37.43894A0.094,0.094 0 0 0 56.37247,37.37247"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M56.37247,37.37247L55.42753,36.42753"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M55.42753,36.42753A0.094,0.094 0 0 1 55.4,36.36106"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M55.4,36.36106L55.4,35.63894"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M55.4,35.63894A0.094,0.094 0 0 0 55.37247,35.57247"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M55.37247,35.57247L48.52753,28.72753"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M48.52753,28.72753A0.094,0.094 0 0 0 48.46106,28.7"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M48.46106,28.7L46.3,28.7"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M55.5,34.9L48.32753,27.72753"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M48.32753,27.72753A0.094,0.094 0 0 0 48.26106,27.7"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M48.26106,27.7L47.4,27.7"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M56.7,46.5L59.17247,44.02753"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M59.17247,44.02753A0.094,0.094 0 0 0 59.2,43.96106"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M59.2,43.96106L59.2,43.43894"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M59.2,43.43894A0.094,0.094 0 0 0 59.17247,43.37247"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M59.17247,43.37247L56.72753,40.92753"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.72753,40.92753A0.094,0.094 0 0 1 56.7,40.86106"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.7,40.86106L56.7,37.33894"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.7,37.33894A0.094,0.094 0 0 0 56.67247,37.27247"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.67247,37.27247L56.02753,36.62753"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.02753,36.62753A0.094,0.094 0 0 1 56.0,36.56106"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.0,36.56106L56.0,34.83894"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M56.0,34.83894A0.094,0.094 0 0 0 55.97247,34.77247"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M55.97247,34.77247L48.42753,27.22753"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M48.42753,27.22753A0.094,0.094 0 0 0 48.36106,27.2"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M48.36106,27.2L47.8,27.2"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M55.9,47.9L59.47247,44.32753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M59.47247,44.32753A0.094,0.094 0 0 0 59.5,44.26106"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M59.5,44.26106L59.5,42.13894"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M59.5,42.13894A0.094,0.094 0 0 0 59.47247,42.07247"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M59.47247,42.07247L57.02753,39.62753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M57.02753,39.62753A0.094,0.094 0 0 1 57.0,39.56106"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M57.0,39.56106L57.0,37.23894"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M57.0,37.23894A0.094,0.094 0 0 0 56.97247,37.17247"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M56.97247,37.17247L56.32753,36.52753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M56.32753,36.52753A0.094,0.094 0 0 1 56.3,36.46106"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M56.3,36.46106L56.3,34.73894"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M56.3,34.73894A0.094,0.094 0 0 0 56.27247,34.67247"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M56.27247,34.67247L49.32753,27.72753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M49.32753,27.72753A0.094,0.094 0 0 1 49.3,27.66106"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M49.3,27.66106L49.3,27.3"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M28.3,46.3L25.42753,49.17247"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M25.42753,49.17247A0.094,0.094 0 0 1 25.36106,49.2"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M25.36106,49.2L22.73894,49.2"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M22.73894,49.2A0.094,0.094 0 0 0 22.67247,49.22753"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M22.67247,49.22753L22.22753,49.67247"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M22.22753,49.67247A0.094,0.094 0 0 1 22.16106,49.7"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M22.16106,49.7L17.33894,49.7"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M17.33894,49.7A0.094,0.094 0 0 1 17.27247,49.67247"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M17.27247,49.67247L16.82753,49.22753"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M16.82753,49.22753A0.094,0.094 0 0 0 16.76106,49.2"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M16.76106,49.2L15.0,49.2"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M46.3,47.3L45.12753,48.47247"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M45.12753,48.47247A0.094,0.094 0 0 1 45.06106,48.5"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M45.06106,48.5L36.1,48.5"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M46.8,42.1L45.52753,43.37247"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M45.52753,43.37247A0.094,0.094 0 0 1 45.46106,43.4"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M45.46106,43.4L36.6,43.4"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M47.3,40.4L46.42753,41.27247"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M46.42753,41.27247A0.094,0.094 0 0 1 46.36106,41.3"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M46.36106,41.3L36.83894,41.3"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M36.83894,41.3A0.094,0.094 0 0 1 36.77247,41.27247"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M36.77247,41.27247L36.6,41.1"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M75.0,48.0L75.0,47.33894"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M75.0,47.33894A0.094,0.094 0 0 1 75.02753,47.27247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M75.02753,47.27247L75.77247,46.52753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M75.77247,46.52753A0.094,0.094 0 0 1 75.83894,46.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M75.83894,46.5L77.16106,46.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M77.16106,46.5A0.094,0.094 0 0 1 77.22753,46.52753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M77.22753,46.52753L77.47247,46.77247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M77.47247,46.77247A0.094,0.094 0 0 1 77.5,46.83894"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M77.5,46.83894L77.5,47.76106"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M77.5,47.76106A0.094,0.094 0 0 0 77.52753,47.82753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M77.52753,47.82753L81.47247,51.77247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M81.47247,51.77247A0.094,0.094 0 0 1 81.5,51.83894"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M81.5,51.83894L81.5,57.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M61.0,62.7L59.52753,64.17247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M59.52753,64.17247A0.094,0.094 0 0 1 59.46106,64.2"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M59.46106,64.2L58.13894,64.2"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M58.13894,64.2A0.094,0.094 0 0 1 58.07247,64.17247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M58.07247,64.17247L58.02753,64.12753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M58.02753,64.12753A0.094,0.094 0 0 0 57.96106,64.1"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M57.96106,64.1L56.73894,64.1"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M56.73894,64.1A0.094,0.094 0 0 0 56.67247,64.12753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M56.67247,64.12753L55.32753,65.47247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M55.32753,65.47247A0.094,0.094 0 0 0 55.3,65.53894"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M55.3,65.53894L55.3,66.26106"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M55.3,66.26106A0.094,0.094 0 0 1 55.27247,66.32753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M55.27247,66.32753L53.52753,68.07247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M53.52753,68.07247A0.094,0.094 0 0 1 53.46106,68.1"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M53.46106,68.1L52.73894,68.1"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M52.73894,68.1A0.094,0.094 0 0 0 52.67247,68.12753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M52.67247,68.12753L52.32753,68.47247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M52.32753,68.47247A0.094,0.094 0 0 1 52.26106,68.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M52.26106,68.5L51.33894,68.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M51.33894,68.5A0.094,0.094 0 0 1 51.27247,68.47247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M51.27247,68.47247L50.92753,68.12753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M50.92753,68.12753A0.094,0.094 0 0 0 50.86106,68.1"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M50.86106,68.1L49.53894,68.1"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M49.53894,68.1A0.094,0.094 0 0 0 49.47247,68.12753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M49.47247,68.12753L47.92753,69.67247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M47.92753,69.67247A0.094,0.094 0 0 1 47.86106,69.7"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M47.86106,69.7L36.63894,69.7"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M36.63894,69.7A0.094,0.094 0 0 0 36.57247,69.72753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M36.57247,69.72753L33.32753,72.97247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M33.32753,72.97247A0.094,0.094 0 0 1 33.26106,73.0"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M33.26106,73.0L30.53894,73.0"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M30.53894,73.0A0.094,0.094 0 0 0 30.47247,73.02753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M30.47247,73.02753L30.22753,73.27247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M30.22753,73.27247A0.094,0.094 0 0 1 30.16106,73.3"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M30.16106,73.3L15.1,73.3"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M89.0,49.0L90.47247,50.47247"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M90.47247,50.47247A0.094,0.094 0 0 0 90.53894,50.5"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M90.53894,50.5L91.06106,50.5"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M91.06106,50.5A0.094,0.094 0 0 1 91.12753,50.52753"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M91.12753,50.52753L91.47247,50.87247"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M91.47247,50.87247A0.094,0.094 0 0 1 91.5,50.93894"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M91.5,50.93894L91.5,51.06106"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M91.5,51.06106A0.094,0.094 0 0 0 91.52753,51.12753"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M91.52753,51.12753L108.27247,67.87247"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M108.27247,67.87247A0.094,0.094 0 0 1 108.3,67.93894"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M108.3,67.93894L108.3,69.0"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M92.3,49.6L95.47247,52.77247"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M95.47247,52.77247A0.094,0.094 0 0 0 95.53894,52.8"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M95.53894,52.8L102.16106,52.8"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M102.16106,52.8A0.094,0.094 0 0 1 102.22753,52.82753"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M102.22753,52.82753L108.07247,58.67247"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M108.07247,58.67247A0.094,0.094 0 0 0 108.13894,58.7"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M108.13894,58.7L109.06106,58.7"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M109.06106,58.7A0.094,0.094 0 0 1 109.12753,58.72753"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M109.12753,58.72753L110.5,60.1"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M92.0,51.0L99.07247,58.07247"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M99.07247,58.07247A0.094,0.094 0 0 0 99.13894,58.1"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M99.13894,58.1L99.96106,58.1"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M99.96106,58.1A0.094,0.094 0 0 0 100.02753,58.07247"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M100.02753,58.07247L100.07247,58.02753"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M100.07247,58.02753A0.094,0.094 0 0 1 100.13894,58.0"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M100.13894,58.0L104.76106,58.0"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M104.76106,58.0A0.094,0.094 0 0 1 104.82753,58.02753"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M104.82753,58.02753L105.4,58.6"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M91.0,53.0L105.17247,67.17247"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M105.17247,67.17247A0.094,0.094 0 0 0 105.23894,67.2"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M105.23894,67.2L107.0,67.2"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M87.1,52.0L87.57247,52.47247"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M87.57247,52.47247A0.094,0.094 0 0 0 87.63894,52.5"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M87.63894,52.5L91.46106,52.5"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M91.46106,52.5A0.094,0.094 0 0 1 91.52753,52.52753"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M91.52753,52.52753L91.97247,52.97247"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M91.97247,52.97247A0.094,0.094 0 0 0 92.03894,53.0"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M92.03894,53.0L92.96106,53.0"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M92.96106,53.0A0.094,0.094 0 0 1 93.02753,53.02753"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M93.02753,53.02753L95.77247,55.77247"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M95.77247,55.77247A0.094,0.094 0 0 1 95.8,55.83894"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M95.8,55.83894L95.8,56.86106"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M95.8,56.86106A0.094,0.094 0 0 0 95.82753,56.92753"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M95.82753,56.92753L105.7,66.8"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M88.1,54.0L88.67247,54.57247"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M88.67247,54.57247A0.094,0.094 0 0 0 88.73894,54.6"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M88.73894,54.6L89.76106,54.6"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M89.76106,54.6A0.094,0.094 0 0 0 89.82753,54.57247"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M89.82753,54.57247L89.87247,54.52753"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M89.87247,54.52753A0.094,0.094 0 0 1 89.93894,54.5"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M89.93894,54.5L92.06106,54.5"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M92.06106,54.5A0.094,0.094 0 0 1 92.12753,54.52753"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M92.12753,54.52753L107.77247,70.17247"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M107.77247,70.17247A0.094,0.094 0 0 0 107.83894,70.2"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M107.83894,70.2L108.5,70.2"><title>XIO11</title></path>
 </g>
 <g fill="none" stroke="#d3b0ef">
 <path stroke-width="0.6" d="M46.15,8.35L46.50312,7.785"><title>SLOT12</title></path>
@@ -2245,7 +2577,6 @@
 <path stroke-width="0.13" d="M72.83894,52.5L73.46106,52.5"><title>F_CLK_WRITE</title></path>
 <path stroke-width="0.13" d="M73.46106,52.5A0.094,0.094 0 0 1 73.52753,52.52753"><title>F_CLK_WRITE</title></path>
 <path stroke-width="0.13" d="M73.52753,52.52753L74.4,53.4"><title>F_CLK_WRITE</title></path>
-<path stroke-width="0.13" d="M38.9,50.1L44.7,44.3"><title>PLL2_LOCK</title></path>
 <path stroke-width="0.13" d="M75.0,71.3L73.52753,69.82753"><title>ADC_SCLK</title></path>
 <path stroke-width="0.13" d="M73.52753,69.82753A0.094,0.094 0 0 0 73.46106,69.8"><title>ADC_SCLK</title></path>
 <path stroke-width="0.13" d="M73.46106,69.8L63.9,69.8"><title>ADC_SCLK</title></path>
@@ -2371,7 +2702,6 @@
 <path stroke-width="0.13" d="M73.47247,43.77247L73.22753,43.52753"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M73.22753,43.52753A0.094,0.094 0 0 0 73.16106,43.5"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M73.16106,43.5L65.2,43.5"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M55.8,43.6L47.72753,35.52753"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M47.72753,35.52753A0.094,0.094 0 0 0 47.66106,35.5"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M47.66106,35.5L31.3,35.5"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M140.8,38.3L138.52753,36.02753"><title>ANALOG_EN</title></path>
@@ -2733,15 +3063,193 @@
 <path stroke-width="0.13" d="M90.52753,70.37247A0.094,0.094 0 0 0 90.5,70.43894"><title>DIR_A0</title></path>
 <path stroke-width="0.13" d="M90.5,70.43894L90.5,71.5"><title>DIR_A0</title></path>
 <path stroke-width="0.13" d="M79.01096,73.68904A0.065,0.065 0 0 1 78.9,73.64308"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M58.4,43.6L55.87456,43.6"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M55.87456,43.6A0.18,0.18 0 0 1 55.74728,43.54728"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M55.74728,43.54728L47.72753,35.52753"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M56.7,43.2L56.7,42.83894"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M56.7,42.83894A0.094,0.094 0 0 0 56.67247,42.77247"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M56.67247,42.77247L49.72753,35.82753"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M49.72753,35.82753A0.094,0.094 0 0 0 49.66106,35.8"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M49.66106,35.8L48.43894,35.8"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M48.43894,35.8A0.094,0.094 0 0 1 48.37247,35.77247"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M48.37247,35.77247L44.0,31.4"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M44.7,45.3L42.52753,47.47247"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M42.52753,47.47247A0.094,0.094 0 0 1 42.46106,47.5"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M42.46106,47.5L17.33894,47.5"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M17.33894,47.5A0.094,0.094 0 0 0 17.27247,47.52753"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M17.27247,47.52753L16.7,48.1"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M27.7,46.2L17.0,46.2"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M54.0,47.2L53.83894,47.2"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M53.83894,47.2A0.094,0.094 0 0 1 53.77247,47.17247"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M53.77247,47.17247L52.62753,46.02753"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M52.62753,46.02753A0.094,0.094 0 0 0 52.56106,46.0"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M52.56106,46.0L46.5,46.0"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M46.6,33.3L44.32753,31.02753"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M44.32753,31.02753A0.094,0.094 0 0 1 44.3,30.96106"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M44.3,30.96106L44.3,27.33894"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M44.3,27.33894A0.094,0.094 0 0 0 44.27247,27.27247"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M44.27247,27.27247L43.8,26.8"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M49.3,27.3L48.72753,26.72753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M48.72753,26.72753A0.094,0.094 0 0 0 48.66106,26.7"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M48.66106,26.7L46.93894,26.7"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M46.93894,26.7A0.094,0.094 0 0 1 46.87247,26.67247"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M46.87247,26.67247L45.92753,25.72753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M45.92753,25.72753A0.094,0.094 0 0 0 45.86106,25.7"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M45.86106,25.7L43.53894,25.7"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M43.53894,25.7A0.094,0.094 0 0 1 43.47247,25.67247"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M43.47247,25.67247L43.4,25.6"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M57.4,38.0L49.82753,30.42753"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M49.82753,30.42753A0.094,0.094 0 0 1 49.8,30.36106"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M49.8,30.36106L49.8,27.23894"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M49.8,27.23894A0.094,0.094 0 0 0 49.77247,27.17247"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M49.77247,27.17247L47.32753,24.72753"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M47.32753,24.72753A0.094,0.094 0 0 0 47.26106,24.7"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M47.26106,24.7L43.4,24.7"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M57.4,37.4L50.52753,30.52753"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M50.52753,30.52753A0.094,0.094 0 0 1 50.5,30.46106"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M50.5,30.46106L50.5,27.53894"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M50.5,27.53894A0.094,0.094 0 0 0 50.47247,27.47247"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M50.47247,27.47247L47.22753,24.22753"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M47.22753,24.22753A0.094,0.094 0 0 0 47.16106,24.2"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M47.16106,24.2L43.7,24.2"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M44.7,44.5L42.52753,46.67247"><title>XCLK7_P</title></path>
+<path stroke-width="0.13" d="M42.52753,46.67247A0.094,0.094 0 0 1 42.46106,46.7"><title>XCLK7_P</title></path>
+<path stroke-width="0.13" d="M42.46106,46.7L16.7,46.7"><title>XCLK7_P</title></path>
+<path stroke-width="0.13" d="M24.2,49.7L16.7,49.7"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M46.3,44.9L44.12753,47.07247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M44.12753,47.07247A0.094,0.094 0 0 0 44.1,47.13894"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M44.1,47.13894L44.1,47.26106"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M44.1,47.26106A0.094,0.094 0 0 1 44.07247,47.32753"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M44.07247,47.32753L42.72753,48.67247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M42.72753,48.67247A0.094,0.094 0 0 1 42.66106,48.7"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M42.66106,48.7L42.03894,48.7"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M42.03894,48.7A0.094,0.094 0 0 1 41.97247,48.67247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M41.97247,48.67247L41.12753,47.82753"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M41.12753,47.82753A0.094,0.094 0 0 0 41.06106,47.8"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M41.06106,47.8L18.23894,47.8"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M18.23894,47.8A0.094,0.094 0 0 0 18.17247,47.82753"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M18.17247,47.82753L16.82753,49.17247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M16.82753,49.17247A0.094,0.094 0 0 1 16.76106,49.2"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M16.76106,49.2L16.43894,49.2"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M16.43894,49.2A0.094,0.094 0 0 1 16.37247,49.17247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M16.37247,49.17247L15.0,47.8"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M30.3,43.6L29.22753,44.67247"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M29.22753,44.67247A0.094,0.094 0 0 1 29.16106,44.7"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M29.16106,44.7L16.93894,44.7"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M16.93894,44.7A0.094,0.094 0 0 0 16.87247,44.72753"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M16.87247,44.72753L16.7,44.9"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M36.1,43.1L18.93894,43.1"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M18.93894,43.1A0.094,0.094 0 0 1 18.87247,43.07247"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M18.87247,43.07247L18.62753,42.82753"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M18.62753,42.82753A0.094,0.094 0 0 0 18.56106,42.8"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M18.56106,42.8L17.23894,42.8"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M17.23894,42.8A0.094,0.094 0 0 0 17.17247,42.82753"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M17.17247,42.82753L16.82753,43.17247"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M16.82753,43.17247A0.094,0.094 0 0 1 16.76106,43.2"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M16.76106,43.2L16.13894,43.2"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M16.13894,43.2A0.094,0.094 0 0 0 16.07247,43.22753"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M16.07247,43.22753L15.0,44.3"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M44.6,47.5L41.62753,50.47247"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M41.62753,50.47247A0.094,0.094 0 0 1 41.56106,50.5"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M41.56106,50.5L39.93894,50.5"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M39.93894,50.5A0.094,0.094 0 0 1 39.87247,50.47247"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M39.87247,50.47247L39.02753,49.62753"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M39.02753,49.62753A0.094,0.094 0 0 0 38.96106,49.6"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M38.96106,49.6L24.93894,49.6"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M24.93894,49.6A0.094,0.094 0 0 0 24.87247,49.62753"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M24.87247,49.62753L24.02753,50.47247"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M24.02753,50.47247A0.094,0.094 0 0 1 23.96106,50.5"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M23.96106,50.5L17.13894,50.5"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M17.13894,50.5A0.094,0.094 0 0 0 17.07247,50.52753"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M17.07247,50.52753L16.7,50.9"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M36.6,43.4L36.32753,43.67247"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M36.32753,43.67247A0.094,0.094 0 0 1 36.26106,43.7"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M36.26106,43.7L30.83894,43.7"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M30.83894,43.7A0.094,0.094 0 0 0 30.77247,43.72753"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M30.77247,43.72753L29.52753,44.97247"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M29.52753,44.97247A0.094,0.094 0 0 1 29.46106,45.0"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M29.46106,45.0L17.83894,45.0"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.83894,45.0A0.094,0.094 0 0 0 17.77247,45.02753"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.77247,45.02753L17.7,45.1"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M48.3,42.1L48.13894,42.1"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M48.13894,42.1A0.094,0.094 0 0 1 48.07247,42.07247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M48.07247,42.07247L47.52753,41.52753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M47.52753,41.52753A0.094,0.094 0 0 0 47.46106,41.5"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M47.46106,41.5L46.83894,41.5"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M46.83894,41.5A0.094,0.094 0 0 0 46.77247,41.52753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M46.77247,41.52753L46.12753,42.17247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M46.12753,42.17247A0.094,0.094 0 0 1 46.06106,42.2"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M46.06106,42.2L38.33894,42.2"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M38.33894,42.2A0.094,0.094 0 0 1 38.27247,42.17247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M38.27247,42.17247L36.72753,40.62753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M36.72753,40.62753A0.094,0.094 0 0 0 36.66106,40.6"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M36.66106,40.6L35.33894,40.6"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M35.33894,40.6A0.094,0.094 0 0 1 35.27247,40.57247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M35.27247,40.57247L32.72753,38.02753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M32.72753,38.02753A0.094,0.094 0 0 0 32.66106,38.0"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M32.66106,38.0L20.13894,38.0"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M20.13894,38.0A0.094,0.094 0 0 0 20.07247,38.02753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M20.07247,38.02753L17.92753,40.17247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M17.92753,40.17247A0.094,0.094 0 0 1 17.86106,40.2"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M17.86106,40.2L16.63894,40.2"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M16.63894,40.2A0.094,0.094 0 0 0 16.57247,40.22753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M16.57247,40.22753L15.0,41.8"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M91.0,46.0L92.27247,47.27247"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M92.27247,47.27247A0.094,0.094 0 0 0 92.33894,47.3"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M92.33894,47.3L95.66106,47.3"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M95.66106,47.3A0.094,0.094 0 0 1 95.72753,47.32753"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M95.72753,47.32753L108.2,59.8"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M91.0,51.0L91.97247,51.97247"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M91.97247,51.97247A0.094,0.094 0 0 0 92.03894,52.0"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M92.03894,52.0L98.36106,52.0"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M98.36106,52.0A0.094,0.094 0 0 1 98.42753,52.02753"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M98.42753,52.02753L99.57247,53.17247"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M99.57247,53.17247A0.094,0.094 0 0 1 99.6,53.23894"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M99.6,53.23894L99.6,53.36106"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M99.6,53.36106A0.094,0.094 0 0 0 99.62753,53.42753"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M99.62753,53.42753L108.3,62.1"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M89.0,50.0L91.26106,50.0"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M91.26106,50.0A0.094,0.094 0 0 1 91.32753,50.02753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M91.32753,50.02753L91.77247,50.47247"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M91.77247,50.47247A0.094,0.094 0 0 0 91.83894,50.5"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M91.83894,50.5L95.86106,50.5"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M95.86106,50.5A0.094,0.094 0 0 1 95.92753,50.52753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M95.92753,50.52753L97.07247,51.67247"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M97.07247,51.67247A0.094,0.094 0 0 0 97.13894,51.7"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M97.13894,51.7L98.46106,51.7"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M98.46106,51.7A0.094,0.094 0 0 1 98.52753,51.72753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M98.52753,51.72753L99.57247,52.77247"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M99.57247,52.77247A0.094,0.094 0 0 0 99.63894,52.8"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M99.63894,52.8L100.16106,52.8"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M100.16106,52.8A0.094,0.094 0 0 1 100.22753,52.82753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M100.22753,52.82753L107.8,60.4"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M90.0,52.0L90.47247,52.47247"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M90.47247,52.47247A0.094,0.094 0 0 0 90.53894,52.5"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M90.53894,52.5L91.46106,52.5"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M91.46106,52.5A0.094,0.094 0 0 1 91.52753,52.52753"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M91.52753,52.52753L91.97247,52.97247"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M91.97247,52.97247A0.094,0.094 0 0 0 92.03894,53.0"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M92.03894,53.0L95.36106,53.0"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M95.36106,53.0A0.094,0.094 0 0 1 95.42753,53.02753"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M95.42753,53.02753L99.57247,57.17247"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M99.57247,57.17247A0.094,0.094 0 0 1 99.6,57.23894"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M99.6,57.23894L99.6,57.26106"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M99.6,57.26106A0.094,0.094 0 0 0 99.62753,57.32753"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M99.62753,57.32753L107.47247,65.17247"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M107.47247,65.17247A0.094,0.094 0 0 0 107.53894,65.2"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M107.53894,65.2L108.5,65.2"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M87.0,51.0L88.47247,52.47247"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M88.47247,52.47247A0.094,0.094 0 0 1 88.5,52.53894"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M88.5,52.53894L88.5,53.56106"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M88.5,53.56106A0.094,0.094 0 0 1 88.47247,53.62753"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M88.47247,53.62753L88.1,54.0"><title>XIO11</title></path>
 </g>
 <g fill="none" stroke="#f2cf6a">
-<path stroke-width="0.13" d="M10.41,73.0L11.66,73.0"><title>IF_IN</title></path>
+<path stroke-width="0.13" d="M10.41,79.4L11.66,79.4"><title>IF_IN</title></path>
+<path stroke-width="0.13" d="M20.35,86.09L20.35,84.84"><title>RF_EXT</title></path>
 </g>
 <g fill="none" stroke="#ff9466">
-<path stroke-width="0.18" d="M13.18492,73.0L11.66,73.0"><title>IF_IN</title></path>
-<path stroke-width="0.18" d="M16.81508,73.0L19.89406,73.0"><title>IF_PRE</title></path>
-<path stroke-width="0.18" d="M19.89406,73.0A0.45594,0.45594 0 0 0 20.35,72.54406"><title>IF_PRE</title></path>
-<path stroke-width="0.18" d="M20.35,72.54406L20.35,72.05012"><title>IF_PRE</title></path>
+<path stroke-width="0.18" d="M13.18492,79.4L11.66,79.4"><title>IF_IN</title></path>
 <path stroke-width="0.16" d="M20.35,71.20988L20.24884,67.80006"><title>DSA_IN</title></path>
 <path stroke-width="0.16" d="M21.74998,67.80006L21.95,69.57988"><title>AMP_IN</title></path>
 <path stroke-width="0.16" d="M17.34994,65.399L15.65994,65.399"><title>DSA_OUT</title></path>
@@ -3057,12 +3565,12 @@
 <path stroke-width="0.14" d="M45.1,58.82L43.85,58.82"><title>CLK_BY3</title></path>
 <path stroke-width="0.16" d="M55.0,36.0L53.9,36.0"><title>CLK_BY7</title></path>
 <path stroke-width="0.136" d="M53.25,41.25L53.315,40.32"><title>CLK_BY7</title></path>
-<path stroke-width="0.26" d="M10.45,72.075L10.45,71.05"><title>GND</title></path>
-<path stroke-width="0.26" d="M9.55,72.075L9.55,71.05"><title>GND</title></path>
-<path stroke-width="0.26" d="M10.45,73.925L10.45,74.96"><title>GND</title></path>
-<path stroke-width="0.26" d="M9.55,73.925L9.55,74.96"><title>GND</title></path>
-<path stroke-width="0.26" d="M15.0,74.01498L14.55,74.96"><title>GND</title></path>
-<path stroke-width="0.26" d="M15.0,71.98502L14.55,71.05"><title>GND</title></path>
+<path stroke-width="0.26" d="M10.45,78.475L10.45,77.45"><title>GND</title></path>
+<path stroke-width="0.26" d="M9.55,78.475L9.55,77.45"><title>GND</title></path>
+<path stroke-width="0.26" d="M10.45,80.325L10.45,81.36"><title>GND</title></path>
+<path stroke-width="0.26" d="M9.55,80.325L9.55,81.36"><title>GND</title></path>
+<path stroke-width="0.26" d="M15.0,80.41498L14.55,81.36"><title>GND</title></path>
+<path stroke-width="0.26" d="M15.0,78.38502L14.55,77.45"><title>GND</title></path>
 <path stroke-width="0.3" d="M29.66,60.85L29.66,61.98"><title>GND</title></path>
 <path stroke-width="0.3" d="M30.66,60.85L30.66,61.98"><title>GND</title></path>
 <path stroke-width="0.3" d="M31.66,60.85L31.66,61.98"><title>GND</title></path>
@@ -3989,7 +4497,6 @@
 <path stroke-width="0.13" d="M45.06106,92.0A0.094,0.094 0 0 1 45.12753,92.02753"><title>GND</title></path>
 <path stroke-width="0.13" d="M45.12753,92.02753L45.2,92.1"><title>GND</title></path>
 <path stroke-width="0.13" d="M43.0,92.0L43.0,90.0"><title>GND</title></path>
-<path stroke-width="0.13" d="M47.3,88.3L48.1,88.3"><title>GND</title></path>
 <path stroke-width="0.13" d="M47.3,86.2L48.1,86.2"><title>GND</title></path>
 <path stroke-width="0.13" d="M43.8,86.2L44.6,86.2"><title>GND</title></path>
 <path stroke-width="0.13" d="M38.5,94.1L38.5,95.0"><title>GND</title></path>
@@ -4001,7 +4508,6 @@
 <path stroke-width="0.13" d="M67.06106,92.0A0.094,0.094 0 0 1 67.12753,92.02753"><title>GND</title></path>
 <path stroke-width="0.13" d="M67.12753,92.02753L67.2,92.1"><title>GND</title></path>
 <path stroke-width="0.13" d="M65.0,92.0L65.0,90.0"><title>GND</title></path>
-<path stroke-width="0.13" d="M69.3,88.3L70.1,88.3"><title>GND</title></path>
 <path stroke-width="0.13" d="M69.3,86.2L70.1,86.2"><title>GND</title></path>
 <path stroke-width="0.13" d="M65.8,86.2L66.6,86.2"><title>GND</title></path>
 <path stroke-width="0.13" d="M60.5,94.1L60.5,95.0"><title>GND</title></path>
@@ -4013,7 +4519,6 @@
 <path stroke-width="0.13" d="M89.06106,92.0A0.094,0.094 0 0 1 89.12753,92.02753"><title>GND</title></path>
 <path stroke-width="0.13" d="M89.12753,92.02753L89.2,92.1"><title>GND</title></path>
 <path stroke-width="0.13" d="M87.0,92.0L87.0,90.0"><title>GND</title></path>
-<path stroke-width="0.13" d="M91.3,88.3L92.1,88.3"><title>GND</title></path>
 <path stroke-width="0.13" d="M91.3,86.2L92.1,86.2"><title>GND</title></path>
 <path stroke-width="0.13" d="M87.8,86.2L88.6,86.2"><title>GND</title></path>
 <path stroke-width="0.13" d="M82.5,94.1L82.5,95.0"><title>GND</title></path>
@@ -4726,11 +5231,6 @@
 <path stroke-width="0.13" d="M32.93894,50.0L38.76106,50.0"><title>PLL2_LOCK</title></path>
 <path stroke-width="0.13" d="M38.76106,50.0A0.094,0.094 0 0 1 38.82753,50.02753"><title>PLL2_LOCK</title></path>
 <path stroke-width="0.13" d="M38.82753,50.02753L38.9,50.1"><title>PLL2_LOCK</title></path>
-<path stroke-width="0.13" d="M44.7,44.3L44.7,44.03894"><title>PLL2_LOCK</title></path>
-<path stroke-width="0.13" d="M44.7,44.03894A0.094,0.094 0 0 1 44.72753,43.97247"><title>PLL2_LOCK</title></path>
-<path stroke-width="0.13" d="M44.72753,43.97247L45.17247,43.52753"><title>PLL2_LOCK</title></path>
-<path stroke-width="0.13" d="M45.17247,43.52753A0.094,0.094 0 0 1 45.23894,43.5"><title>PLL2_LOCK</title></path>
-<path stroke-width="0.13" d="M45.23894,43.5L45.5,43.5"><title>PLL2_LOCK</title></path>
 <path stroke-width="0.13" d="M27.9,51.0L29.46106,51.0"><title>PLL2_LOCK</title></path>
 <path stroke-width="0.13" d="M29.46106,51.0A0.094,0.094 0 0 1 29.52753,51.02753"><title>PLL2_LOCK</title></path>
 <path stroke-width="0.13" d="M29.52753,51.02753L30.65404,52.15404"><title>PLL2_LOCK</title></path>
@@ -4941,11 +5441,6 @@
 <path stroke-width="0.13" d="M77.52753,85.47247L78.6,84.4"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M41.6,91.0L40.8,91.0"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M62.3,91.0L62.9,90.4"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M107.6,91.0L97.53894,91.0"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M97.53894,91.0A0.094,0.094 0 0 1 97.47247,90.97247"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M97.47247,90.97247L92.02753,85.52753"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M92.02753,85.52753A0.094,0.094 0 0 0 91.96106,85.5"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M91.96106,85.5L85.53894,85.5"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M85.53894,85.5A0.094,0.094 0 0 0 85.47247,85.52753"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M85.47247,85.52753L82.6,88.4"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M129.6,91.0L118.53894,91.0"><title>ANA_PG</title></path>
@@ -4995,7 +5490,6 @@
 <path stroke-width="0.13" d="M64.93894,43.5A0.094,0.094 0 0 0 64.87247,43.52753"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M64.87247,43.52753L64.82753,43.57247"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M64.82753,43.57247A0.094,0.094 0 0 1 64.76106,43.6"><title>ANA_PG</title></path>
-<path stroke-width="0.13" d="M64.76106,43.6L55.8,43.6"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M31.3,35.5L32.1,35.5"><title>ANA_PG</title></path>
 <path stroke-width="0.13" d="M131.15404,32.04596L122.92753,40.27247"><title>ANALOG_EN</title></path>
 <path stroke-width="0.13" d="M122.92753,40.27247A0.094,0.094 0 0 1 122.86106,40.3"><title>ANALOG_EN</title></path>
@@ -6043,6 +6537,400 @@
 <path stroke-width="0.13" d="M58.98096,47.68096A0.065,0.065 0 0 1 59.0,47.72692"><title>CLK_SLEEP</title></path>
 <path stroke-width="0.13" d="M88.9,75.365A0.065,0.065 0 0 1 88.965,75.3"><title>DIR_B1</title></path>
 <path stroke-width="0.13" d="M89.94701,74.25299A0.065,0.065 0 0 1 90.04497,74.25996"><title>DIR_A1</title></path>
+<path stroke-width="0.18" d="M20.35,84.84L20.35,82.02012"><title>RF_EXT</title></path>
+<path stroke-width="0.18" d="M20.35,81.17988L20.35,77.75"><title>RF_AC</title></path>
+<path stroke-width="0.18" d="M20.35,73.45L20.35,72.05012"><title>IF_MUX</title></path>
+<path stroke-width="0.18" d="M16.81508,79.4L17.73,79.4"><title>IF_PRE</title></path>
+<path stroke-width="0.18" d="M17.73,79.4A0.67,0.67 0 0 0 18.4,78.73"><title>IF_PRE</title></path>
+<path stroke-width="0.18" d="M18.4,78.73L18.4,77.75"><title>IF_PRE</title></path>
+<path stroke-width="0.16" d="M19.425,86.05L18.4,86.05"><title>GND</title></path>
+<path stroke-width="0.16" d="M19.425,86.95L18.4,86.95"><title>GND</title></path>
+<path stroke-width="0.16" d="M21.275,86.05L22.3,86.05"><title>GND</title></path>
+<path stroke-width="0.16" d="M21.275,86.95L22.3,86.95"><title>GND</title></path>
+<path stroke-width="0.13" d="M64.76106,43.6L58.4,43.6"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M19.7,73.5L19.7,74.5"><title>GND</title></path>
+<path stroke-width="0.13" d="M19.7,77.8L19.7,78.8"><title>GND</title></path>
+<path stroke-width="0.13" d="M19.1,77.8L19.1,78.8"><title>GND</title></path>
+<path stroke-width="0.13" d="M14.3,74.6L15.1,74.6"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,51.7L15.9,52.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,50.3L16.7,50.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,48.7L16.7,48.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,47.3L16.7,47.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,45.7L16.7,45.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,44.3L16.7,44.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,42.7L16.7,42.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,41.3L16.7,41.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,40.7L16.7,40.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M15.9,40.3L15.9,39.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,23.7L42.6,23.2"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,25.2L41.8,25.2"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,26.7L41.8,26.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,28.2L41.8,28.2"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,29.7L41.8,29.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,31.2L43.4,31.2"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,32.7L41.8,32.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M42.6,34.2L41.8,34.2"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,59.7L108.8,59.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,60.7L108.8,60.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,61.7L108.8,61.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,62.7L108.8,62.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,63.7L108.8,63.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,64.7L108.8,64.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,65.7L108.8,65.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,66.7L110.5,66.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,67.7L110.5,67.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,68.7L108.8,68.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,69.7L108.8,69.7"><title>GND</title></path>
+<path stroke-width="0.13" d="M109.6,70.7L109.6,71.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M18.4,73.5L17.32753,74.57247"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M17.32753,74.57247A0.094,0.094 0 0 1 17.26106,74.6"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M17.26106,74.6L15.965,74.6"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M15.9,73.35692L15.9,74.535"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M14.41748,73.0L14.56106,73.0"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M14.56106,73.0A0.094,0.094 0 0 0 14.62753,72.97247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M14.62753,72.97247L15.27247,72.32753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M15.27247,72.32753A0.094,0.094 0 0 1 15.33894,72.3"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M15.33894,72.3L18.46106,72.3"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M18.46106,72.3A0.094,0.094 0 0 1 18.52753,72.32753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M18.52753,72.32753L19.07247,72.87247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M19.07247,72.87247A0.094,0.094 0 0 1 19.1,72.93894"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M19.1,72.93894L19.1,73.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M55.0,43.5L56.36106,43.5"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M56.36106,43.5A0.094,0.094 0 0 0 56.42753,43.47247"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M56.42753,43.47247L56.7,43.2"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M44.0,31.4L44.0,31.23894"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M44.0,31.23894A0.094,0.094 0 0 0 43.97247,31.17247"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M43.97247,31.17247L43.52753,30.72753"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M43.52753,30.72753A0.094,0.094 0 0 0 43.46106,30.7"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M43.46106,30.7L42.6,30.7"><title>XCLK8_P</title></path>
+<path stroke-width="0.13" d="M48.8,41.3L48.8,40.73894"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M48.8,40.73894A0.094,0.094 0 0 0 48.77247,40.67247"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M48.77247,40.67247L48.6,40.5"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M16.7,41.9L16.53894,41.9"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M16.53894,41.9A0.094,0.094 0 0 1 16.47247,41.87247"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M16.47247,41.87247L16.32753,41.72753"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M16.32753,41.72753A0.094,0.094 0 0 0 16.26106,41.7"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M16.26106,41.7L15.9,41.7"><title>XREF0_N</title></path>
+<path stroke-width="0.13" d="M45.5,45.5L44.93894,45.5"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M44.93894,45.5A0.094,0.094 0 0 1 44.87247,45.47247"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M44.87247,45.47247L44.7,45.3"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M16.7,48.1L16.53894,48.1"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M16.53894,48.1A0.094,0.094 0 0 0 16.47247,48.12753"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M16.47247,48.12753L16.32753,48.27247"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M16.32753,48.27247A0.094,0.094 0 0 1 16.26106,48.3"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M16.26106,48.3L15.9,48.3"><title>XCLK6_P</title></path>
+<path stroke-width="0.13" d="M45.5,44.0L29.73894,44.0"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M29.73894,44.0A0.094,0.094 0 0 0 29.67247,44.02753"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M29.67247,44.02753L27.72753,45.97247"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M27.72753,45.97247A0.094,0.094 0 0 0 27.7,46.03894"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M27.7,46.03894L27.7,46.2"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M17.0,46.2L16.03894,46.2"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M16.03894,46.2A0.094,0.094 0 0 0 15.97247,46.22753"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M15.97247,46.22753L15.9,46.3"><title>XCLK7_N</title></path>
+<path stroke-width="0.13" d="M49.8,41.3L49.8,40.4"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M43.8,35.1L42.73894,35.1"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M42.73894,35.1A0.094,0.094 0 0 0 42.67247,35.12753"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M42.67247,35.12753L42.6,35.2"><title>XREF2_P</title></path>
+<path stroke-width="0.13" d="M50.3,41.3L50.3,40.33894"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M50.3,40.33894A0.094,0.094 0 0 0 50.27247,40.27247"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M50.27247,40.27247L49.62753,39.62753"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M49.62753,39.62753A0.094,0.094 0 0 1 49.6,39.56106"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M49.6,39.56106L49.6,38.13894"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M49.6,38.13894A0.094,0.094 0 0 0 49.57247,38.07247"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M49.57247,38.07247L46.22753,34.72753"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M46.22753,34.72753A0.094,0.094 0 0 0 46.16106,34.7"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M46.16106,34.7L43.93894,34.7"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M43.93894,34.7A0.094,0.094 0 0 1 43.87247,34.67247"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M43.87247,34.67247L43.82753,34.62753"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M43.82753,34.62753A0.094,0.094 0 0 0 43.76106,34.6"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M43.76106,34.6L42.73894,34.6"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M42.73894,34.6A0.094,0.094 0 0 0 42.67247,34.62753"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M42.67247,34.62753L42.6,34.7"><title>XREF2_N</title></path>
+<path stroke-width="0.13" d="M50.8,41.3L50.8,40.4"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M43.5,33.7L42.6,33.7"><title>XOSC1_P</title></path>
+<path stroke-width="0.13" d="M51.3,41.3L51.3,41.76106"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M51.3,41.76106A0.094,0.094 0 0 0 51.32753,41.82753"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M51.32753,41.82753L51.5,42.0"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M43.9,33.2L42.6,33.2"><title>XOSC1_N</title></path>
+<path stroke-width="0.13" d="M55.0,42.5L55.8,42.5"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M43.4,32.2L42.6,32.2"><title>XCLK9_P</title></path>
+<path stroke-width="0.13" d="M55.0,43.0L56.1,43.0"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M44.3,32.6L43.82753,32.12753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M43.82753,32.12753A0.094,0.094 0 0 1 43.8,32.06106"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M43.8,32.06106L43.8,32.03894"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M43.8,32.03894A0.094,0.094 0 0 0 43.77247,31.97247"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M43.77247,31.97247L43.52753,31.72753"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M43.52753,31.72753A0.094,0.094 0 0 0 43.46106,31.7"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M43.46106,31.7L42.6,31.7"><title>XCLK9_N</title></path>
+<path stroke-width="0.13" d="M55.0,44.0L54.73894,44.0"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.73894,44.0A0.094,0.094 0 0 0 54.67247,44.02753"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.67247,44.02753L54.32753,44.37247"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.32753,44.37247A0.094,0.094 0 0 0 54.3,44.43894"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.3,44.43894L54.3,44.56106"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.3,44.56106A0.094,0.094 0 0 1 54.27247,44.62753"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M54.27247,44.62753L54.2,44.7"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M43.8,30.2L42.6,30.2"><title>XCLK8_N</title></path>
+<path stroke-width="0.13" d="M55.0,45.0L55.8,45.0"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M44.8,29.2L42.6,29.2"><title>XCLK10_P</title></path>
+<path stroke-width="0.13" d="M55.0,45.5L56.4,45.5"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M46.3,28.7L42.6,28.7"><title>XCLK10_N</title></path>
+<path stroke-width="0.13" d="M55.0,46.0L54.2,46.0"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M47.4,27.7L42.6,27.7"><title>XCLK11_P</title></path>
+<path stroke-width="0.13" d="M55.0,46.5L56.7,46.5"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M47.8,27.2L42.6,27.2"><title>XCLK11_N</title></path>
+<path stroke-width="0.13" d="M55.0,48.0L54.73894,48.0"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.73894,48.0A0.094,0.094 0 0 1 54.67247,47.97247"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.67247,47.97247L54.32753,47.62753"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.32753,47.62753A0.094,0.094 0 0 1 54.3,47.56106"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.3,47.56106L54.3,47.53894"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.3,47.53894A0.094,0.094 0 0 0 54.27247,47.47247"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M54.27247,47.47247L54.0,47.2"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M43.8,26.8L43.22753,26.22753"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M43.22753,26.22753A0.094,0.094 0 0 0 43.16106,26.2"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M43.16106,26.2L42.6,26.2"><title>XCLK13_P</title></path>
+<path stroke-width="0.13" d="M55.0,48.5L55.26106,48.5"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M55.26106,48.5A0.094,0.094 0 0 0 55.32753,48.47247"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M55.32753,48.47247L55.9,47.9"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M43.4,25.6L42.73894,25.6"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M42.73894,25.6A0.094,0.094 0 0 0 42.67247,25.62753"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M42.67247,25.62753L42.6,25.7"><title>XCLK13_N</title></path>
+<path stroke-width="0.13" d="M55.0,49.0L54.73894,49.0"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.73894,49.0A0.094,0.094 0 0 1 54.67247,48.97247"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M54.67247,48.97247L54.2,48.5"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M43.4,24.7L42.6,24.7"><title>XCLK12_P</title></path>
+<path stroke-width="0.13" d="M55.0,49.5L55.26106,49.5"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.26106,49.5A0.094,0.094 0 0 0 55.32753,49.47247"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M55.32753,49.47247L55.8,49.0"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M43.7,24.2L42.6,24.2"><title>XCLK12_N</title></path>
+<path stroke-width="0.13" d="M45.5,44.5L44.7,44.5"><title>XCLK7_P</title></path>
+<path stroke-width="0.13" d="M16.7,46.7L15.9,46.7"><title>XCLK7_P</title></path>
+<path stroke-width="0.13" d="M45.5,47.0L44.13894,47.0"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M44.13894,47.0A0.094,0.094 0 0 1 44.07247,46.97247"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M44.07247,46.97247L43.82753,46.72753"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M43.82753,46.72753A0.094,0.094 0 0 0 43.76106,46.7"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M43.76106,46.7L27.03894,46.7"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M27.03894,46.7A0.094,0.094 0 0 0 26.97247,46.72753"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M26.97247,46.72753L24.22753,49.47247"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M24.22753,49.47247A0.094,0.094 0 0 0 24.2,49.53894"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M24.2,49.53894L24.2,49.7"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M16.7,49.7L15.9,49.7"><title>XCLK4_P</title></path>
+<path stroke-width="0.13" d="M45.5,45.0L46.16106,45.0"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M46.16106,45.0A0.094,0.094 0 0 0 46.22753,44.97247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M46.22753,44.97247L46.3,44.9"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M15.0,47.8L15.76106,47.8"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M15.76106,47.8A0.094,0.094 0 0 0 15.82753,47.77247"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M15.82753,47.77247L15.9,47.7"><title>XCLK6_N</title></path>
+<path stroke-width="0.13" d="M45.5,42.0L36.43894,42.0"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M36.43894,42.0A0.094,0.094 0 0 0 36.37247,42.02753"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M36.37247,42.02753L34.72753,43.67247"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M34.72753,43.67247A0.094,0.094 0 0 1 34.66106,43.7"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M34.66106,43.7L30.43894,43.7"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M30.43894,43.7A0.094,0.094 0 0 1 30.37247,43.67247"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M30.37247,43.67247L30.3,43.6"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M16.7,44.9L16.52753,44.72753"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M16.52753,44.72753A0.094,0.094 0 0 0 16.46106,44.7"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M16.46106,44.7L15.9,44.7"><title>XREF3_N</title></path>
+<path stroke-width="0.13" d="M45.5,46.5L44.03894,46.5"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M44.03894,46.5A0.094,0.094 0 0 1 43.97247,46.47247"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M43.97247,46.47247L43.92753,46.42753"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M43.92753,46.42753A0.094,0.094 0 0 0 43.86106,46.4"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M43.86106,46.4L28.43894,46.4"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M28.43894,46.4A0.094,0.094 0 0 1 28.37247,46.37247"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M28.37247,46.37247L28.3,46.3"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M15.0,49.2L15.76106,49.2"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M15.76106,49.2A0.094,0.094 0 0 1 15.82753,49.22753"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M15.82753,49.22753L15.9,49.3"><title>XCLK4_N</title></path>
+<path stroke-width="0.13" d="M45.5,42.5L36.73894,42.5"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M36.73894,42.5A0.094,0.094 0 0 0 36.67247,42.52753"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M36.67247,42.52753L36.1,43.1"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M15.0,44.3L15.0,44.86106"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M15.0,44.86106A0.094,0.094 0 0 0 15.02753,44.92753"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M15.02753,44.92753L15.37247,45.27247"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M15.37247,45.27247A0.094,0.094 0 0 0 15.43894,45.3"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M15.43894,45.3L15.9,45.3"><title>XREF3_P</title></path>
+<path stroke-width="0.13" d="M45.5,47.5L44.6,47.5"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M16.7,50.9L16.53894,50.9"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M16.53894,50.9A0.094,0.094 0 0 1 16.47247,50.87247"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M16.47247,50.87247L16.32753,50.72753"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M16.32753,50.72753A0.094,0.094 0 0 0 16.26106,50.7"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M16.26106,50.7L15.9,50.7"><title>XCLK5_N</title></path>
+<path stroke-width="0.13" d="M45.5,48.0L45.76106,48.0"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M45.76106,48.0A0.094,0.094 0 0 0 45.82753,47.97247"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M45.82753,47.97247L46.17247,47.62753"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M46.17247,47.62753A0.094,0.094 0 0 0 46.2,47.56106"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M46.2,47.56106L46.2,47.43894"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M46.2,47.43894A0.094,0.094 0 0 1 46.22753,47.37247"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M46.22753,47.37247L46.3,47.3"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M16.7,51.5L16.52753,51.32753"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M16.52753,51.32753A0.094,0.094 0 0 0 16.46106,51.3"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M16.46106,51.3L15.9,51.3"><title>XCLK5_P</title></path>
+<path stroke-width="0.13" d="M46.8,41.3L46.8,42.1"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.7,45.1L17.22753,44.62753"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.22753,44.62753A0.094,0.094 0 0 1 17.2,44.56106"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.2,44.56106L17.2,44.23894"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.2,44.23894A0.094,0.094 0 0 0 17.17247,44.17247"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M17.17247,44.17247L16.82753,43.82753"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M16.82753,43.82753A0.094,0.094 0 0 0 16.76106,43.8"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M16.76106,43.8L16.03894,43.8"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M16.03894,43.8A0.094,0.094 0 0 1 15.97247,43.77247"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M15.97247,43.77247L15.9,43.7"><title>XREF1_P</title></path>
+<path stroke-width="0.13" d="M47.3,41.3L47.3,40.4"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M18.0,41.1L17.22753,41.87247"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M17.22753,41.87247A0.094,0.094 0 0 0 17.2,41.93894"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M17.2,41.93894L17.2,42.76106"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M17.2,42.76106A0.094,0.094 0 0 1 17.17247,42.82753"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M17.17247,42.82753L16.82753,43.17247"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M16.82753,43.17247A0.094,0.094 0 0 1 16.76106,43.2"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M16.76106,43.2L16.03894,43.2"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M16.03894,43.2A0.094,0.094 0 0 0 15.97247,43.22753"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M15.97247,43.22753L15.9,43.3"><title>XREF1_N</title></path>
+<path stroke-width="0.13" d="M48.3,41.3L48.3,42.1"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.0,41.8L15.07247,41.87247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.07247,41.87247A0.094,0.094 0 0 1 15.1,41.93894"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.1,41.93894L15.1,41.96106"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.1,41.96106A0.094,0.094 0 0 0 15.12753,42.02753"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.12753,42.02753L15.37247,42.27247"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.37247,42.27247A0.094,0.094 0 0 0 15.43894,42.3"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M15.43894,42.3L15.9,42.3"><title>XREF0_P</title></path>
+<path stroke-width="0.13" d="M45.5,43.5L44.83894,43.5"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M44.83894,43.5A0.094,0.094 0 0 1 44.77247,43.47247"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M44.77247,43.47247L44.32753,43.02753"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M44.32753,43.02753A0.094,0.094 0 0 0 44.26106,43.0"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M44.26106,43.0L43.9,43.0"><title>PLL2_LOCK</title></path>
+<path stroke-width="0.13" d="M75.5,47.5L75.0,48.0"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M81.5,57.5L79.63894,57.5"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M79.63894,57.5A0.094,0.094 0 0 0 79.57247,57.52753"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M79.57247,57.52753L79.22753,57.87247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M79.22753,57.87247A0.094,0.094 0 0 1 79.16106,57.9"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M79.16106,57.9L77.9,57.9"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M15.1,73.3L14.63894,73.3"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M14.63894,73.3A0.094,0.094 0 0 1 14.57247,73.27247"><title>SEL_LNB</title></path>
+<path stroke-width="0.13" d="M14.57247,73.27247L14.38307,73.08307"><title>SEL_LNB</title></path>
+<path stroke-width="0.25" d="M15.78904,73.31096L15.32753,73.77247"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M15.32753,73.77247A0.094,0.094 0 0 1 15.26106,73.8"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M15.26106,73.8L13.83894,73.8"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.83894,73.8A0.094,0.094 0 0 1 13.77247,73.77247"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.77247,73.77247L13.52753,73.52753"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.52753,73.52753A0.094,0.094 0 0 1 13.5,73.46106"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.5,73.46106L13.5,61.03894"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.5,61.03894A0.094,0.094 0 0 0 13.47247,60.97247"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.47247,60.97247L13.42753,60.92753"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.42753,60.92753A0.094,0.094 0 0 1 13.4,60.86106"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.4,60.86106L13.4,58.63894"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.4,58.63894A0.094,0.094 0 0 1 13.42753,58.57247"><title>V1V8_IO</title></path>
+<path stroke-width="0.25" d="M13.42753,58.57247L14.2,57.8"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M90.5,46.5L91.0,46.0"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M108.2,59.8L108.2,60.66106"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M108.2,60.66106A0.094,0.094 0 0 0 108.22753,60.72753"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M108.22753,60.72753L108.67247,61.17247"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M108.67247,61.17247A0.094,0.094 0 0 0 108.73894,61.2"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M108.73894,61.2L109.46106,61.2"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M109.46106,61.2A0.094,0.094 0 0 1 109.52753,61.22753"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M109.52753,61.22753L109.6,61.3"><title>XIO2</title></path>
+<path stroke-width="0.13" d="M89.5,48.5L89.0,49.0"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M108.3,69.0L108.47247,69.17247"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M108.47247,69.17247A0.094,0.094 0 0 0 108.53894,69.2"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M108.53894,69.2L109.46106,69.2"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M109.46106,69.2A0.094,0.094 0 0 1 109.52753,69.22753"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M109.52753,69.22753L109.6,69.3"><title>XIO10</title></path>
+<path stroke-width="0.13" d="M90.5,50.5L91.0,51.0"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M108.3,62.1L108.3,62.76106"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M108.3,62.76106A0.094,0.094 0 0 0 108.32753,62.82753"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M108.32753,62.82753L108.67247,63.17247"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M108.67247,63.17247A0.094,0.094 0 0 0 108.73894,63.2"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M108.73894,63.2L109.46106,63.2"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M109.46106,63.2A0.094,0.094 0 0 1 109.52753,63.22753"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M109.52753,63.22753L109.6,63.3"><title>XIO4</title></path>
+<path stroke-width="0.13" d="M89.5,50.5L89.0,50.0"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.8,60.4L107.8,61.86106"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.8,61.86106A0.094,0.094 0 0 1 107.77247,61.92753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.77247,61.92753L107.72753,61.97247"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.72753,61.97247A0.094,0.094 0 0 0 107.7,62.03894"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.7,62.03894L107.7,62.56106"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.7,62.56106A0.094,0.094 0 0 0 107.72753,62.62753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M107.72753,62.62753L108.27247,63.17247"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M108.27247,63.17247A0.094,0.094 0 0 1 108.3,63.23894"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M108.3,63.23894L108.3,63.76106"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M108.3,63.76106A0.094,0.094 0 0 0 108.32753,63.82753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M108.32753,63.82753L108.67247,64.17247"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M108.67247,64.17247A0.094,0.094 0 0 0 108.73894,64.2"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M108.73894,64.2L109.46106,64.2"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M109.46106,64.2A0.094,0.094 0 0 1 109.52753,64.22753"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M109.52753,64.22753L109.6,64.3"><title>XIO5</title></path>
+<path stroke-width="0.13" d="M91.5,48.5L96.3,48.5"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M108.5,59.2L109.46106,59.2"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M109.46106,59.2A0.094,0.094 0 0 1 109.52753,59.22753"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M109.52753,59.22753L109.6,59.3"><title>XIO0</title></path>
+<path stroke-width="0.13" d="M90.5,48.5L90.97247,48.97247"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M90.97247,48.97247A0.094,0.094 0 0 0 91.03894,49.0"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M91.03894,49.0L91.66106,49.0"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M91.66106,49.0A0.094,0.094 0 0 1 91.72753,49.02753"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M91.72753,49.02753L92.3,49.6"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M110.5,60.1L110.33894,60.1"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M110.33894,60.1A0.094,0.094 0 0 0 110.27247,60.12753"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M110.27247,60.12753L110.12753,60.27247"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M110.12753,60.27247A0.094,0.094 0 0 1 110.06106,60.3"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M110.06106,60.3L109.6,60.3"><title>XIO1</title></path>
+<path stroke-width="0.13" d="M90.5,51.5L90.0,52.0"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M108.5,65.2L109.46106,65.2"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M109.46106,65.2A0.094,0.094 0 0 1 109.52753,65.22753"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M109.52753,65.22753L109.6,65.3"><title>XIO6</title></path>
+<path stroke-width="0.13" d="M89.5,51.5L89.97247,51.02753"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M89.97247,51.02753A0.094,0.094 0 0 0 90.0,50.96106"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M90.0,50.96106L90.0,50.33894"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M90.0,50.33894A0.094,0.094 0 0 1 90.02753,50.27247"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M90.02753,50.27247L90.27247,50.02753"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M90.27247,50.02753A0.094,0.094 0 0 1 90.33894,50.0"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M90.33894,50.0L91.9,50.0"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M108.1,66.2L109.46106,66.2"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M109.46106,66.2A0.094,0.094 0 0 1 109.52753,66.22753"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M109.52753,66.22753L109.6,66.3"><title>XIO7</title></path>
+<path stroke-width="0.13" d="M91.5,50.5L92.0,51.0"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M105.4,58.6L109.96106,58.6"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M109.96106,58.6A0.094,0.094 0 0 1 110.02753,58.62753"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.02753,58.62753L110.97247,59.57247"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.97247,59.57247A0.094,0.094 0 0 1 111.0,59.63894"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M111.0,59.63894L111.0,60.86106"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M111.0,60.86106A0.094,0.094 0 0 1 110.97247,60.92753"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.97247,60.92753L110.42753,61.47247"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.42753,61.47247A0.094,0.094 0 0 0 110.4,61.53894"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.4,61.53894L110.4,61.96106"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.4,61.96106A0.094,0.094 0 0 1 110.37247,62.02753"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.37247,62.02753L110.12753,62.27247"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.12753,62.27247A0.094,0.094 0 0 1 110.06106,62.3"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M110.06106,62.3L109.6,62.3"><title>XIO3</title></path>
+<path stroke-width="0.13" d="M90.5,52.5L91.0,53.0"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M107.0,67.2L109.46106,67.2"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M109.46106,67.2A0.094,0.094 0 0 1 109.52753,67.22753"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M109.52753,67.22753L109.6,67.3"><title>XIO8</title></path>
+<path stroke-width="0.13" d="M88.5,52.5L88.23894,52.5"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M88.23894,52.5A0.094,0.094 0 0 1 88.17247,52.47247"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M88.17247,52.47247L87.72753,52.02753"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M87.72753,52.02753A0.094,0.094 0 0 0 87.66106,52.0"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M87.66106,52.0L87.1,52.0"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M105.7,66.8L107.07247,68.17247"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M107.07247,68.17247A0.094,0.094 0 0 0 107.13894,68.2"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M107.13894,68.2L109.46106,68.2"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M109.46106,68.2A0.094,0.094 0 0 1 109.52753,68.22753"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M109.52753,68.22753L109.6,68.3"><title>XIO9</title></path>
+<path stroke-width="0.13" d="M87.5,51.5L87.0,51.0"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M108.5,70.2L109.46106,70.2"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M109.46106,70.2A0.094,0.094 0 0 1 109.52753,70.22753"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M109.52753,70.22753L109.6,70.3"><title>XIO11</title></path>
+<path stroke-width="0.13" d="M15.965,74.6A0.065,0.065 0 0 1 15.9,74.535"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M15.9,73.35692A0.065,0.065 0 0 0 15.78904,73.31096"><title>V1V8_IO</title></path>
+<path stroke-width="0.13" d="M14.41748,73.0A0.04866,0.04866 0 0 0 14.38307,73.08307"><title>SEL_LNB</title></path>
+<path stroke-width="0.16" d="M47.33,88.3L49.17,88.3"><title>TRIM10</title></path>
+<path stroke-width="0.16" d="M50.73,88.3L51.5,88.3"><title>GND</title></path>
+<path stroke-width="0.16" d="M69.33,88.3L71.17,88.3"><title>TRIM11</title></path>
+<path stroke-width="0.16" d="M72.73,88.3L73.5,88.3"><title>GND</title></path>
+<path stroke-width="0.16" d="M91.33,88.3L93.17,88.3"><title>TRIM12</title></path>
+<path stroke-width="0.16" d="M94.73,88.3L95.5,88.3"><title>GND</title></path>
+<path stroke-width="0.13" d="M107.6,91.0L100.0651,91.0"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M100.0651,91.0A0.64,0.64 0 0 1 99.61255,90.81255"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M99.61255,90.81255L94.48745,85.68745"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M94.48745,85.68745A0.64,0.64 0 0 0 94.0349,85.5"><title>ANA_PG</title></path>
+<path stroke-width="0.13" d="M94.0349,85.5L85.53894,85.5"><title>ANA_PG</title></path>
 </g>
 <polygon points="17.5000,62.6500 17.5000,67.6500 22.5000,67.6500 22.5000,62.6500 17.5000,62.6500" fill="none" stroke="#708bb6" stroke-width="0.062"/>
 <polygon points="24.1500,67.1600 24.9500,67.1600 24.9500,68.7600 24.1500,68.7600 24.1500,67.1600" fill="none" stroke="#708bb6" stroke-width="0.062"/>
@@ -6075,6 +6963,9 @@
 <polygon points="49.8750,35.3000 51.1250,35.3000 51.1250,37.3000 49.8750,37.3000 49.8750,35.3000" fill="none" stroke="#708bb6" stroke-width="0.062"/>
 <polygon points="57.0000,35.3750 57.0000,36.6250 55.0000,36.6250 55.0000,35.3750 57.0000,35.3750" fill="none" stroke="#708bb6" stroke-width="0.062"/>
 <polygon points="57.9600,39.9900 57.9600,40.4900 56.9600,40.4900 56.9600,39.9900 57.9600,39.9900" fill="none" stroke="#708bb6" stroke-width="0.062"/>
+<polygon points="11.1824,37.9500 15.5824,37.9500 15.5824,54.0500 11.1824,54.0500 11.1824,37.9500" fill="none" stroke="#708bb6" stroke-width="0.062"/>
+<polygon points="47.2576,37.5000 42.8576,37.5000 42.8576,21.4000 47.2576,21.4000 47.2576,37.5000" fill="none" stroke="#708bb6" stroke-width="0.062"/>
+<polygon points="114.3176,73.0500 109.9176,73.0500 109.9176,56.9500 114.3176,56.9500 114.3176,73.0500" fill="none" stroke="#708bb6" stroke-width="0.062"/>
 <polygon points="46.0000,1.4000 46.0000,5.6000 45.3000,5.6000 45.3000,1.4000 46.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="47.0000,1.4000 47.0000,5.6000 46.3000,5.6000 46.3000,1.4000 47.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="48.0000,1.4000 48.0000,5.6000 47.3000,5.6000 47.3000,1.4000 48.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
@@ -6107,15 +6998,15 @@
 <polygon points="77.0000,1.4000 77.0000,5.6000 76.3000,5.6000 76.3000,1.4000 77.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="78.0000,2.4000 78.0000,5.6000 77.3000,5.6000 77.3000,2.4000 78.0000,2.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="79.0000,1.4000 79.0000,5.6000 78.3000,5.6000 78.3000,1.4000 79.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="11.0500,73.0000 11.0500,74.1000 10.0000,74.1000 10.0000,73.7500 10.4000,73.7500 10.6500,73.5500 10.6500,73.3200 10.8000,73.1700 10.8000,73.0000 11.0500,73.0000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="8.9500,73.0000 8.9500,74.1000 10.0000,74.1000 10.0000,73.7500 9.6000,73.7500 9.3500,73.5500 9.3500,73.0000 8.9500,73.0000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="11.0500,73.0000 11.0500,71.9000 10.0000,71.9000 10.0000,72.2500 10.4000,72.2500 10.6500,72.4500 10.6500,72.6800 10.8000,72.8300 10.8000,73.0000 11.0500,73.0000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="10.2000,72.8700 10.2000,73.1300 10.6200,73.1300 10.6200,72.8700 10.2000,72.8700" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="8.9500,73.0000 8.9500,71.9000 10.0000,71.9000 10.0000,72.2500 9.6000,72.2500 9.3500,72.4500 9.3500,73.0000 8.9500,73.0000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="15.8750,71.4900 15.8750,72.4800 14.1250,72.4800 14.1250,71.4900 15.8750,71.4900" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="15.8750,73.5200 15.8750,74.5100 14.1250,74.5100 14.1250,73.5200 15.8750,73.5200" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="17.3101,72.6950 17.3101,73.3050 16.3201,73.3050 16.3201,72.6950 17.3101,72.6950" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="13.6799,72.6950 13.6799,73.3050 12.6899,73.3050 12.6899,72.6950 13.6799,72.6950" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="11.0500,79.4000 11.0500,80.5000 10.0000,80.5000 10.0000,80.1500 10.4000,80.1500 10.6500,79.9500 10.6500,79.7200 10.8000,79.5700 10.8000,79.4000 11.0500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="8.9500,79.4000 8.9500,80.5000 10.0000,80.5000 10.0000,80.1500 9.6000,80.1500 9.3500,79.9500 9.3500,79.4000 8.9500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="11.0500,79.4000 11.0500,78.3000 10.0000,78.3000 10.0000,78.6500 10.4000,78.6500 10.6500,78.8500 10.6500,79.0800 10.8000,79.2300 10.8000,79.4000 11.0500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="10.2000,79.2700 10.2000,79.5300 10.6200,79.5300 10.6200,79.2700 10.2000,79.2700" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="8.9500,79.4000 8.9500,78.3000 10.0000,78.3000 10.0000,78.6500 9.6000,78.6500 9.3500,78.8500 9.3500,79.4000 8.9500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.8750,77.8900 15.8750,78.8800 14.1250,78.8800 14.1250,77.8900 15.8750,77.8900" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.8750,79.9200 15.8750,80.9100 14.1250,80.9100 14.1250,79.9200 15.8750,79.9200" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="17.3101,79.0950 17.3101,79.7050 16.3201,79.7050 16.3201,79.0950 17.3101,79.0950" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="13.6799,79.0950 13.6799,79.7050 12.6899,79.7050 12.6899,79.0950 13.6799,79.0950" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="18.0999,67.0501 18.0999,63.2501 21.8999,63.2501 21.8999,67.0501 18.0999,67.0501" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="21.8750,67.4751 21.8655,67.4272 21.8384,67.3867 21.7978,67.3596 21.7622,67.3507 21.7256,67.3525 21.6805,67.3711 21.6460,67.4056 21.6274,67.4507 21.6256,68.1373 21.6397,68.1840 21.6616,68.2134 21.6911,68.2353 21.7256,68.2477 21.7744,68.2477 21.8194,68.2290 21.8539,68.1945 21.8726,68.1494 21.8750,67.4751" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="21.3746,67.4751 21.3651,67.4272 21.3380,67.3867 21.2974,67.3596 21.2619,67.3507 21.2252,67.3525 21.1802,67.3711 21.1457,67.4056 21.1270,67.4507 21.1252,68.1373 21.1394,68.1840 21.1612,68.2134 21.1907,68.2353 21.2252,68.2477 21.2740,68.2477 21.3191,68.2290 21.3535,68.1945 21.3722,68.1494 21.3746,67.4751" fill="#ffcf77" stroke="none" stroke-width="0"/>
@@ -7984,10 +8875,113 @@
 <polygon points="93.2050,75.0350 93.2050,75.9650 92.3550,75.9650 92.3550,75.0350 93.2050,75.0350" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="91.6450,76.7350 91.6450,77.6650 90.7950,77.6650 90.7950,76.7350 91.6450,76.7350" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="93.2050,76.7350 93.2050,77.6650 92.3550,77.6650 92.3550,76.7350 93.2050,76.7350" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<circle cx="10.41" cy="73.0" r="0.1300" fill="#8bc1d9"/>
-<circle cx="10.41" cy="73.0" r="0.0500" fill="#091627"/>
-<circle cx="11.66" cy="73.0" r="0.1300" fill="#8bc1d9"/>
-<circle cx="11.66" cy="73.0" r="0.0500" fill="#091627"/>
+<polygon points="20.3500,85.4500 21.4500,85.4500 21.4500,86.5000 21.1000,86.5000 21.1000,86.1000 20.9000,85.8500 20.6700,85.8500 20.5200,85.7000 20.3500,85.7000 20.3500,85.4500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.3500,87.5500 21.4500,87.5500 21.4500,86.5000 21.1000,86.5000 21.1000,86.9000 20.9000,87.1500 20.3500,87.1500 20.3500,87.5500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.3500,85.4500 19.2500,85.4500 19.2500,86.5000 19.6000,86.5000 19.6000,86.1000 19.8000,85.8500 20.0300,85.8500 20.1800,85.7000 20.3500,85.7000 20.3500,85.4500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.2200,86.3000 20.4800,86.3000 20.4800,85.8800 20.2200,85.8800 20.2200,86.3000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.3500,87.5500 19.2500,87.5500 19.2500,86.5000 19.6000,86.5000 19.6000,86.9000 19.8000,87.1500 20.3500,87.1500 20.3500,87.5500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="18.6000,74.1250 18.2000,74.1250 18.2000,72.7750 18.6000,72.7750 18.6000,74.1250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="19.2500,74.1250 18.8500,74.1250 18.8500,72.7750 19.2500,72.7750 19.2500,74.1250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="19.9000,74.1250 19.5000,74.1250 19.5000,72.7750 19.9000,72.7750 19.9000,74.1250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.5500,74.1250 20.1500,74.1250 20.1500,72.7750 20.5500,72.7750 20.5500,74.1250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.5500,78.4250 20.1500,78.4250 20.1500,77.0750 20.5500,77.0750 20.5500,78.4250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="19.9000,78.4250 19.5000,78.4250 19.5000,77.0750 19.9000,77.0750 19.9000,78.4250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="19.2500,78.4250 18.8500,78.4250 18.8500,77.0750 19.2500,77.0750 19.2500,78.4250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="18.6000,78.4250 18.2000,78.4250 18.2000,77.0750 18.6000,77.0750 18.6000,78.4250" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.0800,80.9299 20.6200,80.9299 20.6200,81.4299 20.0800,81.4299 20.0800,80.9299" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="20.0800,81.7701 20.6200,81.7701 20.6200,82.2701 20.0800,82.2701 20.0800,81.7701" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4550,75.0650 15.4550,74.1350 16.3050,74.1350 16.3050,75.0650 15.4550,75.0650" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="13.8950,75.0650 13.8950,74.1350 14.7450,74.1350 14.7450,75.0650 13.8950,75.0650" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="14.7450,72.5350 14.7450,73.4650 13.8950,73.4650 13.8950,72.5350 14.7450,72.5350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="16.3050,72.5350 16.3050,73.4650 15.4550,73.4650 15.4550,72.5350 16.3050,72.5350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,51.6000 16.3000,51.6000 16.3000,51.9000 15.4000,51.9000 15.4000,51.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,51.1001 16.3000,51.1001 16.3000,51.4001 15.4000,51.4001 15.4000,51.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,50.6000 16.3000,50.6000 16.3000,50.9000 15.4000,50.9000 15.4000,50.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,50.1001 16.3000,50.1001 16.3000,50.4001 15.4000,50.4001 15.4000,50.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,49.6000 16.3000,49.6000 16.3000,49.9000 15.4000,49.9000 15.4000,49.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,49.1001 16.3000,49.1001 16.3000,49.4001 15.4000,49.4001 15.4000,49.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,48.6000 16.3000,48.6000 16.3000,48.9000 15.4000,48.9000 15.4000,48.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,48.1001 16.3000,48.1001 16.3000,48.4001 15.4000,48.4001 15.4000,48.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,47.6000 16.3000,47.6000 16.3000,47.9000 15.4000,47.9000 15.4000,47.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,47.1001 16.3000,47.1001 16.3000,47.4001 15.4000,47.4001 15.4000,47.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,46.6000 16.3000,46.6000 16.3000,46.9000 15.4000,46.9000 15.4000,46.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,46.1001 16.3000,46.1001 16.3000,46.4001 15.4000,46.4001 15.4000,46.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,45.6000 16.3000,45.6000 16.3000,45.9000 15.4000,45.9000 15.4000,45.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,45.1001 16.3000,45.1001 16.3000,45.4001 15.4000,45.4001 15.4000,45.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,44.6000 16.3000,44.6000 16.3000,44.9000 15.4000,44.9000 15.4000,44.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,44.1001 16.3000,44.1001 16.3000,44.4001 15.4000,44.4001 15.4000,44.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,43.6000 16.3000,43.6000 16.3000,43.9000 15.4000,43.9000 15.4000,43.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,43.1001 16.3000,43.1001 16.3000,43.4001 15.4000,43.4001 15.4000,43.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,42.6000 16.3000,42.6000 16.3000,42.9000 15.4000,42.9000 15.4000,42.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,42.1001 16.3000,42.1001 16.3000,42.4001 15.4000,42.4001 15.4000,42.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,41.6000 16.3000,41.6000 16.3000,41.9000 15.4000,41.9000 15.4000,41.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,41.1001 16.3000,41.1001 16.3000,41.4001 15.4000,41.4001 15.4000,41.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,40.6000 16.3000,40.6000 16.3000,40.9000 15.4000,40.9000 15.4000,40.6000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="15.4000,40.1001 16.3000,40.1001 16.3000,40.4001 15.4000,40.4001 15.4000,40.1001" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="12.2500,53.3501 14.0500,53.3501 14.0500,54.4501 12.2500,54.4501 12.2500,53.3501" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="12.2500,37.5500 14.0500,37.5500 14.0500,38.6500 12.2500,38.6500 12.2500,37.5500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,23.8500 42.1400,23.8500 42.1400,23.5500 43.0400,23.5500 43.0400,23.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,24.3499 42.1400,24.3499 42.1400,24.0499 43.0400,24.0499 43.0400,24.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,24.8500 42.1400,24.8500 42.1400,24.5500 43.0400,24.5500 43.0400,24.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,25.3499 42.1400,25.3499 42.1400,25.0499 43.0400,25.0499 43.0400,25.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,25.8500 42.1400,25.8500 42.1400,25.5500 43.0400,25.5500 43.0400,25.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,26.3499 42.1400,26.3499 42.1400,26.0499 43.0400,26.0499 43.0400,26.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,26.8500 42.1400,26.8500 42.1400,26.5500 43.0400,26.5500 43.0400,26.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,27.3499 42.1400,27.3499 42.1400,27.0499 43.0400,27.0499 43.0400,27.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,27.8500 42.1400,27.8500 42.1400,27.5500 43.0400,27.5500 43.0400,27.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,28.3499 42.1400,28.3499 42.1400,28.0499 43.0400,28.0499 43.0400,28.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,28.8500 42.1400,28.8500 42.1400,28.5500 43.0400,28.5500 43.0400,28.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,29.3499 42.1400,29.3499 42.1400,29.0499 43.0400,29.0499 43.0400,29.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,29.8500 42.1400,29.8500 42.1400,29.5500 43.0400,29.5500 43.0400,29.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,30.3499 42.1400,30.3499 42.1400,30.0499 43.0400,30.0499 43.0400,30.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,30.8500 42.1400,30.8500 42.1400,30.5500 43.0400,30.5500 43.0400,30.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,31.3499 42.1400,31.3499 42.1400,31.0499 43.0400,31.0499 43.0400,31.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,31.8500 42.1400,31.8500 42.1400,31.5500 43.0400,31.5500 43.0400,31.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,32.3499 42.1400,32.3499 42.1400,32.0499 43.0400,32.0499 43.0400,32.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,32.8500 42.1400,32.8500 42.1400,32.5500 43.0400,32.5500 43.0400,32.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,33.3499 42.1400,33.3499 42.1400,33.0499 43.0400,33.0499 43.0400,33.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,33.8500 42.1400,33.8500 42.1400,33.5500 43.0400,33.5500 43.0400,33.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,34.3499 42.1400,34.3499 42.1400,34.0499 43.0400,34.0499 43.0400,34.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,34.8500 42.1400,34.8500 42.1400,34.5500 43.0400,34.5500 43.0400,34.8500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="43.0400,35.3499 42.1400,35.3499 42.1400,35.0499 43.0400,35.0499 43.0400,35.3499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="46.1900,22.0999 44.3900,22.0999 44.3900,20.9999 46.1900,20.9999 46.1900,22.0999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="46.1900,37.9000 44.3900,37.9000 44.3900,36.8000 46.1900,36.8000 46.1900,37.9000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,59.4000 109.2000,59.4000 109.2000,59.1000 110.1000,59.1000 110.1000,59.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,59.8999 109.2000,59.8999 109.2000,59.5999 110.1000,59.5999 110.1000,59.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,60.4000 109.2000,60.4000 109.2000,60.1000 110.1000,60.1000 110.1000,60.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,60.8999 109.2000,60.8999 109.2000,60.5999 110.1000,60.5999 110.1000,60.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,61.4000 109.2000,61.4000 109.2000,61.1000 110.1000,61.1000 110.1000,61.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,61.8999 109.2000,61.8999 109.2000,61.5999 110.1000,61.5999 110.1000,61.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,62.4000 109.2000,62.4000 109.2000,62.1000 110.1000,62.1000 110.1000,62.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,62.8999 109.2000,62.8999 109.2000,62.5999 110.1000,62.5999 110.1000,62.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,63.4000 109.2000,63.4000 109.2000,63.1000 110.1000,63.1000 110.1000,63.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,63.8999 109.2000,63.8999 109.2000,63.5999 110.1000,63.5999 110.1000,63.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,64.4000 109.2000,64.4000 109.2000,64.1000 110.1000,64.1000 110.1000,64.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,64.8999 109.2000,64.8999 109.2000,64.5999 110.1000,64.5999 110.1000,64.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,65.4000 109.2000,65.4000 109.2000,65.1000 110.1000,65.1000 110.1000,65.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,65.8999 109.2000,65.8999 109.2000,65.5999 110.1000,65.5999 110.1000,65.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,66.4000 109.2000,66.4000 109.2000,66.1000 110.1000,66.1000 110.1000,66.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,66.8999 109.2000,66.8999 109.2000,66.5999 110.1000,66.5999 110.1000,66.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,67.4000 109.2000,67.4000 109.2000,67.1000 110.1000,67.1000 110.1000,67.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,67.8999 109.2000,67.8999 109.2000,67.5999 110.1000,67.5999 110.1000,67.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,68.4000 109.2000,68.4000 109.2000,68.1000 110.1000,68.1000 110.1000,68.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,68.8999 109.2000,68.8999 109.2000,68.5999 110.1000,68.5999 110.1000,68.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,69.4000 109.2000,69.4000 109.2000,69.1000 110.1000,69.1000 110.1000,69.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,69.8999 109.2000,69.8999 109.2000,69.5999 110.1000,69.5999 110.1000,69.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,70.4000 109.2000,70.4000 109.2000,70.1000 110.1000,70.1000 110.1000,70.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="110.1000,70.8999 109.2000,70.8999 109.2000,70.5999 110.1000,70.5999 110.1000,70.8999" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="113.2500,57.6499 111.4500,57.6499 111.4500,56.5499 113.2500,56.5499 113.2500,57.6499" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="113.2500,73.4500 111.4500,73.4500 111.4500,72.3500 113.2500,72.3500 113.2500,73.4500" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="49.5950,87.8350 49.5950,88.7650 48.7450,88.7650 48.7450,87.8350 49.5950,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="51.1550,87.8350 51.1550,88.7650 50.3050,88.7650 50.3050,87.8350 51.1550,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="71.5950,87.8350 71.5950,88.7650 70.7450,88.7650 70.7450,87.8350 71.5950,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="73.1550,87.8350 73.1550,88.7650 72.3050,88.7650 72.3050,87.8350 73.1550,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="93.5950,87.8350 93.5950,88.7650 92.7450,88.7650 92.7450,87.8350 93.5950,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="95.1550,87.8350 95.1550,88.7650 94.3050,88.7650 94.3050,87.8350 95.1550,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<circle cx="10.41" cy="79.4" r="0.1300" fill="#8bc1d9"/>
+<circle cx="10.41" cy="79.4" r="0.0500" fill="#091627"/>
+<circle cx="11.66" cy="79.4" r="0.1300" fill="#8bc1d9"/>
+<circle cx="11.66" cy="79.4" r="0.0500" fill="#091627"/>
 <circle cx="15.65994" cy="65.399" r="0.2250" fill="#8bc1d9"/>
 <circle cx="15.65994" cy="65.399" r="0.1000" fill="#091627"/>
 <circle cx="21.95" cy="71.62012" r="0.2250" fill="#8bc1d9"/>
@@ -8214,46 +9208,46 @@
 <circle cx="53.9" cy="36.0" r="0.1000" fill="#091627"/>
 <circle cx="53.315" cy="40.32" r="0.2000" fill="#8bc1d9"/>
 <circle cx="53.315" cy="40.32" r="0.1000" fill="#091627"/>
-<circle cx="9.3" cy="71.05" r="0.2000" fill="#8bc1d9"/>
-<circle cx="9.3" cy="71.05" r="0.1000" fill="#091627"/>
-<circle cx="9.3" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="9.3" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="10.35" cy="71.05" r="0.2000" fill="#8bc1d9"/>
-<circle cx="10.35" cy="71.05" r="0.1000" fill="#091627"/>
-<circle cx="10.35" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="10.35" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="11.4" cy="71.05" r="0.2000" fill="#8bc1d9"/>
-<circle cx="11.4" cy="71.05" r="0.1000" fill="#091627"/>
-<circle cx="11.4" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="11.4" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="12.45" cy="71.05" r="0.2000" fill="#8bc1d9"/>
-<circle cx="12.45" cy="71.05" r="0.1000" fill="#091627"/>
-<circle cx="12.45" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="12.45" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="13.5" cy="71.05" r="0.2000" fill="#8bc1d9"/>
-<circle cx="13.5" cy="71.05" r="0.1000" fill="#091627"/>
-<circle cx="13.5" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="13.5" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="14.55" cy="71.05" r="0.2000" fill="#8bc1d9"/>
-<circle cx="14.55" cy="71.05" r="0.1000" fill="#091627"/>
-<circle cx="14.55" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="14.55" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="15.6" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="15.6" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="16.65" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="16.65" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="17.7" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="17.7" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="18.75" cy="74.96" r="0.2000" fill="#8bc1d9"/>
-<circle cx="18.75" cy="74.96" r="0.1000" fill="#091627"/>
-<circle cx="8.53" cy="71.92" r="0.2000" fill="#8bc1d9"/>
-<circle cx="8.53" cy="71.92" r="0.1000" fill="#091627"/>
-<circle cx="11.46" cy="71.92" r="0.2000" fill="#8bc1d9"/>
-<circle cx="11.46" cy="71.92" r="0.1000" fill="#091627"/>
-<circle cx="8.53" cy="74.07" r="0.2000" fill="#8bc1d9"/>
-<circle cx="8.53" cy="74.07" r="0.1000" fill="#091627"/>
-<circle cx="11.46" cy="74.07" r="0.2000" fill="#8bc1d9"/>
-<circle cx="11.46" cy="74.07" r="0.1000" fill="#091627"/>
+<circle cx="9.3" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="9.3" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="9.3" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="9.3" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="10.35" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="10.35" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="10.35" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="10.35" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="11.4" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="11.4" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="11.4" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="11.4" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="12.45" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="12.45" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="12.45" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="12.45" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="13.5" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="13.5" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="13.5" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="13.5" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="14.55" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="14.55" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="14.55" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="14.55" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="15.6" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="15.6" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="16.65" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="16.65" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="17.7" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="17.7" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="18.75" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="18.75" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="8.53" cy="78.32" r="0.2000" fill="#8bc1d9"/>
+<circle cx="8.53" cy="78.32" r="0.1000" fill="#091627"/>
+<circle cx="11.46" cy="78.32" r="0.2000" fill="#8bc1d9"/>
+<circle cx="11.46" cy="78.32" r="0.1000" fill="#091627"/>
+<circle cx="8.53" cy="80.47" r="0.2000" fill="#8bc1d9"/>
+<circle cx="8.53" cy="80.47" r="0.1000" fill="#091627"/>
+<circle cx="11.46" cy="80.47" r="0.2000" fill="#8bc1d9"/>
+<circle cx="11.46" cy="80.47" r="0.1000" fill="#091627"/>
 <circle cx="29.66" cy="60.85" r="0.2000" fill="#8bc1d9"/>
 <circle cx="29.66" cy="60.85" r="0.1000" fill="#091627"/>
 <circle cx="30.66" cy="60.85" r="0.2000" fill="#8bc1d9"/>
@@ -9564,8 +10558,6 @@
 <circle cx="45.2" cy="92.1" r="0.0800" fill="#091627"/>
 <circle cx="43.0" cy="90.0" r="0.1800" fill="#8bc1d9"/>
 <circle cx="43.0" cy="90.0" r="0.0800" fill="#091627"/>
-<circle cx="48.1" cy="88.3" r="0.1800" fill="#8bc1d9"/>
-<circle cx="48.1" cy="88.3" r="0.0800" fill="#091627"/>
 <circle cx="48.1" cy="86.2" r="0.1800" fill="#8bc1d9"/>
 <circle cx="48.1" cy="86.2" r="0.0800" fill="#091627"/>
 <circle cx="44.6" cy="86.2" r="0.1800" fill="#8bc1d9"/>
@@ -9584,8 +10576,6 @@
 <circle cx="67.2" cy="92.1" r="0.0800" fill="#091627"/>
 <circle cx="65.0" cy="90.0" r="0.1800" fill="#8bc1d9"/>
 <circle cx="65.0" cy="90.0" r="0.0800" fill="#091627"/>
-<circle cx="70.1" cy="88.3" r="0.1800" fill="#8bc1d9"/>
-<circle cx="70.1" cy="88.3" r="0.0800" fill="#091627"/>
 <circle cx="70.1" cy="86.2" r="0.1800" fill="#8bc1d9"/>
 <circle cx="70.1" cy="86.2" r="0.0800" fill="#091627"/>
 <circle cx="66.6" cy="86.2" r="0.1800" fill="#8bc1d9"/>
@@ -9604,8 +10594,6 @@
 <circle cx="89.2" cy="92.1" r="0.0800" fill="#091627"/>
 <circle cx="87.0" cy="90.0" r="0.1800" fill="#8bc1d9"/>
 <circle cx="87.0" cy="90.0" r="0.0800" fill="#091627"/>
-<circle cx="92.1" cy="88.3" r="0.1800" fill="#8bc1d9"/>
-<circle cx="92.1" cy="88.3" r="0.0800" fill="#091627"/>
 <circle cx="92.1" cy="86.2" r="0.1800" fill="#8bc1d9"/>
 <circle cx="92.1" cy="86.2" r="0.0800" fill="#091627"/>
 <circle cx="88.6" cy="86.2" r="0.1800" fill="#8bc1d9"/>
@@ -9776,8 +10764,6 @@
 <circle cx="69.0" cy="47.1" r="0.0800" fill="#091627"/>
 <circle cx="38.9" cy="50.1" r="0.1800" fill="#8bc1d9"/>
 <circle cx="38.9" cy="50.1" r="0.0800" fill="#091627"/>
-<circle cx="44.7" cy="44.3" r="0.1800" fill="#8bc1d9"/>
-<circle cx="44.7" cy="44.3" r="0.0800" fill="#091627"/>
 <circle cx="59.8" cy="69.8" r="0.1800" fill="#8bc1d9"/>
 <circle cx="59.8" cy="69.8" r="0.0800" fill="#091627"/>
 <circle cx="75.0" cy="71.3" r="0.1800" fill="#8bc1d9"/>
@@ -9856,8 +10842,6 @@
 <circle cx="137.1" cy="45.3" r="0.0800" fill="#091627"/>
 <circle cx="65.2" cy="43.5" r="0.1800" fill="#8bc1d9"/>
 <circle cx="65.2" cy="43.5" r="0.0800" fill="#091627"/>
-<circle cx="55.8" cy="43.6" r="0.1800" fill="#8bc1d9"/>
-<circle cx="55.8" cy="43.6" r="0.0800" fill="#091627"/>
 <circle cx="31.3" cy="35.5" r="0.1800" fill="#8bc1d9"/>
 <circle cx="31.3" cy="35.5" r="0.0800" fill="#091627"/>
 <circle cx="109.9" cy="39.9" r="0.1800" fill="#8bc1d9"/>
@@ -10266,9 +11250,313 @@
 <circle cx="83.95" cy="88.1" r="0.0800" fill="#091627"/>
 <circle cx="88.0" cy="94.25" r="0.1800" fill="#8bc1d9"/>
 <circle cx="88.0" cy="94.25" r="0.0800" fill="#091627"/>
+<circle cx="20.35" cy="86.09" r="0.1300" fill="#8bc1d9"/>
+<circle cx="20.35" cy="86.09" r="0.0500" fill="#091627"/>
+<circle cx="20.35" cy="84.84" r="0.1300" fill="#8bc1d9"/>
+<circle cx="20.35" cy="84.84" r="0.0500" fill="#091627"/>
+<circle cx="18.4" cy="86.05" r="0.2000" fill="#8bc1d9"/>
+<circle cx="18.4" cy="86.05" r="0.1000" fill="#091627"/>
+<circle cx="18.4" cy="86.95" r="0.2000" fill="#8bc1d9"/>
+<circle cx="18.4" cy="86.95" r="0.1000" fill="#091627"/>
+<circle cx="22.3" cy="86.05" r="0.2000" fill="#8bc1d9"/>
+<circle cx="22.3" cy="86.05" r="0.1000" fill="#091627"/>
+<circle cx="22.3" cy="86.95" r="0.2000" fill="#8bc1d9"/>
+<circle cx="22.3" cy="86.95" r="0.1000" fill="#091627"/>
+<circle cx="19.16" cy="80.15" r="0.2000" fill="#8bc1d9"/>
+<circle cx="19.16" cy="80.15" r="0.1000" fill="#091627"/>
+<circle cx="21.54" cy="80.15" r="0.2000" fill="#8bc1d9"/>
+<circle cx="21.54" cy="80.15" r="0.1000" fill="#091627"/>
+<circle cx="19.16" cy="82.35" r="0.2000" fill="#8bc1d9"/>
+<circle cx="19.16" cy="82.35" r="0.1000" fill="#091627"/>
+<circle cx="21.54" cy="82.35" r="0.2000" fill="#8bc1d9"/>
+<circle cx="21.54" cy="82.35" r="0.1000" fill="#091627"/>
+<circle cx="19.16" cy="83.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="19.16" cy="83.45" r="0.1000" fill="#091627"/>
+<circle cx="21.54" cy="83.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="21.54" cy="83.45" r="0.1000" fill="#091627"/>
+<circle cx="19.16" cy="84.55" r="0.2000" fill="#8bc1d9"/>
+<circle cx="19.16" cy="84.55" r="0.1000" fill="#091627"/>
+<circle cx="21.54" cy="84.55" r="0.2000" fill="#8bc1d9"/>
+<circle cx="21.54" cy="84.55" r="0.1000" fill="#091627"/>
+<circle cx="58.4" cy="43.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="58.4" cy="43.6" r="0.0800" fill="#091627"/>
+<circle cx="19.7" cy="74.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="19.7" cy="74.5" r="0.0800" fill="#091627"/>
+<circle cx="19.7" cy="78.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="19.7" cy="78.8" r="0.0800" fill="#091627"/>
+<circle cx="19.1" cy="78.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="19.1" cy="78.8" r="0.0800" fill="#091627"/>
+<circle cx="15.1" cy="74.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.1" cy="74.6" r="0.0800" fill="#091627"/>
+<circle cx="15.9" cy="52.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.9" cy="52.3" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="50.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="50.3" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="48.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="48.7" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="47.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="47.3" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="45.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="45.7" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="44.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="44.3" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="42.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="42.7" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="41.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="41.3" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="40.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="40.7" r="0.0800" fill="#091627"/>
+<circle cx="15.9" cy="39.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.9" cy="39.7" r="0.0800" fill="#091627"/>
+<circle cx="42.6" cy="23.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="42.6" cy="23.2" r="0.0800" fill="#091627"/>
+<circle cx="41.8" cy="25.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="41.8" cy="25.2" r="0.0800" fill="#091627"/>
+<circle cx="41.8" cy="26.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="41.8" cy="26.7" r="0.0800" fill="#091627"/>
+<circle cx="41.8" cy="28.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="41.8" cy="28.2" r="0.0800" fill="#091627"/>
+<circle cx="41.8" cy="29.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="41.8" cy="29.7" r="0.0800" fill="#091627"/>
+<circle cx="43.4" cy="31.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.4" cy="31.2" r="0.0800" fill="#091627"/>
+<circle cx="41.8" cy="32.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="41.8" cy="32.7" r="0.0800" fill="#091627"/>
+<circle cx="41.8" cy="34.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="41.8" cy="34.2" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="59.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="59.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="60.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="60.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="61.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="61.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="62.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="62.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="63.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="63.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="64.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="64.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="65.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="65.7" r="0.0800" fill="#091627"/>
+<circle cx="110.5" cy="66.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="110.5" cy="66.7" r="0.0800" fill="#091627"/>
+<circle cx="110.5" cy="67.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="110.5" cy="67.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="68.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="68.7" r="0.0800" fill="#091627"/>
+<circle cx="108.8" cy="69.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.8" cy="69.7" r="0.0800" fill="#091627"/>
+<circle cx="109.6" cy="71.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="109.6" cy="71.3" r="0.0800" fill="#091627"/>
+<circle cx="44.7" cy="45.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="44.7" cy="45.3" r="0.0800" fill="#091627"/>
+<circle cx="46.3" cy="44.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="46.3" cy="44.9" r="0.0800" fill="#091627"/>
+<circle cx="44.7" cy="44.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="44.7" cy="44.5" r="0.0800" fill="#091627"/>
+<circle cx="55.8" cy="42.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="55.8" cy="42.5" r="0.0800" fill="#091627"/>
+<circle cx="56.1" cy="43.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="56.1" cy="43.0" r="0.0800" fill="#091627"/>
+<circle cx="56.7" cy="43.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="56.7" cy="43.2" r="0.0800" fill="#091627"/>
+<circle cx="54.2" cy="44.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="54.2" cy="44.7" r="0.0800" fill="#091627"/>
+<circle cx="48.6" cy="40.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="48.6" cy="40.5" r="0.0800" fill="#091627"/>
+<circle cx="48.3" cy="42.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="48.3" cy="42.1" r="0.0800" fill="#091627"/>
+<circle cx="47.3" cy="40.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="47.3" cy="40.4" r="0.0800" fill="#091627"/>
+<circle cx="46.8" cy="42.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="46.8" cy="42.1" r="0.0800" fill="#091627"/>
+<circle cx="49.8" cy="40.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="49.8" cy="40.4" r="0.0800" fill="#091627"/>
+<circle cx="50.8" cy="40.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="50.8" cy="40.4" r="0.0800" fill="#091627"/>
+<circle cx="51.5" cy="42.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="51.5" cy="42.0" r="0.0800" fill="#091627"/>
+<circle cx="91.0" cy="46.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="91.0" cy="46.0" r="0.0800" fill="#091627"/>
+<circle cx="89.0" cy="49.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="89.0" cy="49.0" r="0.0800" fill="#091627"/>
+<circle cx="91.0" cy="51.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="91.0" cy="51.0" r="0.0800" fill="#091627"/>
+<circle cx="89.0" cy="50.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="89.0" cy="50.0" r="0.0800" fill="#091627"/>
+<circle cx="92.3" cy="49.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="92.3" cy="49.6" r="0.0800" fill="#091627"/>
+<circle cx="90.0" cy="52.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="90.0" cy="52.0" r="0.0800" fill="#091627"/>
+<circle cx="91.9" cy="50.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="91.9" cy="50.0" r="0.0800" fill="#091627"/>
+<circle cx="92.0" cy="51.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="92.0" cy="51.0" r="0.0800" fill="#091627"/>
+<circle cx="91.0" cy="53.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="91.0" cy="53.0" r="0.0800" fill="#091627"/>
+<circle cx="87.1" cy="52.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="87.1" cy="52.0" r="0.0800" fill="#091627"/>
+<circle cx="87.0" cy="51.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="87.0" cy="51.0" r="0.0800" fill="#091627"/>
+<circle cx="44.0" cy="31.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="44.0" cy="31.4" r="0.0800" fill="#091627"/>
+<circle cx="36.3" cy="41.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="36.3" cy="41.6" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="41.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="41.9" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="48.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="48.1" r="0.0800" fill="#091627"/>
+<circle cx="27.7" cy="46.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="27.7" cy="46.2" r="0.0800" fill="#091627"/>
+<circle cx="17.0" cy="46.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="17.0" cy="46.2" r="0.0800" fill="#091627"/>
+<circle cx="43.8" cy="35.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.8" cy="35.1" r="0.0800" fill="#091627"/>
+<circle cx="43.5" cy="33.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.5" cy="33.7" r="0.0800" fill="#091627"/>
+<circle cx="43.9" cy="33.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.9" cy="33.2" r="0.0800" fill="#091627"/>
+<circle cx="43.4" cy="32.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.4" cy="32.2" r="0.0800" fill="#091627"/>
+<circle cx="44.3" cy="32.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="44.3" cy="32.6" r="0.0800" fill="#091627"/>
+<circle cx="54.8" cy="40.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="54.8" cy="40.1" r="0.0800" fill="#091627"/>
+<circle cx="43.8" cy="30.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.8" cy="30.2" r="0.0800" fill="#091627"/>
+<circle cx="55.8" cy="45.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="55.8" cy="45.0" r="0.0800" fill="#091627"/>
+<circle cx="44.8" cy="29.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="44.8" cy="29.2" r="0.0800" fill="#091627"/>
+<circle cx="56.4" cy="45.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="56.4" cy="45.5" r="0.0800" fill="#091627"/>
+<circle cx="46.3" cy="28.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="46.3" cy="28.7" r="0.0800" fill="#091627"/>
+<circle cx="54.2" cy="46.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="54.2" cy="46.0" r="0.0800" fill="#091627"/>
+<circle cx="55.5" cy="34.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="55.5" cy="34.9" r="0.0800" fill="#091627"/>
+<circle cx="47.4" cy="27.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="47.4" cy="27.7" r="0.0800" fill="#091627"/>
+<circle cx="56.7" cy="46.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="56.7" cy="46.5" r="0.0800" fill="#091627"/>
+<circle cx="47.8" cy="27.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="47.8" cy="27.2" r="0.0800" fill="#091627"/>
+<circle cx="54.0" cy="47.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="54.0" cy="47.2" r="0.0800" fill="#091627"/>
+<circle cx="46.5" cy="46.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="46.5" cy="46.0" r="0.0800" fill="#091627"/>
+<circle cx="46.6" cy="33.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="46.6" cy="33.3" r="0.0800" fill="#091627"/>
+<circle cx="43.8" cy="26.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.8" cy="26.8" r="0.0800" fill="#091627"/>
+<circle cx="55.9" cy="47.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="55.9" cy="47.9" r="0.0800" fill="#091627"/>
+<circle cx="49.3" cy="27.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="49.3" cy="27.3" r="0.0800" fill="#091627"/>
+<circle cx="43.4" cy="25.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.4" cy="25.6" r="0.0800" fill="#091627"/>
+<circle cx="54.2" cy="48.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="54.2" cy="48.5" r="0.0800" fill="#091627"/>
+<circle cx="57.4" cy="38.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="57.4" cy="38.0" r="0.0800" fill="#091627"/>
+<circle cx="43.4" cy="24.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.4" cy="24.7" r="0.0800" fill="#091627"/>
+<circle cx="55.8" cy="49.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="55.8" cy="49.0" r="0.0800" fill="#091627"/>
+<circle cx="57.4" cy="37.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="57.4" cy="37.4" r="0.0800" fill="#091627"/>
+<circle cx="43.7" cy="24.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.7" cy="24.2" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="46.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="46.7" r="0.0800" fill="#091627"/>
+<circle cx="24.2" cy="49.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="24.2" cy="49.7" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="49.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="49.7" r="0.0800" fill="#091627"/>
+<circle cx="15.0" cy="47.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.0" cy="47.8" r="0.0800" fill="#091627"/>
+<circle cx="30.3" cy="43.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="30.3" cy="43.6" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="44.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="44.9" r="0.0800" fill="#091627"/>
+<circle cx="28.3" cy="46.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="28.3" cy="46.3" r="0.0800" fill="#091627"/>
+<circle cx="15.0" cy="49.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.0" cy="49.2" r="0.0800" fill="#091627"/>
+<circle cx="36.1" cy="43.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="36.1" cy="43.1" r="0.0800" fill="#091627"/>
+<circle cx="15.0" cy="44.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.0" cy="44.3" r="0.0800" fill="#091627"/>
+<circle cx="44.6" cy="47.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="44.6" cy="47.5" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="50.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="50.9" r="0.0800" fill="#091627"/>
+<circle cx="46.3" cy="47.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="46.3" cy="47.3" r="0.0800" fill="#091627"/>
+<circle cx="36.1" cy="48.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="36.1" cy="48.5" r="0.0800" fill="#091627"/>
+<circle cx="16.7" cy="51.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="16.7" cy="51.5" r="0.0800" fill="#091627"/>
+<circle cx="36.6" cy="43.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="36.6" cy="43.4" r="0.0800" fill="#091627"/>
+<circle cx="17.7" cy="45.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="17.7" cy="45.1" r="0.0800" fill="#091627"/>
+<circle cx="36.6" cy="41.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="36.6" cy="41.1" r="0.0800" fill="#091627"/>
+<circle cx="18.0" cy="41.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="18.0" cy="41.1" r="0.0800" fill="#091627"/>
+<circle cx="15.0" cy="41.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.0" cy="41.8" r="0.0800" fill="#091627"/>
+<circle cx="43.9" cy="43.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="43.9" cy="43.0" r="0.0800" fill="#091627"/>
+<circle cx="75.0" cy="48.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="75.0" cy="48.0" r="0.0800" fill="#091627"/>
+<circle cx="81.5" cy="57.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="81.5" cy="57.5" r="0.0800" fill="#091627"/>
+<circle cx="77.9" cy="57.9" r="0.1800" fill="#8bc1d9"/>
+<circle cx="77.9" cy="57.9" r="0.0800" fill="#091627"/>
+<circle cx="61.0" cy="62.7" r="0.1800" fill="#8bc1d9"/>
+<circle cx="61.0" cy="62.7" r="0.0800" fill="#091627"/>
+<circle cx="15.1" cy="73.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="15.1" cy="73.3" r="0.0800" fill="#091627"/>
+<circle cx="108.2" cy="59.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.2" cy="59.8" r="0.0800" fill="#091627"/>
+<circle cx="108.3" cy="69.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.3" cy="69.0" r="0.0800" fill="#091627"/>
+<circle cx="108.3" cy="62.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.3" cy="62.1" r="0.0800" fill="#091627"/>
+<circle cx="107.8" cy="60.4" r="0.1800" fill="#8bc1d9"/>
+<circle cx="107.8" cy="60.4" r="0.0800" fill="#091627"/>
+<circle cx="96.3" cy="48.5" r="0.1800" fill="#8bc1d9"/>
+<circle cx="96.3" cy="48.5" r="0.0800" fill="#091627"/>
+<circle cx="108.5" cy="59.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.5" cy="59.2" r="0.0800" fill="#091627"/>
+<circle cx="110.5" cy="60.1" r="0.1800" fill="#8bc1d9"/>
+<circle cx="110.5" cy="60.1" r="0.0800" fill="#091627"/>
+<circle cx="108.5" cy="65.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.5" cy="65.2" r="0.0800" fill="#091627"/>
+<circle cx="108.1" cy="66.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.1" cy="66.2" r="0.0800" fill="#091627"/>
+<circle cx="105.4" cy="58.6" r="0.1800" fill="#8bc1d9"/>
+<circle cx="105.4" cy="58.6" r="0.0800" fill="#091627"/>
+<circle cx="107.0" cy="67.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="107.0" cy="67.2" r="0.0800" fill="#091627"/>
+<circle cx="105.7" cy="66.8" r="0.1800" fill="#8bc1d9"/>
+<circle cx="105.7" cy="66.8" r="0.0800" fill="#091627"/>
+<circle cx="88.1" cy="54.0" r="0.1800" fill="#8bc1d9"/>
+<circle cx="88.1" cy="54.0" r="0.0800" fill="#091627"/>
+<circle cx="108.5" cy="70.2" r="0.1800" fill="#8bc1d9"/>
+<circle cx="108.5" cy="70.2" r="0.0800" fill="#091627"/>
+<circle cx="51.5" cy="88.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="51.5" cy="88.3" r="0.0800" fill="#091627"/>
+<circle cx="73.5" cy="88.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="73.5" cy="88.3" r="0.0800" fill="#091627"/>
+<circle cx="95.5" cy="88.3" r="0.1800" fill="#8bc1d9"/>
+<circle cx="95.5" cy="88.3" r="0.0800" fill="#091627"/>
 <text transform="translate(61.15 11.25) rotate(0) scale(1 -1)" y="0.378" text-anchor="middle" font-weight="bold" font-size="1.350" fill="#f4f8ff">J3</text>
-<text transform="translate(8.0 73.0) rotate(0) scale(1 -1)" y="0.350" text-anchor="middle" font-weight="bold" font-size="1.250" fill="#f4f8ff">J1</text>
-<text transform="translate(15.0 76.0) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">FL1</text>
+<text transform="translate(8.0 79.4) rotate(0) scale(1 -1)" y="0.350" text-anchor="middle" font-weight="bold" font-size="1.250" fill="#f4f8ff">J1</text>
+<text transform="translate(15.0 82.4) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">FL1</text>
 <text transform="translate(15.8 62.75) rotate(0) scale(1 -1)" y="0.350" text-anchor="middle" font-weight="bold" font-size="1.250" fill="#f4f8ff">U1</text>
 <text transform="translate(21.55 72.63) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C1</text>
 <text transform="translate(22.95 70.2) rotate(90) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C2</text>
@@ -10547,20 +11835,33 @@
 <text transform="translate(95.2 70.2) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R95</text>
 <text transform="translate(94.0 75.5) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R96</text>
 <text transform="translate(94.0 77.2) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R97</text>
+<text transform="translate(23.35 86.5) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">J4</text>
+<text transform="translate(23.375 75.6) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">U23</text>
+<text transform="translate(22.35 81.6) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">C215</text>
+<text transform="translate(12.3 74.6) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">C216</text>
+<text transform="translate(12.3 73.0) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R98</text>
+<text transform="translate(18.0 46.0) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">J5</text>
+<text transform="translate(40.94 29.45) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">J6</text>
+<text transform="translate(107.6 65.0) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">J7</text>
+<text transform="translate(49.95 89.5) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R99</text>
+<text transform="translate(71.95 89.5) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R100</text>
+<text transform="translate(93.95 89.5) rotate(0) scale(1 -1)" y="0.287" text-anchor="middle" font-weight="bold" font-size="1.025" fill="#f4f8ff">R101</text>
 <text transform="translate(30.0 101.0) rotate(0) scale(1 -1)" y="1.592" text-anchor="middle" font-weight="bold" font-size="5.688" fill="#f4f8ff">spacelibre</text>
 <text transform="translate(61.0 101.0) rotate(0) scale(1 -1)" y="1.015" text-anchor="middle" font-weight="bold" font-size="3.625" fill="#f4f8ff">IFD    /    ADI</text>
-<text transform="translate(95.0 100.0) rotate(0) scale(1 -1)" y="0.399" text-anchor="middle" font-weight="bold" font-size="1.425" fill="#f4f8ff">SINGLE CHANNEL    /    250 MHz    /    PCIe GEN3 x4</text>
-<text transform="translate(11.5 80.0) rotate(0) scale(1 -1)" y="0.577" text-anchor="middle" font-weight="bold" font-size="2.062" fill="#f4f8ff">01    IF  IN</text>
-<text transform="translate(18.5 77.6) rotate(0) scale(1 -1)" y="0.378" text-anchor="middle" font-weight="bold" font-size="1.350" fill="#f4f8ff">1850 - 2125 MHz</text>
-<text transform="translate(18.0 39.0) rotate(0) scale(1 -1)" y="0.518" text-anchor="middle" font-weight="bold" font-size="1.850" fill="#f4f8ff">02    REFERENCE</text>
-<text transform="translate(18.0 36.4) rotate(0) scale(1 -1)" y="0.378" text-anchor="middle" font-weight="bold" font-size="1.350" fill="#f4f8ff">25 MHz     /    LOCK</text>
-<text transform="translate(42.0 86.5) rotate(0) scale(1 -1)" y="0.518" text-anchor="middle" font-weight="bold" font-size="1.850" fill="#f4f8ff">DDC    /    AD9699</text>
-<text transform="translate(37.0 27.5) rotate(0) scale(1 -1)" y="0.392" text-anchor="middle" font-weight="bold" font-size="1.400" fill="#f4f8ff">CLOCK   /   HMC7044B</text>
-<text transform="translate(86.0 63.5) rotate(0) scale(1 -1)" y="0.402" text-anchor="middle" font-weight="bold" font-size="1.438" fill="#f4f8ff">FPGA    /    XCAU15P</text>
+<text transform="translate(95.0 100.0) rotate(0) scale(1 -1)" y="0.399" text-anchor="middle" font-weight="bold" font-size="1.425" fill="#f4f8ff">1 ADC   /   4 DDC   /   PCIe GEN3 x4</text>
+<text transform="translate(10.0 83.75) rotate(0) scale(1 -1)" y="0.402" text-anchor="middle" font-weight="bold" font-size="1.438" fill="#f4f8ff">J1 LNB</text>
+<text transform="translate(20.35 91.2) rotate(0) scale(1 -1)" y="0.402" text-anchor="middle" font-weight="bold" font-size="1.438" fill="#f4f8ff">J4 EXT</text>
+<text transform="translate(14.5 29.0) rotate(0) scale(1 -1)" y="0.413" text-anchor="middle" font-weight="bold" font-size="1.475" fill="#f4f8ff">J2  REF</text>
+<text transform="translate(14.5 26.3) rotate(0) scale(1 -1)" y="0.367" text-anchor="middle" font-weight="bold" font-size="1.312" fill="#f4f8ff">25 MHz / LOCK</text>
+<text transform="translate(31.3 86.5) rotate(0) scale(1 -1)" y="0.367" text-anchor="middle" font-weight="bold" font-size="1.312" fill="#f4f8ff">U2 AD9699</text>
+<text transform="translate(14.5 56.4) rotate(0) scale(1 -1)" y="0.385" text-anchor="middle" font-weight="bold" font-size="1.375" fill="#f4f8ff">J5 CLK A</text>
+<text transform="translate(127.0 72.0) rotate(0) scale(1 -1)" y="0.438" text-anchor="middle" font-weight="bold" font-size="1.562" fill="#f4f8ff">U6  XCAU15P</text>
 <text transform="translate(72.0 11.0) rotate(0) scale(1 -1)" y="0.455" text-anchor="middle" font-weight="bold" font-size="1.625" fill="#f4f8ff">PCIe   GEN3 x4</text>
 <text transform="translate(127.0 66.0) rotate(0) scale(1 -1)" y="0.612" text-anchor="middle" font-weight="bold" font-size="2.188" fill="#f4f8ff">ADI    /    POWER</text>
 <text transform="translate(123.0 24.0) rotate(0) scale(1 -1)" y="0.462" text-anchor="middle" font-weight="bold" font-size="1.650" fill="#f4f8ff">QSPI    /    JTAG   1V8</text>
 <text transform="translate(125.0 104.0) rotate(0) scale(1 -1)" y="0.612" text-anchor="middle" font-weight="bold" font-size="2.188" fill="#f4f8ff">HOLD    /    NO POWER</text>
+<text transform="translate(43.3 18.2) rotate(0) scale(1 -1)" y="0.371" text-anchor="middle" font-weight="bold" font-size="1.325" fill="#f4f8ff">J6 CLK B</text>
+<text transform="translate(111.0 76.4) rotate(0) scale(1 -1)" y="0.385" text-anchor="middle" font-weight="bold" font-size="1.375" fill="#f4f8ff">J7 IO 1V8</text>
 </g>
 <text x="8" y="127" font-size="2.4" font-weight="bold" fill="#fff">PCB1   /   160 × 111.15 mm</text>
 <text x="52" y="127" font-size="2.4" font-weight="bold" fill="#ff9466">L1 TOP</text>

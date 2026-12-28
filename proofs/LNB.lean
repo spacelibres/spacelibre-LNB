@@ -956,4 +956,34 @@ theorem aux_inhibit (clock adc echo active : Prop) :
     ¬ (clock ∧ adc ∧ echo ∧ active) ↔ ¬clock ∨ ¬adc ∨ ¬echo ∨ ¬active := by
   tauto
 
+theorem bank_ftw (f : ℕ) (pos : 0 < f) (hi : f < 2950000000) :
+    let x := f * 281474976710656
+    let w := (x + 1475000000) / 2950000000
+    0 < w ∧ w < 281474976710656 ∧
+      w * 2950000000 ≤ x + 1475000000 ∧ x < w * 2950000000 + 1475000000 := by
+  dsimp
+  omega
+
+theorem bank_alias (x y : ℕ) (hx : x < 2950000000) (hy : y < 2950000000) :
+    min x (2950000000 - x) = min y (2950000000 - y) ↔
+    x = y ∨ x = 2950000000 - y := by omega
+
+theorem bank_transport (n d g : ℕ)
+    (cfg : (n = 1 ∧ d = 8 ∧ g = 16) ∨ (n = 2 ∧ d = 16 ∧ g = 16) ∨
+           (n = 4 ∧ d = 24 ∧ g = 12)) :
+    20*n*g = 40*d ∧ 2*(2*n)*8 = 16*(2*n) ∧
+    128*d ≤ 4094 ∧ 2950000000*4*n < 2000000000*d ∧
+    6750000000*d ≤ 2950000000*20*n ∧ 2950000000*20*n ≤ 13500000000*d := by
+  rcases cfg with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ <;> norm_num
+
+-- R in ohms. SET in microamps. At 30 milliohms the largest ADC load
+-- (518.4 mA) drops 15552 microvolts. This is a DC endpoint check only.
+theorem ifd_trim_dc :
+    let lo : ℚ := 9760 * (999/1000)^2 + 62 * (99/100)^2
+    let hi : ℚ := 9760 * (1001/1000)^2 + 62 * (101/100)^2
+    950625 < 99 * lo - 2000 - 15552 ∧
+      101 * hi + 2000 < 999375 ∧
+      312000 * (1 + (19100 * 101) / (10000 * 99)) < 99 * lo - 2000 := by
+  norm_num
+
 end LNB

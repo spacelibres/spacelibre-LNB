@@ -1,0 +1,73 @@
+connector,pin,net,endpoint,direction,length_mm,vias,layer_ids
+J5,1,GND,,return,,,
+J5,2,XCLK5_P,U5.22,output,33.397,3,1 2 19
+J5,3,XCLK5_N,U5.23,output,31.804,2,1 16
+J5,4,GND,,return,,,
+J5,5,XCLK4_P,U5.24,output,31.068,2,1 16
+J5,6,XCLK4_N,U5.25,output,33.103,2,1 19
+J5,7,GND,,return,,,
+J5,8,XCLK6_P,U5.27,output,30.905,2,1 16
+J5,9,XCLK6_N,U5.28,output,36.266,2,1 16
+J5,10,GND,,return,,,
+J5,11,XCLK7_P,U5.29,output,30.507,2,1 16
+J5,12,XCLK7_N,U5.30,output,30.658,2,1 16
+J5,13,GND,,return,,,
+J5,14,XREF3_P,U5.33,input,33.127,2,1 16
+J5,15,XREF3_N,U5.34,input,30.943,2,1 16
+J5,16,GND,,return,,,
+J5,17,XREF1_P,U5.36,input,33.720,3,1 16 19
+J5,18,XREF1_N,U5.37,input,34.170,3,1 2 19
+J5,19,GND,,return,,,
+J5,20,XREF0_P,U5.39,input,39.061,2,1 16
+J5,21,XREF0_N,U5.40,input,34.225,3,1 2 19
+J5,22,GND,,return,,,
+J5,23,GND,,return,,,
+J5,24,GND,,return,,,
+J6,1,GND,,return,,,
+J6,2,XCLK12_N,U5.67,output,36.331,3,1 2 16
+J6,3,XCLK12_P,U5.66,output,34.976,3,1 2 16
+J6,4,GND,,return,,,
+J6,5,XCLK13_N,U5.65,output,34.858,3,1 16 19
+J6,6,XCLK13_P,U5.64,output,31.776,4,1 2 16
+J6,7,GND,,return,,,
+J6,8,XCLK11_N,U5.61,output,32.281,2,1 19
+J6,9,XCLK11_P,U5.60,output,28.628,3,1 2 19
+J6,10,GND,,return,,,
+J6,11,XCLK10_N,U5.59,output,29.934,2,1 19
+J6,12,XCLK10_P,U5.58,output,27.379,2,1 19
+J6,13,GND,,return,,,
+J6,14,XCLK8_N,U5.56,output,24.847,3,1 2 19
+J6,15,XCLK8_P,U5.55,output,21.429,2,1 16
+J6,16,GND,,return,,,
+J6,17,XCLK9_N,U5.54,output,22.531,2,1 19
+J6,18,XCLK9_P,U5.53,output,21.359,2,1 19
+J6,19,GND,,return,,,
+J6,20,XOSC1_N,U5.45,output,14.475,2,1 19
+J6,21,XOSC1_P,U5.44,output,11.867,2,1 19
+J6,22,GND,,return,,,
+J6,23,XREF2_N,U5.43,input,11.953,0,1
+J6,24,XREF2_P,U5.42,input,10.329,2,1 19
+J7,1,XIO0,U6.J26,bidirectional,,2,1 2
+J7,2,GND,,return,,,
+J7,3,XIO1,U6.J25,bidirectional,,2,1 19
+J7,4,GND,,return,,,
+J7,5,XIO2,U6.L25,bidirectional,,2,1 16
+J7,6,GND,,return,,,
+J7,7,XIO3,U6.G26,bidirectional,,2,1 19
+J7,8,GND,,return,,,
+J7,9,XIO4,U6.G25,bidirectional,,2,1 16
+J7,10,GND,,return,,,
+J7,11,XIO5,U6.G24,bidirectional,,2,1 16
+J7,12,GND,,return,,,
+J7,13,XIO6,U6.F25,bidirectional,,2,1 16
+J7,14,GND,,return,,,
+J7,15,XIO7,U6.F24,bidirectional,,2,1 2
+J7,16,GND,,return,,,
+J7,17,XIO8,U6.E25,bidirectional,,2,1 19
+J7,18,GND,,return,,,
+J7,19,XIO9,U6.E23,bidirectional,,2,1 19
+J7,20,GND,,return,,,
+J7,21,XIO10,U6.J24,bidirectional,,2,1 19
+J7,22,GND,,return,,,
+J7,23,XIO11,U6.F22,bidirectional,,3,1 16 19
+J7,24,GND,,return,,,

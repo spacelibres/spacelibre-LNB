@@ -19,6 +19,7 @@ mod ddc;
 mod sdr;
 mod ifd_session;
 mod ifd_aux;
+mod ifd_multiband;
 mod receiver;
 mod section;
 mod thermal;
@@ -44,6 +45,9 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 
 fn call(params: &Value) -> Option<Value> {
     let name = params["name"].as_str()?;
+    if name == "lnb_ifd_multiband" {
+        return calculated(ifd_multiband::check(&params["arguments"])?);
+    }
     if name == "lnb_ifd_aux" {
         return calculated(ifd_aux::check(&params["arguments"])?);
     }
@@ -258,6 +262,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                         "items":{"type":"integer","minimum":0,"maximum":511}}}}}));
             tools.push(ifd_session::schema());
             tools.push(ifd_aux::schema());
+            tools.push(ifd_multiband::schema());
             json!({"tools":tools})
         }
         "tools/call" => match call(p) {

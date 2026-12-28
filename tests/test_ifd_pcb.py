@@ -48,7 +48,7 @@ class AdiBoard(unittest.TestCase):
         self.assertEqual(prof["pcbs"][self.boards[0]]["board"], self.objects["META"][0][1]["board"])
         self.assertEqual(self.sch.keys(), self.pcb.keys())
         instances = dict(self.objects["COMPONENT"])
-        self.assertEqual(len(instances), 281)
+        self.assertEqual(len(instances), 292)
         self.assertEqual(set(instances), set(self.refs.values()))
         expected = {}
         for uid, c in self.sch.items():
@@ -65,7 +65,7 @@ class AdiBoard(unittest.TestCase):
             for pid, pad in pads.items():
                 expected[part, pad["num"], pid] = pins[pad["num"]]
         actual = self.objects["PAD_NET"]
-        self.assertEqual(len(actual), 1941)
+        self.assertEqual(len(actual), 2044)
         self.assertEqual({tuple(json.loads(i)[1:]): v["padNet"] for i, v in actual}, expected)
 
     def test_edge_fingers(self):
@@ -101,8 +101,8 @@ class AdiBoard(unittest.TestCase):
         self.assertEqual({v["layerId"] for _, v in self.objects["POUR"] if v["netName"] == "GND"},
                          {1, 15, 17, 20})
         self.assertEqual(len(self.objects["POUR"]), len(self.objects["POURED"]))
-        self.assertEqual([v["netName"] for _, v in self.objects["VIA"] if v["ruleName"]],
-                         ["IF_IN", "IF_IN"])
+        self.assertCountEqual([v["netName"] for _, v in self.objects["VIA"] if v["ruleName"]],
+                              ["IF_IN", "IF_IN", "RF_EXT", "RF_EXT"])
         ends, routed = defaultdict(list), set()
         for kind in ("LINE", "ARC"):
             self.assertTrue(self.objects[kind])
@@ -110,7 +110,7 @@ class AdiBoard(unittest.TestCase):
                 layer, net = v["layerId"], v["netName"]
                 self.assertNotIn(layer, {17, 20})
                 if layer == 15:
-                    self.assertEqual(net, "IF_IN")
+                    self.assertIn(net, {"IF_IN", "RF_EXT"})
                 self.assertGreaterEqual(v["width"]*.0254, .12699)
                 routed.add(net)
                 if kind == "ARC":
@@ -152,6 +152,18 @@ class AdiBoard(unittest.TestCase):
                 a = abs(math.radians(deg))
                 chord = math.dist(points[:2], points[2:])*.0254
                 lengths[net] += chord if not a else chord*a/(2*math.sin(a/2))
+        via_count = Counter(v["netName"] for _, v in self.objects["VIA"])
+        with (ROOT / "expansion.csv").open(encoding="utf8", newline="") as stream:
+            for pin in csv.DictReader(stream):
+                net = pin["net"]
+                if net == "GND":
+                    continue
+                layers = sorted(layer for name, layer in groups if name == net)
+                self.assertGreater(lengths[net], 0)
+                self.assertEqual(layers, list(map(int, pin["layer_ids"].split())))
+                self.assertEqual(via_count[net], int(pin["vias"]))
+                if net.endswith(("_P", "_N")):
+                    self.assertAlmostEqual(lengths[net], float(pin["length_mm"]), delta=.00051)
         # Same P/N polarity through the two equal-value coupling capacitors.
         paths = [("CLK2950", "DCLK"), ("CLK184", "GTREF"), ("SR_ADC",), ("SR_FPGA",),
                  ("SYNCB",), ("PCIE_REF",)]

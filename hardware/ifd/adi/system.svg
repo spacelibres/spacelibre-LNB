@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1010" viewBox="0 0 1600 1010" role="img" aria-labelledby="title desc">
 <title id="title">SpaceLibre IFD • ADI 主版单通道软件定义接收机</title>
-<desc id="desc">接收带通、数字衰减、增益和巴伦送 ADC。片内八抽一，两通道 JESD204B 经 FPGA 计时并通过 PCIe 送往主机。采样域统一源自 LNB 的 25 MHz，PCIe 使用插槽时钟。</desc>
+<desc id="desc">本卡 J1 带通或 J4 外接预选，U23 选择一路经衰减、增益和巴伦送 ADC。图中速率为一个 DDC。片内八抽一，两通道 JESD204B 经 FPGA 计时并通过 PCIe 送往主机。采样域统一源自 LNB 的 25 MHz，PCIe 使用插槽时钟。</desc>
 <defs><style>
 text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#102f44}
 .small{font-size:17px}.body{font-size:20px}.label{font-size:18px;letter-spacing:1.3px;font-weight:600}.head{font-size:25px;font-weight:650}.title{font-size:39px;font-weight:650}
@@ -17,26 +17,26 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <text class="label white" x="50" y="96" text-anchor="start">IF DIGITIZER     •     RX ONLY      /      FULL HEIGHT      /      PCIe GEN3 ×4      /      250 MHz SLOT</text>
 <text class="head white" x="1548" y="54" text-anchor="end">系统设计   01 / 01</text>
 <text class="body white" x="1548" y="92" text-anchor="end">电路评审  ·  电源已布线  ·  禁止投产</text>
-<text class="head teal" x="48" y="168" text-anchor="start">01    中频输入与连续采集</text>
+<text class="head teal" x="48" y="168" text-anchor="start">01    输入选择与单子带基线</text>
 <text class="body mute" x="1550" y="168" text-anchor="end">2.950 GS/s  实数     →     368.75 MS/s  复数     →     1.47644 GB/s  含块头</text>
 <rect x="46" y="196" width="211" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
-<text class="label teal" x="65" y="230" text-anchor="start">01    LNB  /  J2</text>
-<text class="head" x="65" y="270" text-anchor="start">Ku 下变频</text>
-<text class="body" x="65" y="314" text-anchor="start">V1    1975 MHz</text>
-<text class="body" x="65" y="351" text-anchor="start">V2    2000 MHz</text>
-<text class="body" x="65" y="388" text-anchor="start">一次一个频槽</text>
+<text class="label teal" x="65" y="230" text-anchor="start">01    信号源</text>
+<text class="head" x="65" y="270" text-anchor="start">J1 或 J4</text>
+<text class="body" x="65" y="314" text-anchor="start">J1  V1   1975 MHz</text>
+<text class="body" x="65" y="351" text-anchor="start">J1  V2   2000 MHz</text>
+<text class="body" x="65" y="388" text-anchor="start">J4  外接预选器</text>
 <text class="body teal" x="65" y="425" text-anchor="start">50 Ω   /   无直流</text>
 <rect x="311" y="196" width="243" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
-<text class="label teal" x="330" y="230" text-anchor="start">02    J1  /  IF</text>
-<text class="head" x="330" y="270" text-anchor="start">模拟前端</text>
-<text class="body" x="330" y="314" text-anchor="start">预选   1850–2125</text>
+<text class="label teal" x="330" y="230" text-anchor="start">02    模拟前端</text>
+<text class="head" x="330" y="270" text-anchor="start">U23   ADG918</text>
+<text class="body" x="330" y="314" text-anchor="start">J1 经 FL1 或 J4</text>
 <text class="body" x="330" y="351" text-anchor="start">增益与移位回读</text>
 <text class="body" x="330" y="388" text-anchor="start">U1   HMC625B</text>
 <text class="body teal" x="330" y="425" text-anchor="start">T1   BAL-0006SMG</text>
 <rect x="608" y="196" width="236" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
 <text class="label teal" x="627" y="230" text-anchor="start">03    ADC</text>
 <text class="head" x="627" y="270" text-anchor="start">AD9699</text>
-<text class="body" x="627" y="314" text-anchor="start">14 bit  /  DDC ÷8</text>
+<text class="body" x="627" y="314" text-anchor="start">14 bit  /  1、2、4 DDC</text>
 <text class="body" x="627" y="351" text-anchor="start">2950 MS/s · 4 GPIO</text>
 <text class="body" x="627" y="388" text-anchor="start">2 × 7.375 Gb/s</text>
 <text class="body teal" x="627" y="425" text-anchor="start">JESD204B   →</text>
@@ -44,7 +44,7 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <text class="label teal" x="917" y="230" text-anchor="start">04    FPGA  /  XCAU15P</text>
 <text class="head" x="917" y="270" text-anchor="start">解帧与硬件计时</text>
 <text class="body" x="917" y="314" text-anchor="start">JESD204B    /    两路接收</text>
-<text class="body" x="917" y="351" text-anchor="start">每对 I/Q 跨 8 个 ADC 周期</text>
+<text class="body" x="917" y="351" text-anchor="start">单子带每对跨 8 个 ADC 周期</text>
 <text class="body" x="917" y="388" text-anchor="start">样本计数   →   256 KiB FIFO</text>
 <text class="body teal" x="917" y="425" text-anchor="start">时钟域跨越   →   SG DMA</text>
 <rect x="1291" y="196" width="263" height="265" rx="14" fill="white" stroke="#c8d8df" stroke-width="1.5"/>
@@ -60,7 +60,7 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <path d="M1237 323 h51" stroke="#087c76" stroke-width="3" fill="none" marker-end="url(#a0)" />
 <text class="head blue" x="48" y="533" text-anchor="start">02    采样参考与失锁监视</text>
 <rect x="46" y="562" width="260" height="164" rx="14" fill="#e4f0fa" stroke="#c3dceb" stroke-width="1.5"/>
-<text class="head blue" x="64" y="598" text-anchor="start">J4 → J2  排线</text>
+<text class="head blue" x="64" y="598" text-anchor="start">LNB J4 → J2</text>
 <text class="body" x="64" y="636" text-anchor="start">18    25 MHz  高阻</text>
 <text class="body" x="64" y="669" text-anchor="start">11    LO 锁定监视</text>
 <text class="body" x="64" y="702" text-anchor="start">20    预留断开</text>
@@ -105,6 +105,6 @@ text{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill
 <path d="M340 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <path d="M720 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
 <path d="M1119 882 h53" stroke="#a1621b" stroke-width="3" fill="none" marker-end="url(#a2)" />
-<text class="small mute" x="48" y="978" text-anchor="start">SL  /  IFD     •     设计目标，非实测值。V1 冻结，V2 只保留接口预置。连线表示功能关系，非 PCB 走线。</text>
-<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.31</text>
+<text class="small mute" x="48" y="978" text-anchor="start">J5、J6   时钟与参考扩展     /     J7   12 路 GPIO     •     单子带速率为设计值。多子带尚未接入主机。</text>
+<text class="label mute" x="1550" y="978" text-anchor="end">SYSTEM ARCHITECTURE     /     0.0.32</text>
 </svg>

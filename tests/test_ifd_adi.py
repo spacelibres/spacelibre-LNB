@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 281)
-        self.assertEqual(len(self.nets), 1936)
+        self.assertEqual(len(self.parts), 292)
+        self.assertEqual(len(self.nets), 2039)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -81,7 +81,8 @@ class AdiCapture(unittest.TestCase):
     def test_pin_table_and_boundaries(self):
         signals = rows("review/signal-map.csv")
         part_sizes = {"T1": 4, "U1": 33, "U2": 196, "U3": 5, "U4": 5,
-                      "U20": 5, "U21": 16, "U22": 5,
+                      "U20": 5, "U21": 16, "U22": 5, "U23": 8, "C1": 2,
+                      "J4": 5, "J5": 26, "J6": 26, "J7": 26,
                       "U5": 69, "U6": 676, "U7": 77, "U8": 77,
                       "U9": 8, "U15": 5, "TP1": 12, "U16": 16, "U17": 16, "U18": 16,
                       **{f"U{i}": 15 for i in (10,11,12,13,14,19)}}
@@ -96,7 +97,7 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(self.nets["J2", "20"], "-")
         errors = read(REVIEW / "erc.json")
         self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
-                         {("warn", "CHECKFLOATPIN"): 14,
+                         {("warn", "CHECKFLOATPIN"): 13,
                           ("warn", "ATTRMATCHCODE"): 1})
         unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
                      for p in e["primitives"]]
@@ -106,8 +107,8 @@ class AdiCapture(unittest.TestCase):
                   for p in e["primitives"]]
         self.assertCountEqual(floats, [k for k, n in self.nets.items() if n == "-"])
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 407)
-        self.assertEqual(len(counts) - 1, 215)
+        self.assertEqual(counts["-"], 370)
+        self.assertEqual(len(counts) - 1, 264)
         self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 
     def component(self, ref, value, a, b):
@@ -140,6 +141,21 @@ class AdiCapture(unittest.TestCase):
         self.component("C105", "680p", self.nets["U5", "50"], "GND")
         self.component("R28", "560Ω", self.nets["U5", "50"], "PLL2_RC")
         self.component("C106", "22nF", "PLL2_RC", "GND")
+
+    def test_set_resistor_chain(self):
+        for j in range(3):
+            main, trim = f"R{66 + 3*j}", f"R{99+j}"
+            mid = f"TRIM{10+j}"
+            self.component(main, "9760R", self.nets[f"U{10+j}", "9"], mid)
+            self.component(trim, "62R", mid, "GND")
+            self.assertEqual(list(self.nets.values()).count(mid), 2)
+            self.assertEqual(self.parts[main]["props"]["Manufacturer Part"], "RQ73C1J9K76BTD")
+            self.assertEqual(self.parts[trim]["props"]["Manufacturer Part"], "RC0603FR-0762RL")
+        # Integer microohms with tolerance and a 100 degree excursion.
+        rmin = 9760*999**2 + 62*990**2
+        rmax = 9760*1001**2 + 62*1010**2
+        self.assertGreater(99*rmin, (950625+2000+15552)*10**6)
+        self.assertLess(101*rmax, (999375-2000)*10**6)
 
     def test_rail_and_ddc_contract(self):
         rails = rows("power.csv")
