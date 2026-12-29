@@ -12,6 +12,13 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 - 本地克隆可用 `git config --local core.hooksPath tests/hooks` 启用[提交前检查](../tests/hooks/pre-commit)。若已有自定义钩子，保留原配置并在原钩子中调用相同的检查。默认使用 python3，其他解释器可用 `git config --local lnb.python "解释器绝对路径"` 指定 Python 3.11 以上版本。Git 不会把这些本地配置复制到新克隆。
 - `python tests/verify.py` 在本地和 CI 逐笔核对完整提交历史。每笔都与其第一父提交比较，合并前的各分支也逐笔核对。可选环境变量 LNB_BASE 必须是待验历史中的祖先。GitHub 拉取请求的临时合并只核对版本三文件与提交分支一致，避免把临时合并多算一版。工作区有已跟踪文件的改动时，同时要求暂存版本通过且版本三文件没有未暂存的差异。
 
+## 编译与清理
+
+- 每次编译只留一套最新验证通过的成果，不按日期、提交或版本号另存副本。验证时在本项目 `target/.verify-*` 的独立目录内构建，关闭 Rust 增量编译和测试字节码缓存。完成后仅更新 [README 列明的成果](../README.md#编译成果保留规则)，最后更新散列清单。清单用于文件核对，不能证明硬件可以烧录或投产。
+- 若构建、测试、证明或输出完整性检查失败，保留上次成功版本。文件占用导致更新失败时回退已替换的文件。完成或失败后立即清理本次临时目录。若断电或进程被强制终止，先确认没有正在运行的构建，再核对清单、路径和目录归属，清理已失效的临时文件。不要跟随符号链接或目录联接。
+- 临时运行 Cargo 时使用本次专用的 `CARGO_TARGET_DIR`。清理旧构建先用 `cargo clean --dry-run --verbose --target-dir <本次专用目录>` 核对范围。不要清空项目根目录、共享缓存、Lean 依赖、工具链、原始数据或验证证据。不得把 `target/plan/`、`data/raw/`、`data/derived/` 当成编译缓存。
+- 不得使用 `git clean` 清理编译成果。Git 忽略规则保留 `/target/*`，按项忽略内容。忽略整个父目录可能让只指定一个缓存文件的清理扩大到整个目录。不得对默认 `target` 执行整目录清理。
+
 ## 归档边界
 
 |目录|允许内容|
@@ -35,13 +42,15 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 |tests/|Python 验证，测试用合成输入仅存临时目录|
 |tests/hooks/|Git 钩子入口，只启动 Python 检查，解释器路径保存在本地 Git 配置|
 |hardware/lnb-v1/pcb/V1-review/simulation/|V1 仿真电路、测试环境、输入假设及经复核的仿真结果。运行输出先写入新的 V1_SIM_OUT，不写 data/raw。|
-|target/plan/run-<ID>/|可再生的计算结果。清理 Cargo 构建目录会一并删除，禁止存放原始记录|
+|target/plan/run-<ID>/|按运行编号保存的计算结果，编译清理不得删除，禁止存放原始记录|
+|target/release/、target/<目标架构>/release/、target/verified.json|唯一保留的已验证编译成果和清单，不入库|
+|target/.verify-*/|验证过程的临时目录，结束时清理，不入库|
 
 根目录仅放项目入口、版本、构建和仓库规则文件。新增类别先更新规则与测试。测试按 Git 索引检查，提交前先暂存目标文件。
 
 ## plan 输入输出协议，第 1 版
 
-在仓库根目录执行 `cargo run --quiet --locked --bin plan -- --run ID`。ID 为 1～48 个 ASCII 字母、数字、下划线或短横线。每次使用新编号。禁止传路径、空值、未知选项或额外参数。下面的退出码针对 plan 可执行程序。
+统一验证成功后，在仓库根目录执行 `./target/release/plan --run ID`。ID 为 1～48 个 ASCII 字母、数字、下划线或短横线。每次使用新编号。禁止传路径、空值、未知选项或额外参数。下面的退出码针对 plan 可执行程序。
 
 |退出码|含义|
 |---|---|

@@ -5,6 +5,8 @@ description: 审查 ADI 主版与国产备选、国产控制 SoC 的 LNB V2 和 
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。硬件版号读取 hardware/lnb-v1/V1.lock.json，见 hardware/lnb-v1/README.md。软件版本以 Cargo.toml 为准。先核对冻结清单，严格区分询价、首板下单、上电和整机验收。
 
+- 按 docs/quality.md 的编译与清理规则执行。统一用 python tests/verify.py 生成唯一一套最新成果，核对 target/verified.json 版本和散列。失败保留上一套。临时 Cargo 调试使用专用输出目录，结束及时清理。禁止清理计算记录、原始录波、验证证据或其他工程的缓存。
+
 - 每次提交都核对 HEAD 的软件版本，只将补丁号加 1。同步 Cargo.toml、Cargo.lock 和 CHANGELOG.md，顶部只增一条中文记录，依次列出变更、验证和限制。暂存后执行 python tests/check_version.py --staged、python tests/verify.py 及 README 交叉构建。核对 MCP 初始化响应的 serverInfo.version 和工具结果中的 version。补写验证结果后再次暂存检查。提交后报告版本、提交号和记录链接。硬件标签和发布授权单独管理。
 
 - 每次先读 docs/receiver.md，核对天线、时钟、电源、热、时序、采样、制造及失效传播。按文档用只读 lnb_receiver 回放 steps、同长度 clocks、tim2 与可选 blocks。按 docs/receiver.md 传每步九个寄存器和粘滞故障位。tim2 为更新高字前值、CNT、更新高字后值与 UIF/失续位。检查 docs/system.md 及 firmware/board/u7-pins.csv，分清实装布线、SWD 时钟程序、离线接收控制与外机职责。缺测用 null，绝不补正常值。核查 36 个 ngspice 负载工况时分别报告 HSE 零个、J4.18 四个边界偏离，不能推定 30 pF 是实测值或接收机上限。核验 HSE 切回、CSS、计时器异常时拒收并换轮次。分开报告本地频率、采样历元和空口载波，验证关射频前关闭 U2 参考，验证采样和周跳标志。硬件观测缺失时标未知，合成故障数据只作回归。不得把 USB 常电等同于实测 25 MHz 连续或 ADC 同步。
@@ -31,7 +33,7 @@ description: 审查 ADI 主版与国产备选、国产控制 SoC 的 LNB V2 和 
 - V1 单槽计算优先调用 MCP 的 lnb_channel，slot 为 1～8 的整数。先列 before_tuning 的失锁静音与 MUXOUT 配置，再按 writes 顺序列出十六进制地址和数据，0x200 最后写。CH4 校核点为 RF 11575 MHz、LO 9600 MHz、IF 1975 MHz。
 - 单组预算调用 lnb_budget，先核对 docs/verification.md 中的 scenario 及假设。报告输入损耗、增益档、NF 和 240 MHz 噪声功率，标明计算值。不得把不在模型中的条件套入最相近的情景。
 - 衰减使用 lnb_attenuation，db 为 0～31 的整数。锁定状态使用 lnb_lock，status 必须来自用户给出的 0x24D 字节。没有读数就说明未知。工具不接触实物。
-- 需要全表或噪声预算时，用 cargo run --quiet --locked --bin plan -- --run ID，选择新的合规编号，按 stdout 的 manifest.toml 定位输出。MCP 不可用时可从该表读取信道。发现数据冲突时保留原文件并报告。
+- 需要全表或噪声预算时，核对版本后用 ./target/release/plan --run ID，选择新的合规编号，按 stdout 的 manifest.toml 定位输出。MCP 不可用时可从该表读取信道。发现数据冲突时保留原文件并报告。
 - 修改算法时同步更新 proofs/LNB.lean、独立 Python 测试和证明索引。运行 python tests/verify.py。分别报告 Lean、Rust、数值回归和实测状态。缺少验证证据时标为未验证，禁止用参考值替代实测值。
 - 不因查询、计算或验证操作推送代码、发布版本或写入硬件。
 - lnb_v1 的位 2、3 必须为零。仅模拟 USB-C 请求和锁定联锁。lnb_iq 的 nominal_crossing_s 为 adm7170.csv 三路达到 3.2 V 的最晚时刻，不能据此决定实板上电延时。

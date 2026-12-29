@@ -43,15 +43,27 @@
 需要 Rust stable、Cargo、Python 3.11+、Git 和 elan。先按[验证说明](docs/verification.md)准备 mathlib 缓存。MCP 的 serde_json 仅在启用 mcp 特性时引入。命令在仓库根目录执行。
 
 ```text
-cargo run --quiet --locked --bin plan -- --run check01
 rustup target add thumbv6m-none-eabi thumbv8m.main-none-eabihf
-cargo rustc --locked --release --bin v1-clock --features u585 --target thumbv8m.main-none-eabihf -- -C link-arg=-Tfirmware/board/v1.ld
 python tests/verify.py
+./target/release/plan --run check01
 ```
 
 接收卡另有[联合诊断测试](hardware/ifd/sdr/validation.md#adi-主版联合回归)和[供电故障注入](hardware/ifd/adi/startup.md#电源故障注入)。常规回归包括启动、单轮监测、时基、块头和回压检查。需要本地录波或 ngspice 的试验分别运行 `python tests/check_sdr_recordings.py` 和 `python tests/check_ifd_power.py`，独立报告结果。
 
-首条命令把计算结果写到 target/plan/run-check01/，重复执行需换编号。第二条安装交叉编译目标。第三条链接时钟固件。每次修改后先暂存待提交文件，再运行最后一条，检查版本历史、主机构建、两个 ARM 目标的固件库交叉构建、Python 回归及 Lean 证明。需有完整 Git 历史。
+首次使用先安装两个交叉编译目标。每次修改后先暂存待提交文件，再运行第二条命令，检查版本历史、主机构建、两个 ARM 目标的固件库交叉构建、V1 时钟固件链接、Python 回归及 Lean 证明。需有完整 Git 历史。最后一条按需运行已验证的工具，计算结果写入 `target/plan/run-check01/`，重复执行需换编号。Windows 可用 `./target/release/plan.exe`。
+
+## 编译成果保留规则
+
+**只保留最新一次完整验证通过的一套编译成果，每个工具和目标架构各一份。** 日常使用 `python tests/verify.py`。该命令包含时钟固件链接检查，使用独立的 Cargo 临时目录。成功后更新下表中的固定文件，失败时保留上一套。正常退出或发生可处理的错误时都清理本次临时目录。
+
+|位置|内容|
+|---|---|
+|`target/release/`|plan、iq、lnb-mcp、ifd-boot、ifd-sdr 和主机库|
+|`target/thumbv6m-none-eabi/release/`|ARMv6-M 固件库|
+|`target/thumbv8m.main-none-eabihf/release/`|ARMv8-M 固件库和 v1-clock ELF|
+|`target/verified.json`|本套软件版本和以上 9 项的 SHA-256|
+
+直接执行 Cargo 命令不会触发验证脚本。单独调试时应将 `CARGO_TARGET_DIR` 指向本次专用临时目录，用完立即清理。禁止使用 `git clean` 清理编译成果，也禁止对默认目录执行整目录 `cargo clean`，其中还保存着按编号归档的计算结果。详见[清理边界](docs/quality.md#编译与清理)。
 
 ## 版本和变更记录
 
