@@ -4,6 +4,8 @@
 
 配套接收卡采用 [SpaceLibre-IFD](../hardware/ifd/README.md) 的 PCIe 方案。全高 Gen3 ×4 使用 [SLIF 2](../hardware/ifd/sdr/interface.md)，首样本序号以复样本计，硬件时戳以 ADC tick 计，[ADI 主版](../hardware/ifd/adi/README.md)每个复样本跨 8 tick，国产备选跨 4 tick，变体切换须断段。同步声明不能绕过状态机。[ADI 接收图](../hardware/ifd/adi/review/IFD-ADI.pdf)中 J4.11 和 J4.18 经排线分别接 U4、U3 高阻输入，负载和断电状态待测，J4.20 暂不接通。硬件同步条件仍未满足，IFD 独立试采不得作为本页 Stream 放行证据。
 
+[SLIF 3 多带记录](../hardware/ifd/sdr/interface.md#slif-3-多子带诊断)只用于 ADI 诊断。单、双、四带每带相邻两点分别跨 8、16、24 个 ADC tick，带间同拍。J4 外部输入不提供 LNB 锁定证明。新诊断头不进入原 V1 单轮许可检查。
+
 [V2 接收与时钟设计](../hardware/lnb-v2/README.md)采用 2000 MHz 中频，独立分配主控、定时器和锁定接口。IFD 按[上游版本](../hardware/ifd/README.md#频率和采样)选用 1975 或 2000 MHz，模式变化必须划分新的观测段。本文的 V1 时序与寄存器不能直接写入 V2。
 
 ## 时钟边界

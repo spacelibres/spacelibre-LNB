@@ -2,12 +2,14 @@
 #![forbid(unsafe_code)]
 mod ddc;
 mod profile;
+mod transport;
+use transport::Task;
 
 use serde_json::{json, Value};
 use spacelibre_lnb::ifd::Mode;
 use spacelibre_lnb::sdr::{Stamp, HEADER, PAYLOAD, RECORD};
 use std::fs::{self, File};
-use std::io::{BufReader, BufWriter, Read, Write};
+use std::io::{BufReader, BufWriter, Read, Seek, Write};
 use std::path::Path;
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -30,6 +32,14 @@ fn eof(r: &mut impl Read) -> Result<()> {
 
 fn inspect(path: &str) -> Result<Value> {
     let (mut r, len) = open(path)?;
+    let mut magic = [0; 6];
+    if len >= 6 {
+        r.read_exact(&mut magic)?;
+        r.rewind()?;
+        if &magic == b"SLIF\x03\x00" {
+            return transport::process(r, len, Task::Inspect, std::io::sink());
+        }
+    }
     if len % RECORD as u64 != 0 {
         return Err("partial_record".into());
     }
@@ -96,9 +106,11 @@ fn replay(mode: Mode, input: &str, output: &str) -> Result<Value> {
         w.flush()?;
         w.get_ref().sync_all()?;
         fs::hard_link(&tmp, out)?;
-        Ok(json!({"kind":"offline_ddc","variant":"CN","hardware_run":false,
+        Ok(
+            json!({"kind":"offline_ddc","variant":"CN","hardware_run":false,
             "revision":if mode == Mode::V1 {"V1"} else {"V2"},
-            "raw_samples":len/2,"first_center_tick":96,"pairs":pairs,"flagged_pairs":flagged}))
+            "raw_samples":len/2,"first_center_tick":96,"pairs":pairs,"flagged_pairs":flagged}),
+        )
     })();
     drop(w);
     fs::remove_file(tmp)?;
@@ -121,7 +133,10 @@ fn run() -> Result<Value> {
         }
         [cmd, rev, src, dst] if cmd == "ddc" => replay(profile::mode(rev).ok_or("revision")?, src, dst),
         [cmd, src] if cmd == "inspect" => inspect(src),
-        _ => Err("expected adi|plan V1|V2 SLOT | coefficients | ddc V1|V2 INPUT OUTPUT.iqw | inspect FILE.slif".into()),
+        [cmd, src, dst] if cmd == "deframe" => transport::convert(src,dst,Task::Deframe),
+        [cmd, src, k, dst] if cmd == "extract" => transport::convert(src,dst,Task::Extract(k.parse()?)),
+        [cmd, n] if cmd == "remap" => Ok(json!({"version":spacelibre_lnb::VERSION,"tdata":transport::remap(n.parse()?)?})),
+        _ => Err("expected adi|plan V1|V2 SLOT | coefficients | ddc V1|V2 INPUT OUTPUT.iqw | inspect FILE.slif | deframe RAW.jrx OUTPUT.slif | extract INPUT.slif INDEX OUTPUT.iqw | remap BANDS".into()),
     }
 }
 

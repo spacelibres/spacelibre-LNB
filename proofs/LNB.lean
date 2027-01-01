@@ -993,4 +993,58 @@ theorem patch_log_step (patch : ℕ) (entry : String) (history : List String)
       (entry :: history).tail = history := by
   simp [h]
 
+-- SLIF 3: 2 x 64-bit PG242 beats, lane 0 below lane 1. VC order
+-- is I0,Q0,I1,Q1,... . First sample octet on the link is the MSB.
+def rxByte (n i : ℕ) : ℕ :=
+  let frame := i / (4*n)
+  let vc := (i / 2) % (2*n)
+  let oct := frame * 2*n + 2*(vc % n) + 1 - i % 2
+  oct / 4 * 8 + vc / n * 4 + oct % 4
+
+def hostByte (n j : ℕ) : ℕ :=
+  let lane := j / 4 % 2
+  let oct := j / 8 * 4 + j % 4
+  let vc := lane * n + (oct / 2) % n
+  oct / (2*n) * (4*n) + 2*vc + 1 - oct % 2
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 800000 in
+theorem transport_bytes (n : ℕ) (h : n = 1 ∨ n = 2 ∨ n = 4) :
+    ∀ i : Fin 16, rxByte n i.val < 16 ∧ hostByte n i.val < 16 ∧
+      hostByte n (rxByte n i.val) = i.val ∧ rxByte n (hostByte n i.val) = i.val := by
+  rcases h with rfl | rfl | rfl <;> decide
+
+theorem transport_budget (n d : ℕ)
+    (cfg : (n = 1 ∧ d = 8) ∨ (n = 2 ∧ d = 16) ∨ (n = 4 ∧ d = 24)) :
+    let frames := 16384 / n
+    frames * n * 4 = 65536 ∧ frames % 32 = 0 ∧
+    (frames*d = 131072 ∨ frames*d = 98304) ∧
+    2950000000 * 65600 < 2000000000 * (frames*d) ∧
+    2950000000 * (8192 + 4) < 250000000 * (frames*d) ∧
+    (n = 4 → 2950000000 * (4096 + 4) * 2 < 250000000 * (frames*d)) := by
+  rcases cfg with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> decide
+
+theorem transport_time (seq f d origin : ℕ) (hf : 0 < f) (hd : 0 < d) :
+    (seq+1)*f = seq*f+f ∧
+    origin + (seq+1)*f*d = origin + seq*f*d + f*d ∧
+    origin + (seq*f + (f-1))*d < origin + (seq+1)*f*d := by
+  rw [Nat.add_mul, one_mul, Nat.add_mul]
+  have gap : (f-1)*d < f*d := Nat.mul_lt_mul_of_pos_right (show f-1 < f by omega) hd
+  rw [Nat.add_mul]
+  exact ⟨rfl, by omega, by omega⟩
+
+theorem transport_extract (t k n : ℕ) (hk : k < n) (ht : t < 16384 / n) :
+    t*n+k < 16384 ∧ (t*n+k) / n = t ∧ (t*n+k) % n = k := by
+  have hn : 0 < n := by omega
+  have h : (t+1)*n ≤ 16384 := (Nat.le_div_iff_mul_le hn).mp ht
+  rw [Nat.add_mul, one_mul] at h
+  have hq : (t*n + k) / n = t := by
+    apply Nat.div_eq_of_lt_le
+    · exact Nat.le_add_right _ _
+    · rw [Nat.add_mul, one_mul]
+      omega
+  have hm := Nat.mod_add_div (t*n+k) n
+  rw [hq, Nat.mul_comm n t] at hm
+  exact ⟨by omega, hq, by omega⟩
+
 end LNB

@@ -2,7 +2,7 @@
 
 [板级电源和复位](../startup.md) · [676 球对照](U6.csv) · [约束](board.xdc) · [Vivado 工程入口](project.tcl) · [板端引脚](../review/signal-map.csv)
 
-**完成范围**　板上连接已画入原理图和 PCB。Rust 启动控制可生成 ROM。工程脚本描述控制子图、从异步 FIFO 到 64 转 128 位转换器的 AXI4-Stream 子图，以及待集成 IP，尚未在 Vivado 中运行。没有可下载到 U6 的顶层或位流。
+**完成范围**　板上连接已画入原理图和 PCB。Rust 启动控制可生成 ROM。工程脚本描述控制子图、按模式连接 FIFO、位宽转换和字节重排的 AXI4-Stream 子图，以及待集成 IP，尚未在 Vivado 中运行。没有可下载到 U6 的顶层或位流。
 
 ## 管脚分配
 
@@ -38,15 +38,28 @@ U6.K10 以 SEL_LNB 连接 U23，Bank 66 另有 12 个 1.8 V GPIO 通到 J7，见
 字位 2:0 为下一相位，3 为模拟使能，4 为低有效 OE 引脚的输出电平，5～9 依次请求时钟设置、ADC 设置、同步、诊断写入、故障。请求为保持电平，不可按每拍重复写 SPI。链路溢出、超时、PERST、失锁或切换预置须终止记录。断电、配置未完成或时钟停振时的硬件保护须独立于同步 ROM。
 
 ```text
-cargo run --locked --quiet --bin ifd-boot
+./target/release/ifd-boot
 vivado -mode batch -source hardware/ifd/adi/fpga/project.tcl -tclargs data/derived/ifd-vivado-001
 ```
 
 第一条只输出 COE 文本。只读 MCP `lnb_ifd_boot` 输入 `{"steps":[3,7,15,31,63,127,255,247,255,0]}`，输出 trace 为 [25,26,43,76,141,141,270,535,535,16]。该例在传输时撤销参考，恢复后仍保持故障。hardware_run、stream_authorized、manufacturing_released 均为 false。
 
-第二条需要已授权的 Vivado 和全新输出目录。工程脚本生成 BRAM 状态反馈子图，并分别申请 [PG242](https://docs.amd.com/r/4.2-English/pg242-jesd204c/User-Parameters) 8b/10b 接收、[PG198](https://docs.amd.com/r/en-US/pg198-jesd204-phy/User-Parameters) PHY、AXI GPIO、异步 FIFO、位宽转换和 [PG195](https://docs.amd.com/r/en-US/pg195-pcie-dma/Basic-Tab) XDMA。IP 名称、参数或回读不匹配须停下复核。Tcl 离线检查仅验证语法完整性和参数清单。
+第二条需要已授权的 Vivado 和全新输出目录。先运行仓库的 `python tests/verify.py`，核对 `target/verified.json` 的版本及 ifd-boot、ifd-sdr 散列。脚本读取已验证的 Rust 工具，避免另起 Cargo 缓存。输出目录后可加 `1`、`2` 或 `4` 指定 DDC 数量，默认 1。工程脚本生成 BRAM 状态反馈子图，并分别申请 [PG242](https://docs.amd.com/r/4.2-English/pg242-jesd204c/User-Parameters) 8b/10b 接收、[PG198](https://docs.amd.com/r/en-US/pg198-jesd204-phy/User-Parameters) PHY、AXI GPIO、异步 FIFO、位宽转换和 [PG195](https://docs.amd.com/r/en-US/pg195-pcie-dma/Basic-Tab) XDMA。IP 名称、参数或回读不匹配须停下复核。Tcl 离线检查仅验证语法完整性和参数清单。
 
 ## 数据通道与回压
+
+[SLIF 3 诊断链路](../../sdr/interface.md#slif-3-多子带诊断)按同一工程的静态配置构建。单、双带使用 7.375 Gb/s 和 184.375 MHz，时钟约束为 5.423728814 ns。四带使用 9.833333333 Gb/s 和 245.833333333 MHz，约束 4.067796610 ns。生成目录只加载一份对应 XDC，源文件保持单带默认值。四带 BD 接口频率取整数 245833333 Hz，计时和速率仍用精确分数。GT 参数、PLL 可实现性及回读值须由真实目录和实现报告确认。版本不符或目录不能接受参数时停止。
+
+|模式|RX 至 DMA 的顺序|FIFO|含头 GB/s|1 GiB 环预算|
+|---|---|---:|---:|---:|
+|单、双带|先跨域，DMA 域 64 转 128，再重排|4096 × 8 B|1.476440|0.727 s|
+|四带|RX 域先 64 转 128，再跨域，DMA 域重排|4096 × 16 B|1.968587|0.545 s|
+
+两种拓扑的输出均经 [PG085](https://docs.amd.com/r/en-US/axi4stream_infrastructure/Stream-Splitting-Options) 的 AXI4-Stream 字节映射，使用 Rust `ifd-sdr remap` 产生的高位优先连接表。每块 RX 8192 拍，最后一拍 TLAST，输出 4096 拍。前级须在帧首对齐后开始计数并锁存时间戳，不能让不可回压的 ADC 静默跳样。采样时钟停止时 DMA 域仍须独立报告失效。
+
+四带如果仍按窄字跨域，每块 8192 拍加 4 拍头需约 98.38% 的 250 MHz 周期。改用宽字跨域后为 4096 加 4 拍，约 49.21%。模型按写先于读、无隐藏缓存、每块提交暂停四拍。8 块试验中 DMA 首次停读 30 µs 的峰值为 3688 个宽字，34 µs 时下一个宽字溢出。模型未计 BRAM 使用、FIFO 有效深度折减、同步延迟或链路停顿。需核查连续输入时转换器 TREADY、复位和跨域状态。四带持续落盘目标提高至至少 2.4 GB/s，单带的 1.8 GB/s 验收不足以覆盖四带。
+
+### 单带基线
 
 64 位 × 184.375 MHz 恰好承载每秒 368750000 对 I/Q。跨域前只发送载荷，8192 个 64 位字组成一块，末字置 TLAST。计数与状态另需握手跨域。在 pack_dma 后按 250 MHz 目标、128 位数据宽度核算，每块 4096 拍载荷，另预留 4 拍提交 64 字节块头。保证主机可见的载荷先完成，再提交对应的头。磁盘布局保持头在前。此为接口约定，顶层及 DMA 写入顺序尚未实现。
 
@@ -58,5 +71,5 @@ vivado -mode batch -source hardware/ifd/adi/fpga/project.tcl -tclargs data/deriv
 
 - XDMA 的时钟和复位必须独立于模拟链，枚举后才允许请求模拟供电。需实现 BAR 寄存器、控制总线仲裁、SPI 读回、丢钟检测、状态同步、超时、故障捕获及安全关闭逻辑。不能硬接为合格。
 - JESD 需完成 GTH 实例和引脚绑定、Subclass 1 参数、ILAS 核对、测试码、位序、过量程位、SYSREF 窗口及可重复延迟验证。U2 在片内完成八抽一。64 位总线每拍两对 I/Q，184.375 MHz，对应 1.475 GB/s。4096 × 8 B 仅缓冲约 22.2 µs，DMA 回压必须计丢块和分段。128 位 250 MHz 为接口目标，不能当作 PCIe 实际吞吐。
-- 尚缺板级顶层、[SLIF 2](../../sdr/interface.md) 组帧、样本计数、跨域、DMA 描述符与 Windows/Linux 驱动联调。须分别验证 PCIe 链路、ADC 测试码和 LNB 联合回放。25 MHz 共参考无法提供统一绝对时刻。
+- 尚缺板级顶层、[SLIF 2 与 3](../../sdr/interface.md) 硬件组帧、样本计数、跨域、DMA 描述符与 Windows/Linux 驱动联调。须分别验证 PCIe 链路、ADC 测试码和 LNB 联合回放。25 MHz 共参考无法提供统一绝对时刻。
 - XDC 只定义球位、电气类型、主参考和配置意图。需在真实 IP 版本中完成复位释放、I/O 延时、生成时钟、跨域、放置与布线、DRC、CDC、时序和功耗报告。不得以全局假路径掩盖时序问题。

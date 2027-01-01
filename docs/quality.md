@@ -76,4 +76,4 @@ LNB 冻结硬件为 [V1](../hardware/lnb-v1/README.md)。[冻结清单](../hardw
 
 ## SDR 工具输入输出
 
-[ifd-sdr](../tools/sdr/src/main.rs) 在 sdr 特性下构建。adi 计算主版调谐字和时钟，plan 计算国产备选，均显式指定 V1 或 V2 及槽 1～8。coefficients 和 ddc 限国产方案。coefficients 输出定点 ROM。ddc 只读规范化输入，输出新建的无头 .iqw 交错字，禁止覆盖已有文件。临时 .iqw.partial 需与目标同目录并支持硬链接。inspect 只读完整 SLIF 2 文件。详见[记录规范](../hardware/ifd/sdr/interface.md)。成功退出 0，标准输出单行 JSON。输入或 I/O 错误退出 2，标准错误单行 JSON。测例使用独立临时目录，派生数据禁止写入 data/raw。MCP lnb_sdr 只做设计计算和有界内存向量检查，不读文件。
+[ifd-sdr](../tools/sdr/src/main.rs) 在 sdr 特性下构建。adi 计算主版调谐字和时钟，plan 计算国产备选，均显式指定 V1 或 V2 及槽 1～8。coefficients 和 ddc 限国产方案。coefficients 输出定点 ROM。ddc 只读规范化输入，输出新建的无头 .iqw 交错字，禁止覆盖已有文件。临时 .iqw.partial 需与目标同目录并支持硬链接。inspect 只读完整 SLIF 2 或 SLIF 3 文件。deframe 将带诊断头的 JRXD 转成 SLIF 3，extract 按零起带号提取 .iqw，均只发布到新文件，出错清理本次 .partial。remap 按 1、2、4 生成 FPGA 连接表。详见[记录规范](../hardware/ifd/sdr/interface.md)。成功退出 0，标准输出单行 JSON。输入或 I/O 错误退出 2，标准错误单行 JSON。测例使用独立临时目录，派生数据禁止写入 data/raw。MCP lnb_sdr 只做设计计算和有界内存向量检查，不读文件。

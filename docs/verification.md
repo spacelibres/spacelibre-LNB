@@ -250,6 +250,15 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 
 独立 Python 使用有理数回算速率和调谐字。另对一组包含四个合成实音的样本用复数混频，分别检查 ±5、±10、±15、±20 MHz 两侧的谱线。两份原生网表及 test_ifd_pcb.py 交叉核对选择极性、扩展端点、线长、过孔和层号。证明不包含模拟滤波、混叠带宽、JESD 链路训练、FPGA 硬件或实测。
 
+## ADI 多带解帧与时间连续性
+
+[接口和位序](../hardware/ifd/sdr/interface.md#slif-3-多子带诊断)对应 [no_std 实现](../firmware/src/ifd_transport.rs)、[主机程序](../tools/sdr/src/transport.rs)和 [独立测试](../tests/test_ifd_transport.py)。只读 MCP `lnb_ifd_multiband` 沿用 source 和 centers_hz，新增可选 rx_word 和 headers。无输入头时 headers_checked 为零，不能视为通过。每个 16 B 字覆盖四对复数，指标按每带向量编号。
+
+- Lean `transport_bytes` 在三个模式逐字节证明主机与两路 RX 的正反映射互逆且不越界。依据为理想对齐、已解扰的 8b/10b 数据。独立测试用大端 JESD 分帧再按 lane 打包，核对 Rust、Tcl 重排字符串、CLI 和 MCP。另查板图及原理图上 U2 至 C70～C73 至 U6 四线方向。
+- `transport_budget` 核对帧数、块长、LMFC 边界、tick 增量和含头吞吐。四带先扩位后跨域，预留每块四拍提交时间，理想读端负载小于一半。`transport_time` 证明相邻块向量和时刻连续、末点严格早于下一块。`transport_extract` 证明单带索引在块内且可唯一分解为向量号与带号。拒收错误身份、回绕、失锁、错误采样间距、重复或缺失块、残块和未经授权的同步声明。
+- Tcl 测试只调用参数、约束、字节表与端口连线过程，用记录器代替 Vivado 引脚命令。映射证明与模型不覆盖 CDC 电路、采样群延迟、物理对齐、字节滑移、热稳态、设备实现或落盘速度。
+- 保持 V1 天线至 J2 和 25 MHz 共参考、J4.20 断开、供电及故障联锁、U7 调谐权、接收卡两路模拟选择和 PCB 回流不变。四带的时钟、缓冲及吞吐会改变资源和功耗，须重验 FPGA 功耗、时序、热余量和眼图。停钟、切源、缺块、失锁都须重捕获，连续的文件头不等于无周跳。
+
 ## 版本和历史记录
 
 Lean `patch_log_step` 证明首版为零时，若条目数为补丁号加一，前插一项后条目数和下一补丁号仍满足同一关系，去掉新项可原样恢复之前的列表。该证明不验证 Git 文件和日志陈述。实际文件由 [Python 版本检查](../tests/check_version.py)和[临时仓库回归](../tests/test_version.py)核对。MCP 沿用初始化响应 serverInfo.version 和结果 version 字段，tests/test_mcp.py 以 Cargo.toml 版本独立比对。

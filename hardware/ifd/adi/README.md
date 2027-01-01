@@ -28,7 +28,7 @@
 
 ## 单槽工作点
 
-此节和 [registers.csv](registers.csv) 只对应 LNB 单 DDC。切换至本卡 J4 或改变 DDC 数量时请看[独立配置表](multiband.md)，多子带不能套用单流块头。
+此节和 [registers.csv](registers.csv) 只对应 LNB 单 DDC。切换至本卡 J4 或改变 DDC 数量时请看[独立配置表](multiband.md)，多子带使用 [SLIF 3](../sdr/interface.md#slif-3-多子带诊断) 诊断头。解帧与分带提取已离线验证，硬件组帧及驱动待实现。
 
 [AD9699 Rev. B](https://www.analog.com/media/en/technical-documentation/data-sheets/ad9699.pdf) 第 8 页规定 2500～3100 MS/s。把 25 MHz 乘 118 后，第二奈奎斯特区涵盖两个预置。第 37 页图 83 的复混频符号为 exp(−jθ)，保留正 IF 的负频折叠分量，混频后偏移为 f − f中心。若用正的镜像频率做同向混频，会导致边带反向。
 
