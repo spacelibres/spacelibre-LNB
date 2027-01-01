@@ -1047,4 +1047,39 @@ theorem transport_extract (t k n : ℕ) (hk : k < n) (ht : t < 16384 / n) :
   rw [hq, Nat.mul_comm n t] at hm
   exact ⟨by omega, hq, by omega⟩
 
+/- IFD U5. Integer MHz equals cycles per microsecond. -/
+theorem clock_mode (d gt : ℕ) (mode :
+    (d = 8 ∧ gt = 16) ∨ (d = 16 ∧ gt = 16) ∨ (d = 24 ∧ gt = 12)) :
+    let timer := 128*d
+    let wait := (6*timer + 2949) / 2950
+    25*118 = 2950 ∧ timer % 2 = 0 ∧ timer ≤ 4094 ∧
+    timer = 4*(32*d) ∧ timer % gt = 0 ∧ 2950 ≤ 4*timer ∧
+    (wait-1)*2950 < 6*timer ∧ 6*timer ≤ wait*2950 := by
+  rcases mode with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> decide
+
+theorem clock_interval (prev start finish delay : ℕ) :
+    (prev ≤ start ∧ delay ≤ start-prev ∧ start ≤ finish ∧ finish ≤ 100000) ↔
+    (prev + delay ≤ start ∧ start ≤ finish ∧ finish ≤ 100000) := by omega
+
+set_option maxRecDepth 4096 in
+theorem clock_alarm (b : Fin 256) :
+    (b.val &&& 23 = 5) ↔
+    (b.val % 2 = 1 ∧ b.val / 2 % 2 = 0 ∧ b.val / 4 % 2 = 1 ∧ b.val / 16 % 2 = 0) := by
+  revert b
+  decide
+
+theorem clock_trace {α : Type} (matchesRow : α → Bool) (xs ys : List α) (bad : α)
+    (rejected : matchesRow bad = false) :
+    (xs ++ bad :: ys).all matchesRow = false := by
+  simp [rejected]
+
+theorem clock_step_drop (i r : ℚ) (hi : 0 ≤ i ∧ i ≤ 1) (hr : 0 ≤ r ∧ r ≤ 30/1000) :
+    3.135 < 3.261733 - i*r ∧ 3.338333 - i*r < 3.465 ∧
+    (4.992727 - 3.3)*i ≤ 1.692727 := by
+  have hlo := mul_nonneg hi.left hr.left
+  have hhi := mul_le_mul hi.right hr.right hr.left (by norm_num)
+  constructor
+  · linarith
+  constructor <;> linarith [hi.right]
+
 end LNB

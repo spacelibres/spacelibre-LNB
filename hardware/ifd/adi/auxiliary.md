@@ -24,7 +24,7 @@ U20、U22 用 [74LVC1G34](https://assets.nexperia.com/documents/data-sheet/74LVC
 1. 遵循[启动顺序](startup.md)。停 DMA，结束当前 epoch，关闭 ADC 测试输出，AUX_OE_N 拉高，FPGA 四个数据脚高阻。确认器件供电及参考持续有效。未知状态禁止使能。任何掉电、失锁、超时、SPI 方向冲突都要撤销使能并重新自检。
 2. 按 [HMC625B 的串行控制和上电表](https://www.analog.com/media/en/technical-documentation/data-sheets/hmc625b.pdf)，P/S 固定串行，PUP1、PUP2 和 LE 上电均低时为最大衰减。等待上电锁存完成，手册约 200 ms 并非保证上限。保持 LE 低，相同六位字按 MSB 先行移入两遍，第二遍比对前一字延迟六个时钟的 SEROUT。匹配后才允许 LE 锁存。衰减以 0.5 dB 为单位，编码为 63 减档位。仍需交替码检查卡死以及 IF 扫幅标定。
 3. U5 在 [HMC7044B 表 3、57、58、70](https://www.analog.com/media/en/technical-documentation/data-sheets/HMC7044B.pdf) 的 CMOS 输出最低 1.6 V。3.3 V 供电的 U17、U18 B 侧 VIH 至少 2.0 V。将 R63 从对地下拉改为上拉，新增 R88。二者均为 1 kΩ 到 V3V3_CLK。配置 SDATA 控制 0x0054 低两位为 01，GPIO1 开漏。GPIO2 经过 U22，选 CMOS。U5 的 GPIO1/2 输入功能关断。U17 读回前先释放 FPGA 数据脚并切换方向。R57、R58、R60、R61 从 10 kΩ 改为 4.7 kΩ，满足转换器对数据侧外部上拉不大于 7 kΩ 的建议。
-4. 先强制交叉电平，再切到状态输出。每步分别读回 0x0050、0x0051、0x0054 并在稳定后采样，不能复用历史值。三步期望值如下。最后一步还检查 0x007D 的 bit 2 为 1 且 bit 4 为 0。该寄存器 bit 0 的近锁指示不能替代独立的 PLL2 锁定。持续运行中仍需监测时钟有效性与参考丢失。
+4. 先强制交叉电平，再切到状态输出。每步分别读回 0x0050、0x0051、0x0054 并在稳定后采样，不能复用历史值。三步期望值如下。最后一步还检查 0x007D 的 bit 2 和 bit 0 为 1，bit 4 和 bit 1 为 0，拒绝从未同步或仍待同步的状态。完整顺序见[时钟审核](clock.md)。该寄存器 bit 0 的近锁指示不能替代独立的 PLL2 锁定。持续运行中仍需监测时钟有效性与参考丢失。
 
 |阶段|0x0050|0x0051|U6.D10 锁定脚|U6.H11 状态脚|
 |---|---|---|---:|---:|

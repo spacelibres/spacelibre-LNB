@@ -41,6 +41,8 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"session_pending","session_deadline","session_latch","session_issue",
                          "session_grant","session_adi_block","session_transport",
                          "session_fifo_step"} <= names)
+        self.assertTrue({"clock_mode","clock_interval","clock_alarm","clock_trace",
+                         "clock_step_drop"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

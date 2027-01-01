@@ -144,6 +144,41 @@ for fault,down in enumerate(({0,1,2,3,4,5,6},{1,2,3,4,5,6},{2,4,5,6},{3,4,5,6},{
         assert before==after==expected and peak<.01,(fault,before,after)
 print("SIM PG clamp: 1 permission denial, 4 cold faults, 7 running faults OK")
 
+pre_reg = {pin("U8", ball): vout[idx] for idx,ball in enumerate(("D1","G1","K1"),4)}
+assert set(pre_reg)=={"PRE2V4","PRE3V0","V5_IF"}
+assert abs(pre_reg["V5_IF"]-4.992727)<1e-6
+
+
+def clock_sweep(low, high, vmin, vmax, vin):
+    # Independent synthetic *total* loads. Neither is a maximum for U5.
+    assert [pin("U19", k) for k in [1,7,12,13,14]] == ["V5_IF","GND"]+["V3V3_CLK"]*3
+    assert all(pin("U5",i)=="V3V3_CLK" for i in [10,17,21,26,38,41,51,57,68])
+    assert all(pin(r,15)=="V3V3_CLK" for r in ("U17","U18"))
+    assert resistor(81)==33000 and pin("R81",2)=="GND"
+    for peak in (.586, 1.):
+        results = []
+        for mr in (5,30):
+            for cap in (10,22,44):
+                for rising in (True,False):
+                    start,stop,v = (.1*peak,peak,low) if rising else (peak,.1*peak,high)
+                    m = simulate(f"""U19 assumed aggregate step
+Vset reg 0 {v}
+Rloop reg mid {mr}m
+Lloop mid ball 1n
+Resr ball cc 5m
+Ceff cc 0 {cap}u
+Iload ball 0 PWL(0 {start} 1u {start} 1.1u {stop})
+.tran 1n 50u
+.meas tran mball {'MIN' if rising else 'MAX'} v(ball) FROM=1u TO=50u
+.meas tran mdc FIND v(ball) AT=50u""")
+                    assert abs(m["mdc"]-(v-stop*mr/1000))<.0001
+                    assert vmin <= m["mball"] <= vmax, (peak,mr,cap,rising,m)
+                    results.append(m["mball"])
+        print("SIM U19 sensitivity only",len(results),"cases peak_A",peak,
+              "min_V",min(results),"max_V",max(results),
+              "CALC nominal_drop_W",round((vin-3.3)*peak,6))
+
+
 # SET current, offset and BOM-specific resistor extrema. DC lower bound then a
 # lumped 1 nH, 10 uF effective capacitor with 5 mOhm ESR and a 100 ns step.
 for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
@@ -176,11 +211,15 @@ for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
     vmax = min(float(x["design_max_V"]) for x in group)
     assert trip < low and vmin < low < high < vmax,ref
     print("CALC",ref,rail,"set_V",round(low,6),round(high,6),"divider_max_V",round(trip,6))
+    assert pin(ref,1)==pin(ref,2)
+    vin = pre_reg[pin(ref,1)]
+    assert vin > high
+    if ref == "U19":
+        clock_sweep(low,high,vmin,vmax,vin)
     if not all(row["table_max_mA"] for row in group):
-        print("SKIP load missing",rail)
+        print("SKIP worst-case load missing",rail)
         continue
     imax = sum(float(row["table_max_mA"])*.001 for row in group)
-    vin = vout[4 if j<3 else 5]
     print("CALC loss_W",round((vin-.0001*rset)*imax,5),
           "max_DC_loop_mOhm",round((low-vmin)*1e3/imax,3))
     series = [5,30]

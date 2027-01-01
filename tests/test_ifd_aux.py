@@ -19,7 +19,7 @@ def vector(mode="monitor", loss=0):
     # GPO1 open drain, GPO2 CMOS. Force opposite levels, then lock and phase.
     clock = [[32*4+1,31*4+3,1,2],[31*4+1,32*4+3,1,1],[10*4+1,12*4+3,1,3]]
     return dict(profile=mode, adc=list(MODES[mode][:3]), clock=clock,
-                alarm=4, half_db=loss, echo=loss ^ 63)
+                alarm=5, half_db=loss, echo=loss ^ 63)
 
 
 class Auxiliary(unittest.TestCase):
@@ -71,7 +71,8 @@ class Auxiliary(unittest.TestCase):
             self.assertFalse(r["clock_ok"] and r["adc_ok"],q)
         alarms = [dict(vector(),alarm=n) for n in range(256)]
         for i, result in enumerate(batch(self.exe,alarms,TOOL)):
-            self.assertEqual(result["clock_ok"], bool(i & 4) and not bool(i & 16))
+            self.assertEqual(result["clock_ok"], bool(i & 4) and bool(i & 1)
+                             and not bool(i & 16) and not bool(i & 2))
 
     def test_bad_inputs(self):
         cases = [dict(vector(), **fields) for fields in [

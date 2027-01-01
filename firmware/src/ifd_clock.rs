@@ -1,0 +1,199 @@
+//! HMC7044B Rev. 0, cold initialization only. Evidence replay, no bus access.
+//! A step with a write requires a subsequent read, not a cached write echo.
+use crate::ifd_aux::{CLOCK_TEST, SDATA_OD};
+use crate::ifd_multiband::Bank;
+
+#[derive(Clone, Copy)]
+pub enum Op {
+    Program(u16),
+    Read(u16),
+    Pins,
+}
+
+#[derive(Clone, Copy)]
+pub struct Step {
+    pub op: Op,
+    pub mask: u8,
+    pub value: u8,
+    /// Minimum interval after the previous observation, before this action.
+    pub delay_us: u32,
+}
+
+impl Step {
+    fn write(address: u16, mask: u8, value: u8) -> Self {
+        Self {
+            op: Op::Program(address),
+            mask,
+            value,
+            delay_us: 0,
+        }
+    }
+
+    fn read(address: u16, mask: u8, value: u8) -> Self {
+        Self {
+            op: Op::Read(address),
+            mask,
+            value,
+            delay_us: 0,
+        }
+    }
+
+    fn pins(mask: u8, value: u8) -> Self {
+        Self {
+            op: Op::Pins,
+            mask,
+            value,
+            delay_us: 0,
+        }
+    }
+
+    fn after(mut self, delay_us: u32) -> Self {
+        self.delay_us = delay_us;
+        self
+    }
+
+    pub fn accepts(&self, sample: Sample, previous_end: u64) -> bool {
+        let pins = matches!(self.op, Op::Pins);
+        let address = match self.op {
+            Op::Program(a) | Op::Read(a) => Some(a),
+            Op::Pins => None,
+        };
+        sample.address == address
+            && (!pins || sample.byte <= 3)
+            && sample.byte & self.mask == self.value
+            && sample
+                .start_us
+                .checked_sub(previous_end)
+                .is_some_and(|d| d >= u64::from(self.delay_us))
+            && sample.start_us <= sample.end_us
+            && sample.end_us <= DEADLINE_US
+    }
+}
+
+/// Times from hardware reset release, using an independent monotonic clock.
+/// None is the two sampled FPGA pins, lock + 2*phase, never an SPI address.
+pub struct Sample {
+    pub address: Option<u16>,
+    pub byte: u8,
+    pub start_us: u64,
+    pub end_us: u64,
+}
+
+/// Watchdog policy, not a guaranteed PLL lock time.
+pub const DEADLINE_US: u64 = 100_000;
+
+pub struct Plan {
+    sysref: u16,
+    gt: u16,
+}
+
+impl Plan {
+    pub fn new(b: &Bank) -> Option<Self> {
+        match (b.count, b.decimation, b.gt_divider) {
+            (1, 8, 16) | (2, 16, 16) | (4, 24, 12) => Some(Self {
+                sysref: 128 * u16::from(b.decimation),
+                gt: u16::from(b.gt_divider),
+            }),
+            _ => None,
+        }
+    }
+
+    pub fn sysref_divider(&self) -> u16 {
+        self.sysref
+    }
+
+    /// Stops on the first rejected observation. Stay muted until the final
+    /// phase/lock and channel checks. Caller must reset U5 on any failure.
+    pub fn walk<E>(&self, mut step: impl FnMut(Step) -> Result<(), E>) -> Result<(), E> {
+        let w = Step::write;
+        let r = Step::read;
+        // The first transaction is a full write of 0x01 from reset (0x03).
+        // All subsequent masked updates preserve the reserved bits.
+        step(w(0x54, 3, SDATA_OD))?;
+        step(w(1, 0xdf, 8))?;
+        step(w(4, 0x7f, 0))?;
+        for (address, value) in [(0x9f, 0x4d), (0xa0, 0xdf), (0xa5, 6), (0xa8, 6), (0xb0, 4)] {
+            step(w(address, 0xff, value))?;
+        }
+        // Table 23. Both the legacy part and B initially identify as 045201.
+        for change in 0..=1 {
+            if change == 1 {
+                step(w(7, 1, 1))?;
+            }
+            step(r(0x78, 0xff, 1 + 2 * change))?;
+            step(r(0x79, 0xff, 0x52))?;
+            step(r(0x7a, 0xff, 4))?;
+        }
+        for a in 0x46..=0x49 {
+            step(w(a, 1, 0))?;
+        }
+        for a in 0x50..=0x53 {
+            step(w(a, 1, 0))?;
+        }
+        step(w(5, 0xff, 0))?;
+        for a in 0x0a..=0x0d {
+            step(w(a, 1, 0))?;
+        }
+        step(w(0x0e, 0x1f, 5))?;
+        for a in 0x39..=0x3b {
+            step(w(a, 1, 0))?;
+        }
+        step(w(3, 0x3f, 0x2e))?;
+        step(w(0x32, 1, 1))?;
+        step(w(0x33, 0xff, 1))?;
+        step(w(0x34, 15, 0))?;
+        step(w(0x35, 0xff, 118))?;
+        step(w(0x36, 0xff, 0))?;
+        step(w(0x37, 15, 15))?;
+        // Table 59: no N-pulse for LVDS. Use continuous, async + reseed.
+        step(w(0x5a, 7, 7))?;
+        step(w(0x5b, 7, 2))?;
+        let [lo, hi] = self.sysref.to_le_bytes();
+        step(w(0x5c, 0xff, lo))?;
+        step(w(0x5d, 15, hi))?;
+        for i in 0..14 {
+            let base = 0xc8 + i * 10;
+            step(w(base, 0xef, 0))?;
+            if i >= 4 {
+                continue;
+            }
+            let [lo, hi] = [1, self.sysref, self.gt, self.sysref][i as usize].to_le_bytes();
+            step(w(base + 1, 0xff, lo))?;
+            step(w(base + 2, 15, hi))?;
+            step(w(base + 3, 31, 0))?;
+            step(w(base + 4, 31, 0))?;
+            step(w(base + 7, 3, 0))?;
+            step(w(base + 8, 0xfb, if i == 0 { 1 } else { 0x10 }))?;
+            step(w(base, 0xef, 0xc1))?;
+        }
+        for ([a, b], pins) in CLOCK_TEST.into_iter().zip([2, 1, 0]) {
+            step(w(0x50, 0xff, a))?;
+            step(w(0x51, 0xff, b))?;
+            if pins != 0 {
+                step(Step::pins(3, pins))?;
+            }
+        }
+        step(w(4, 0x7f, 3))?;
+        step(w(1, 0xdf, 10).after(10_000))?;
+        step(w(1, 0xdf, 8))?;
+        // Autotune must finish, then require both lock sources and the
+        // SYSREF FSM done state (Table 29) before requesting a reseed.
+        step(r(0x8e, 0x80, 0))?;
+        step(r(0x7d, 1, 1))?;
+        step(Step::pins(1, 1))?;
+        step(r(0x91, 0x1f, 2))?;
+        step(w(1, 0xdf, 0x88))?;
+        step(w(1, 0xdf, 8))?;
+        let wait = (6 * u32::from(self.sysref)).div_ceil(2950);
+        step(r(0x91, 0x1f, 2).after(wait))?;
+        step(r(0x7d, 0x17, 5))?;
+        step(Step::pins(3, 3))?;
+        step(r(4, 0x7f, 3))?;
+        for i in 0..14 {
+            step(r(0xc8 + i * 10, 0xef, if i < 4 { 0xc1 } else { 0 }))?;
+        }
+        step(w(1, 0xdf, 0))?;
+        step(r(0x7d, 0x17, 5))?;
+        step(Step::pins(3, 3))
+    }
+}

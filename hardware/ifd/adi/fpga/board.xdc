@@ -33,6 +33,8 @@ set_property PACKAGE_PIN AD19 [get_ports {SR_FPGA_N}]
 set_property IOSTANDARD LVDS [get_ports {SR_FPGA_N}]
 set_property PACKAGE_PIN AC19 [get_ports {SR_FPGA_P}]
 set_property IOSTANDARD LVDS [get_ports {SR_FPGA_P}]
+# HP bank 64 at 1.8 V, single differential receiver, no external load.
+set_property DIFF_TERM_ADV TERM_100 [get_ports {SR_FPGA_P}]
 set_property PACKAGE_PIN AA17 [get_ports {SYNCB_N}]
 set_property IOSTANDARD LVDS [get_ports {SYNCB_N}]
 set_property PACKAGE_PIN Y17 [get_ports {SYNCB_P}]

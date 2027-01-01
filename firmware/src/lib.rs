@@ -8,6 +8,7 @@ pub mod ifd_adi;
 pub mod ifd_boot;
 pub mod ifd_session;
 pub mod ifd_aux;
+pub mod ifd_clock;
 pub mod ifd_multiband;
 pub mod ifd_transport;
 pub mod sdr;

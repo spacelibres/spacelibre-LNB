@@ -259,6 +259,12 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 - Tcl 测试只调用参数、约束、字节表与端口连线过程，用记录器代替 Vivado 引脚命令。映射证明与模型不覆盖 CDC 电路、采样群延迟、物理对齐、字节滑移、热稳态、设备实现或落盘速度。
 - 保持 V1 天线至 J2 和 25 MHz 共参考、J4.20 断开、供电及故障联锁、U7 调谐权、接收卡两路模拟选择和 PCB 回流不变。四带的时钟、缓冲及吞吐会改变资源和功耗，须重验 FPGA 功耗、时序、热余量和眼图。停钟、切源、缺块、失锁都须重捕获，连续的文件头不等于无周跳。
 
+## HMC7044B 上电及回读
+
+[接收卡时钟](../hardware/ifd/adi/clock.md)由 no_std 的 ifd_clock 生成，MCP `lnb_ifd_multiband` 可回放有序观测。`clock_mode` 核对三档分频、LMFC 整数关系、定时器上限和六周期的最小整数微秒等待。`clock_interval` 说明排除时间回退后，差值比较与等待到期等价。`clock_alarm` 穷举字节，核对 0x17 掩码的四个条件，亦用于 `lnb_ifd_aux`。`clock_trace` 证明任一失败项排除整串通过。`clock_step_drop` 证明指定电流和电阻区间的直流压降与标称损耗界。证明不覆盖物理寄存器、时钟漂移、射频波形及 LDO 动态。
+
+tests/test_ifd_clock.py 独立列出三档寄存器、双状态脚、时间和地址要求，逐位翻转受检字段，读取原理图及 XDC。tests/test_ifd_aux.py 对照全部告警字。另运行 python tests/check_ifd_power.py，用原生网表匹配 LDO 输入并扫描两个假设峰值。合成向量和理想电路均不作为板测证据。
+
 ## 版本和历史记录
 
 Lean `patch_log_step` 证明首版为零时，若条目数为补丁号加一，前插一项后条目数和下一补丁号仍满足同一关系，去掉新项可原样恢复之前的列表。该证明不验证 Git 文件和日志陈述。实际文件由 [Python 版本检查](../tests/check_version.py)和[临时仓库回归](../tests/test_version.py)核对。MCP 沿用初始化响应 serverInfo.version 和结果 version 字段，tests/test_mcp.py 以 Cargo.toml 版本独立比对。

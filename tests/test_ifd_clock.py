@@ -1,0 +1,161 @@
+"""HMC7044B Rev. 0. Synthetic SPI/pin evidence, independent mode and net checks."""
+import json
+import math
+import unittest
+
+from test_ifd_multiband import CARD, TOOL, config
+from test_ifd_session import batch, binary
+
+
+def expected(n):
+    # Tables 23, 29..34, 49..61, 70, 73..76 and 78. All clocks muted
+    # through restart, phase acquisition and channel-enable verification.
+    div = {1:1024, 2:2048, 4:3072}[n]
+    rows = []
+
+    def program(a,v,m=255,delay=0):
+        rows.append(["program_read",a,m,v,delay])
+
+    def read(a,v,m=255,delay=0):
+        rows.append(["read" if a is not None else "pins",a,m,v,delay])
+
+    program(84,1,3)
+    program(1,8,223)
+    program(4,0,127)
+    for a,v in zip([159,160,165,168,176],[77,223,6,6,4]):
+        program(a,v)
+    for part in (0x045201,0x045203):
+        if part & 2:
+            program(7,1,1)
+        for a,v in enumerate(part.to_bytes(3,"little"),120):
+            read(a,v)
+    for a in [70,71,72,73,80,81,82,83]:
+        program(a,0,1)
+    program(5,0)
+    for a in range(10,14):
+        program(a,0,1)
+    program(14,5,31)
+    for a in range(57,60):
+        program(a,0,1)
+    program(3,32+8+4+2,63)
+    for a,(v,m) in enumerate([(1,1),(1,255),(0,15),(118,255),(0,255),(15,15)],50):
+        program(a,v,m)
+    program(90,7,7)
+    program(91,2,7)
+    program(92,div%256)
+    program(93,div//256,15)
+    channels = [1,div,12 if n==4 else 16,div]
+    for i,base in enumerate(range(200,340,10)):
+        program(base,0,239)
+        if i<4:
+            d = channels[i]
+            program(base+1,d%256)
+            program(base+2,d//256,15)
+            program(base+3,0,31)
+            program(base+4,0,31)
+            program(base+7,0,3)
+            program(base+8,16 if i else 1,251)
+            program(base,128+64+1,239)
+    for a,b,pins in [(129,127,2),(125,131,1),(41,51,None)]:
+        program(80,a)
+        program(81,b)
+        if pins:
+            read(None,pins,3)
+    program(4,3,127)
+    program(1,10,223,10000)
+    program(1,8,223)
+    read(142,0,128)
+    read(125,1,1)
+    read(None,1,1)
+    read(145,2,31)
+    program(1,136,223)
+    program(1,8,223)
+    read(145,2,31,math.ceil(6*div/2950))
+    read(125,5,23)
+    read(None,3,3)
+    read(4,3,127)
+    for base in range(200,340,10):
+        read(base,193 if base<240 else 0,239)
+    program(1,0,223)
+    read(125,5,23)
+    read(None,3,3)
+    return rows
+
+
+def synthetic(steps):
+    t = 0
+    data = []
+    for _,addr,mask,value,delay in steps:
+        t += delay
+        # Nonzero unrelated bits must survive a masked comparison.
+        data.append([t,t+10,addr,value if addr is None else value | (255-mask)])
+        t += 10
+    return data
+
+
+class Clock(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.exe = binary("lnb-mcp","mcp")
+
+    def test_profiles(self):
+        for n in [1,2,4]:
+            plan = expected(n)
+            c = config(*[1900000000+i*50000000 for i in range(n)],source="J1")
+            t = synthetic(plan)
+            plain,replay = batch(self.exe,[c,dict(c,clock_trace=t)],TOOL)
+            self.assertIsNone(plain["clock"]["trace_ok"])
+            self.assertEqual(plain["clock"]["steps"],plan)
+            self.assertTrue(replay["clock"]["trace_ok"])
+            self.assertIsNone(replay["clock"]["first_failed_index"])
+            self.assertEqual(replay["clock"]["deadline_us"],100000)
+            self.assertEqual(replay["clock"]["sysref"],"continuous_lvds")
+            self.assertFalse(any(replay["clock"][k] for k in
+                                 ("expansion_enabled","power_verified","termination_verified")))
+            self.assertFalse(replay["stream_authorized"] or replay["hardware_run"])
+
+    def test_fault_is_localized(self):
+        steps = expected(4)
+        t = synthetic(steps)
+        faults = []
+        for i,(_,addr,mask,v,delay) in enumerate(steps):
+            for bit in range(8):
+                if mask & (1<<bit):
+                    faults.append((i,3,t[i][3] ^ (1<<bit)))
+            if delay:
+                faults.append((i,0,t[i][0]-1))
+        faults.extend([(0,2,None),(2,2,5),(1,0,9),(1,1,9),(len(t)-1,1,100001),
+                       (len(t)-1,3,7),(len(t)-1,2,0)])
+        c = config(10,20,30,40)
+        for start in range(0,len(faults),64):
+            chunk = faults[start:start+64]
+            cases = []
+            for i,j,value in chunk:
+                data = [row[:] for row in t]
+                data[i][j] = value
+                cases.append(dict(c,clock_trace=data))
+            for (i,_,_),result in zip(chunk,batch(self.exe,cases,TOOL),strict=True):
+                self.assertFalse(result["clock"]["trace_ok"])
+                self.assertEqual(result["clock"]["first_failed_index"],i)
+                self.assertFalse(result["stream_authorized"])
+
+    def test_trace_input(self):
+        t = synthetic(expected(1))
+        bad = [None,[],t[:-1],t+t[:1],[[0,0]]+t[1:]]
+        for v in [True, 1.5, -1, 256, None]:
+            bad.append([[0,1,84,v]]+t[1:])
+        batch(self.exe,[dict(config(8),clock_trace=x) for x in bad],TOOL,invalid=True)
+
+    def test_receivers(self):
+        parts = json.loads((CARD/"review/native.json").read_bytes())["components"]
+        def ends(name):
+            return sorted((c["props"]["Designator"],str(k)) for c in parts.values()
+                          for k,p in c["pinInfoMap"].items() if p.get("net")==name)
+        for name,a,b,p,q in [("SR_ADC", "U5","U2",("3","4"),("F7","F8")),
+                             ("SR_FPGA","U5","U6",("13","14"),("AC19","AD19")),
+                             ("SYNCB","U6","U2",("Y17","AA17"),("N13","P13"))]:
+            for s,i,j in zip("PN",p,q):
+                self.assertEqual(ends(name+"_"+s),sorted([(a,i),(b,j)]))
+        xdc = (CARD/"fpga/board.xdc").read_text("utf8")
+        self.assertEqual([s for s in xdc.splitlines() if "DIFF_TERM_ADV" in s],
+                         ["set_property DIFF_TERM_ADV TERM_100 [get_ports {SR_FPGA_P}]"])

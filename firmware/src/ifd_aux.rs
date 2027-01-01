@@ -63,7 +63,7 @@ pub fn qualify(mux: Mux, half_db: u8, r: Readback) -> Option<Verdict> {
         |(([a, b], [x, y, s, pins]), expected)| {
             *a == x && *b == y && s & 3 == SDATA_OD && pins == expected
         },
-    ) && r.alarm & 0x14 == 4; // phases valid and no sync pending
+    ) && r.alarm & 0x17 == 5; // phase + PLL2 indication, synchronized and not pending
     let adc_ok = [r.adc[0] & 0x3f, r.adc[1], r.adc[2]] == mux.adc;
     let enabled = clock_ok && adc_ok && echo_ok && (mux.drive | mux.observe) != 0;
     Some(Verdict {
