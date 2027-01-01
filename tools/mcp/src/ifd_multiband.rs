@@ -3,7 +3,9 @@ use serde_json::{json, Value};
 use spacelibre_lnb::ifd_adc as adc;
 use spacelibre_lnb::ifd_adi::ADC_HZ;
 use spacelibre_lnb::ifd_clock::{self as u5, termination_grid, Op, Plan, Sample, DEADLINE_US};
-use spacelibre_lnb::ifd_entry::{Window, LOAD_CEILING_MA};
+use spacelibre_lnb::ifd_entry::{
+    surge_upper_uv, Window, LOAD_CEILING_MA, RECOVERY_MV, REGULATOR_MAX_MV, SLOT_MAX_MV, TRIP_MV,
+};
 use spacelibre_lnb::ifd_multiband::{bank, Source};
 use spacelibre_lnb::ifd_transport::{Block, Layout};
 use spacelibre_lnb::sdr::{HEADER, RECORD};
@@ -210,11 +212,14 @@ fn converter(plan: adc::Plan, args: &Value, clock: &Value) -> Option<Value> {
     }))
 }
 
+fn field(v: &Value) -> Option<u32> {
+    u32::try_from(v.as_u64()?).ok()
+}
+
 fn slot_window(row: &Value) -> Option<Window> {
     let [low, high, peak, slew, other, held] = row.as_array()?.as_slice() else {
         return None;
     };
-    let field = |v: &Value| u32::try_from(v.as_u64()?).ok();
     Some(Window {
         min_mv: field(low)?,
         max_mv: field(high)?,
@@ -239,6 +244,7 @@ pub fn check(args: &Value) -> Option<Value> {
                 | "ilas"
                 | "ramp_trace"
                 | "slot_window"
+                | "surge_bounds"
         )
     }) {
         return None;
@@ -268,6 +274,15 @@ pub fn check(args: &Value) -> Option<Value> {
     };
     let window = match a.get("slot_window") {
         Some(row) => Some(slot_window(row)?),
+        None => None,
+    };
+    let peak_uv = match a.get("surge_bounds") {
+        Some(row) => {
+            let [slew, delay, extra] = row.as_array()?.as_slice() else {
+                return None;
+            };
+            Some(surge_upper_uv(field(slew)?, field(delay)?, field(extra)?)?)
+        }
         None => None,
     };
     let slot_ok = window.map(Window::within_limits);
@@ -327,6 +342,11 @@ pub fn check(args: &Value) -> Option<Value> {
         json!({"sel_lnb":b.source==Source::Lnb,"ddcs":channels,"slif3":transport,
         "startup_match":startup_match,
         "entry":{"switch":"MAX17613AATP+T","load_ceiling_ma":LOAD_CEILING_MA,
+            "trip_mv":TRIP_MV,"recovery_mv":RECOVERY_MV,
+            "normal_margin_mv":TRIP_MV[0]-SLOT_MAX_MV,
+            "regulator_margin_mv":REGULATOR_MAX_MV-TRIP_MV[1],
+            "surge_upper_uv":peak_uv,
+            "surge_below_limit":peak_uv.map(|p| p<u64::from(REGULATOR_MAX_MV)*1000),
             "upper_mw":window.map(Window::upper_mw),"window_ok":slot_ok,
             "power_chain_match":power_chain_match,"inrush_verified":false},
         "chip_mode_low6":b.mode,"chip_decimation_low4":b.chip_decimation,
@@ -345,6 +365,10 @@ pub fn schema() -> Value {
     "description":"Calculate AD9699 J1 or J4 plan for 1, 2 or 4 centers in Hz. Check clock, ADC transactions, two ILAS lanes, SLIF 3 headers or unpack two aligned JESD RX beats. Rates are [numerator,denominator]. No hardware or sync authorization.",
     "inputSchema":{"type":"object","additionalProperties":false,
     "required":["source","centers_hz"],"properties":{
+      "surge_bounds":{"type":"array","minItems":3,"maxItems":3,
+        "description":"Conditional design calculation only [positive slew mV/us, total isolation delay ns including sensing, extra overshoot and errors uV]. Upper bounds, not slot observations. Does not grant operation.",
+        "prefixItems":[{"type":"integer","minimum":1,"maximum":u32::MAX},
+          {"type":"integer","minimum":1,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX}]},
       "slot_window":{"type":"array","minItems":6,"maxItems":6,
         "description":"One post-DIG_PG interval at J3 [12V min mV, max mV, peak mA, max absolute slew mA/us, other slot rails peak mW, DIG_PG held high boolean]. Include uncertainty. Does not check initial inrush.",
         "prefixItems":[{"type":"integer","minimum":0,"maximum":u32::MAX},

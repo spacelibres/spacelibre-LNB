@@ -1,5 +1,7 @@
 """Independent checks of the slot switch, not measurements of the card."""
 from itertools import product
+from fractions import Fraction
+from math import floor, ceil
 import unittest
 
 from test_ifd_adc import fixture
@@ -45,15 +47,14 @@ class Entry(unittest.TestCase):
         pair("C220","22nF","SW_TSTART","GND")
         pair("R35","10000R","V1V8_IO","DIG_PG")
         for i,(r,a,b) in enumerate([(475000,"FUSE_OUT","SW_UV"),(82500,"SW_UV","GND"),
-                                   (475000,"FUSE_OUT","SW_OV"),(59000,"SW_OV","GND"),
+                                   (470000,"FUSE_OUT","SW_OV"),(59000,"SW_OV","GND"),
                                    (150000,"SW_MODE","GND"),(2550,"SW_ILIM","GND")],105):
             pair("R"+str(i),str(r)+"R",a,b)
         self.assertEqual(self.parts["U6"]["pinInfoMap"]["E12"]["net"],"DIG_PG")
         # Independently enumerate initial tolerance, drift, sense and leakage.
         signs = (-1,1)
         k = [(1+d*.001)*(1+t*.0025) for d,t in product(signs,repeat=2)]
-        for rb,ref,expected in [(82500,1500,(9827,10449)),(82500,1450,(9491,10109)),
-                                (59000,1500,(13175,13982)),(59000,1450,(12725,13527))]:
+        for rb,ref,expected in [(82500,1500,(9827,10449)),(82500,1450,(9491,10109))]:
             mv = [(ref+d*30)*(1+475000*x/(rb*y))+i*.0001*475000*x
                   for x,y,d,i in product(k,k,signs,signs)]
             self.assertEqual((round(min(mv)),round(max(mv))),expected)
@@ -66,6 +67,73 @@ class Entry(unittest.TestCase):
                  for d,t,v,i in product(signs,repeat=4)]
         self.assertEqual((round(min(timer),3),round(max(timer),3)),(5398.755,8109.255))
         self.assertLess(220*12.96/(min(limits)/1000-1),min(timer))
+
+    def test_divider_identity_and_sheet(self):
+        # Both devices used to share a single library entry. Independently
+        # check the text shown to an assembler and the two exported values.
+        attrs, text, devices = {}, {}, {}
+        for h,v in records(PROJECT/"sch/Schematic1/P1.esch2"):
+            if h["type"]=="DOCHEAD":
+                page = v["docType"]=="SCH_PAGE"
+            if page and h["type"]=="COMPONENT":
+                devices[h["id"]] = v
+            if page and h["type"]=="ATTR" and v["key"]=="Designator":
+                attrs[v["value"]] = v["parentId"]
+            if page and h["type"]=="TEXT":
+                text.setdefault((v["x"],v["y"]),[]).append(v["value"])
+        board = {v["props"]["Designator"]: v["props"] for v in load("board.json").values()}
+        for ref,value,mpn in (("R105","475000R","RT0603BRD07475KL"),
+                              ("R107","470000R","RT0603BRD07470KL"),
+                              ("R108","59000R","RT0603BRD0759KL")):
+            origin = devices[attrs[ref]]
+            self.assertEqual(text[origin["x"]-16,origin["y"]-21],[value])
+            for part in (board[ref],self.parts[ref]["props"]):
+                self.assertEqual((part["Value"],part["Manufacturer Part"]),(value,mpn))
+        self.assertNotEqual(board["R105"]["Device"],board["R107"]["Device"])
+
+    def test_overvoltage_envelope(self):
+        def ohm(n):
+            return int(self.parts[f"R{n}"]["props"]["Value"].removesuffix("R"))
+
+        signs = (-1,1)
+        k = [(1+Fraction(a,1000))*(1+Fraction(b,400)) for a,b in product(signs,repeat=2)]
+
+        def corners(top,sense):
+            # Solve KCL from the bottom-leg current plus signed pin leakage.
+            vals = []
+            for a,b,d,i in product(k,k,signs,signs):
+                mv = sense+30*d
+                ua = 1000*mv/(ohm(108)*b)+Fraction(i,10)
+                vals.append(mv+ua*top*a/1000)
+            return [floor(min(vals)),ceil(max(vals))]
+
+        previous = corners(475000,1500)
+        trip,back = (corners(ohm(107),level) for level in (1500,1450))
+        self.assertEqual(previous,[13174,13982])
+        self.assertEqual(trip,[13051,13851])
+        self.assertEqual(back,[12606,13400])
+        self.assertGreater(trip[0],12960)
+        self.assertLess(trip[1],previous[1])
+        self.assertGreater(min(trip[0]-12960,14000-trip[1]),
+                           min(previous[0]-12960,14000-previous[1]))
+        mx = 2**32-1
+        rows = [[1,1,0],[100,1300,18999],[100,1300,19000],[100,1300,19001],[mx,mx,mx]]
+        cfg = config(1975000000,source="J1")
+        outputs = batch(self.exe,[cfg]+[dict(cfg,surge_bounds=r) for r in rows],TOOL)
+        self.assertIsNone(outputs[0]["entry"]["surge_upper_uv"])
+        self.assertIsNone(outputs[0]["entry"]["surge_below_limit"])
+        for (slew,delay,extra),out in zip(rows,outputs[1:],strict=True):
+            entry = out["entry"]
+            self.assertEqual((entry["trip_mv"],entry["recovery_mv"]),(trip,back))
+            self.assertEqual((entry["normal_margin_mv"],entry["regulator_margin_mv"]),(91,149))
+            value = trip[1]*1000+slew*delay+extra
+            self.assertEqual(entry["surge_upper_uv"],value)
+            self.assertIs(entry["surge_below_limit"],value<14000000)
+            self.assertIsNone(entry["power_chain_match"])
+            self.assertFalse(out["hardware_run"] or out["stream_authorized"] or entry["inrush_verified"])
+        malformed = [None,[],[1,1],[1,1,1,0],[0,1,0],[1,0,0],[1,1,-1],
+                     [False,1,1],[1,1.5,0],[1,1,mx+1]]
+        batch(self.exe,[dict(cfg,surge_bounds=row) for row in malformed],TOOL,invalid=True)
 
     def test_bounds_and_missing_data(self):
         base = config(1975000000,source="J1")

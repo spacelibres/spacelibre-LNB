@@ -297,6 +297,8 @@ Lean `patch_log_step` 证明首版为零时，若条目数为补丁号加一，�
 [U25 硬件和模型](../hardware/ifd/adi/entry.md)由 [no_std Rust](../firmware/src/ifd_entry.rs) 核查供电建立后的观测窗口。只读 MCP `lnb_ifd_multiband` 的 `slot_window` 与启动轨迹同轮提供，缺测字段不补值。原 `startup_match` 只判断启动轨迹，加入插槽条件的结论见 `entry.power_chain_match`。任何结果均不许自动启动。
 
 - `entry_load_floor` 证明取整后的 1696 mA 上限低于 2100 mA。`entry_slot_power` 证明先乘后向上取整的判定与 µW 整数比较等价。`entry_bounds` 覆盖五个 u32 输入中参与功率算术的三项和 u64 中间量。
+- `entry_divider` 证明 R107、R108 两臂、漏电及比较器连续区间内的触发及恢复门限界。`entry_rounding` 证明同组有理数使用整数分子，最后向外取整至 mV 的结果。两份网表和原理图第 30 区须同时区分 R105 475 kΩ 与 R107 470 kΩ。
+- `entry_surge` 证明有界单调上升时的充分条件。`entry_surge_width` 验证最大 u32 输入在 u64 累加不溢出。只读 lnb_ifd_multiband 的可选 `surge_bounds` 依次为正的最大电压上升率 mV/µs、正的有效隔离总时间 ns、额外正向上冲及误差 µV。三者都用保守整数上界。时间需覆盖检测 RC 和残余导通。结果 `entry.surge_upper_uv` 为 13851000 加前两项乘积再加第三项，严格低于 14000000 才令 `surge_below_limit` 为真。未输入时两项返回 null。该计算只筛查设计假设，独立于运行观测，不能作为电源许可。对无界阶跃、回灌或未约束振铃不成立。电压上升率与 slot_window 的电流变化率单位不同。
 - `entry_chain` 用 `clk_combined_gate` 证明插槽、供电斜坡和时钟至 ILAS 三者都明确通过才返回真。任意明确失败优先于缺测。
 - [独立回归](../tests/test_ifd_entry.py)枚举容差、核对封装与实网、测试边界、畸形数据和四种接收配置。Lean 不证明 Rust 与模型自动等价，不证明输入真实、保护动作、散热、插槽时序或采集连续。
 

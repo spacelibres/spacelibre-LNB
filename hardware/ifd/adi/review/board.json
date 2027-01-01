@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "ab7b4abb87539afcb67695631e8e242808d72d7fc29cdce5ad7602e2fec05d87",
+  "projectId": "b02cc66ecd34da7c84b646f5e0be61cbf3dc46c94f33afef566290073c083524",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -23084,18 +23084,18 @@
         "Footprint": "ad29000000000125",
         "Designator": "R107",
         "Manufacturer": "YAGEO",
-        "Manufacturer Part": "RT0603BRD07475KL",
+        "Manufacturer Part": "RT0603BRD07470KL",
         "Add into BOM": "yes",
-        "Name": "RT0603BRD07475KL",
-        "Value": "475000R",
+        "Name": "RT0603BRD07470KL",
+        "Value": "470000R",
         "Tolerance": "0.1%",
         "Unique ID": "ifdbf0430000000008e",
         "Channel ID": "$1I306",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL43_R105",
+        "DeviceName": "SL44_R107",
         "FootprintName": "SL_R0603",
-        "Device": "bf0430000000000e",
+        "Device": "bf04400000000001",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },

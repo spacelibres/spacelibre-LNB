@@ -1355,4 +1355,55 @@ theorem entry_chain (slot ramp link : Option Bool) :
     slot = some true ∧ ramp = some true ∧ link = some true := by
   exact (clk_combined_gate _ _).trans (and_congr_right fun _ => clk_combined_gate ramp link)
 
+-- R107/R108 in kΩ, comparator in mV, signed leakage in 100 nA.
+-- Bounds cover the entire intervals, not only the enumerated endpoints.
+theorem entry_divider (x y v i : ℚ)
+    (hx : 470 * 999 / 1000 * 9975 / 10000 ≤ x ∧ x ≤ 470 * 1001 / 1000 * 10025 / 10000)
+    (hy : 59 * 999 / 1000 * 9975 / 10000 ≤ y ∧ y ≤ 59 * 1001 / 1000 * 10025 / 10000)
+    (hi : -1 ≤ i ∧ i ≤ 1) :
+    let mv := v * (1 + x / y) + i * x / 10
+    (1470 ≤ v ∧ v ≤ 1530 → 13051 ≤ mv ∧ mv ≤ 13851) ∧
+    (1420 ≤ v ∧ v ≤ 1480 → 12606 ≤ mv ∧ mv ≤ 13400) := by
+  have xp : 0 < x := by linarith
+  have yp : 0 < y := by linarith
+  have pos := div_pos xp yp
+  have low := mul_le_mul_of_nonneg_left hy.1 pos.le
+  have high := mul_le_mul_of_nonneg_left hy.2 pos.le
+  have eq := div_mul_cancel₀ x yp.ne'
+  have mi := mul_le_mul_of_nonneg_right hi.1 xp.le
+  have ma := mul_le_mul_of_nonneg_right hi.2 xp.le
+  have gain : 0 < 1 + x / y := by linarith
+  dsimp
+  constructor <;> intro hv <;> constructor
+  · linarith only [mul_le_mul_of_nonneg_right hv.1 gain.le, mi, high, eq, hx.1]
+  · linarith only [mul_le_mul_of_nonneg_right hv.2 gain.le, ma, low, eq, hx.2]
+  · linarith only [mul_le_mul_of_nonneg_right hv.1 gain.le, mi, high, eq, hx.1]
+  · linarith only [mul_le_mul_of_nonneg_right hv.2 gain.le, ma, low, eq, hx.2]
+
+-- Integer implementation. Divide only after including signed leakage.
+theorem entry_rounding :
+    let lo := 999 * 9975
+    let hi := 1001 * 10025
+    let lower := fun v : ℕ =>
+      (v * (470 * lo + 59 * hi) * 100000000 - 470 * lo * (59 * hi)) / (59 * hi * 100000000)
+    let upper := fun v : ℕ =>
+      (v * (470 * hi + 59 * lo) * 100000000 + 470 * hi * (59 * lo) +
+       59 * lo * 100000000 - 1) / (59 * lo * 100000000)
+    lower 1470 = 13051 ∧ upper 1530 = 13851 ∧
+    lower 1420 = 12606 ∧ upper 1480 = 13400 ∧
+    (13051 : ℕ) - 12960 = 91 ∧ (14000 : ℕ) - 13851 = 149 := by decide
+
+-- 1 mV/µs times 1 ns = 1 µV. Strict guard retains positive headroom.
+theorem entry_surge (initial rise slew delay extra : ℕ)
+    (h₀ : initial ≤ 13851000) (hr : rise ≤ slew * delay)
+    (hb : slew * delay + extra < 149000) :
+    initial + rise + extra ≤ 13851000 + slew * delay + extra ∧
+    13851000 + slew * delay + extra < 14000000 := by omega
+
+theorem entry_surge_width (slew delay extra : ℕ) (hs : slew ≤ 4294967295)
+    (hd : delay ≤ 4294967295) (he : extra ≤ 4294967295) :
+    13851000 + slew * delay + extra < 18446744073709551616 := by
+  have hm := Nat.mul_le_mul hs hd
+  omega
+
 end LNB

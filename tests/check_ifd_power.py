@@ -165,8 +165,9 @@ Cbulk fused 0 {22*len(cin)}u
     print("SIM input-only ramp_us",us,"peak_A",-z["minput"])
 
 # Separate branch with U25. One smooth reference ramp (typical only),
-# one low limit and one large on-resistance. Gate time and overload
-# cut-off are imposed stimuli. No feedback loop or silicon model here.
+# one low limit and one large on-resistance. Timed enable is a stimulus.
+# A current source charges C220 until VIN - VOUT falls to 400 mV.
+# In these constant load tests a missed deadline latches the switch off.
 assert resistor(110)==2550 and resistor(109)==150000
 for ref,net,value in (("C218","FUSE_OUT","470nF"), ("C219","VIN12_F","4.7uF"),
                       ("C220","SW_TSTART","22nF")):
@@ -175,15 +176,21 @@ assert all(pin("U25",i)=="FUSE_OUT" for i in (1,2,3))
 assert all(pin("U25",i)=="VIN12_F" for i in (13,14,15))
 limit = 4500*.965/(resistor(110)*1.001*1.0025)
 blank_us = 22*.95*.997*1.425/5.5*1000
-for volts,cap,amps in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,2)):
+for volts,cap,amps in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,1.25,1.35,1.5,2)):
     stop = 16100+blank_us
-    cut = f"{stop}u 1 {stop+.1}u 0" if amps==2 else ""
     sw = simulate(f"""U25 charge / load stress
 Vslot slot 0 PWL(0 0 100u {volts})
 Rsource slot vin 0.05
 C218 vin 0 .47u
-Vgate gate 0 PWL(0 0 16100u 0 16160u 1 {cut})
-Bswitch vin feed I=min(v(gate)*{limit},max(0,(v(vin)-v(out))/.230))
+Vgate gate 0 PWL(0 0 16100u 0 16160u 1)
+C220 timer 0 {22*.95*.997}n
+Vbias bias 0 1
+Rpull bias latch_n 10k
+Sfault latch_n 0 timer 0 latched OFF
+.model latched SW(Ron=.1 Roff=1e12 Vt=.6625 Vh=.7625)
+Bcharge 0 timer I=(v(latch_n)>.5 && time>16100u && v(vin)-v(out)>.4) ? 5.5u : -v(timer)/260
+Btrip trip 0 V=(v(latch_n)<.5) ? 1 : 0
+Bswitch vin feed I=(v(trip)>.5) ? 0 : min(v(gate)*{limit},max(0,(v(vin)-v(out))/.230))
 Vprobe feed out 0
 Cout out 0 {cap}u
 Bload out 0 I={amps}*min(1,max(0,v(out)/5))
@@ -192,15 +199,84 @@ Rleak out 0 1Meg
 .meas tran mpeak MAX i(Vprobe)
 .meas tran mslot MIN i(Vslot)
 .meas tran mgap FIND par('v(vin)-v(out)') AT={stop-.1}u
+.meas tran mreset FIND v(timer) AT=24m
+.meas tran mpeakcap MAX v(timer)
+.meas tran mtrip MAX v(trip)
+.meas tran mfinish FIND v(trip) AT=24m
 .meas tran mend FIND v(out) AT=24m
 .meas tran mcut FIND i(Vprobe) AT=24m""")
     assert abs(sw["mpeak"]-limit)<1e-4 and limit-1e-4 < -sw["mslot"] < limit+.001
-    if amps==2:
-        assert sw["mgap"]>.6 and sw["mend"]<.1 and abs(sw["mcut"])<1e-6
+    cut = sw["mtrip"]>.5
+    assert cut==(sw["mfinish"]>.5)==(sw["mgap"]>.4)
+    assert abs(sw["mreset"])<1e-4
+    if cut:
+        assert abs(sw["mpeakcap"]-1.425)<.001
+        assert amps>1 and sw["mend"]<1 and abs(sw["mcut"])<1e-6
     else:
-        assert sw["mgap"]<.4 and abs(sw["mend"]-(volts-amps*.28))<.002
+        assert amps<2 and sw["mgap"]<.4 and abs(sw["mend"]-(volts-amps*.28))<.002
     print("SIM entry V uF A",volts,cap,amps,"peak_A",sw["mpeak"],"slot_A",-sw["mslot"],
-          "gap_at_deadline_V",sw["mgap"],"forced_cut",amps==2,"end_V",sw["mend"])
+          "gap_at_deadline_V",sw["mgap"],"timer_cut",cut,"end_V",sw["mend"])
+
+# Actual R107/R108 drive a hysteretic detector. No scheduled turn-off.
+# The voltage source is applied *after* F1, not a model of the slot.
+# A matched line delays only the detector logic. No recovery timing model.
+assert [resistor(i) for i in (107,108)]==[470000,59000]
+assert pin("R107",1)=="FUSE_OUT" and pin("R108",2)=="GND"
+assert pin("R107",2)==pin("R108",1)==pin("U25",5)=="SW_OV"
+for rt,corner in product((475000,resistor(107)),(-1,1)):
+    # Old 475k and present 470k. Combine adverse leakage with both
+    # resistor and comparator endpoints. Ratio errors are independent.
+    upper = rt*(1+corner*.001)*(1+corner*.0025)
+    lower = resistor(108)*(1-corner*.001)*(1-corner*.0025)
+    trip = (1.50+.03*corner)*(1+upper/lower)+corner*100e-9*upper
+    tau = upper*lower/(upper+lower)
+    # Sweep a transport delay, not the datasheet test into a 1k load.
+    # Ignore the current limit for this independent voltage stress.
+    for slope,pf,delay,uf in product((.01,.1,1),(2,20),(1.3,5,15),(90,180.7)):
+        end = 5+(15-12.96)/slope
+        res = simulate(f"""R107 R108 OVLO sensitivity
+Vfused vin 0 PWL(0 12.96 5u 12.96 {end}u 15 {end+20}u 15
++ {end+23}u 12.96 {end+48}u 12.96 {end+51}u 12)
+R107 vin sense {upper}
+R108 sense 0 {lower}
+Ileak sense 0 {corner*100}n
+Cpar sense 0 {pf}p
+Vlogic ref 0 1
+Rpull ref ok 1k
+Sdet ok 0 sense 0 ov
+.model ov SW(Ron=.01 Roff=1e12 Vt={1.475+corner*.03} Vh=.025)
+Ebuf driver 0 ok 0 1
+Tdelay driver 0 gate 0 Z0=50 TD={delay}u
+Rend gate 0 50
+Bpass vin out I=(v(gate)>.5) ? max(0,(v(vin)-v(out))/.13) : 0
+Cbulk out 0 {uf}u
+Rdc out 0 1Meg
+.tran {min(10,.8/slope)}n {end+70}u
+.meas tran mnormal MIN v(ok) TO=5u
+.meas tran mdet WHEN v(ok)=.5 FALL=1
+.meas tran mopen WHEN v(gate)=.5 FALL=1
+.meas tran mout MAX v(out) TO={end+19}u
+.meas tran mback FIND v(ok) AT={end+46}u
+.meas tran mfinal FIND v(ok) AT={end+68}u""")
+        assert res["mnormal"]>.99 and res["mfinal"]>.99
+        assert (res["mback"]>.99)==(corner==1)
+        # RC response to a ramp on the divider. All trips must occur
+        # on the rising ramp for these stimuli.
+        dt = res["mdet"]*1e6-5
+        rc = tau*pf*1e-6
+        assert 0 < dt < end-5
+        assert abs(12.96+slope*(dt-rc*(1-math.exp(-dt/rc)))-trip)<.002
+        assert abs((res["mopen"]-res["mdet"])*1e6-delay)<.015
+        # Independent RC solution up to opening, including a possible
+        # flat top. Neglect only 1 MΩ bleed (< 2 µV while tracking).
+        elapsed = res["mopen"]*1e6-5
+        linear = min(elapsed,end-5)
+        out_rc = .13*uf
+        lag = slope*out_rc*(-math.expm1(-linear/out_rc))
+        expected = 12.96+slope*linear-lag*math.exp(-(elapsed-linear)/out_rc)
+        assert abs(expected-res["mout"])<.002
+        print("SIM OV ohm corner V/us pF delay_us uF",rt,corner,slope,pf,delay,uf,
+              "trip_us",round(dt,5),"peak_V",res["mout"],"recovered_at_12V96",res["mback"]>.99)
 
 # LTM4644 nominal TRACK/SS. Comparators use 90% rising and a hypothetical
 # 12 ms host permission. Deliberately avoid attributing a PCIe timing to it.
