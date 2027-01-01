@@ -34,6 +34,8 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"v2_bands", "v2_clock", "v2_gate", "ifd_v2_band", "ifd_v2_nco", "ifd_wrong_mode"} <= names)
         self.assertTrue({"ifd_band", "ifd_nco", "ifd_transport", "ifd_clock", "ifd_grid"} <= names)
         self.assertTrue({"ifd_tangent", "ifd_straight", "ifd_arc_join"} <= names)
+        self.assertTrue({"ifd_param_range", "ifd_param_tip", "ifd_intersection",
+                         "ifd_project_unique", "ifd_open_overlap", "ifd_det_bound"} <= names)
         self.assertTrue({"sdr_mixer", "sdr_period", "sdr_modes", "sdr_fold", "sdr_dc", "sdr_centers", "sdr_round", "sdr_pack", "sdr_fifo", "sdr_consecutive", "sdr_flag", "sdr_clip", "sdr_accum", "sdr_alias"} <= names)
         self.assertTrue({"adi_sideband", "adi_bands", "adi_tuning", "adi_link", "adi_ticks", "adi_pll_order", "adi_pll_nominal"} <= names)
         self.assertTrue({"boot_address","boot_fault","boot_sticky","boot_transfer","boot_range",

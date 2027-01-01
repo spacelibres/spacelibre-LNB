@@ -4,10 +4,67 @@ use std::collections::BTreeMap;
 
 pub(super) fn schema() -> Value {
     json!({"name":"lnb_ifd_routes", "annotations":{"readOnlyHint":true},
-        "description":"Check a single IFD net/layer. Each segment: [x0_nm,y0_nm,x1_nm,y1_nm,signed_ccw_sweep_udeg], zero means line. Checks common endpoints only, not PCB approval.",
+        "description":"One IFD net/layer. [x0_nm,y0_nm,x1_nm,y1_nm,signed_ccw_sweep_udeg], zero means line. Checks shared endpoints. inspect_lines also checks straight centreline overlaps, crossings and T contacts. No arc interiors, copper widths or approval.",
         "inputSchema":{"type":"object","required":["segments"],"additionalProperties":false,
-            "properties":{"segments":{"type":"array","minItems":1,"maxItems":16384,
+            "properties":{"inspect_lines":{"type":"boolean"},"segments":{"type":"array","minItems":1,"maxItems":16384,
                 "items":{"type":"array","minItems":5,"maxItems":5,"items":{"type":"integer"}}}}}})
+}
+
+type Point = (i64, i64);
+
+fn delta(a: Point, b: Point) -> Point {
+    (b.0 - a.0, b.1 - a.1)
+}
+
+fn det(a: Point, b: Point) -> i128 {
+    i128::from(a.0) * i128::from(b.1) - i128::from(a.1) * i128::from(b.0)
+}
+
+// Solve t*(B-A) = C-A + u*(D-C). Keep the common denominator signed.
+// Each delta is at most 4e9 nm, each determinant at most 32e18.
+fn contact(a: Point, b: Point, c: Point, d: Point) -> Option<&'static str> {
+    let (r, s, q) = (delta(a, b), delta(c, d), delta(a, c));
+    let (den, t, u) = (det(r, s), det(q, s), det(q, r));
+    if den == 0 {
+        if u != 0 {
+            return None;
+        }
+        // Project onto a nonconstant coordinate. A single shared tip is
+        // deliberately left to the endpoint checker.
+        let axis = |p: Point| if r.0 != 0 { p.0 } else { p.1 };
+        let (a, b, c, d) = (axis(a), axis(b), axis(c), axis(d));
+        return (a.min(b).max(c.min(d)) < a.max(b).min(c.max(d))).then_some("overlap");
+    }
+    let range = den.min(0)..=den.max(0);
+    if !range.contains(&t) || !range.contains(&u) {
+        return None;
+    }
+    match (t == 0 || t == den, u == 0 || u == den) {
+        (true, true) => None,
+        (false, false) => Some("crossing"),
+        _ => Some("tee"),
+    }
+}
+
+fn line_pairs(lines: &[(usize, Point, Point)]) -> Value {
+    let mut findings = Vec::new();
+    let (mut overlaps, mut crossings, mut tees) = (0_u64, 0_u64, 0_u64);
+    for (k, &(i, a, b)) in lines.iter().enumerate() {
+        for &(j, c, d) in &lines[k + 1..] {
+            if let Some(reason) = contact(a, b, c, d) {
+                match reason {
+                    "overlap" => overlaps += 1,
+                    "crossing" => crossings += 1,
+                    _ => tees += 1,
+                }
+                if findings.len() < 128 {
+                    findings.push(json!({"segments":[i,j],"reason":reason}));
+                }
+            }
+        }
+    }
+    json!({"lines":lines.len(),"overlaps":overlaps,"crossings":crossings,"tees":tees,
+        "truncated":overlaps + crossings + tees > findings.len() as u64,"findings":findings})
 }
 
 #[derive(Clone, Copy)]
@@ -43,9 +100,16 @@ impl End {
 
 pub(super) fn check(args: &Value) -> Option<Value> {
     let rows = args["segments"].as_array()?;
-    if args.as_object()?.len() != 1 || !(1..=16384).contains(&rows.len()) {
+    let inspect = match args.get("inspect_lines") {
+        Some(flag) => flag.as_bool()?,
+        None => false,
+    };
+    if args.as_object()?.len() != 1 + usize::from(args.get("inspect_lines").is_some())
+        || !(1..=16384).contains(&rows.len())
+    {
         return None;
     }
+    let mut lines = Vec::new();
     let mut ends: BTreeMap<(i64, i64), Vec<End>> = BTreeMap::new();
     let mut arcs = 0;
     for (index, row) in rows.iter().enumerate() {
@@ -68,6 +132,9 @@ pub(super) fn check(args: &Value) -> Option<Value> {
             return None;
         }
         arcs += usize::from(sweep != 0);
+        if inspect && sweep == 0 {
+            lines.push((index, (x, y), (u, v)));
+        }
         ends.entry((x, y)).or_default().push(End {
             index,
             dx: u - x,
@@ -103,8 +170,11 @@ pub(super) fn check(args: &Value) -> Option<Value> {
                               "reason":reason}),
         );
     }
-    Some(
-        json!({"segments":rows.len(),"arcs":arcs,"smooth_joins":joins,"tips":tips,
-        "violations":rejected,"scope":"shared_endpoints_only","hardware_run":false}),
-    )
+    let mut result = json!({"segments":rows.len(),"arcs":arcs,"smooth_joins":joins,"tips":tips,
+        "violations":rejected,"scope":"shared_endpoints_only","hardware_run":false});
+    if inspect {
+        result["scope"] = json!("shared_endpoints_and_straight_centrelines");
+        result["line_pairs"] = line_pairs(&lines);
+    }
+    Some(result)
 }

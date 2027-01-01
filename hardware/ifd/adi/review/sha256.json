@@ -5,11 +5,12 @@
   "review/erc.json": "5e62f6028190cbe690de880301f4fe2cc37c3f2af103c2d7b8ce89bf7d5ab741",
   "review/IFD-ADI.pdf": "9b840d282c6a044ea978fa04224b767603b712f154165d6ab8efdf34561b31e1",
   "review/native.json": "42cf4e034e530c9be92ba9068e8e95ab662a446d84736c2dc0361a2510e7c5d0",
-  "review/pcb-drc.json": "c420b5b6959f4a67b6d58b3cae3fe641f571470f88ffeb15ae89d29e933b591a",
-  "review/PCB.svg": "8f0111c0fca88eeb4f355e101e03794ce770264eb481c756c9700490559d63db",
+  "review/pcb-drc.json": "e62bb7f78ea3e27695eb65be11992427fb84efca85a6eeb6e8121a13f2eec93a",
+  "review/PCB.svg": "ac2cb90f6ad4297930f6a3fbc913c299dc5b2d0304f6c3859e5955344f7768f0",
   "review/signal-map.csv": "24546bef0a2100a2a24b1403794f498047c1b1c3485e2b80a8bf9f185dd24e93",
-  "SpaceLibre-IFD-ADI/pcb/PCB1.epcb2": "53c709a31b6449b125fb122a235d4078e4d1681f9459049e378d82503b3ac9a5",
+  "SpaceLibre-IFD-ADI/pcb/PCB1.epcb2": "f3dace2d1995012e4abdd6fedfe1433f729732a9d4ef4dc901f4f4f33cb7b83d",
   "SpaceLibre-IFD-ADI/sch/Schematic1/P1.esch2": "edc1d5dec092dc0cb9c21d7460821f123e8d3ea64e58c1b8ad2ed0b46d1975ba",
   "SpaceLibre-IFD-ADI/sch/Schematic1/Schematic1.ecfg": "ff9768531465cff0fb58a8e2fc280ecfe12966bac6f01c5afb7544ebe30f34af",
-  "SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3": "c2d3df21321c09572a7b8d2aeef06ec1b815e2d09b4fbcb565a1d241d36262e0"
+  "SpaceLibre-IFD-ADI/SpaceLibre-IFD-ADI.eprj3": "e54c042d86e35175ed2c9f8d8384cf49852506cbe1304186feb914f79d6e1c12",
+  "review/junctions.csv": "ee6d8113548446d48660522d817accf34961a91237fa3145353d152449efbfc3"
 }

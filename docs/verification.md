@@ -34,7 +34,9 @@
 
 - 按精确公共端点分组，反向遍历时圆心角变号。`ifd_tangent` 证明弦向量旋转半角的模长及反向关系。`ifd_straight` 证明直线判据等价于两个出射方向共线且反向。Rust 对两条直线用 i128 点积和行列式，任何折角或原路折返均拒绝。
 - 弧线接头用 f64，要求出射切向量点积为负且行列式绝对值乘 10000 不超过负点积。`ifd_arc_join` 证明该界等价于偏角正切绝对值不超过 0.0001 的比值判据。此限只容纳坐标量化。Lean 覆盖实数恒等式，未验证浮点库、EDA 单位转换或电磁模型。
-- tips 为独立端点数，smooth_joins 为合格接头数，violations 标明坐标、从 0 起的段号和原因。三段及以上共端点报 branch，必须逐个查铜形。无违规仅覆盖提交的公共端点，断线、段内交叉、端点落在线中、焊盘内转向、阻抗、最小半径和回流均需另查。[ADI 主版板级回归](../tests/test_ifd_pcb.py)对原生板图按网络、铜层提交全部直线和弧线。[协议回归](../tests/test_mcp.py)覆盖顺逆弧、反向排序、双折线、直角、分支、断开端点和容差边界。
+- tips 为独立端点数，smooth_joins 为合格接头数，violations 标明坐标、从 0 起的段号和原因。三段及以上共端点报 branch，必须逐个查铜形。默认仅查共端点。启用 `inspect_lines: true` 时，`line_pairs` 另按整数纳米统计同网同层直线的正长度共线重叠 overlaps、两段内部相交 crossings、仅一端落入另一线内部 tees。两线共端点不重复计数。findings 最多列前 128 对原始段号，truncated 为真时仍返回全量计数。
+- 设 r = B − A、s = D − C、q = C − A，分母为 r × s。非平行时，`ifd_intersection` 核对交点参数的行列式关系，`ifd_param_range`、`ifd_param_tip` 核对带符号分母下的区间和端点判定。共线时投影至非恒定坐标，`ifd_project_unique`、`ifd_open_overlap` 核对投影唯一性和正长度交叠。`ifd_det_bound` 给出坐标差不超过 4×10⁹ nm 时行列式的界。证明限于数学规格，未验证 Rust 二进制、圆弧内部、实际线宽、焊盘电流、阻抗、最小半径及回流。
+- [ADI 主版板级回归](../tests/test_ifd_pcb.py)对原生板图按网络、铜层提交全部直线和弧线。[协议回归](../tests/test_mcp.py)覆盖顺逆弧、反向排序、双折线、直角、分支、断开端点和容差边界。
 
 ## 整机时序与 USB 常电
 
@@ -151,7 +153,7 @@ lake env lean -DwarningAsError=true LNB.lean
 |---|---|---|
 |lnb_ifd_stencil|{"area_um2":60000,"perimeter_um":1000,"width_um":200,"foil_um":80}|单开口计算，面积、周长、宽度为正整数且不大于 4294967295，厚度 1～1000 µm。返回两组分子分母和严格判定，生产许可恒为假。|
 |lnb_ifd_key|{"left_um":700,"right_um":700,"slot_um":1900,"offset_um":0}|J3 槽两侧直边净距，输入单位 µm，正偏移向 12 号指。输出带符号 nm，负值表示重叠。只检查指定位置的几何量。|
-|lnb_ifd_routes|{"segments":[[0,0,100000,0,0],[100000,0,200000,100000,90000000]]}|单网单层公共端点几何检查，示例为相切四分之一圆弧|
+|lnb_ifd_routes|{"inspect_lines":true,"segments":[[0,0,100000,0,0],[100000,0,200000,100000,90000000]]}|单网单层公共端点几何检查，示例为相切四分之一圆弧|
 |lnb_v2|{"slot":4}|V2 中频 2000 MHz，科塔目录候选及八槽计算|
 |lnb_sdr|{"variant":"ADI","lnb_revision":"V1","slot":4}|ADI 主版，两路 JESD204B、片内 DDC、格式 2。支持 headers，拒绝 raw_words。省略 variant 沿用 CN。|
 |lnb_sdr|{"lnb_revision":"V1","slot":4}|两参数必填，国产八路目标、定点下变频、SLIF 2 与传输预算。只读计算，不访问设备|
@@ -189,7 +191,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-532 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+532 组检查记录 46 个共端点分支、15 对直线内部相交和 60 对 T 形接触，逐项比对[汇合位置表](../hardware/ifd/adi/review/junctions.csv)和导出铜图。325069 对同网同层直线无正长度共线重叠。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 

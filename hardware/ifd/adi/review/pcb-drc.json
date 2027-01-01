@@ -30,7 +30,7 @@
                 "type": "ClearanceError"
               },
               "errData": {
-                "globalIndex": "err0",
+                "globalIndex": "err4",
                 "position": {
                   "x": 229.133858275,
                   "y": 5.51181105
@@ -55,7 +55,7 @@
               "eda2800000002711",
               "eda2800000002714e34"
             ],
-            "globalIndex": "err0",
+            "globalIndex": "err4",
             "pos": {
               "x": 229.133858275,
               "y": 5.51181105
@@ -87,7 +87,7 @@
                 "type": "ClearanceError"
               },
               "errData": {
-                "globalIndex": "err1",
+                "globalIndex": "err5",
                 "position": {
                   "x": 220.866141725,
                   "y": 22.047244149999997
@@ -112,7 +112,7 @@
               "eda2800000002711",
               "eda2800000002714e33"
             ],
-            "globalIndex": "err1",
+            "globalIndex": "err5",
             "pos": {
               "x": 220.866141725,
               "y": 22.047244149999997
@@ -144,7 +144,7 @@
                 "type": "ClearanceError"
               },
               "errData": {
-                "globalIndex": "err2",
+                "globalIndex": "err6",
                 "position": {
                   "x": 229.133858275,
                   "y": 5.51181105
@@ -169,7 +169,7 @@
               "eda2800000002711",
               "eda2800000002714e66"
             ],
-            "globalIndex": "err2",
+            "globalIndex": "err6",
             "pos": {
               "x": 229.133858275,
               "y": 5.51181105
@@ -201,7 +201,7 @@
                 "type": "ClearanceError"
               },
               "errData": {
-                "globalIndex": "err3",
+                "globalIndex": "err7",
                 "position": {
                   "x": 220.866141725,
                   "y": 22.047244149999997
@@ -226,7 +226,7 @@
               "eda2800000002711",
               "eda2800000002714e65"
             ],
-            "globalIndex": "err3",
+            "globalIndex": "err7",
             "pos": {
               "x": 220.866141725,
               "y": 22.047244149999997

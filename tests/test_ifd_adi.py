@@ -38,7 +38,7 @@ class AdiCapture(unittest.TestCase):
         expected = {p.relative_to(ROOT).as_posix() for p in PROJ.rglob("*") if p.is_file()}
         expected.update("review/" + n for n in ("IFD-ADI.pdf", "native.json", "erc.json",
                                                 "signal-map.csv", "bom.csv", "board.json",
-                                                "contacts.csv", "pcb-drc.json", "PCB.svg"))
+                                                "contacts.csv", "pcb-drc.json", "PCB.svg", "junctions.csv"))
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)

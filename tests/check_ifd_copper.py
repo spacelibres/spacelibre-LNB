@@ -262,6 +262,49 @@ for key, names in members.items():
 assert len(set(aliases.values())) == len(aliases) == 272
 assert len(seen)==272 + 363 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
+# Look up each native junction on its own copper layer. Bare-track is
+# a residual category, not a claim about solder mask or an exposed pad.
+with (root/"review/junctions.csv").open(encoding="utf8", newline="") as f:
+    junctions = list(csv.DictReader(f))
+assert len(junctions) == 121
+for rec in junctions:
+    net, tag = rec["net"], rec["anchor"]
+    x, y = (int(rec[k])/1e6 for k in ("x_nm","y_nm"))
+    film = ("GTL","G1","G2","G3","G4","G5","G6","GBL")[int(rec["layer"])-1]
+    assert groups[island(x,y,film)] in seen[net], rec
+    anchor = "track"
+    if drill_centers.distance(sh.Point(x,y)) < 1e-5:
+        anchor = "via"
+    elif film in ("GTL","GBL"):
+        for p in pins:
+            if p[4] != film[1]:
+                continue
+            # Conservative disk around the probe position, not a bounding
+            # box which could extend beyond a rounded corner.
+            if math.dist((x,y), (p[2]*.0254,p[3]*.0254)) < min(p[9],p[10])*.0127-.001:
+                assert by_pin[p[1]] == net, rec
+                anchor = p[1]
+                break
+    assert anchor == tag, (rec, anchor)
+print("junctions on named copper", len(junctions))
+# Check the relocated U1 bypass and the three retained pull-downs.
+for pin,x,y in [("C60_1",19.1,69.42988),("C60_2",19.1,70.27012),
+                ("R17_1",24.417185,61.1),("R18_1",24.417185,62.5),("R19_1",24.417185,63.9)]:
+    p, = [p for p in pins if p[1] == pin]
+    assert math.dist((x,y),(p[2]*.0254,p[3]*.0254)) < 1e-5
+    assert groups[island(x,y,"GTL")] in seen[by_pin[pin]]
+assert drill_centers.distance(sh.Point(18.35,70.27012)) < 1e-5
+for film in ("GTL","G1","G3","G6"):
+    assert groups[island(18.35,70.27012,film)] in seen["GND"]
+for cap, x, pin, net in (("C176",29.9,"U18_15","V3V3_CLK"), ("C177",26.3,"U18_16","V1V8_IO")):
+    assert by_pin[pin] == by_pin[cap+"_1"] == net
+    assert by_pin[cap+"_2"] == "GND"
+    for terminal,y in (("_1",55.92),("_2",57.48)):
+        p, = [p for p in pins if p[1] == cap+terminal]
+        assert p[4]=="T" and math.dist((x,y),(p[2]*.0254,p[3]*.0254))<1e-5
+    assert drill_centers.distance(sh.Point(x,58.3))<1e-5
+    for film in ("GTL","G1","G3","G6"):
+        assert groups[island(x,58.3,film)] in seen["GND"]
 # Both ends of the straight input transition and twelve return holes.
 assert {(8.81,79.4),(10.06,79.4)}.issubset(vias)
 launch = island(8.81,79.4,"G1")

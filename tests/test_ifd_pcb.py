@@ -1,6 +1,7 @@
 """Regression checks on the native JLCEDA PCB and both independent exports."""
 from collections import Counter, defaultdict
 import csv
+from fractions import Fraction
 import json
 import math
 import os
@@ -368,6 +369,57 @@ class AdiBoard(unittest.TestCase):
                     self.assertTrue(item["visible"])
         self.assertCountEqual(reported, ["J3_A11", "J3_A12", "J3_B11", "J3_B12"])
 
+    def test_attenuator_chains(self):
+        # Traverse the actual ordered copper primitives (including arcs).
+        # A duplicate path would raise vertex degree or leave unvisited edges.
+        def point(x,y):
+            return round(x*25400),round(y*25400)
+
+        for net,src,dst,load in (
+                ("DSA_CLK",(27900000,53000000),(22600000,63400000),(24417185,61100000)),
+                ("DSA_DATA",(27900000,52300000),(22600000,63900000),(24417185,62500000)),
+                ("DSA_LE",(27900000,51700000),(22600000,64400000),(24417185,63900000))):
+            graph = defaultdict(list)
+            def join(a,b):
+                graph[a].append(b)
+                graph[b].append(a)
+            for kind in ("LINE","ARC"):
+                for _,s in self.objects[kind]:
+                    if s["netName"]==net:
+                        join(*[(s["layerId"],point(s[p+"X"],s[p+"Y"])) for p in ("start","end")])
+            for _,s in self.objects["VIA"]:
+                if s["netName"]==net:
+                    pt = point(s["centerX"],s["centerY"])
+                    join((1,pt),(19,pt))
+            self.assertEqual({k for k,v in graph.items() if len(v)==1}, {(1,src),(1,dst)})
+            self.assertLessEqual(max(map(len,graph.values())),2)
+            visited = set()
+            curr = (1,src)
+            while curr not in visited:
+                visited.add(curr)
+                if curr==(1,dst):
+                    break
+                curr, = set(graph[curr])-visited
+            self.assertEqual(visited,set(graph))
+            self.assertTrue(any(layer==1 and math.dist(pt,load)<50000 for layer,pt in visited))
+
+        # VCCA is pin 16. VCCB is pin 15, on a separate supply.
+        for ref, x in (("C177", 26.3), ("C176", 29.9)):
+            cap = dict(self.objects["COMPONENT"])[self.refs[ref]]
+            self.assertEqual((cap["angle"],cap["layerId"],point(cap["x"],cap["y"])),
+                             (90,1,(round(x*1e6),56700000)))
+            self.assertIn((round(x*1e6),58300000), {
+                point(v["centerX"],v["centerY"]) for _,v in self.objects["VIA"]
+                if v["netName"]=="GND"})
+        feed = [v for t in ("LINE","ARC") for _,v in self.objects[t]
+                if v["netName"]=="V1V8_IO" and v["layerId"]==1
+                and 26<=v["startX"]*.0254<=28 and 54.2<v["startY"]*.0254<56.7]
+        self.assertEqual(len(feed),5)
+        for v in feed:
+            self.assertAlmostEqual(v["width"]*.0254,.25)
+        self.assertEqual(sum(point(s[p+"X"],s[p+"Y"])==(26200000,54600000)
+                             for s in feed for p in ("start","end")),2)
+
     def test_routes_by_net_and_layer(self):
         groups = defaultdict(list)
         lengths = Counter()
@@ -418,25 +470,47 @@ class AdiBoard(unittest.TestCase):
             dict(jsonrpc="2.0", method="notifications/initialized")]
         for i, rows in enumerate(groups.values(), 1):
             req.append(dict(jsonrpc="2.0", id=i, method="tools/call",
-                            params=dict(name="lnb_ifd_routes", arguments=dict(segments=rows))))
+                            params=dict(name="lnb_ifd_routes", arguments=dict(segments=rows, inspect_lines=True))))
         payload = "".join(json.dumps(x)+"\n" for x in req)
         responses = subprocess.check_output([exe], input=payload, text=True, timeout=60)
         results = {r["id"]: r["result"] for r in map(json.loads, responses.splitlines())}
         self.assertEqual(set(results), set(range(len(groups)+1)))
         ground_vias = {(round(v["centerX"]*25400), round(v["centerY"]*25400))
                        for _, v in self.objects["VIA"] if v["netName"] == "GND"}
-        branches = {"BAL_CT": {(40360000, 65400000)}, "ACG123": {(18930000, 69829880)},
-                    "A0V975_CLK": {(56400000, 61400000)}, "GND": ground_vias,
-                    # U18.1, U18.16 (bias/bypass and diagnostic buffer supplies) and core auxiliary feed.
-                    "V1V8_IO": {(22100000,54300000), (27900000,54300000), (97400000,55800000)},
-                    "V5_IF": {(135200000,37900000)}, "F_VCCINT": {(103200000,45500000)},
-                    "F_MGTAVCC_R": {(103200000,41700000)}, "F_MGTAVTT_R": {(103200000,37900000)},
-                    "ANALOG_EN": {(141500000,39200000)}}
+        # Keep a review record for every finding. It is not a waiver or
+        # a signal-integrity verdict. Never accept an overlap on any net.
+        with (REVIEW / "junctions.csv").open(encoding="utf8", newline="") as stream:
+            audit = list(csv.DictReader(stream))
+        physical = {1:1, 15:2, 16:3, 17:4, 18:5, 19:6, 20:7, 2:8}
+        actual = []
         for i, ((net, layer), rows) in enumerate(groups.items(), 1):
             self.assertFalse(results[i]["isError"])
             report = json.loads(results[i]["content"][0]["text"])["result"]
             self.assertEqual(report["segments"], len(rows))
+            self.assertEqual(report["scope"], "shared_endpoints_and_straight_centrelines")
+            pairs = report["line_pairs"]
+            self.assertEqual(pairs["lines"], sum(not r[4] for r in rows))
+            self.assertFalse(pairs["truncated"])
+            self.assertEqual(pairs["overlaps"], 0, (net, layer))
+            self.assertEqual(len(pairs["findings"]), pairs["crossings"]+pairs["tees"])
+            for item in pairs["findings"]:
+                # Independently intersect the two implicit Cartesian lines.
+                def implicit(index):
+                    x,y,u,v,sweep = rows[index]
+                    self.assertEqual(sweep, 0)
+                    return y-v, u-x, x*v-u*y
+                a,b,c = implicit(item["segments"][0])
+                d,e,f = implicit(item["segments"][1])
+                x = Fraction(b*f-e*c, a*e-d*b)
+                y = Fraction(c*d-f*a, a*e-d*b)
+                actual.append((net, physical[layer], item["reason"], round(x), round(y)))
             for finding in report["violations"]:
                 self.assertEqual(finding["reason"], "branch", (net, layer, finding))
-                self.assertEqual(layer, 1)
-                self.assertIn(tuple(finding["at_nm"]), branches.get(net, set()), net)
+                if net=="GND":
+                    self.assertEqual(layer, 1)
+                    self.assertIn(tuple(finding["at_nm"]), ground_vias)
+                actual.append((net, physical[layer], "branch", *finding["at_nm"]))
+        self.assertCountEqual(actual, [(r["net"],int(r["layer"]),r["kind"],int(r["x_nm"]),int(r["y_nm"]))
+                                       for r in audit])
+        self.assertEqual(Counter(p[2] for p in actual), {"branch":46, "crossing":15, "tee":60})
+        self.assertFalse(any(n in {"DSA_CLK","DSA_DATA","DSA_LE"} for n,*_ in actual))

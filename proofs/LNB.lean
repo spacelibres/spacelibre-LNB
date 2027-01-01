@@ -622,6 +622,64 @@ theorem ifd_arc_join (dot cross : ℝ) (h : dot < 0) :
     |cross| * 10000 ≤ -dot ↔ |cross| / (-dot) ≤ 1 / 10000 := by
   rw [div_le_div_iff₀ (neg_pos.mpr h) (by norm_num), one_mul]
 
+/-- Signed segment parameters given the nonzero common determinant. -/
+theorem ifd_param_range (n d : ℝ) (hd : d ≠ 0) :
+    (min 0 d ≤ n ∧ n ≤ max 0 d) ↔ (0 ≤ n/d ∧ n/d ≤ 1) := by
+  rcases lt_or_gt_of_ne hd with h | h
+  · rw [min_eq_right h.le, max_eq_left h.le, le_div_iff_of_neg h, div_le_iff_of_neg h]
+    simp [and_comm]
+  · rw [min_eq_left h.le, max_eq_right h.le, le_div_iff₀ h, div_le_iff₀ h]
+    simp
+
+theorem ifd_param_tip (n d : ℝ) (hd : d ≠ 0) :
+    (n = 0 ∨ n = d) ↔ (n/d = 0 ∨ n/d = 1) := by
+  rw [div_eq_iff hd, div_eq_iff hd, zero_mul, one_mul]
+
+/-- With A as origin, R = B-A, Q = C-A and S = D-C.
+    The signed parameters give the unique intersection of nonparallel lines. -/
+theorem ifd_intersection (x y u v a b t w : ℝ) (h : x*v-y*u ≠ 0) :
+    (t*x = a+w*u ∧ t*y = b+w*v) ↔
+    (t = (a*v-b*u)/(x*v-y*u) ∧ w = (a*y-b*x)/(x*v-y*u)) := by
+  constructor
+  · rintro ⟨hx, hy⟩
+    rw [eq_div_iff h, eq_div_iff h]
+    constructor
+    · linear_combination v * hx - u * hy
+    · linear_combination y * hx - x * hy
+  · rintro ⟨rfl, rfl⟩
+    constructor <;> field_simp <;> ring
+
+/-- On a nonvertical line different points cannot share x.
+    Swap x and y to use this statement for vertical lines. -/
+theorem ifd_project_unique (x y a b c d : ℝ) (hx : x ≠ 0)
+    (hp : a*y-b*x = 0) (hq : c*y-d*x = 0) (he : a = c) : b = d := by
+  subst c
+  exact mul_right_cancel₀ hx (by linarith)
+
+/-- Positive length on the selected axis is equivalent to a shared open interval. -/
+theorem ifd_open_overlap (a b c d : ℝ) :
+    max (min a b) (min c d) < min (max a b) (max c d) ↔
+    ∃ p : ℝ, (min a b < p ∧ p < max a b) ∧ (min c d < p ∧ p < max c d) := by
+  constructor
+  · intro h
+    obtain ⟨p, hl, hr⟩ := exists_between h
+    exact ⟨p, ⟨(max_lt_iff.mp hl).1, (lt_min_iff.mp hr).1⟩,
+      (max_lt_iff.mp hl).2, (lt_min_iff.mp hr).2⟩
+  · rintro ⟨p, ⟨ha,hb⟩, hc,hd⟩
+    exact lt_trans (max_lt ha hc) (lt_min hb hd)
+
+/-- Bound for determinants of coordinate differences in nanometres. -/
+theorem ifd_det_bound (x y u v : ℤ)
+    (hx : |x| ≤ 4000000000) (hy : |y| ≤ 4000000000)
+    (hu : |u| ≤ 4000000000) (hv : |v| ≤ 4000000000) :
+    |x*v-y*u| ≤ 32000000000000000000 ∧ 32000000000000000000 < (2:ℤ)^127 := by
+  constructor
+  · apply le_trans (abs_sub _ _)
+    rw [abs_mul, abs_mul]
+    exact add_le_add (mul_le_mul hx hv (abs_nonneg _) (by norm_num))
+      (mul_le_mul hy hu (abs_nonneg _) (by norm_num))
+  · norm_num
+
 -- V2 uses the same RF slots as V1 with the eight KTD1025QA catalog LOs.
 def v2Lo (s : ℕ) := rf s - 2000
 

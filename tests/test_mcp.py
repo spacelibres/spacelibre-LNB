@@ -18,6 +18,7 @@ class McpTests(unittest.TestCase):
              "--message-format=json"], cwd=ROOT, text=True)
         exe = next(item["executable"] for item in map(json.loads, messages.splitlines())
                    if item.get("executable") and item["target"]["name"] == "lnb-mcp")
+        self.check_line_pairs(exe)
         requests = []
         def request(method, params):
             requests.append(dict(jsonrpc="2.0", method=method, params=params, id=len(requests)))
@@ -219,6 +220,8 @@ class McpTests(unittest.TestCase):
             ("lnb_ifd_key", dict(left_um=700,right_um=700,slot_um=1900,offset_um=1.25)),
             ("lnb_ifd_key", dict(left_um=700,right_um=700,slot_um=1900,offset_um=0,extra=1)),
             ("lnb_ifd_routes", {"segments": []}),
+            ("lnb_ifd_routes", {"segments": [line], "inspect_lines": 1}),
+            ("lnb_ifd_routes", {"segments": [line], "inspect_lines": True, "unknown": False}),
             ("lnb_ifd_routes", {"segments": [[1, 2, 1, 2, 1]]}),
             ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 360000000]]}),
             ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 1.25]]}),
@@ -298,3 +301,45 @@ class McpTests(unittest.TestCase):
         for reply in replies[start+6:-1]:
             self.assertEqual(reply["error"]["code"], -32602)
         self.assertTrue(replies[-1]["result"]["isError"])
+
+    def check_line_pairs(self, exe):
+        from test_ifd_session import batch
+
+        # Independent orientation test, including reversed order and
+        # nanometre offsets at the input extremes. No rational division.
+        def orient(a,b,p):
+            return (b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0])
+
+        def interior(a,b,p):
+            return orient(a,b,p)==0 and sum((x-u)*(x-v) for x,u,v in zip(p,a,b))<0
+
+        def reason(a,b,c,d):
+            x,y = orient(a,b,c),orient(a,b,d)
+            u,v = orient(c,d,a),orient(c,d,b)
+            if x*y<0 and u*v<0:
+                return "crossing"
+            in_body = (interior(a,b,c) or interior(a,b,d) or
+                       interior(c,d,a) or interior(c,d,b))
+            if x==y==0:
+                return "overlap" if in_body or {a,b}=={c,d} else None
+            return "tee" if in_body else None
+
+        grid = list(itertools.product((-1,0,1),repeat=2))
+        lines = list(itertools.combinations(grid,2))
+        m = 2_000_000_000
+        lines.extend([((-m,-m),(m,m)), ((m,-m),(-m,m)), ((-m,-m+1),(m,m-1))])
+        # Keep a nonzero-sweep chord between the two straight segments.
+        # Its interior must never be used as a line. Indices stay original.
+        cases, labels = [], []
+        for (a,b),(c,d) in itertools.product(lines,repeat=2):
+            cases.append(dict(inspect_lines=True,segments=[
+                [*a,*b,0], [9,8,7,6,90000000], [*d,*c,0]]))
+            labels.append(reason(a,b,c,d))
+        cases.append(dict(inspect_lines=True,segments=[[0,0,0,1,0]]*20))
+        output = batch(exe,cases,"lnb_ifd_routes")
+        many = output.pop()["line_pairs"]
+        self.assertEqual((many["overlaps"],len(many["findings"]),many["truncated"]),(190,128,True))
+        for (case,expected,result) in zip(cases[:-1],labels,output,strict=True):
+            self.assertEqual(result["line_pairs"],dict(lines=2, overlaps=int(expected=="overlap"),
+                crossings=int(expected=="crossing"), tees=int(expected=="tee"), truncated=False,
+                findings=[dict(segments=[0,2],reason=expected)] if expected else []),case)
