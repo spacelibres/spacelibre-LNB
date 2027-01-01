@@ -1296,6 +1296,43 @@ theorem cfg_pull_load (v a b c d : ℚ)
     linarith
   linarith [small a ha, large b hb, large c hc, small d hd]
 
+-- Receiver only. µA units, simultaneous maxima used as a stress vector.
+-- Unknown overhead and derating must both fit the unallocated current.
+theorem clk_split_budget (aux derating : ℕ) :
+    let other : ℕ := 250 + 37 + 500 + 125 + 80 + 80 + 500 + 500
+    let pre : ℕ := 483900 + 33500 + 996 + 62570
+    other = 2072 ∧ 225 + other = 2297 ∧ (225 : ℕ) < 1000 ∧
+    1000 * other + pre = 2652966 ∧
+    (1000 * other + pre + aux + derating ≤ 4000000 ↔ aux + derating ≤ 1347034) := by
+  dsimp
+  omega
+
+-- R38 sets a nominal source, not the guaranteed remote voltage. Voltage in mV.
+theorem clk_split_set (err drop : ℚ) (he : |err| ≤ 3 / 100)
+    (hd : 0 ≤ drop ∧ drop ≤ 109) :
+    let source : ℚ := 600 * (1 + 60400 / 13200)
+    3345 < source ∧ source < 3346 ∧
+    3135 ≤ source * (1 + err) - drop ∧ source * (1 + err) - drop ≤ 3465 := by
+  obtain ⟨l,u⟩ := abs_le.mp he
+  dsimp
+  constructor
+  · norm_num
+  constructor
+  · norm_num
+  constructor <;> linarith
+
+-- A good channel can never mask a missing, inverted or drifting companion.
+theorem clk_split_interval (a b c d : ℕ) :
+    (a ≤ b ∧ c ≤ d ∧ max b d ≤ 3465000 ∧ 3135000 ≤ min a c) ↔
+      (3135000 ≤ a ∧ a ≤ b ∧ b ≤ 3465000) ∧
+      (3135000 ≤ c ∧ c ≤ d ∧ d ≤ 3465000) := by
+  omega
+
+theorem clk_split_hold (pastV pastC nowV nowC : Bool) :
+    ((pastV && !nowV) || (pastC && !nowC)) = false ↔
+    (pastV = true → nowV = true) ∧ (pastC = true → nowC = true) := by
+  cases pastV <;> cases pastC <;> cases nowV <;> cases nowC <;> decide
+
 theorem clk_pair_gate :
     (225+250+37+500+125+80+80+500+500 : ℕ) = 2297 ∧
     1000 < (2297 : ℕ) ∧ (3:ℕ)*24 ≤ 96 ∧ (6:ℕ)*24 ≤ 192 ∧

@@ -22,7 +22,7 @@
 |U2|[ADI AD9699BBPZ-3000](https://www.analog.com/en/products/ad9699.html) 14 位实采，片内 [1、2 或 4 路同源复数 DDC 与启动核对](adc.md)|基线 2950 MS/s → 368.75 MS/s，片内八抽一，降低 FPGA 输入通道和滤波运算量|
 |U5|[ADI HMC7044BLP10BE](https://www.analog.com/en/products/hmc7044b.html) 合成并分配采样、GTH 参考与 SYSREF|仅 25 MHz 为采样母基准。PCIe 时钟来自主机独立域|
 |U6|AMD XCAU15P-2FFVB676I，JESD204B 解帧、过量程、计数、跨域、DMA|基线两条 7.375 Gb/s RX，四子带候选两条 9.8333 Gb/s RX。PCIe Gen3 ×4 与前端独立，主机做 OFDM 同步、频偏和周跳监测|
-|电源|U7、U8 两颗 LTM4644 和六路 LT3041，U9 启动存储，TP1 调试触点|已接入板图。供电资格、时序、保护和热仍须验证|
+|电源|U7、U8 两颗 LTM4644 和六路 LT3041，[U19 单供 VCO，U8 第三路给其他时钟脚和 ADC 前级](clock.md#分轨评审)，U9 启动存储，TP1 调试触点|已接入板图。供电资格、时序、保护和热仍须验证|
 
 非 ADI 项包括 AMD FPGA、候选配置存储、I-PEX 和排线座、无源滤波器与巴伦、逻辑缓冲及必要配套件。保留 J2 侧 U3、U4 两个 74LVC1G34 的高阻及掉电隔离设计。LNB 保有调谐权，[板间定义](../lnb-interface.csv)在两个版本沿用，LNB 侧 J4.11 只读，J4.18 高阻接收，J4.20 断开。不得通过 50 Ω 输入拖载 LNB。
 

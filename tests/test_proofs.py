@@ -48,6 +48,7 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"adc_lane_mask", "adc_multiframe", "adc_ddc_byte", "adc_ilas_checksum",
                          "adc_capture_window", "adc_time_guard", "adc_event_count", "adc_trace_gate"} <= names)
         self.assertTrue({"clk_set_range","clk_decay","clk_tail","clk_rail_gate","clk_ramp_fault",
+                         "clk_split_budget","clk_split_set","clk_split_interval","clk_split_hold",
                          "clk_spi_guard","clk_pair_gate","clk_combined_gate","clk_charge_deficit",
                          "clk_vco_placement","clk_wake_input","clk_wake_pull",
                          "clk_wake_code","clk_wake_sequence","clk_pll1_quiet","cfg_pull_load"} <= names)

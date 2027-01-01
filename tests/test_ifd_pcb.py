@@ -120,12 +120,12 @@ class AdiBoard(unittest.TestCase):
         x,y = xy(chip)
         dx,dy = xy(pad,"centerX","centerY")
         self.assertEqual((x+dy,y-dx),(49.75,50.75))
-        self.assertEqual(vco["pinInfoMap"]["10"]["net"],"V3V3_CLK")
+        self.assertEqual(vco["pinInfoMap"]["10"]["net"],"V3V3_VCO")
         wires = {(v["layerId"],v["netName"],xy(v,"startX","startY"),xy(v,"endX","endY"))
                  for _,v in self.objects["LINE"]}
         vias = {(v["netName"],xy(v,"centerX","centerY")) for _,v in self.objects["VIA"]}
-        self.assertIn((1,"V3V3_CLK",(49.75,50.75),(49.75,49.75)),wires)
-        for pin,net,via in [("1","V3V3_CLK",(49.75,49.75)),("2","GND",(48.8,49.61))]:
+        self.assertIn((1,"V3V3_VCO",(49.75,50.75),(49.75,49.75)),wires)
+        for pin,net,via in [("1","V3V3_VCO",(49.75,49.75)),("2","GND",(48.8,49.61))]:
             self.assertEqual(comp["pinInfoMap"][pin]["net"],net)
             self.assertIn((net,via),vias)
             self.assertIn((2,net,via,(via[0],50.55)),wires)

@@ -215,8 +215,8 @@ class Boot(unittest.TestCase):
             check(ref,"1 2 7 8 9 10 15 16",f"V1V8_IO V1V8_IO V1V8_IO {direction} ANA_IO_OE_N GND {io} V1V8_IO")
             for j in range(3,7):
                 self.assertEqual(pins[ref][str(j)],"F_"+pins[ref][str(17-j)])
-        for i,rail in zip([10,11,12,13,14,19],["A0V975","D0V975","TX0V975","A1V9","A2V5","V3V3_CLK"]):
-            src = "PRE2V4" if i<=12 else "PRE3V0" if i<=14 else "V5_IF"
+        for i,rail in zip([10,11,12,13,14,19],["A0V975","D0V975","TX0V975","A1V9","A2V5","V3V3_VCO"]):
+            src = "PRE2V4" if i<=12 else "V3V3_CLK" if i<=14 else "V5_IF"
             check(f"U{i}","1 2 3 5 6 8 9 12 13 14 15",
                   f"{src} {src} {src} {src} ANA_PG U{i}_DIV U{i}_SET {rail} {rail} {rail} GND")
             self.assertEqual(pins[f"U{i}"]["4"],"")

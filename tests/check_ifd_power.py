@@ -24,7 +24,7 @@ if len(sys.argv) > 2:
     raise SystemExit("usage: check_ifd_power.py [fresh-Gerber.zip]")
 if len(sys.argv) == 2:
     # Same physical copper and probe checks as the standalone DC audit.
-    from check_ifd_dc import forward_mohm
+    from check_ifd_dc import forward_mohm, feed_mv
 else:
     forward_mohm = {}
 
@@ -131,7 +131,7 @@ Rtyp load 0 18000
 for ref, net in [(63, "PLL2_LOCK"), (88, "CLK_SDIO")]:
     assert [pin("R"+str(ref),i) for i in (1,2)] == [net, "V3V3_CLK"]
     edges = []
-    for supply in (3.261733, 3.338333):
+    for supply in (3.135, 3.465):
         for scale in (.99,1.01):
             pu = resistor(ref)*scale
             assert supply/pu < .005
@@ -339,8 +339,47 @@ for fault,down in enumerate(({0,1,2,3,4,5,6},{1,2,3,4,5,6},{2,4,5,6},{3,4,5,6},{
 print("SIM PG clamp: 1 permission denial, 4 cold faults, 7 running faults OK")
 
 pre_reg = {pin("U8", ball): vout[idx] for idx,ball in enumerate(("D1","G1","K1"),4)}
-assert set(pre_reg)=={"PRE2V4","PRE3V0","V5_IF"}
+assert set(pre_reg)=={"PRE2V4","V3V3_CLK","V5_IF"}
 assert abs(pre_reg["V5_IF"]-4.992727)<1e-6
+assert resistor(38)==13200 and parts["R38"]["props"]["Manufacturer Part"]=="RT0603BRD0713K2L"
+assert abs(pre_reg["V3V3_CLK"]-3.345455)<1e-6
+
+
+# Test the joint U8 CH3 load. Thevenin source errors and added impedances
+# below are deliberately chosen sensitivity inputs, not LTM4644 limits.
+clock_ma = next(float(x["table_max_mA"]) for x in loads if x["load"].startswith("U5 VCC2"))
+pre_ma = sum(float(x["table_max_mA"]) for x in loads
+             if x["proposed_source"].split()[0] in ("U13","U14"))
+assert (clock_ma,round(pre_ma,3))==(2072,580.966)
+print("CALC U8 CH3 subtotal_mA",round(clock_ma+pre_ma,3),
+      "nameplate_remaining_mA_before_aux_and_derating",round(4000-clock_ma-pre_ma,3),
+      "added_LDO_W",round((vout[5]-3.016)*pre_ma/1000,6))
+if forward_mohm:
+    # Equivalent drop for the specified simultaneous currents only.
+    delta = max(v for step in (.075,.060) for p,v in feed_mv["V3V3_CLK",step].items()
+                if p.startswith("U5_"))
+    rated = (clock_ma+pre_ma)/1000
+    for extra in (0,10,20):
+        extremes = []
+        for cap,rise in product((10,30,60),(True,False)):
+            mr = delta/rated + extra
+            start,end = (.1*rated,rated) if rise else (rated,.1*rated)
+            v = vout[5]*(.97 if rise else 1.03)
+            m = simulate(f"""CH3 point sensitivity
+Vsrc in 0 {v}
+Rfeed in mid {mr}m
+Lfeed mid pad 1n
+Resr pad c 5m
+Ceff c 0 {cap}u
+Iload pad 0 PWL(0 {start} 1u {start} 1.1u {end})
+.tran 2n 100u
+.meas tran mlimit {'MIN' if rise else 'MAX'} v(pad) FROM=1u TO=100u
+.meas tran mdc FIND v(pad) AT=100u""")
+            assert abs(m["mdc"]-(v-end*mr/1000)) < .0001
+            extremes.append(m["mlimit"])
+        assert 3.135 <= min(extremes) <= max(extremes) <= 3.465, (extra,extremes)
+        print("SIM CH3 extra_mOhm",extra,"cases",len(extremes),"min_max_V",
+              min(extremes),max(extremes),"in_window",min(extremes)>=3.135 and max(extremes)<=3.465)
 
 
 def clock_ramp():
@@ -353,7 +392,7 @@ def clock_ramp():
     assert pin("U19",6)=="ANA_PG" and pin("U19",7)=="GND"
     assert pin("C198",1)==pin("U19",9)=="U19_SET"
     assert pin("C198",2)==pin("R83",2)=="GND"
-    assert all([pin(r,1),pin(r,2)]==["V3V3_CLK","GND"] for r in ("C200","C201"))
+    assert all([pin(r,1),pin(r,2)]==["V3V3_VCO","GND"] for r in ("C200","C201"))
 
     # RC divider 1% plus 100 ppm/K x 100 K. Independent endpoint signs.
     # PGFB bias is a +/-25 nA sensitivity, not a guaranteed bound.
@@ -397,7 +436,7 @@ Iout pin 0 1
     print("SIM U19 tail",len(results),"PGFB_V",round(min(trips),6),round(max(trips),6),
           "max_to_3V135_ms",round(1000*max(m["mtime"] for m in results),4),
           "min90_V",min(m["m90"] for m in results),"min100_V",min(m["m100"] for m in results))
-    # All-function envelope. Ideal 1 A supply contribution for this
+    # Historical single-rail counterexample. Ideal 1 A contribution for this
     # experiment only. LT3041's internal limit is NOT specified as 1 A.
     excess = sum((225,250,37,500,125,80,80,500,500))*.001 - 1
     for cap in (10,22,44):
@@ -408,16 +447,17 @@ Ideficit pin 0 {excess}
 .meas tran mtime WHEN v(pin)=3.135 FALL=1""")
         t_us = m["mtime"]*1e6
         assert abs(t_us-cap*(3.3-3.135)/excess) < .0001
-        print("SIM U19 charge deficit only",cap,"uF","to_3V135_us",round(t_us,5))
+        print("SIM historical unsplit charge deficit only",cap,"uF","to_3V135_us",round(t_us,5))
 
 
 def clock_sweep(low, high, vmin, vmax, vin):
-    # Independent synthetic *total* loads. Neither is a maximum for U5.
-    assert [pin("U19", k) for k in [1,7,12,13,14]] == ["V5_IF","GND"]+["V3V3_CLK"]*3
-    assert all(pin("U5",i)=="V3V3_CLK" for i in [10,17,21,26,38,41,51,57,68])
+    # U5 VCO pin alone, followed by an independent full-rated source stress.
+    assert [pin("U19", k) for k in [1,7,12,13,14]] == ["V5_IF","GND"]+["V3V3_VCO"]*3
+    assert pin("U5",10)==pin("C96",1)=="V3V3_VCO"
+    assert all(pin("U5",i)=="V3V3_CLK" for i in [17,21,26,38,41,51,57,68])
     assert all(pin(r,15)=="V3V3_CLK" for r in ("U17","U18"))
     assert resistor(81)==33000 and pin("R81",2)=="GND"
-    for peak in (.586, 1.):
+    for peak in (.225, 1.):
         results = []
         for mr in (5,30):
             for cap in (10,22,44):
@@ -488,9 +528,9 @@ for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
     series = [5,30]
     if forward_mohm:
         # These return/contact increments are sensitivity inputs, not measured resistance.
-        series.extend(forward_mohm[rail,.045]+extra for extra in (0,5,10))
+        series.extend(forward_mohm[rail,.060 if ref=="U19" else .045]+extra for extra in (0,5,10))
     for mr in series:
-        m = simulate(f"""ADC load step {ref}
+        m = simulate(f"""LDO load step {ref}
 Vset reg 0 {low}
 Rloop reg mid {mr}m
 Lloop mid ball 1n

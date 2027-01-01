@@ -184,7 +184,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-532 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+531 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 
@@ -267,6 +267,8 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 [接收卡时钟](../hardware/ifd/adi/clock.md)由 no_std 的 ifd_clock 生成，MCP `lnb_ifd_multiband` 可回放有序观测。`clock_mode` 核对三档分频、LMFC 整数关系、定时器上限和六周期的最小整数微秒等待。`clock_interval` 说明排除时间回退后，差值比较与等待到期等价。`clock_alarm` 穷举字节，核对 0x17 掩码的四个条件，亦用于 `lnb_ifd_aux`。`clock_trace` 证明任一失败项排除整串通过。`clock_step_drop` 证明指定电流和电阻区间的直流压降与标称损耗界。证明不覆盖物理寄存器、时钟漂移、射频波形及 LDO 动态。
 
 tests/test_ifd_clock.py 独立列出三档寄存器、双状态脚、时间和地址要求，逐位翻转受检字段，读取原理图及 XDC。tests/test_ifd_aux.py 对照全部告警字。另运行 python tests/check_ifd_power.py，用原生网表匹配 LDO 输入并扫描两个假设峰值。合成向量和理想电路均不作为板测证据。
+
+[接收卡双轨供电](../hardware/ifd/adi/clock.md#分轨评审)由 `clk_split_budget` 证明分组、合计和未分配电流与附加负载、降额的等价约束。`clk_split_set` 证明在理想分压、源误差不超过 ±3% 且总正向压降 0～109 mV 的条件下，直流落在允许区间。条件本身需要实际验证。`clk_split_interval` 核对两路有序且都在窗内的充要条件，`clk_split_hold` 证明任一路达标后回落就拒绝。test_ifd_clock 独立互换快慢轨、注入单路故障并拒绝旧四列输入。check_ifd_copper 检查 L5 三个独立电源铜区，check_ifd_dc 做指定电流的正向阻网筛查，check_ifd_power 独立核对压差损耗和阶跃。上述证明不涵盖 Gerber 解析器、稀疏矩阵求解器、ngspice、实物容差或热设计。
 
 [时钟供电与复位](../hardware/ifd/adi/clock.md#时钟供电与复位)对应 Rust `ifd_clock`、MCP `lnb_ifd_multiband` 的 ramp_trace 和格式 4 的 clock_trace。Lean `clk_set_range` 核对 SET 电压、时间常数及分压端点。`clk_decay` 证明 100 ms 后指定模型剩余比例不大于八分之一，`clk_tail` 将此界应用于 U5 引脚电压。`clk_rail_gate` 核对非回退时间的等待与截止期，`clk_ramp_fault` 核对 PG 拉高后的完整资格字。`clk_spi_guard` 给出事务最小持续时间的必要条件，`clk_pair_gate` 核对分组开关、最短事务与全开电流总和。`clk_charge_deficit` 核对理想电容放电压力边界。`clk_combined_gate` 证明电源与时钟采集组合均通过时才报告一致。`clk_vco_placement` 核对 C96 投影与线长。`clk_wake_input` 和 `clk_wake_pull` 在给定电源角点与附加漏电预算下验证 U24 两侧电平余量。`clk_wake_code` 核验两种合法的独立电平观测，`clk_wake_sequence` 核验 20 µs 等待和 14 个通道基址的上界及唯一性。Python 独立构造每一步掩码、次序、时限和故障注入，覆盖旧观测缺项与错误极性。`clk_pll1_quiet` 核验 0x0003 在唤醒前后、选择 PLL2 和撤静音前四个观测点的 PLL1 禁用位及最终 PLL2 和 VCO 选择。旧格式、缺失读回或任一点错误均须拒绝。证明不包括总线控制器或器件物理行为。
 

@@ -117,7 +117,7 @@ for x,y in vias:
     cols.append(island(x,y,'G1'))
 n,groups=connected_components(coo_matrix(([1]*len(rows),(rows,cols)),shape=(len(pieces),)*2),directed=False)
 
-assert len(rows) == 1302 * 7 + 4
+assert len(rows) == 1298 * 7 + 4
 native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
@@ -152,7 +152,7 @@ for ref,(_,_,x,y,side,kind,net,*_) in rear.items():
     if ref.startswith("C96_"):
         area = .50*.54
         assert pt.distance(sh.Point(49.695116 if ref=="C96_1" else 48.854884,50.55))<.0001
-        assert net==("V3V3_CLK" if ref=="C96_1" else "GND")
+        assert net==("V3V3_VCO" if ref=="C96_1" else "GND")
     assert abs(flash.area-area)<1e-6 and flash.centroid.distance(pt)<1e-5
     assert mask.covers(flash) and ink.distance(flash)>.10
     assert drill_centers.distance(flash)>.28
@@ -232,6 +232,20 @@ for net,exit_layer,points in [
         assert island(x,y,"GTL")==top and groups[top]==groups[island(x,y,exit_layer)]
         assert groups[top] in seen[net]
 print("entry F1 U25 separate islands, EP to L2 and output to L8 verified")
+# Positive and negative checks at actual plated holes in the exported L5 copper.
+feeds = {"V5_IF":[(134.7,38.4),(32.6,38.5)],
+         "V3V3_VCO":[(35.7,37.5),(49.75,49.75)],
+         "V3V3_CLK":[(133.4,42.8),(43.8201,50.42),(43.6001,47.14),
+                     (43.6001,44.64),(44.8201,39.14),(48.21,39.8201),
+                     (57.3299,43.08),(57.3299,44.79),(57.3299,49.19)]}
+for name,holes in feeds.items():
+    region = island(*holes[0],"G4")
+    assert groups[region] in seen[name]
+    for x,y in holes:
+        assert drill_centers.distance(sh.Point(x,y)) < .0002
+        assert island(x,y,"G4")==region and groups[island(x,y,"GTL")]==groups[region]
+assert len({next(iter(seen[name])) for name in feeds})==3
+print("L5 U8 CH4, U19 and U8 CH3 feeds continuous and separate")
 # UG575, unused external diode pins. Verify the local L1 escape and
 # its actual plated return into L2, not only membership in the GND net.
 returns = [("T13",78.5,41.5,78,41),("T14",79.5,41.5,80,42)]

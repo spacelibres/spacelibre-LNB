@@ -22,7 +22,7 @@
 <path stroke-width="0.2" d="M56.4557,52.85L56.4557,53.54"><title>V1V8_IO</title></path>
 <path stroke-width="0.2" d="M57.2959,52.85L58.1,52.85"><title>GND</title></path>
 <path stroke-width="0.18" d="M48.8,49.61L48.8,50.55"><title>GND</title></path>
-<path stroke-width="0.17" d="M49.75,49.75L49.75,50.55"><title>V3V3_CLK</title></path>
+<path stroke-width="0.17" d="M49.75,49.75L49.75,50.55"><title>V3V3_VCO</title></path>
 <path stroke-width="0.18" d="M15.65994,65.399L15.65998,69.37006"><title>DSA_OUT</title></path>
 <path stroke-width="0.18" d="M15.65998,69.37006A2.25,2.25 0 0 0 17.90994,71.62004"><title>DSA_OUT</title></path>
 <path stroke-width="0.18" d="M17.90994,71.62004L21.95,71.62012"><title>DSA_OUT</title></path>
@@ -677,43 +677,12 @@
 <path stroke-width="0.25" d="M91.76106,44.5L79.53894,44.5"><title>SYSMON_1V8</title></path>
 <path stroke-width="0.25" d="M79.53894,44.5A0.094,0.094 0 0 1 79.47247,44.47247"><title>SYSMON_1V8</title></path>
 <path stroke-width="0.25" d="M79.47247,44.47247L79.0,44.0"><title>SYSMON_1V8</title></path>
-<path stroke-width="0.13" d="M90.0,37.9L89.63894,37.9"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M89.63894,37.9A0.094,0.094 0 0 1 89.57247,37.87247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M89.57247,37.87247L89.22753,37.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M89.22753,37.52753A0.094,0.094 0 0 0 89.16106,37.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M89.16106,37.5L79.83894,37.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M79.83894,37.5A0.094,0.094 0 0 0 79.77247,37.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M79.77247,37.52753L78.52753,38.77247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M78.52753,38.77247A0.094,0.094 0 0 0 78.5,38.83894"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M78.5,38.83894L78.5,39.16106"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M78.5,39.16106A0.094,0.094 0 0 1 78.47247,39.22753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M78.47247,39.22753L78.22753,39.47247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M78.22753,39.47247A0.094,0.094 0 0 1 78.16106,39.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M78.16106,39.5L72.83894,39.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.83894,39.5A0.094,0.094 0 0 0 72.77247,39.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.77247,39.52753L72.52753,39.77247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.52753,39.77247A0.094,0.094 0 0 0 72.5,39.83894"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.5,39.83894L72.5,40.16106"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.5,40.16106A0.094,0.094 0 0 1 72.47247,40.22753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.47247,40.22753L72.22753,40.47247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.22753,40.47247A0.094,0.094 0 0 1 72.16106,40.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M72.16106,40.5L70.83894,40.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M70.83894,40.5A0.094,0.094 0 0 0 70.77247,40.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M70.77247,40.52753L69.52753,41.77247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M69.52753,41.77247A0.094,0.094 0 0 0 69.5,41.83894"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M69.5,41.83894L69.5,42.16106"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M69.5,42.16106A0.094,0.094 0 0 1 69.47247,42.22753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M69.47247,42.22753L68.22753,43.47247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M68.22753,43.47247A0.094,0.094 0 0 1 68.16106,43.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M68.16106,43.5L66.03894,43.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M66.03894,43.5A0.094,0.094 0 0 0 65.97247,43.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M65.97247,43.52753L65.5,44.0"><title>V5_IF</title></path>
-<path stroke-width="0.56" d="M106.8,92.9L126.16106,92.9"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M126.16106,92.9A0.094,0.094 0 0 0 126.22753,92.87247"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M126.22753,92.87247L127.6,91.5"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M105.4,93.0L107.26106,93.0"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M107.26106,93.0A0.094,0.094 0 0 0 107.32753,92.97247"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M107.32753,92.97247L107.4,92.9"><title>PRE3V0</title></path>
+<path stroke-width="0.56" d="M106.8,92.9L126.16106,92.9"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M126.16106,92.9A0.094,0.094 0 0 0 126.22753,92.87247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M126.22753,92.87247L127.6,91.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M105.4,93.0L107.26106,93.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M107.26106,93.0A0.094,0.094 0 0 0 107.32753,92.97247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M107.32753,92.97247L107.4,92.9"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M48.2,70.6L48.67247,70.12753"><title>A0V975</title></path>
 <path stroke-width="0.25" d="M48.67247,70.12753A0.094,0.094 0 0 0 48.7,70.06106"><title>A0V975</title></path>
 <path stroke-width="0.25" d="M48.7,70.06106L48.7,69.23894"><title>A0V975</title></path>
@@ -1515,29 +1484,25 @@
 <path stroke-width="0.25" d="M93.2,42.9L93.2,43.06106"><title>SYSMON_1V8</title></path>
 <path stroke-width="0.25" d="M93.2,43.06106A0.094,0.094 0 0 1 93.17247,43.12753"><title>SYSMON_1V8</title></path>
 <path stroke-width="0.25" d="M93.17247,43.12753L92.3,44.0"><title>SYSMON_1V8</title></path>
-<path stroke-width="0.25" d="M135.8,42.0L135.12753,42.67247"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M135.12753,42.67247A0.094,0.094 0 0 1 135.06106,42.7"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M135.06106,42.7L134.6,42.7"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M133.4,42.8L134.86106,42.8"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M134.86106,42.8A0.094,0.094 0 0 0 134.92753,42.77247"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M134.92753,42.77247L135.0,42.7"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M127.6,91.5L128.07247,91.02753"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M128.07247,91.02753A0.094,0.094 0 0 0 128.1,90.96106"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M128.1,90.96106L128.1,45.93894"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M128.1,45.93894A0.094,0.094 0 0 1 128.12753,45.87247"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M128.12753,45.87247L131.17247,42.82753"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M131.17247,42.82753A0.094,0.094 0 0 1 131.23894,42.8"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M131.23894,42.8L133.9,42.8"><title>PRE3V0</title></path>
-<path stroke-width="0.13" d="M35.7,37.5L35.7,54.6"><title>V3V3_CLK</title></path>
-<path stroke-width="0.25" d="M36.9,37.7L35.72692,37.7"><title>V3V3_CLK</title></path>
-<path stroke-width="0.56" d="M34.2,34.3L34.97247,35.07247"><title>V3V3_CLK</title></path>
-<path stroke-width="0.56" d="M34.97247,35.07247A0.094,0.094 0 0 1 35.0,35.13894"><title>V3V3_CLK</title></path>
-<path stroke-width="0.56" d="M35.0,35.13894L35.0,36.96106"><title>V3V3_CLK</title></path>
-<path stroke-width="0.56" d="M35.0,36.96106A0.094,0.094 0 0 0 35.02753,37.02753"><title>V3V3_CLK</title></path>
-<path stroke-width="0.56" d="M35.02753,37.02753L35.68096,37.68096"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M48.6,24.8L38.22753,35.17247"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M38.22753,35.17247A0.094,0.094 0 0 1 38.16106,35.2"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M38.16106,35.2L35.0,35.2"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M135.8,42.0L135.12753,42.67247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M135.12753,42.67247A0.094,0.094 0 0 1 135.06106,42.7"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M135.06106,42.7L134.6,42.7"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M133.4,42.8L134.86106,42.8"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M134.86106,42.8A0.094,0.094 0 0 0 134.92753,42.77247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M134.92753,42.77247L135.0,42.7"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M127.6,91.5L128.07247,91.02753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M128.07247,91.02753A0.094,0.094 0 0 0 128.1,90.96106"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M128.1,90.96106L128.1,45.93894"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M128.1,45.93894A0.094,0.094 0 0 1 128.12753,45.87247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M128.12753,45.87247L131.17247,42.82753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M131.17247,42.82753A0.094,0.094 0 0 1 131.23894,42.8"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M131.23894,42.8L133.9,42.8"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M36.9,37.7L35.72692,37.7"><title>V3V3_VCO</title></path>
+<path stroke-width="0.56" d="M34.2,34.3L34.97247,35.07247"><title>V3V3_VCO</title></path>
+<path stroke-width="0.56" d="M34.97247,35.07247A0.094,0.094 0 0 1 35.0,35.13894"><title>V3V3_VCO</title></path>
+<path stroke-width="0.56" d="M35.0,35.13894L35.0,36.96106"><title>V3V3_VCO</title></path>
+<path stroke-width="0.56" d="M35.0,36.96106A0.094,0.094 0 0 0 35.02753,37.02753"><title>V3V3_VCO</title></path>
+<path stroke-width="0.56" d="M35.02753,37.02753L35.68096,37.68096"><title>V3V3_VCO</title></path>
 <path stroke-width="0.56" d="M49.4,74.0L50.07247,73.32753"><title>TX0V975</title></path>
 <path stroke-width="0.56" d="M50.07247,73.32753A0.094,0.094 0 0 1 50.13894,73.3"><title>TX0V975</title></path>
 <path stroke-width="0.56" d="M50.13894,73.3L53.26106,73.3"><title>TX0V975</title></path>
@@ -1561,7 +1526,7 @@
 <path stroke-width="0.13" d="M74.87247,74.72753L70.9,78.7"><title>A2V5</title></path>
 <path stroke-width="0.25" d="M136.76739,39.96739A0.04612,0.04612 0 0 1 136.76739,40.03261"><title>VIN12_F</title></path>
 <path stroke-width="0.13" d="M37.91904,23.78096A0.065,0.065 0 0 0 37.9,23.82692"><title>V1V8_IO</title></path>
-<path stroke-width="0.25" d="M35.72692,37.7A0.065,0.065 0 0 1 35.68096,37.68096"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M35.72692,37.7A0.065,0.065 0 0 1 35.68096,37.68096"><title>V3V3_VCO</title></path>
 <path stroke-width="0.25" d="M86.3,69.4L88.3,67.4"><title>V1V8_IO</title></path>
 <path stroke-width="0.13" d="M58.6,73.9L62.56106,73.9"><title>ADC_A0</title></path>
 <path stroke-width="0.13" d="M62.56106,73.9A0.094,0.094 0 0 1 62.62753,73.92753"><title>ADC_A0</title></path>
@@ -2855,30 +2820,6 @@
 <path stroke-width="0.56" d="M70.73894,40.3L71.26106,40.3"><title>F_MGTVCCAUX_R</title></path>
 <path stroke-width="0.56" d="M71.26106,40.3A0.094,0.094 0 0 1 71.32753,40.32753"><title>F_MGTVCCAUX_R</title></path>
 <path stroke-width="0.56" d="M71.32753,40.32753L73.0,42.0"><title>F_MGTVCCAUX_R</title></path>
-<path stroke-width="0.13" d="M126.8,37.0L119.73894,37.0"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M119.73894,37.0A0.094,0.094 0 0 0 119.67247,37.02753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M119.67247,37.02753L119.22753,37.47247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M119.22753,37.47247A0.094,0.094 0 0 1 119.16106,37.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M119.16106,37.5L106.43894,37.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M106.43894,37.5A0.094,0.094 0 0 0 106.37247,37.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M106.37247,37.52753L106.12753,37.77247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M106.12753,37.77247A0.094,0.094 0 0 1 106.06106,37.8"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M106.06106,37.8L94.73894,37.8"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M94.73894,37.8A0.094,0.094 0 0 0 94.67247,37.82753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M94.67247,37.82753L94.62753,37.87247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M94.62753,37.87247A0.094,0.094 0 0 1 94.56106,37.9"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M94.56106,37.9L90.0,37.9"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M56.2,44.0L55.93894,44.0"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M55.93894,44.0A0.094,0.094 0 0 0 55.87247,44.02753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M55.87247,44.02753L55.82753,44.07247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M55.82753,44.07247A0.094,0.094 0 0 1 55.76106,44.1"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M55.76106,44.1L54.53894,44.1"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M54.53894,44.1A0.094,0.094 0 0 1 54.47247,44.07247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M54.47247,44.07247L53.92753,43.52753"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M53.92753,43.52753A0.094,0.094 0 0 0 53.86106,43.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M53.86106,43.5L37.63894,43.5"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M37.63894,43.5A0.094,0.094 0 0 1 37.57247,43.47247"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M37.57247,43.47247L32.6,38.5"><title>V5_IF</title></path>
 <path stroke-width="0.56" d="M134.7,38.4L128.03894,38.4"><title>V5_IF</title></path>
 <path stroke-width="0.56" d="M128.03894,38.4A0.094,0.094 0 0 1 127.97247,38.37247"><title>V5_IF</title></path>
 <path stroke-width="0.56" d="M127.97247,38.37247L126.6,37.0"><title>V5_IF</title></path>
@@ -3796,7 +3737,7 @@
 <path stroke-width="0.17" d="M57.32988,42.41974L57.32988,43.08"><title>V3V3_CLK</title></path>
 <path stroke-width="0.17" d="M57.32988,45.263L57.32988,44.79"><title>V3V3_CLK</title></path>
 <path stroke-width="0.17" d="M57.32988,49.76904L57.32988,49.19"><title>V3V3_CLK</title></path>
-<path stroke-width="0.14" d="M49.75,50.75L49.75,49.75"><title>V3V3_CLK</title></path>
+<path stroke-width="0.14" d="M49.75,50.75L49.75,49.75"><title>V3V3_VCO</title></path>
 <path stroke-width="0.18" d="M72.5,36.5L72.0,37.0"><title>F_MGTAVCC_R</title></path>
 <path stroke-width="0.18" d="M72.5,34.5L73.0,34.0"><title>F_MGTAVCC_R</title></path>
 <path stroke-width="0.18" d="M72.5,48.5L72.0,48.0"><title>F_MGTAVCC_R</title></path>
@@ -4393,30 +4334,30 @@
 <path stroke-width="0.16" d="M85.00894,91.5L85.55,91.5"><title>PRE2V4</title></path>
 <path stroke-width="0.235" d="M88.45,92.5L88.45,93.0"><title>TX0V975</title></path>
 <path stroke-width="0.235" d="M88.45,93.0L88.45,93.5"><title>TX0V975</title></path>
-<path stroke-width="0.235" d="M107.55,93.5L107.55,93.0"><title>PRE3V0</title></path>
-<path stroke-width="0.235" d="M107.55,93.0L107.55,92.565"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M107.485,92.5L107.00894,92.5"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M107.00894,92.5A0.094,0.094 0 0 1 106.94247,92.47247"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M106.94247,92.47247L106.75753,92.28753"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M106.75753,92.28753A0.094,0.094 0 0 1 106.73,92.22106"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M106.73,92.22106L106.73,91.77894"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M106.73,91.77894A0.094,0.094 0 0 1 106.75753,91.71247"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M106.75753,91.71247L106.94247,91.52753"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M106.94247,91.52753A0.094,0.094 0 0 1 107.00894,91.5"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M107.00894,91.5L107.55,91.5"><title>PRE3V0</title></path>
+<path stroke-width="0.235" d="M107.55,93.5L107.55,93.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.235" d="M107.55,93.0L107.55,92.565"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M107.485,92.5L107.00894,92.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M107.00894,92.5A0.094,0.094 0 0 1 106.94247,92.47247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M106.94247,92.47247L106.75753,92.28753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M106.75753,92.28753A0.094,0.094 0 0 1 106.73,92.22106"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M106.73,92.22106L106.73,91.77894"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M106.73,91.77894A0.094,0.094 0 0 1 106.75753,91.71247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M106.75753,91.71247L106.94247,91.52753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M106.94247,91.52753A0.094,0.094 0 0 1 107.00894,91.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M107.00894,91.5L107.55,91.5"><title>V3V3_CLK</title></path>
 <path stroke-width="0.235" d="M110.45,92.5L110.45,93.0"><title>A1V9</title></path>
 <path stroke-width="0.235" d="M110.45,93.0L110.45,93.5"><title>A1V9</title></path>
-<path stroke-width="0.235" d="M129.55,93.5L129.55,93.0"><title>PRE3V0</title></path>
-<path stroke-width="0.235" d="M129.55,93.0L129.55,92.565"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M129.485,92.5L129.00894,92.5"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M129.00894,92.5A0.094,0.094 0 0 1 128.94247,92.47247"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M128.94247,92.47247L128.75753,92.28753"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M128.75753,92.28753A0.094,0.094 0 0 1 128.73,92.22106"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M128.73,92.22106L128.73,91.77894"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M128.73,91.77894A0.094,0.094 0 0 1 128.75753,91.71247"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M128.75753,91.71247L128.94247,91.52753"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M128.94247,91.52753A0.094,0.094 0 0 1 129.00894,91.5"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M129.00894,91.5L129.55,91.5"><title>PRE3V0</title></path>
+<path stroke-width="0.235" d="M129.55,93.5L129.55,93.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.235" d="M129.55,93.0L129.55,92.565"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M129.485,92.5L129.00894,92.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M129.00894,92.5A0.094,0.094 0 0 1 128.94247,92.47247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M128.94247,92.47247L128.75753,92.28753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M128.75753,92.28753A0.094,0.094 0 0 1 128.73,92.22106"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M128.73,92.22106L128.73,91.77894"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M128.73,91.77894A0.094,0.094 0 0 1 128.75753,91.71247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M128.75753,91.71247L128.94247,91.52753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M128.94247,91.52753A0.094,0.094 0 0 1 129.00894,91.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M129.00894,91.5L129.55,91.5"><title>V3V3_CLK</title></path>
 <path stroke-width="0.235" d="M132.45,92.5L132.45,93.0"><title>A2V5</title></path>
 <path stroke-width="0.235" d="M132.45,93.0L132.45,93.5"><title>A2V5</title></path>
 <path stroke-width="0.235" d="M32.05,38.0L32.05,37.5"><title>V5_IF</title></path>
@@ -4430,8 +4371,8 @@
 <path stroke-width="0.16" d="M31.25753,36.21247L31.44247,36.02753"><title>V5_IF</title></path>
 <path stroke-width="0.16" d="M31.44247,36.02753A0.094,0.094 0 0 1 31.50894,36.0"><title>V5_IF</title></path>
 <path stroke-width="0.16" d="M31.50894,36.0L32.05,36.0"><title>V5_IF</title></path>
-<path stroke-width="0.235" d="M34.95,37.0L34.95,37.5"><title>V3V3_CLK</title></path>
-<path stroke-width="0.235" d="M34.95,37.5L34.95,38.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.235" d="M34.95,37.0L34.95,37.5"><title>V3V3_VCO</title></path>
+<path stroke-width="0.235" d="M34.95,37.5L34.95,38.0"><title>V3V3_VCO</title></path>
 <path stroke-width="0.13" d="M68.9,24.8L70.0,24.8"><title>CLK_SLEN</title></path>
 <path stroke-width="0.13" d="M68.9,25.5L68.23894,25.5"><title>CLK_SCLK</title></path>
 <path stroke-width="0.13" d="M68.23894,25.5A0.094,0.094 0 0 0 68.17247,25.52753"><title>CLK_SCLK</title></path>
@@ -6031,7 +5972,6 @@
 <path stroke-width="0.25" d="M30.43894,38.0A0.094,0.094 0 0 1 30.37247,37.97247"><title>V5_IF</title></path>
 <path stroke-width="0.25" d="M30.37247,37.97247L29.04596,36.64596"><title>V5_IF</title></path>
 <path stroke-width="0.13" d="M129.5,37.0L126.8,37.0"><title>V5_IF</title></path>
-<path stroke-width="0.13" d="M65.5,44.0L56.2,44.0"><title>V5_IF</title></path>
 <path stroke-width="0.13" d="M32.6,38.5L32.11904,38.01904"><title>V5_IF</title></path>
 <path stroke-width="0.56" d="M135.2,37.9L134.7,38.4"><title>V5_IF</title></path>
 <path stroke-width="0.25" d="M135.2,39.2L135.2,37.9"><title>V5_IF</title></path>
@@ -6080,24 +6020,24 @@
 <path stroke-width="0.25" d="M38.5,92.1L39.87247,93.47247"><title>PRE2V4</title></path>
 <path stroke-width="0.25" d="M39.87247,93.47247A0.094,0.094 0 0 0 39.93894,93.5"><title>PRE2V4</title></path>
 <path stroke-width="0.25" d="M39.93894,93.5L41.535,93.5"><title>PRE2V4</title></path>
-<path stroke-width="0.25" d="M135.31096,41.81096L135.47247,41.97247"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M135.47247,41.97247A0.094,0.094 0 0 0 135.53894,42.0"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M135.53894,42.0L135.8,42.0"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M134.6,42.7L134.87247,42.97247"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M134.87247,42.97247A0.094,0.094 0 0 0 134.93894,43.0"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M134.93894,43.0L135.2,43.0"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M136.5,41.7L135.35692,41.7"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M129.5,41.0L131.27247,42.77247"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M131.27247,42.77247A0.094,0.094 0 0 0 131.33894,42.8"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M131.33894,42.8L133.4,42.8"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M126.5,92.1L127.07247,91.52753"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M127.07247,91.52753A0.094,0.094 0 0 1 127.13894,91.5"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M127.13894,91.5L127.57308,91.5"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M129.6,93.5L127.61904,91.51904"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M107.6,93.5L107.02753,92.92753"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M107.02753,92.92753A0.094,0.094 0 0 0 106.96106,92.9"><title>PRE3V0</title></path>
-<path stroke-width="0.56" d="M106.96106,92.9L106.8,92.9"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M104.5,92.1L105.4,93.0"><title>PRE3V0</title></path>
+<path stroke-width="0.25" d="M135.31096,41.81096L135.47247,41.97247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M135.47247,41.97247A0.094,0.094 0 0 0 135.53894,42.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M135.53894,42.0L135.8,42.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M134.6,42.7L134.87247,42.97247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M134.87247,42.97247A0.094,0.094 0 0 0 134.93894,43.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M134.93894,43.0L135.2,43.0"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M136.5,41.7L135.35692,41.7"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M129.5,41.0L131.27247,42.77247"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M131.27247,42.77247A0.094,0.094 0 0 0 131.33894,42.8"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M131.33894,42.8L133.4,42.8"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M126.5,92.1L127.07247,91.52753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M127.07247,91.52753A0.094,0.094 0 0 1 127.13894,91.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M127.13894,91.5L127.57308,91.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M129.6,93.5L127.61904,91.51904"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M107.6,93.5L107.02753,92.92753"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M107.02753,92.92753A0.094,0.094 0 0 0 106.96106,92.9"><title>V3V3_CLK</title></path>
+<path stroke-width="0.56" d="M106.96106,92.9L106.8,92.9"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M104.5,92.1L105.4,93.0"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M28.00976,53.6L29.26106,53.6"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M29.26106,53.6A0.094,0.094 0 0 1 29.32753,53.62753"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M29.32753,53.62753L29.87247,54.17247"><title>V3V3_CLK</title></path>
@@ -6114,15 +6054,12 @@
 <path stroke-width="0.25" d="M28.33894,54.8L29.26106,54.8"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M29.26106,54.8A0.094,0.094 0 0 0 29.32753,54.77247"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M29.32753,54.77247L29.9,54.2"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M35.0,38.0L35.16106,38.0"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M35.16106,38.0A0.094,0.094 0 0 0 35.22753,37.97247"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M35.22753,37.97247L35.7,37.5"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M35.7,54.6L35.7,54.96106"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M35.7,54.96106A0.094,0.094 0 0 1 35.67247,55.02753"><title>V3V3_CLK</title></path>
-<path stroke-width="0.13" d="M35.67247,55.02753L35.6,55.1"><title>V3V3_CLK</title></path>
-<path stroke-width="0.25" d="M37.88096,36.71904L36.9,37.7"><title>V3V3_CLK</title></path>
-<path stroke-width="0.25" d="M40.1,36.7L37.92692,36.7"><title>V3V3_CLK</title></path>
-<path stroke-width="0.56" d="M32.7,32.8L34.2,34.3"><title>V3V3_CLK</title></path>
+<path stroke-width="0.13" d="M35.0,38.0L35.16106,38.0"><title>V3V3_VCO</title></path>
+<path stroke-width="0.13" d="M35.16106,38.0A0.094,0.094 0 0 0 35.22753,37.97247"><title>V3V3_VCO</title></path>
+<path stroke-width="0.13" d="M35.22753,37.97247L35.7,37.5"><title>V3V3_VCO</title></path>
+<path stroke-width="0.25" d="M37.88096,36.71904L36.9,37.7"><title>V3V3_VCO</title></path>
+<path stroke-width="0.25" d="M40.1,36.7L37.92692,36.7"><title>V3V3_VCO</title></path>
+<path stroke-width="0.56" d="M32.7,32.8L34.2,34.3"><title>V3V3_VCO</title></path>
 <path stroke-width="0.13" d="M49.8,23.6L48.6,24.8"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M53.77308,23.6L53.63894,23.6"><title>V3V3_CLK</title></path>
 <path stroke-width="0.25" d="M53.63894,23.6A0.094,0.094 0 0 1 53.57247,23.57247"><title>V3V3_CLK</title></path>
@@ -6299,8 +6236,8 @@
 <path stroke-width="0.16" d="M41.55,92.565A0.065,0.065 0 0 0 41.485,92.5"><title>PRE2V4</title></path>
 <path stroke-width="0.16" d="M63.55,92.565A0.065,0.065 0 0 0 63.485,92.5"><title>PRE2V4</title></path>
 <path stroke-width="0.16" d="M85.55,92.565A0.065,0.065 0 0 0 85.485,92.5"><title>PRE2V4</title></path>
-<path stroke-width="0.16" d="M107.55,92.565A0.065,0.065 0 0 0 107.485,92.5"><title>PRE3V0</title></path>
-<path stroke-width="0.16" d="M129.55,92.565A0.065,0.065 0 0 0 129.485,92.5"><title>PRE3V0</title></path>
+<path stroke-width="0.16" d="M107.55,92.565A0.065,0.065 0 0 0 107.485,92.5"><title>V3V3_CLK</title></path>
+<path stroke-width="0.16" d="M129.55,92.565A0.065,0.065 0 0 0 129.485,92.5"><title>V3V3_CLK</title></path>
 <path stroke-width="0.16" d="M32.05,37.065A0.065,0.065 0 0 0 31.985,37.0"><title>V5_IF</title></path>
 <path stroke-width="0.13" d="M68.87308,26.1A0.065,0.065 0 0 1 68.91904,26.11904"><title>V3V3_CLK</title></path>
 <path stroke-width="0.13" d="M78.04596,42.95404A0.065,0.065 0 0 0 78.04596,43.04596"><title>GND</title></path>
@@ -6373,9 +6310,9 @@
 <path stroke-width="0.25" d="M63.6,93.565A0.065,0.065 0 0 0 63.535,93.5"><title>PRE2V4</title></path>
 <path stroke-width="0.25" d="M60.54596,92.14596A0.065,0.065 0 0 0 60.45404,92.14596"><title>PRE2V4</title></path>
 <path stroke-width="0.25" d="M41.6,93.565A0.065,0.065 0 0 0 41.535,93.5"><title>PRE2V4</title></path>
-<path stroke-width="0.25" d="M135.31096,41.81096A0.065,0.065 0 0 1 135.35692,41.7"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M127.57308,91.5A0.065,0.065 0 0 1 127.61904,91.51904"><title>PRE3V0</title></path>
-<path stroke-width="0.25" d="M37.88096,36.71904A0.065,0.065 0 0 1 37.92692,36.7"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M135.31096,41.81096A0.065,0.065 0 0 1 135.35692,41.7"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M127.57308,91.5A0.065,0.065 0 0 1 127.61904,91.51904"><title>V3V3_CLK</title></path>
+<path stroke-width="0.25" d="M37.88096,36.71904A0.065,0.065 0 0 1 37.92692,36.7"><title>V3V3_VCO</title></path>
 <path stroke-width="0.25" d="M53.77308,23.6A0.065,0.065 0 0 1 53.81904,23.61904"><title>V3V3_CLK</title></path>
 <path stroke-width="0.56" d="M37.04596,81.44596A0.065,0.065 0 0 1 37.04596,81.35404"><title>A0V975</title></path>
 <path stroke-width="0.13" d="M41.51904,76.98096A0.065,0.065 0 0 0 41.5,77.02692"><title>A0V975_SR</title></path>
@@ -11154,12 +11091,6 @@
 <circle cx="93.2" cy="42.9" r="0.0800" fill="#091627"/>
 <circle cx="126.8" cy="37.0" r="0.1800" fill="#8bc1d9"/>
 <circle cx="126.8" cy="37.0" r="0.0800" fill="#091627"/>
-<circle cx="90.0" cy="37.9" r="0.1800" fill="#8bc1d9"/>
-<circle cx="90.0" cy="37.9" r="0.0800" fill="#091627"/>
-<circle cx="65.5" cy="44.0" r="0.1800" fill="#8bc1d9"/>
-<circle cx="65.5" cy="44.0" r="0.0800" fill="#091627"/>
-<circle cx="56.2" cy="44.0" r="0.1800" fill="#8bc1d9"/>
-<circle cx="56.2" cy="44.0" r="0.0800" fill="#091627"/>
 <circle cx="32.6" cy="38.5" r="0.1800" fill="#8bc1d9"/>
 <circle cx="32.6" cy="38.5" r="0.0800" fill="#091627"/>
 <circle cx="134.7" cy="38.4" r="0.1800" fill="#8bc1d9"/>
@@ -11186,8 +11117,6 @@
 <circle cx="105.4" cy="93.0" r="0.0800" fill="#091627"/>
 <circle cx="35.7" cy="37.5" r="0.1800" fill="#8bc1d9"/>
 <circle cx="35.7" cy="37.5" r="0.0800" fill="#091627"/>
-<circle cx="35.7" cy="54.6" r="0.1800" fill="#8bc1d9"/>
-<circle cx="35.7" cy="54.6" r="0.0800" fill="#091627"/>
 <circle cx="36.9" cy="37.7" r="0.1800" fill="#8bc1d9"/>
 <circle cx="36.9" cy="37.7" r="0.0800" fill="#091627"/>
 <circle cx="34.2" cy="34.3" r="0.1800" fill="#8bc1d9"/>

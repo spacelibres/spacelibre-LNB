@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "b02cc66ecd34da7c84b646f5e0be61cbf3dc46c94f33afef566290073c083524",
+  "projectId": "df423c290ddf7adc9d7b966564c6f9186d23840750b3633617a42c3c1e723bac",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -3927,7 +3927,7 @@
         "10": {
           "name": "",
           "number": "10",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -10730,7 +10730,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -13729,7 +13729,7 @@
         "F1": {
           "name": "",
           "number": "F1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -13778,14 +13778,14 @@
         "G1": {
           "name": "",
           "number": "G1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "G2": {
           "name": "",
           "number": "G2",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -14389,7 +14389,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -14446,17 +14446,17 @@
         "Footprint": "ad29000000000125",
         "Designator": "R38",
         "Manufacturer": "Yageo",
-        "Manufacturer Part": "RT0603BRD0715KL",
+        "Manufacturer Part": "RT0603BRD0713K2L",
         "Add into BOM": "yes",
-        "Name": "RT0603BRD0715KL",
-        "Value": "15000R",
+        "Name": "RT0603BRD0713K2L",
+        "Value": "13200R",
         "Unique ID": "ifdad2900000000048d",
         "Channel ID": "$1I130",
         "Group ID": "",
         "Reuse Block": "",
-        "DeviceName": "SL29_R15000",
+        "DeviceName": "SL45_R13200",
         "FootprintName": "SL_R0603",
-        "Device": "ad29000000000130",
+        "Device": "bf04500000000002",
         "PCB Layer": "TopLayer",
         "Convert to PCB": "yes"
       },
@@ -19069,21 +19069,21 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "2": {
           "name": "",
           "number": "2",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "3": {
           "name": "",
           "number": "3",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -19097,7 +19097,7 @@
         "5": {
           "name": "",
           "number": "5",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -19350,7 +19350,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -19463,21 +19463,21 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "2": {
           "name": "",
           "number": "2",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "3": {
           "name": "",
           "number": "3",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -19491,7 +19491,7 @@
         "5": {
           "name": "",
           "number": "5",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -19744,7 +19744,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "PRE3V0",
+          "net": "V3V3_CLK",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -19934,21 +19934,21 @@
         "12": {
           "name": "",
           "number": "12",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "13": {
           "name": "",
           "number": "13",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "14": {
           "name": "",
           "number": "14",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -20062,7 +20062,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -20176,7 +20176,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -20214,7 +20214,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "V3V3_CLK",
+          "net": "V3V3_VCO",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -24473,8 +24473,8 @@
           "TrackPhysics": ""
         }
       },
-      "PRE3V0": {
-        "net": "PRE3V0",
+      "V3V3_VCO": {
+        "net": "V3V3_VCO",
         "ruleMap": {
           "TrackPhysics": ""
         }

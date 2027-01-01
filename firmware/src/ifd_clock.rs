@@ -108,17 +108,24 @@ pub const RAMP_LIMIT_US: u64 = 200_000;
 /// Not a four-output estimate or a measurement of simultaneous currents.
 pub const MAX_MA: [u16; 9] = [225, 250, 37, 500, 125, 80, 80, 500, 500];
 pub const OUTPUT_MA: u16 = 1000;
+pub const CH3_NAMEPLATE_MA: u16 = 4000;
+pub const OTHER_MAX_MA: u16 =
+    MAX_MA[1] + MAX_MA[2] + MAX_MA[3] + MAX_MA[4] + MAX_MA[5] + MAX_MA[6] + MAX_MA[7] + MAX_MA[8];
+/// ADC analog, driver and SPI supplies via U13, plus AVDD3 via U14.
+/// Does not include LDO ground current, level translators, pulls or startup.
+pub const CH3_SUBTOTAL_UA: u32 = OTHER_MAX_MA as u32 * 1000 + 483_900 + 33_500 + 996 + 62_570;
 
 /// A recorded interval ending at elapsed_us from ANALOG_EN. Voltage
-/// extrema must cover the whole interval at the U5 pins, with uncertainty.
+/// extrema cover U5.10 (index 0) and the envelope across U5 VCC2..9
+/// (index 1) independently, including uncertainty over the whole interval.
 /// Flags 0..6 are slot grant, digital PG, analog enable, reference, RESET
 /// asserted, no latched fault, and preloaded bus controls. Bit 7 is ANA_PG.
 /// U6 has no local rail ADC. Never synthesize these extrema from ANA_PG.
 pub struct Interval {
     pub elapsed_us: u64,
     pub flags: u8,
-    pub min_uv: u32,
-    pub max_uv: u32,
+    pub min_uv: [u32; 2],
+    pub max_uv: [u32; 2],
 }
 
 /// The last interval ends at the proposed RESET release. Fail closed at
@@ -127,22 +134,27 @@ pub fn qualify(rail: &[Interval]) -> Result<(), usize> {
     let mut pg = None;
     let mut last = 0;
     let mut stable_since = None;
+    let mut ready = [false; 2];
     for (i, x) in rail.iter().enumerate() {
         if (i == 0 && (x.elapsed_us != 0 || x.flags != 0x7f))
             || (i > 0 && x.elapsed_us <= last)
             || x.elapsed_us > RAMP_LIMIT_US
             || x.flags & 0x7f != 0x7f
-            || x.min_uv > x.max_uv
-            || x.max_uv > 3_465_000
         {
             return Err(i);
         }
-        if pg.is_some() {
-            if x.min_uv >= 3_135_000 {
-                stable_since.get_or_insert(last);
-            } else if stable_since.is_some() {
+        for (k, valid) in ready.iter_mut().enumerate() {
+            if x.min_uv[k] > x.max_uv[k] || x.max_uv[k] > 3_465_000 {
                 return Err(i);
             }
+            let in_range = x.min_uv[k] >= 3_135_000;
+            if *valid && !in_range {
+                return Err(i);
+            }
+            *valid = in_range;
+        }
+        if pg.is_some() && ready == [true; 2] {
+            stable_since.get_or_insert(last);
         }
         if x.flags & 0x80 != 0 {
             pg.get_or_insert(x.elapsed_us);

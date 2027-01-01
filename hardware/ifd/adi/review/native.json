@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "b02cc66ecd34da7c84b646f5e0be61cbf3dc46c94f33afef566290073c083524",
+    "projectId": "df423c290ddf7adc9d7b966564c6f9186d23840750b3633617a42c3c1e723bac",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -5271,7 +5271,7 @@
                 "10": {
                     "name": "VCC1_VCO",
                     "number": "10",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -13773,7 +13773,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -18002,7 +18002,7 @@
                 "F1": {
                     "name": "OUT3",
                     "number": "F1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -18072,7 +18072,7 @@
                 "G1": {
                     "name": "OUT3",
                     "number": "G1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -18082,7 +18082,7 @@
                 "G2": {
                     "name": "OUT3",
                     "number": "G2",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -18872,7 +18872,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -18942,7 +18942,7 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad29000000000130",
+                "Device": "bf04500000000002",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
@@ -18950,12 +18950,12 @@
                 "Unique ID": "ifdad2900000000048d",
                 "Name": "={Manufacturer Part}",
                 "Manufacturer": "Yageo",
-                "Manufacturer Part": "RT0603BRD0715KL",
-                "Value": "15000R",
+                "Manufacturer Part": "RT0603BRD0713K2L",
+                "Value": "13200R",
                 "Group ID": "",
                 "Channel ID": "$1I130",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R15000",
+                "DeviceName": "SL45_R13200",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -24797,7 +24797,7 @@
                 "1": {
                     "name": "IN",
                     "number": "1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -24807,7 +24807,7 @@
                 "2": {
                     "name": "IN",
                     "number": "2",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -24817,7 +24817,7 @@
                 "3": {
                     "name": "IN",
                     "number": "3",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -24837,7 +24837,7 @@
                 "5": {
                     "name": "EN",
                     "number": "5",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25162,7 +25162,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25302,7 +25302,7 @@
                 "1": {
                     "name": "IN",
                     "number": "1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25312,7 +25312,7 @@
                 "2": {
                     "name": "IN",
                     "number": "2",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25322,7 +25322,7 @@
                 "3": {
                     "name": "IN",
                     "number": "3",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25342,7 +25342,7 @@
                 "5": {
                     "name": "EN",
                     "number": "5",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25667,7 +25667,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "PRE3V0",
+                    "net": "V3V3_CLK",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25917,7 +25917,7 @@
                 "12": {
                     "name": "OUTS",
                     "number": "12",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25927,7 +25927,7 @@
                 "13": {
                     "name": "OUT",
                     "number": "13",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -25937,7 +25937,7 @@
                 "14": {
                     "name": "OUT",
                     "number": "14",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -26078,7 +26078,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -26219,7 +26219,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -26266,7 +26266,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "V3V3_CLK",
+                    "net": "V3V3_VCO",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -30671,8 +30671,8 @@
                     "TrackPhysics": ""
                 }
             },
-            "V3V3_CLK": {
-                "net": "V3V3_CLK",
+            "V3V3_VCO": {
+                "net": "V3V3_VCO",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }
@@ -30709,6 +30709,12 @@
             },
             "CLK184_N": {
                 "net": "CLK184_N",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "V3V3_CLK": {
+                "net": "V3V3_CLK",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }
@@ -31363,12 +31369,6 @@
             },
             "U8_INT2": {
                 "net": "U8_INT2",
-                "ruleMap": {
-                    "TrackPhysics": ""
-                }
-            },
-            "PRE3V0": {
-                "net": "PRE3V0",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }

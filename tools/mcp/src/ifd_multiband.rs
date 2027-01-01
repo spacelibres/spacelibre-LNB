@@ -53,14 +53,20 @@ fn ramp(trace: Option<&Value>) -> Option<Value> {
         }
         let mut intervals = Vec::with_capacity(rows.len());
         for row in rows {
-            let [time, flags, low, high] = row.as_array()?.as_slice() else {
+            let [time, flags, low, high, clk_low, clk_high] = row.as_array()?.as_slice() else {
                 return None;
             };
             intervals.push(u5::Interval {
                 elapsed_us: time.as_u64()?,
                 flags: u8::try_from(flags.as_u64()?).ok()?,
-                min_uv: u32::try_from(low.as_u64()?).ok()?,
-                max_uv: u32::try_from(high.as_u64()?).ok()?,
+                min_uv: [
+                    u32::try_from(low.as_u64()?).ok()?,
+                    u32::try_from(clk_low.as_u64()?).ok()?,
+                ],
+                max_uv: [
+                    u32::try_from(high.as_u64()?).ok()?,
+                    u32::try_from(clk_high.as_u64()?).ok()?,
+                ],
             });
         }
         failed = u5::qualify(&intervals).err();
@@ -74,6 +80,9 @@ fn ramp(trace: Option<&Value>) -> Option<Value> {
           "pg_hold_us":u5::PG_HOLD_US,"stable_us":u5::STABLE_US,"deadline_us":u5::RAMP_LIMIT_US,
           "u5_all_functions_pin_max_ma":u5::MAX_MA,
           "u5_sum_of_separate_maxima_ma":u5::MAX_MA.iter().sum::<u16>(),
+          "u19_vco_pin_max_ma":u5::MAX_MA[0],"u8_ch3_other_pin_sum_ma":u5::OTHER_MAX_MA,
+          "u8_ch3_nameplate_ma":u5::CH3_NAMEPLATE_MA,"u8_ch3_subtotal_ua":u5::CH3_SUBTOTAL_UA,
+          "u8_ch3_total_max_ma":null,"ramp_format":2,
           "u19_rated_ma":u5::OUTPUT_MA,"four_output_worst_case_ma":null,
           "hardware_reset_released":false}),
     )
@@ -387,9 +396,10 @@ pub fn schema() -> Value {
         "items":{"type":"array","minItems":14,"maxItems":14,
           "items":{"type":"integer","minimum":0,"maximum":255}}},
       "ramp_trace":{"type":"array","minItems":1,"maxItems":256,
-        "description":"[end_us from ANALOG_EN,flags,min_uV,max_uV] over each interval at U5. Bits 0..7: grant, DIG_PG, enable, reference, asserted RESET, no fault, bus ready, ANA_PG. Start at zero with PG low.",
-        "items":{"type":"array","minItems":4,"maxItems":4,
+        "description":"Format 2 [end_us from ANALOG_EN,flags,VCO_min_uV,VCO_max_uV,CLK_min_uV,CLK_max_uV]. Observe U5.10 and the envelope across VCC2..9 separately. Bits 0..7: grant, DIG_PG, enable, reference, asserted RESET, no fault, bus ready, ANA_PG. Start at zero with PG low.",
+        "items":{"type":"array","minItems":6,"maxItems":6,
           "prefixItems":[{"type":"integer","minimum":0},{"type":"integer","minimum":0,"maximum":255},
+          {"type":"integer","minimum":0,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX},
           {"type":"integer","minimum":0,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX}]}},
       "clock_trace":{"type":"array","minItems":1,"maxItems":160,
         "description":"Format 4. From U5 RESET release, require PLL1 off before and after wake and before unmute. Sleep is observed F_CLK_WAKE + 2*GPIO3 (external probe, null address). Cold writes are captured on the bus. For program_read record the final readback. Pins are lock + 2*phase.",

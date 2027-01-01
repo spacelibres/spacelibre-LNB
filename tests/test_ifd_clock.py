@@ -160,8 +160,9 @@ class Clock(unittest.TestCase):
         self.assertFalse(result["clock"]["termination_verified"])
 
     def test_fresh_pg_and_voltage_intervals(self):
-        start = [[0,127,0,0],[900,127,0,2600000],[1000,255,2600000,2800000],
-                 [91000,255,2800000,3250000],[101000,255,3135000,3465000]]
+        start = [[0,127,0,0,0,0],[900,127,0,2600000,0,3300000],
+                 [1000,255,2600000,2800000,3190000,3330000],
+                 [91000,255,2800000,3250000,3200000,3340000],[101000,255,3135000,3465000,3135000,3465000]]
         cfg = config(1975000000,source="J1")
         plain,ok = batch(self.exe,[cfg,dict(cfg,ramp_trace=start)],TOOL)
         self.assertIsNone(plain["clock"]["ramp"]["trace_ok"])
@@ -174,6 +175,18 @@ class Clock(unittest.TestCase):
         self.assertEqual(r["u5_all_functions_pin_max_ma"],[225,250,37,500,125,80,80,500,500])
         self.assertEqual((r["u5_sum_of_separate_maxima_ma"],r["u19_rated_ma"]),(2297,1000))
         self.assertIsNone(r["four_output_worst_case_ma"])
+        self.assertEqual((r["ramp_format"],r["u19_vco_pin_max_ma"],
+                          r["u8_ch3_other_pin_sum_ma"],r["u8_ch3_nameplate_ma"]),(2,225,2072,4000))
+        self.assertEqual(r["u8_ch3_subtotal_ua"],sum(r["u5_all_functions_pin_max_ma"][1:])*1000
+                         + 483900 + 33500 + 996 + 62570)
+        self.assertIsNone(r["u8_ch3_total_max_ma"])
+        swapped = [row[:2]+row[4:]+row[2:4] for row in start]
+        for good in (start,swapped):
+            early = [row[:] for row in good]
+            early[3][4 if good is start else 2] = 3134999
+            a,b = batch(self.exe,[dict(cfg,ramp_trace=rows) for rows in [good,early]],TOOL)
+            self.assertTrue(a["clock"]["ramp"]["trace_ok"])
+            self.assertEqual(b["clock"]["ramp"]["first_failed_index"],3)
         # Every status combination at reset entry and the release point.
         for i,want in ((0,127),(4,255)):
             cases = []
@@ -185,18 +198,22 @@ class Clock(unittest.TestCase):
                 self.assertEqual(res["clock"]["ramp"]["trace_ok"],j==want)
         faults = [(0,0,1),(1,0,1000),(2,1,127),(3,1,127),(3,0,91001),
                   (4,0,100999),(4,0,200001),(4,2,3134999),(4,3,3465001),
+                  (4,4,3134999),(4,5,3465001),(3,5,3465001),(3,4,3350000),
                   (3,3,3465001),(3,2,3300000),(4,0,2**64-1)]
         cases = []
         for i,k,v in faults:
             rows = [r[:] for r in start]
             rows[i][k] = v
             cases.append(dict(cfg,ramp_trace=rows))
-        for fault in ([102000,255,3134999,3250000],[102000,127,3200000,3250000]):
-            cases.append(dict(cfg,ramp_trace=start+[fault,[120000,255,3200000,3300000]]))
+        for fault in ([102000,255,3134999,3250000,3200000,3350000],
+                      [102000,255,3200000,3350000,3134999,3250000],
+                      [102000,127,3200000,3250000,3200000,3350000]):
+            cases.append(dict(cfg,ramp_trace=start+[fault,[120000,255,3200000,3300000,3200000,3350000]]))
         for res in batch(self.exe,cases,TOOL):
             self.assertFalse(res["startup_match"])
             self.assertIsNone(res["clock"]["ramp"]["proposed_release_us"])
-        bad = [[],start*52,[[0,127,0]],[[0,127,-1,0]],[[0,256,0,0]],[[0,127,0,2**32]]]
+        bad = [[],start*52,[row[:4] for row in start],[[0,127,0]],[[0,127,-1,0,0,0]],
+               [[0,256,0,0,0,0]],[[0,127,0,2**32,0,0]],[[0,127,0,0,0,2**32]]]
         batch(self.exe,[dict(cfg,ramp_trace=t) for t in bad],TOOL,invalid=True)
 
     def test_fault_is_localized(self):

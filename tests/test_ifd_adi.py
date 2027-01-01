@@ -244,7 +244,29 @@ class AdiCapture(unittest.TestCase):
                                     "2.5": Decimal("62.57")})
         self.assertEqual({self.nets[f"C{n}", "1"] for n in range(87, 96)}, adc)
         for n in range(96, 105):
-            self.component(f"C{n}", "100nF", "V3V3_CLK", "GND")
+            self.component(f"C{n}", "100nF", "V3V3_VCO" if n == 96 else "V3V3_CLK", "GND")
+        self.assertEqual({k for k,v in self.nets.items() if v == "V3V3_VCO"},
+                         {("U5","10"), ("C96","1"), ("U19","12"), ("U19","13"),
+                          ("U19","14"), ("C200","1"), ("C201","1"), ("R82","1")})
+        for ref, pins in (("U5","17 21 26 38 41 51 57 68"), ("U8","F1 G1 G2"),
+                          ("U13","1 2 3 5"), ("U14","1 2 3 5")):
+            for pin in pins.split():
+                self.assertEqual(self.nets[ref,pin], "V3V3_CLK")
+        self.component("R38", "13200R", "U8_FB3", "GND")
+        clk = {r["load"]:r for r in rails if r["net"] in {"V3V3_VCO","V3V3_CLK"}}
+        self.assertEqual((clk["U5 VCC1_VCO"]["proposed_source"],
+                          clk["U5 VCC1_VCO"]["table_max_mA"]), ("U19 LT3041","225"))
+        self.assertEqual(clk["U5 VCC2 to VCC9"]["table_max_mA"],"2072")
+        for name,item in clk.items():
+            if item["net"] == "V3V3_CLK":
+                self.assertEqual(item["proposed_source"], "U8 CH3", name)
+                self.assertEqual(Decimal(item["V_nom"]),
+                                 (Decimal("0.6")*(1+Decimal(60400)/13200)).quantize(Decimal("0.000001")))
+        # Separately exercise the conditional voltage bound at both extremes.
+        nominal = Decimal(600)*(1+Decimal(60400)/13200)
+        self.assertGreaterEqual(nominal*Decimal(".97")-109,3135)
+        self.assertLessEqual(nominal*Decimal("1.03"),3465)
+        self.assertEqual(4000000-2072000-int(1000*(currents["1.9"]+currents["2.5"])),1347034)
         regs = {r["field"]: r for r in rows("registers.csv")}
         for rev, f in (("V1", 1975), ("V2", 2000)):
             k = rev + "_hex"

@@ -175,8 +175,9 @@ class AdcLink(unittest.TestCase):
                 self.assertFalse(row["clock_adc_ilas_match"])
 
     def test_power_clock_adc_chain(self):
-        ramp = [[0,127,0,0],[5000,255,0,2900000],[95000,255,2900000,3230000],
-                [105000,255,3190000,3300000]]
+        ramp = [[0,127,0,0,0,0],[5000,255,0,2900000,0,3350000],
+                [95000,255,2900000,3230000,3200000,3350000],
+                [105000,255,3190000,3300000,3200000,3350000]]
         for source,hz in (("J1",1975000000),("J1",2000000000),("J4",800000000)):
             raw = fixture(config(hz,source=source))
             full = dict(raw,ramp_trace=ramp)
