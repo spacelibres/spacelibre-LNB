@@ -1082,4 +1082,34 @@ theorem clock_step_drop (i r : ℚ) (hi : 0 ≤ i ∧ i ≤ 1) (hr : 0 ≤ r ∧
   · linarith
   constructor <;> linarith [hi.right]
 
+theorem ifd_load_ratio (z r : ℚ) (hz : 0 < z) (hr : 0 < r) :
+    let x := 18000*r/(18000+r)
+    (x-z)/(x+z) = (18000*r-z*(18000+r))/(18000*r+z*(18000+r)) := by
+  dsimp
+  have ha : 0 < (18000:ℚ) + r := by linarith
+  have hb : 0 < (18000:ℚ)*r + z*(18000+r) :=
+    add_pos (mul_pos (by norm_num) hr) (mul_pos hz ha)
+  have hc : 0 < (18000:ℚ)*r/(18000+r) + z :=
+    add_pos (div_pos (mul_pos (by norm_num) hr) ha) hz
+  apply (div_eq_div_iff hc.ne' hb.ne').mpr
+  field_simp
+  left
+  ring
+
+theorem ifd_load_grid (i : Fin 9) :
+    let z : ℤ := 90 + 10*(i.val / 3 : ℕ)
+    let r : ℤ := 99 + (i.val % 3 : ℕ)
+    let a := 18000*r
+    let b := z*(18000+r)
+    0 < a+b ∧ a+b < 4000000 ∧
+    1000*|a-b| < (if z = 100 then 8 else 56)*(a+b) := by
+  revert i
+  decide
+
+theorem ifd_rear_geometry :
+    300 ≤ (580-260 : ℕ) ∧ (580-260 : ℕ) ≤ 400 ∧
+    800 ≤ (580+260 : ℕ) ∧ (580+260 : ℕ) ≤ 900 ∧
+    250 ≤ (300 : ℕ) ∧ (300 : ℕ) ≤ 350 ∧
+    (721 : ℕ)^2 < 510^2+510^2 ∧ (510 : ℕ)^2+510^2 < 722^2 := by decide
+
 end LNB

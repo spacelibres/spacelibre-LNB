@@ -1,7 +1,7 @@
 //! Offline RF selector and AD9699 register fields, no SPI or MMIO.
 use serde_json::{json, Value};
 use spacelibre_lnb::ifd_adi::ADC_HZ;
-use spacelibre_lnb::ifd_clock::{Op, Plan, Sample, DEADLINE_US};
+use spacelibre_lnb::ifd_clock::{termination_grid, Op, Plan, Sample, DEADLINE_US};
 use spacelibre_lnb::ifd_multiband::{bank, Source};
 use spacelibre_lnb::ifd_transport::{Block, Layout};
 use spacelibre_lnb::sdr::{HEADER, RECORD};
@@ -73,7 +73,9 @@ fn clock(plan: &Plan, trace: Option<&Value>) -> Option<Value> {
     Some(
         json!({"steps":rows, "deadline_us":DEADLINE_US, "trace_ok":accepted,
         "first_failed_index":failed_index, "expansion_enabled":false,
-        "sysref":"continuous_lvds","power_verified":false,"termination_verified":false}),
+        "sysref":"continuous_lvds","power_verified":false,"termination_verified":false,
+        "adc_rx":{"SR_ADC":"R102","SYNCB":"R103","side":"bottom","nominal_ohm":100,
+        "typical_input_ohm":18000,"resistive_gamma_grid":termination_grid()}}),
     )
 }
 

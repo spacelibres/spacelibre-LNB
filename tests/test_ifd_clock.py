@@ -2,6 +2,7 @@
 import json
 import math
 import unittest
+from fractions import Fraction
 
 from test_ifd_multiband import CARD, TOOL, config
 from test_ifd_session import batch, binary
@@ -114,6 +115,22 @@ class Clock(unittest.TestCase):
                                  ("expansion_enabled","power_verified","termination_verified")))
             self.assertFalse(replay["stream_authorized"] or replay["hardware_run"])
 
+    def test_resistive_load_grid(self):
+        result, = batch(self.exe,[config(1975000000,source="J1")],TOOL)
+        load = result["clock"]["adc_rx"]
+        self.assertEqual((load["SR_ADC"],load["SYNCB"],load["side"]),("R102","R103","bottom"))
+        self.assertEqual((load["nominal_ohm"],load["typical_input_ohm"]),(100,18000))
+        rows = load["resistive_gamma_grid"]
+        self.assertEqual([(z,r) for z,r,_,_ in rows],
+                         [(z,r) for z in (90,100,110) for r in (99,100,101)])
+        for z,r,num,den in rows:
+            equivalent = 1/(Fraction(1,18000)+Fraction(1,r))
+            self.assertGreater(den,0)
+            gamma = Fraction(num,den)
+            self.assertEqual(gamma,(equivalent-z)/(equivalent+z))
+            self.assertLess(abs(gamma),Fraction(8 if z==100 else 56,1000))
+        self.assertFalse(result["clock"]["termination_verified"])
+
     def test_fault_is_localized(self):
         steps = expected(4)
         t = synthetic(steps)
@@ -155,7 +172,11 @@ class Clock(unittest.TestCase):
                              ("SR_FPGA","U5","U6",("13","14"),("AC19","AD19")),
                              ("SYNCB","U6","U2",("Y17","AA17"),("N13","P13"))]:
             for s,i,j in zip("PN",p,q):
-                self.assertEqual(ends(name+"_"+s),sorted([(a,i),(b,j)]))
+                required = [(a,i),(b,j)]
+                if name!="SR_FPGA":
+                    required.append(("R102" if name=="SR_ADC" else "R103",
+                                     "2" if s=="P" else "1"))
+                self.assertEqual(ends(name+"_"+s),sorted(required))
         xdc = (CARD/"fpga/board.xdc").read_text("utf8")
         self.assertEqual([s for s in xdc.splitlines() if "DIFF_TERM_ADV" in s],
                          ["set_property DIFF_TERM_ADV TERM_100 [get_ports {SR_FPGA_P}]"])

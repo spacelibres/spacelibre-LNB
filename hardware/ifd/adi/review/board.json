@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "708d40b9f0cfa36c286f99ef35c4f6cdc7fb70a761249e06b76e60a6c075cc81",
+  "projectId": "b21625b7593a51c4ceba1733bade992e8138055793f70fecf10421e8d86c9375",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -22595,6 +22595,86 @@
           "name": "",
           "number": "2",
           "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdbf0370000000000b": {
+      "props": {
+        "Footprint": "bf03700000000001",
+        "Designator": "R102",
+        "Manufacturer": "Panasonic",
+        "Manufacturer Part": "ERJ-1GNF1000C",
+        "Add into BOM": "yes",
+        "Name": "ERJ-1GNF1000C",
+        "Value": "100R",
+        "Tolerance": "1%",
+        "Datasheet": "https://industrial.panasonic.com/ww/products/pt/general-purpose-chip-resistors/models/ERJ1GNF1000C",
+        "Unique ID": "ifdbf0370000000000b",
+        "Channel ID": "$1I298",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL_R100_ERJ1G",
+        "FootprintName": "SL_R0201_ERJ1G",
+        "Device": "bf03700000000002",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SR_ADC_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SR_ADC_P",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdbf0370000000001b": {
+      "props": {
+        "Footprint": "bf03700000000001",
+        "Designator": "R103",
+        "Manufacturer": "Panasonic",
+        "Manufacturer Part": "ERJ-1GNF1000C",
+        "Add into BOM": "yes",
+        "Name": "ERJ-1GNF1000C",
+        "Value": "100R",
+        "Tolerance": "1%",
+        "Datasheet": "https://industrial.panasonic.com/ww/products/pt/general-purpose-chip-resistors/models/ERJ1GNF1000C",
+        "Unique ID": "ifdbf0370000000001b",
+        "Channel ID": "$1I299",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL_R100_ERJ1G",
+        "FootprintName": "SL_R0201_ERJ1G",
+        "Device": "bf03700000000002",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SYNCB_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SYNCB_P",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }

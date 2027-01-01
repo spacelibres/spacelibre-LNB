@@ -82,6 +82,21 @@ pub struct Sample {
 /// Watchdog policy, not a guaranteed PLL lock time.
 pub const DEADLINE_US: u64 = 100_000;
 
+/// Differential, purely resistive sensitivity points [Z0, Rt, numerator,
+/// denominator] for Gamma at the ADC. The 18 kOhm parallel load is typical.
+/// No pad, via, capacitive, package or frequency-dependent model.
+pub fn termination_grid() -> [[i32; 4]; 9] {
+    let mut rows = [[0; 4]; 9];
+    for (i, row) in rows.iter_mut().enumerate() {
+        let z = [90, 100, 110][i / 3];
+        let r = [99, 100, 101][i % 3];
+        let a = 18_000 * r;
+        let b = z * (18_000 + r);
+        *row = [z, r, a - b, a + b];
+    }
+    rows
+}
+
 pub struct Plan {
     sysref: u16,
     gt: u16,

@@ -48,7 +48,7 @@ class AdiBoard(unittest.TestCase):
         self.assertEqual(prof["pcbs"][self.boards[0]]["board"], self.objects["META"][0][1]["board"])
         self.assertEqual(self.sch.keys(), self.pcb.keys())
         instances = dict(self.objects["COMPONENT"])
-        self.assertEqual(len(instances), 292)
+        self.assertEqual(len(instances), 294)
         self.assertEqual(set(instances), set(self.refs.values()))
         expected = {}
         for uid, c in self.sch.items():
@@ -65,8 +65,40 @@ class AdiBoard(unittest.TestCase):
             for pid, pad in pads.items():
                 expected[part, pad["num"], pid] = pins[pad["num"]]
         actual = self.objects["PAD_NET"]
-        self.assertEqual(len(actual), 2044)
+        self.assertEqual(len(actual), 2048)
         self.assertEqual({tuple(json.loads(i)[1:]): v["padNet"] for i, v in actual}, expected)
+
+    def test_adc_receiver_terminations(self):
+        devices = dict(self.objects["COMPONENT"])
+        self.assertEqual({r for r,uid in self.refs.items() if devices[uid]["layerId"]==2},
+                         {"R102","R103"})
+        for ref,pair,centre,angle in [("R102","SR_ADC",(54,65.91),0),
+                                      ("R103","SYNCB",(48.69,71.8),270)]:
+            obj = devices[self.refs[ref]]
+            part = self.sch[obj["attrs"]["Unique ID"]]["props"]
+            self.assertEqual((part["Manufacturer Part"],part["Value"]),("ERJ-1GNF1000C","100R"))
+            self.assertEqual(obj["angle"]%360, angle)
+            self.assertLess(math.dist(centre, [obj[k]*.0254 for k in ("x","y")]),1e-6)
+            silk, = [v for _,v in self.objects["ATTR"] if v.get("key")=="Designator"
+                     and v.get("value")==ref]
+            self.assertTrue(silk["layerId"]==4 and silk["mirror"] and silk["valueVisible"])
+            for pad in self.footprints[part["Footprint"]].values():
+                sign = 1 if pad["num"]=="2" else -1
+                self.assertAlmostEqual(pad["centerX"]*.0254,sign*.29,places=6)
+                self.assertAlmostEqual(pad["defaultPad"]["width"]*.0254,.26,places=6)
+                self.assertAlmostEqual(pad["defaultPad"]["height"]*.0254,.30,places=6)
+                net = pair + ("_P" if sign==1 else "_N")
+                pad_xy = ((54+sign*.29,65.91) if ref=="R102" else (48.69,71.8-sign*.29))
+                seg, = [v for _,v in self.objects["LINE"] if v["layerId"]==2 and v["netName"]==net]
+                a,b = ([seg[p+k]*.0254 for k in "XY"] for p in ("start","end"))
+                self.assertLess(math.dist(b,pad_xy),1e-6)
+                for k in (0,1):
+                    self.assertAlmostEqual(abs(a[k]-b[k]),.51,places=6)
+                self.assertAlmostEqual(seg["width"]*.0254,.13,places=6)
+                vias = [(v["centerX"]*.0254,v["centerY"]*.0254)
+                        for _,v in self.objects["VIA"] if v["netName"]==net]
+                self.assertEqual(len(vias),2)
+                self.assertTrue(any(math.dist(a,v)<1e-6 for v in vias))
 
     def test_edge_fingers(self):
         edge = next(c for c in self.sch.values() if c["props"]["Designator"] == "J3")

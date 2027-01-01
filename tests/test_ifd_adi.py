@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 292)
-        self.assertEqual(len(self.nets), 2039)
+        self.assertEqual(len(self.parts), 294)
+        self.assertEqual(len(self.nets), 2043)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))

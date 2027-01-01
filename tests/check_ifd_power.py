@@ -46,6 +46,30 @@ def simulate(deck):
         return {name:float(v) for name,v in re.findall(r"(?m)^(m\w+)\s*=\s*([-+\deE.]+)",log)}
 
 
+# Normalized differential step, hypothetical matched source and lossless
+# 500 ps line. First return at the sending end occurs 1 ns after launch.
+# Do not use this fixture as a model of the LVDS driver or measured S11.
+for ref in ("R102","R103"):
+    assert parts[ref]["props"]["Manufacturer Part"]=="ERJ-1GNF1000C"
+    assert parts[ref]["props"]["Value"]=="100R"
+for z0 in (90,100,110):
+    for rt in (None,99,100,101):
+        termination = "" if rt is None else f"Rend load 0 {rt}"
+        step = simulate(f"""Resistive ADC fixture
+Vstep src 0 PULSE(0 1 1n 100p 100p 10n 20n)
+Rsource src launch {z0}
+Tpair launch 0 load 0 Z0={z0} TD=500p
+Rtyp load 0 18000
+{termination}
+.tran 2p 3n
+.meas tran minc FIND v(launch) AT=1.5n
+.meas tran mret FIND v(launch) AT=2.5n""")
+        assert abs(step["minc"]-.5)<1e-6
+        gamma = step["mret"]/step["minc"]-1
+        y = 1/18000+(1/rt if rt else 0)
+        assert abs(gamma-(1-z0*y)/(1+z0*y)) < 2e-6
+        print("SIM resistive only",z0,rt,"gamma",round(gamma,7))
+
 # U5 open-drain readback into SN74AXC4T774. No package or IBIS model.
 # R_on = 60 ohm (typical), B inputs have a typical 71k pulldown.
 for ref, net in [(63, "PLL2_LOCK"), (88, "CLK_SDIO")]:

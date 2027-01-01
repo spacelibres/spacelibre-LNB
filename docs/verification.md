@@ -181,7 +181,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-519 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+523 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 
@@ -264,6 +264,12 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 [接收卡时钟](../hardware/ifd/adi/clock.md)由 no_std 的 ifd_clock 生成，MCP `lnb_ifd_multiband` 可回放有序观测。`clock_mode` 核对三档分频、LMFC 整数关系、定时器上限和六周期的最小整数微秒等待。`clock_interval` 说明排除时间回退后，差值比较与等待到期等价。`clock_alarm` 穷举字节，核对 0x17 掩码的四个条件，亦用于 `lnb_ifd_aux`。`clock_trace` 证明任一失败项排除整串通过。`clock_step_drop` 证明指定电流和电阻区间的直流压降与标称损耗界。证明不覆盖物理寄存器、时钟漂移、射频波形及 LDO 动态。
 
 tests/test_ifd_clock.py 独立列出三档寄存器、双状态脚、时间和地址要求，逐位翻转受检字段，读取原理图及 XDC。tests/test_ifd_aux.py 对照全部告警字。另运行 python tests/check_ifd_power.py，用原生网表匹配 LDO 输入并扫描两个假设峰值。合成向量和理想电路均不作为板测证据。
+
+## U2 差分端接
+
+[端接与回流](../hardware/ifd/adi/clock.md)对应 ifd_clock 的 termination_grid 和 MCP `lnb_ifd_multiband` 的 clock.adc_rx。Lean `ifd_load_ratio` 证明正电阻并联后反射系数与整数比表达等价。`ifd_load_grid` 验证九点分母、数值范围和绝对值界。`ifd_rear_geometry` 用整数微米核对焊盘间隙、跨度、宽度和短线长度区间。这些结论不涵盖真实传输线。
+
+tests/test_ifd_clock.py 用有理数和原理图核对极性及九点计算。tests/test_ifd_pcb.py 从板图检查两颗底面电阻、角度、丝印层、焊盘、过孔和四条 45° 线。tests/check_ifd_copper.py 读取新导出的八层铜、钻孔、飞针、底面钢网、阻焊和丝印，检查近端走线连通及开口。tests/check_ifd_power.py 另用 12 个理想传输线阶跃算例复核，不能替代封装和叠层仿真。
 
 ## 版本和历史记录
 

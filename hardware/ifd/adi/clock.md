@@ -25,7 +25,26 @@
 
 ## 端接、回流与热
 
-[AD9699 Rev. B 第 7～8 页](https://www.analog.com/media/en/technical-documentation/data-sheets/ad9699.pdf#page=7)的 SYSREF 和 SYNCINB 差分输入电阻典型均为 18 kΩ。当前 U2 的 SR_ADC 和 SYNCB 仅有驱动和接收引脚。它们还缺接收端差分端接验证，需在 U2 近端落实 100 Ω 及回流检查，不能把 JESD 数据输出的端接参数用在这里。U6 的 SR_FPGA 是 1.8 V HP Bank 64 输入，[XDC](fpga/board.xdc)按 [AMD UG912](https://docs.amd.com/r/en-US/ug912-vivado-properties/DIFF_TERM_ADV)对正端申请 TERM_100，SYNCB 是输出，不能同样设置。待 Vivado 核验 IBUFDS、实际引脚和路由。现有板框、J3 槽边、走线与回流层不变，原有 DRC 和 ERC 限制继续生效。
+[AD9699 Rev. B 第 7～8 页](https://www.analog.com/media/en/technical-documentation/data-sheets/ad9699.pdf#page=7)的 SYSREF 和 SYNCINB 差分输入电阻典型均为 18 kΩ。接收卡采用[ADI 评估工程](https://wiki.analog.com/_media/resources/eval/ad9208_3000ebz_files.zip)的接收端电阻方案。[ADI 评估指南](https://developer.analog.com/docs/system-level/solutions/reference-designs/ad9208_dual_ebz/ad9208-3000ebz.html)说明系列共用评估板。核对归档中的 SCH_9689ce02c.pdf 第 2～3 页以及 Rev04 BOM 第 72 项，R215、R236 标为 Y，均采用 Panasonic ERJ-1GNF1000C。归档 SHA-256 为 `5d62503d35c4b156accc1487195c50b593be93a95a08569894c9f8a05e3322d9`。本卡位号另行分配，未复制评估板的走线和时钟源。
+
+|本卡背面|原厂位号|接收端|1 脚|2 脚|
+|---|---|---|---|---|
+|R102|R236|U2.F7/F8|SR_ADC_N|SR_ADC_P|
+|R103|R215|U2.N13/P13|SYNCB_N|SYNCB_P|
+
+[Panasonic ERJ1GNF1000C](https://industrial.panasonic.com/ww/products/pt/general-purpose-chip-resistors/models/ERJ1GNF1000C) 为 100 Ω ±1%，0201。按[厂商推荐焊盘表第 19 页](https://industrial.panasonic.com/cdbs/www-data/pdf/AOC0000/AOC0000COL16.pdf#page=19)，间隙 0.30～0.40、总跨度 0.80～0.90、宽 0.25～0.35 mm。自建焊盘取 0.32、0.84、0.30 mm，单盘 0.26 × 0.30 mm。具体坐标和线长见[PCB 评审](PCB.md)。双面机贴还须确认该料的采购、底面回流、过孔盖油与 U2 下方检修条件。不得将两只电阻装在连接器端。
+
+按 18 kΩ 并联端接电阻得到负载 R，反射系数 Γ = (R − Z₀) / (R + Z₀)。只在纯阻、无损、差分等效模型中比较。用匹配源、归一化 1 V 阶跃、100 ps 上升时间、假定单程 500 ps，ngspice 在 1.5 ns 和 2.5 ns 比对发端入射及首个返回平台。12 项结果如下。无外接电阻列只用于对照。
+
+|假定 Z₀ Ω|无外接|99 Ω|100 Ω|101 Ω|
+|---:|---:|---:|---:|---:|
+|90|+0.99005|+0.04488|+0.04987|+0.05480|
+|100|+0.98895|−0.00777|−0.00277|+0.00218|
+|110|+0.98785|−0.05537|−0.05038|−0.04545|
+
+MCP 的 `clock.adc_rx.resistive_gamma_grid` 为装配后的九个阻值组合，每行给出 Z₀、端接阻值、Γ 分子和分母。扫描阻值并非板厂阻抗承诺。模型不含驱动器限幅、输入电容、过孔、支线传播、封装及回流耦合，实际反射系数与眼图待验证，`termination_verified` 保持 false。
+
+U6 的 SR_FPGA 是 1.8 V HP Bank 64 输入，[XDC](fpga/board.xdc)按 [AMD UG912](https://docs.amd.com/r/en-US/ug912-vivado-properties/DIFF_TERM_ADV)对正端申请 TERM_100，SYNCB 是输出，不能同样设置。待 Vivado 核验 IBUFDS、实际引脚和路由。现有板框、J3 槽边、走线与回流层不变，原有 DRC 和 ERC 限制继续生效。
 
 U19 由 U8 第四路 V5_IF 供电。根据 [LT3041 数据表](https://www.analog.com/media/en/technical-documentation/data-sheets/lt3041.pdf)额定 1 A，尚须扣除温升等限制。U5 表 2 的 586 mA 是指定测试组合的典型值。表 24 的 PLL2 加 VCO 档为 225 mA，另计定时器 12 mA、同步网络 4 mA，使用表 25 每路 92 mA 和休眠 2.5 mA 作压力估计，四路加十路合计约 634 mA。此为典型配置拼合估算，不能作为上限，也未含电平转换、上拉、分压与启动瞬态。U17、U18、R60、R61、R63、R88 和反馈分压也耗电。保持 [power.csv](power.csv) 的最坏负载为空。
 

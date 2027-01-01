@@ -79,7 +79,26 @@ native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
 pins = json.loads(z.read('FlyingProbeTesting.json'))['pins']['rows']
-assert len(pins) == 2044 and set(by_pin) == {row[1] for row in pins}
+assert len(pins) == 2048 and set(by_pin) == {row[1] for row in pins}
+# All four rear paste flashes must register to the intended LVDS pads. Treat
+# J3 A fingers separately. They are copper contacts, never solder-paste pads.
+paste = [geometry(o) for o in objects("GBP")]
+mask = sh.union_all([geometry(o) for o in objects("GBS")])
+ink = sh.union_all([geometry(o) for o in objects("GBO")])
+assert len(paste)==4 and not ink.is_empty
+rear = {r[1]:r for r in pins if r[4]=="B" and not r[1].startswith("J3_")}
+assert set(rear)=={"R102_1","R102_2","R103_1","R103_2"}
+drill_centers = sh.MultiPoint([(float(x),float(y)) for x,y in
+                               re.findall(r"X(-?[.0-9]+)Y(-?[.0-9]+)",layer("Drill_PTH_Through.DRL"))])
+for ref,(_,_,x,y,side,kind,net,*_) in rear.items():
+    assert side=="B" and kind=="SMD" and net==by_pin[ref]
+    pt = sh.Point(x*.0254,y*.0254)
+    flash, = [g for g in paste if g.contains(pt)]
+    assert abs(flash.area-.26*.30)<1e-6 and flash.centroid.distance(pt)<1e-5
+    assert mask.covers(flash) and ink.distance(flash)>.10
+    assert drill_centers.distance(flash)>.28
+    print("rear",ref,net,"ink_to_paste_mm",round(ink.distance(flash),3),
+          "nearest_drill_center_mm",round(drill_centers.distance(flash),3))
 seen = defaultdict(set)
 aliases = {}
 members = defaultdict(list)
