@@ -5,6 +5,8 @@ AD9699,0042,FF,FF,monitor mode A1 and B1 disabled
 HMC7044B,0054[1:0],01,01,SDATA enabled open drain R88
 HMC7044B,0050,29,29,GPO1 PLL2 lock open drain after pin challenge R63
 HMC7044B,0051,33,33,GPO2 clock phase status CMOS via U22 after pin challenge
+AD9699,0004,DF,DF,read candidate device-specific field only - E2 reset column conflicts - no hardware authorization
+AD9699,18A6[0],00,00,read internal reference H10 not connected
 AD9699,0200[5:0],01,01,one DDC with I and Q
 AD9699,0201[3:0],03,03,chip decimation 8
 AD9699,0310[6:0],01,01,real mixer variable IF complex output HB3 to HB1 no gain boost
@@ -12,6 +14,12 @@ AD9699,0316..031B,E2 A4 EE CB 63 AB,87 93 BA 2F 8F AD,DDC0 FTW low byte first
 AD9699,055A[3:0],1,1,control bit 2 overrange
 AD9699,0561[2:0],1,1,twos complement no inversion
 AD9699,056E[7:4],0,0,7375 Mbps per lane
+AD9699,0571 hold,15,15,link down before configuring DDC and lanes
+AD9699,0572,00,00,differential SYNCINB normal 8b10b
+AD9699,0573,40,40,unpacked individual field checksum and test off
+AD9699,05B0,FC,FC,physical lanes 2 through 7 forced off
+AD9699,05B2,10,10,lane 0 and lane 1 identity mapping
+AD9699,05BF,00,00,normal polarity
 AD9699,058B,81,81,scrambling plus L minus 1
 AD9699,058C,01,01,F minus 1
 AD9699,058D[4:0],1F,1F,K minus 1
@@ -20,6 +28,14 @@ AD9699,058F,4E,4E,CS 1 and N 15
 AD9699,0590,2F,2F,subclass 1 and NP 16
 AD9699,0591[4:0],0,0,read back S minus 1
 AD9699,0592[7],0,0,read back HD
+AD9699,0571 run,14,14,link on before table 31
+AD9699,1228 pulse,4F 0F,4F 0F,table 31 startup reset
+AD9699,1222 pulse,00 04 00,00 04 00,table 31 PLL calibration
+AD9699,1262 pulse,08 00,08 00,table 31 - conflicts with table 45 value 80 - not for live deployment
+AD9699,056F mask 88,80,80,locked with no sticky loss before and after SYSREF
+AD9699,0300 next,03,03,single next SYSREF for NCO
+AD9699,0120 capture,04 00,04 00,one shot then disable
+AD9699,012A count,00 01,00 01,read only with capture disabled
 HMC7044B,0003[4:3],1,1,high frequency VCO
 HMC7044B,000E[4:0],05,05,enable AC coupled reference with 100 ohm termination off
 HMC7044B,R2,001,001,25 MHz input without doubler

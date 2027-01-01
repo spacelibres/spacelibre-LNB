@@ -19,7 +19,7 @@
 |J1 → FL1|I-PEX MHF 7S，50 Ω，BFCN-1860+ 暂列|输入无直流馈电。1850～2125 MHz 联合通带、825～1100 MHz 镜像和 2.4 GHz 阻塞待验证|
 |J4 → C215 和 J1 → FL1 二选一|U23 ADG918，R98 默认选择 J1，U6.K10 可选 J4，两路共用 C1 及随后全部模拟级|J4 为本卡外部交流输入，旁路 FL1，须外接预选及限幅。与 LNB 的 J4 排线接口区分|
 |U1 → T1|[ADI HMC625B](https://www.analog.com/en/products/hmc625b.html) 先衰减后放大，Marki BAL-0006SMG 单端转差分|上电先最大衰减，0～31.5 dB、步进 0.5 dB。校核 LNB 实际输出、OFDM 峰均比与 ADC 满量程后逐步释放|
-|U2|[ADI AD9699BBPZ-3000](https://www.analog.com/en/products/ad9699.html) 14 位实采，片内 1、2 或 4 路同源复数 DDC|基线 2950 MS/s → 368.75 MS/s，片内八抽一，降低 FPGA 输入通道和滤波运算量|
+|U2|[ADI AD9699BBPZ-3000](https://www.analog.com/en/products/ad9699.html) 14 位实采，片内 [1、2 或 4 路同源复数 DDC 与启动核对](adc.md)|基线 2950 MS/s → 368.75 MS/s，片内八抽一，降低 FPGA 输入通道和滤波运算量|
 |U5|[ADI HMC7044BLP10BE](https://www.analog.com/en/products/hmc7044b.html) 合成并分配采样、GTH 参考与 SYSREF|仅 25 MHz 为采样母基准。PCIe 时钟来自主机独立域|
 |U6|AMD XCAU15P-2FFVB676I，JESD204B 解帧、过量程、计数、跨域、DMA|基线两条 7.375 Gb/s RX，四子带候选两条 9.8333 Gb/s RX。PCIe Gen3 ×4 与前端独立，主机做 OFDM 同步、频偏和周跳监测|
 |电源|U7、U8 两颗 LTM4644 和六路 LT3041，U9 启动存储，TP1 调试触点|已接入板图。供电资格、时序、保护和热仍须验证|
@@ -58,7 +58,7 @@
 
 ## 验证与采购
 
-[嘉立创专业版 4.1.140 原生网表](review/native.json)有 294 个位号、2043 个逻辑引脚和 264 个命名网络。J3 和 TP1 属于板上触点，另有 292 项采购位号。R102、R103 采用背面机贴，见[端接与回流](clock.md)。[逐脚记录](review/signal-map.csv)覆盖 T1、U1～U23、J4～J7、C1 和 TP1，共 1424 项。[电气检查原件](review/erc.json)仍有 10 组警告。368 个未接脚中，[103 个已逐脚注明不连接](PCB.md#原理图悬空脚复核)，265 个仍在 9 组悬空警告中。另有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
+[嘉立创专业版 4.1.140 原生网表](review/native.json)有 294 个位号、2043 个逻辑引脚和 264 个命名网络。J3 和 TP1 属于板上触点，另有 292 项采购位号。R102、R103 采用背面机贴，见[端接与回流](clock.md)。[逐脚记录](review/signal-map.csv)覆盖 T1、U1～U23、J4～J7、C1 和 TP1，共 1424 项。[电气检查原件](review/erc.json)仍有 10 组警告。368 个未接脚中，[115 个已逐脚注明不连接](PCB.md#原理图悬空脚复核)，253 个仍在 9 组悬空警告中。另有 1 组 ATTRMATCHCODE 涉及 U6。[立创商城](https://item.szlcsc.com/7713126.html)列出 C6755022、XCAU15P-2FFVB676I 和 FCBGA-676，离线库未返回对应器件，统一品牌、料号与封装描述后警告仍在。需在线核对自建封装与商城标准化映射，不能把该编号作为自动下单依据。表中短横表示当前未接，不代表允许悬空。自建符号包含未定义电气类型，ERC 无法替代电压与驱动审核。图纸变更后从 EDA 重新导出并更新[散列](review/sha256.json)，用[独立测试](../../../tests/test_ifd_adi.py)复查。
 
 ```text
 cargo run --locked --features sdr --bin ifd-sdr -- adi V1 4

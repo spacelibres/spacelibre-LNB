@@ -1135,4 +1135,63 @@ theorem ifd_key_width_extremes :
     ifdKeyLeft 750 1960 0 = 145000 ∧ ifdKeyRight 650 1840 0 = 255000 ∧
     (7560 : ℤ) + 950 - 100 ≥ 8400 ∧ (9100 : ℤ) - 280 - (7560+950) ≥ 300 := by decide
 
+-- AD9699 cold-start contract. Addresses and values are decimal integers
+-- here. These statements do not assert that an SPI transaction took place.
+theorem adc_lane_mask (lane : Fin 8) :
+    ((252 : ℕ) / 2^lane.val) % 2 = if lane.val < 2 then 0 else 1 := by
+  revert lane
+  decide
+
+theorem adc_multiframe (n d : ℕ)
+    (h : (n = 1 ∧ d = 8) ∨ (n = 2 ∧ d = 16) ∨ (n = 4 ∧ d = 24)) :
+    6750*d ≤ 2950 * 20 * n ∧ 2950 * 20 * n ≤ 13500*d ∧
+    (2*n*32) % 4 = 0 ∧ 128*d = 4*(32*d) ∧
+    256*d ≤ 2950*((256*d+2949)/2950) ∧
+    2950*((256*d+2949)/2950) < 256*d+2950 := by
+  omega
+
+theorem adc_ddc_byte (i j : ℕ) (hi : i < 4) (hj : j < 6) :
+    790 ≤ 784 + 32*i + 6 + j ∧ 784 + 32*i + 6 + j ≤ 891 ∧
+    784 + 32*i + 6 + j < 784 + 32*i + 13 ∧ 8*j + 7 < 48 := by
+  omega
+
+theorem adc_ilas_checksum (n lid : ℕ) (hn : 1 ≤ n) (hn' : n ≤ 4) (hl : lid < 2) :
+    (lid + 1 + 1 + (2*n-1) + 31 + (2*n-1) + 1 + 14 + 1 + 15 + 1) % 256 =
+    63 + 4*n + lid ∧ 63 + 4*n + lid < 256 := by
+  omega
+
+-- Rev. B table 35. Reserved setup/hold encodings are never accepted.
+theorem adc_capture_window (v : ℕ) (hv : v < 256) :
+    ((v/16 ≤ 8 ∧ v%16 = 8) ∨ (v/16 = 8 ∧ (v%16 = 0 ∨ 9 ≤ v%16))) ↔
+    ((v ≤ 136 ∧ v%16 = 8) ∨ v = 128 ∨ (137 ≤ v ∧ v ≤ 143)) := by
+  omega
+
+theorem adc_time_guard (prev first last delay : ℕ)
+    (h : prev ≤ first ∧ delay ≤ first-prev ∧ first ≤ last ∧ 24 ≤ last-first ∧ last ≤ 100000) :
+    prev + delay + 24 ≤ last ∧ first < last ∧ prev ≤ 99976 := by
+  omega
+
+-- A trace must match in order. Even an extra trailing event is a failure.
+def adcMatch {α β : Type} (accept : α → β → Prop) : List α → List β → Prop
+  | [], [] => True
+  | a::xs, b::ys => accept a b ∧ adcMatch accept xs ys
+  | _, _ => False
+
+theorem adc_event_count {α β : Type} (accept : α → β → Prop) (xs : List α) (ys : List β)
+    (h : adcMatch accept xs ys) : xs.length = ys.length := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp_all [adcMatch]
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp [adcMatch] at h
+    | cons y ys =>
+      simp only [adcMatch] at h
+      exact congrArg Nat.succ (ih ys h.2)
+
+theorem adc_trace_gate (u5 adc ilas : Option Bool) :
+    (([u5, adc, ilas].contains (some false) = false ∧
+      [u5, adc, ilas].contains none = false) ↔
+     (u5 = some true ∧ adc = some true ∧ ilas = some true)) := by
+  rcases u5 with _ | (_|_) <;> rcases adc with _ | (_|_) <;> rcases ilas with _ | (_|_) <;> decide
+
 end LNB

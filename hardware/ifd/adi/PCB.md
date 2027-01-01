@@ -79,20 +79,21 @@
 
 ## 原理图悬空脚复核
 
-以下 103 个引脚在单页 P1 中用器件级 NO_CONNECT 明确标出。网络和 PCB 铜图不因此改变。每次更换封装、信号标准、供电模式或固件初始化，都要重新检查适用条件。
+以下 115 个引脚在单页 P1 中用器件级 NO_CONNECT 明确标出。网络和 PCB 铜图不因此改变。每次更换封装、信号标准、供电模式或固件初始化，都要重新检查适用条件。
 
 |位号|脚位与数量|依据及限制|
 |---|---|---|
 |U6|[管脚表](fpga/U6.csv)中名称恰为 NC 的 76 球|按 XCAU15P FFVB676 的封装定义保留不接。不得挪用于 GPIO。|
 |U6|W18、V18、J18，共 3 球|[UG571](https://www.amd.com/content/dam/xilinx/support/documents/user_guides/ug571-ultrascale-selectio.pdf#page=16)允许无输入参考电压要求的 I/O bank悬空 VREF。当前 [XDC](fpga/board.xdc)仅用 LVCMOS18 和 LVDS。若引入需要 VREF 的输入标准须重做审核。|
 |U2|E1、F1、H10，共 3 球|[AD9699 引脚说明](https://www.analog.com/media/en/technical-documentation/data-sheets/ad9699.pdf#page=13)规定 E1、F1 禁接，H10 采用内部参考时禁接。不得改写为外部参考。|
+|U2|N9～N4、P9～P4，共 12 球|SERDOUT2± 至 SERDOUT7± 无布线。[两通道配置](adc.md)要求 [0x05B0](https://www.analog.com/media/en/technical-documentation/data-sheets/ad9699.pdf#page=110) 为 0xFC 并回读。未验证复位及掉电瞬态。改用更多物理通道须重新布板。|
 |U3、U4、U15、U20、U22|各 1 脚，共 5 脚|[74LVC1G34GW](https://assets.nexperia.com/documents/data-sheet/74LVC1G34.pdf#page=3)封装定义为 n.c.。|
 |U10～U14、U19|各 4 脚，共 6 脚|[LT3041](https://www.analog.com/media/en/technical-documentation/data-sheets/lt3041.pdf#page=27)未用 VIOC 跟踪输出，按手册悬空。|
 |U7、U8|两片 F3、J3、H7、L7 加 U8 的 B7、E7，共 10 球|[LTM4644](https://www.analog.com/media/en/technical-documentation/data-sheets/ltm4644-4644-1.pdf#page=7)采用内部补偿。独立通道 COMP 不并联，U7 的 B7、E7 仍并接 CORE_COMP。TEMP 与 CLKOUT 没有外部读出或级联设备，不能据此声称已监控温升。|
 
 U6 的 T13、T14 是温度二极管端，依据 [AMD UG575 表 1-6](https://docs.amd.com/api/khub/documents/GnuVZDIoTcrlIuu8Aok5XQ/content#page=32)在未装外部测温 IC 时接地。两球各沿 L1 用 0.13 mm 直线接入既有地过孔，孔心 (78, 41) 与 (80, 42) mm。未增加过孔或穿越信号线。这不提供结温读数，仍需 SYSMON 和实测。
 
-其余 265 脚维持警告。U6 占 213 脚，含 177 个空闲或复用 I/O、36 个 GT 和参考端。未验证配置阶段复用和未用收发器状态。U2 另六对未接 SERDOUT 需检查掉电配置，U5 的 CPOUT1 需结合 PLL1 关闭状态复核。J2 的 19 脚、J3 的 14 脚及 J5～J7 各 2 脚按线缆、保留触点和固定焊盘分别复查。切勿按 ERC 组数推算缺线数量。
+其余 253 脚维持警告。U6 占 213 脚，含 177 个空闲或复用 I/O、36 个 GT 和参考端。未验证配置阶段复用和未用收发器状态。U5 的 CPOUT1 需结合 PLL1 关闭状态复核。J2 的 19 脚、J3 的 14 脚及 J5～J7 各 2 脚按线缆、保留触点和固定焊盘分别复查。切勿按 ERC 组数推算缺线数量。
 
 ## 上电前仍缺的证据
 

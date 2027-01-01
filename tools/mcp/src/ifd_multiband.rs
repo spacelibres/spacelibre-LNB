@@ -1,5 +1,6 @@
 //! Offline RF selector and AD9699 register fields, no SPI or MMIO.
 use serde_json::{json, Value};
+use spacelibre_lnb::ifd_adc as adc;
 use spacelibre_lnb::ifd_adi::ADC_HZ;
 use spacelibre_lnb::ifd_clock::{termination_grid, Op, Plan, Sample, DEADLINE_US};
 use spacelibre_lnb::ifd_multiband::{bank, Source};
@@ -79,12 +80,95 @@ fn clock(plan: &Plan, trace: Option<&Value>) -> Option<Value> {
     )
 }
 
+fn adc_sample(v: &Value) -> Option<adc::Sample> {
+    let [start, end, direction, address, byte] = v.as_array()?.as_slice() else {
+        return None;
+    };
+    let access = match direction.as_str()? {
+        "w" => adc::Access::Write,
+        "r" => adc::Access::Read,
+        _ => return None,
+    };
+    let address = u16::try_from(address.as_u64()?).ok()?;
+    if address > 0x1fff {
+        return None;
+    }
+    Some(adc::Sample {
+        start_us: start.as_u64()?,
+        end_us: end.as_u64()?,
+        access,
+        address,
+        byte: u8::try_from(byte.as_u64()?).ok()?,
+    })
+}
+
+fn converter(plan: adc::Plan, args: &Value, clock: &Value) -> Option<Value> {
+    let mut steps = Vec::new();
+    plan.walk(|step| {
+        let op = match step.access {
+            adc::Access::Write => "w",
+            adc::Access::Read => "r",
+        };
+        steps.push(match step.rule {
+            adc::Rule::Bits(m, v) => json!([op, step.address, m, v, step.wait_us]),
+            adc::Rule::Window => json!([op, step.address, null, "table35", step.wait_us]),
+        });
+        Ok::<(), ()>(())
+    })
+    .ok()?;
+    let mut bus = None;
+    let mut failed = None;
+    if let Some(log) = args.get("adc_trace") {
+        let rows = log.as_array()?;
+        if !(1..=256).contains(&rows.len()) {
+            return None;
+        }
+        let end = sample(args.get("clock_trace")?.as_array()?.last()?)?.end_us;
+        let observations = rows.iter().map(adc_sample).collect::<Option<Vec<_>>>()?;
+        let result = plan.check(&observations, end);
+        bus = Some(result.is_ok());
+        failed = result.err();
+    }
+    let expected = plan.ilas();
+    let mut ilas = None;
+    let mut mismatch = None;
+    if let Some(log) = args.get("ilas") {
+        let [a, b] = log.as_array()?.as_slice() else {
+            return None;
+        };
+        let received = [bytes::<14>(a)?, bytes::<14>(b)?];
+        for (lane, (actual, want)) in received.iter().zip(expected).enumerate() {
+            if let Some(i) = actual.iter().zip(want).position(|(&x, y)| x != y) {
+                mismatch = Some([lane, i]);
+                break;
+            }
+        }
+        ilas = Some(mismatch.is_none());
+    }
+    let checks = [clock["trace_ok"].as_bool(), bus, ilas];
+    let chain = if checks.contains(&Some(false)) {
+        Some(false)
+    } else if checks.contains(&None) {
+        None
+    } else {
+        Some(true)
+    };
+    Some(json!({
+        "steps":steps, "min_frame_us":adc::FRAME_US, "deadline_us":adc::DEADLINE_US,
+        "trace_ok":bus, "first_failed_index":failed, "expected_ilas":expected,
+        "ilas_ok":ilas, "first_bad_lane_octet":mismatch,
+        "clock_adc_ilas_match":chain, "power_down_mask":252,
+        "identity_confirmed":false,"reset_values_confirmed":false,
+        "physical_sync_verified":false,"hardware_run":false
+    }))
+}
+
 pub fn check(args: &Value) -> Option<Value> {
     let a = args.as_object()?;
     if a.keys().any(|k| {
         !matches!(
             k.as_str(),
-            "source" | "centers_hz" | "headers" | "rx_word" | "clock_trace"
+            "source" | "centers_hz" | "headers" | "rx_word" | "clock_trace" | "adc_trace" | "ilas"
         )
     }) {
         return None;
@@ -102,6 +186,7 @@ pub fn check(args: &Value) -> Option<Value> {
     let b = bank(source, &centers)?;
     let plan = Plan::new(&b)?;
     let u5 = clock(&plan, a.get("clock_trace"))?;
+    let u2 = converter(adc::Plan::new(&b)?, args, &u5)?;
     let layout = Layout::new(centers.len())?;
     let mut transport = json!({"version":3,"record_bytes":RECORD,
         "frames_per_record":layout.frames(),"ticks_per_record":layout.frames()*layout.stride(),
@@ -155,7 +240,7 @@ pub fn check(args: &Value) -> Option<Value> {
         "ticks_per_sample":b.decimation,"iq_hz":[ADC_HZ,b.decimation],
         "jesd":{"L":2,"M":2*b.count,"F":2*b.count,"S":1,"K":32,"HD":0,"NP":16,
             "lane_bits_per_second":b.lane_rate()},
-        "gt_ref_divider":b.gt_divider,"sysref_divider":plan.sysref_divider(),"clock":u5,
+        "gt_ref_divider":b.gt_divider,"sysref_divider":plan.sysref_divider(),"clock":u5,"adc":u2,
         "payload_bytes_per_second":b.bytes_per_second(),
         "requires_new_epoch":true,"external_preselector":source==Source::External,
         "hardware_run":false,"stream_authorized":false,"manufacturing_released":false}),
@@ -164,10 +249,20 @@ pub fn check(args: &Value) -> Option<Value> {
 
 pub fn schema() -> Value {
     json!({"name":"lnb_ifd_multiband","annotations":{"readOnlyHint":true},
-    "description":"Calculate AD9699 J1 or J4 plan for 1, 2 or 4 centers in Hz. Optionally verify SLIF 3 headers or unpack two aligned JESD RX beats. Rates are [numerator,denominator]. No hardware or sync authorization.",
+    "description":"Calculate AD9699 J1 or J4 plan for 1, 2 or 4 centers in Hz. Check clock, ADC transactions, two ILAS lanes, SLIF 3 headers or unpack two aligned JESD RX beats. Rates are [numerator,denominator]. No hardware or sync authorization.",
     "inputSchema":{"type":"object","additionalProperties":false,
     "required":["source","centers_hz"],"properties":{
       "source":{"type":"string","enum":["J1","J4"]},
+      "adc_trace":{"type":"array","minItems":1,"maxItems":256,
+        "description":"Requires clock_trace. ADC events [start_us,end_us,r or w,address,byte] on the U5 timebase. Plan rows [r or w,address,mask,expected,min_wait_us]. Table35 is a status range.",
+        "items":{"type":"array","minItems":5,"maxItems":5,
+          "prefixItems":[{"type":"integer","minimum":0},{"type":"integer","minimum":0},
+          {"enum":["r","w"]},{"type":"integer","minimum":0,"maximum":8191},
+          {"type":"integer","minimum":0,"maximum":255}]}},
+      "ilas":{"type":"array","minItems":2,"maxItems":2,
+        "description":"Two independent 14-byte JESD204B ILAS configuration fields, physical lanes 0 then 1.",
+        "items":{"type":"array","minItems":14,"maxItems":14,
+          "items":{"type":"integer","minimum":0,"maximum":255}}},
       "clock_trace":{"type":"array","minItems":1,"maxItems":160,
         "description":"One observation per clock.steps entry [op,address,mask,value,min_wait_us]. Times since RESET release. Null address for lock + 2*phase pins.",
         "items":{"type":"array","minItems":4,"maxItems":4,

@@ -5,6 +5,7 @@
 pub mod v1;
 pub mod ifd;
 pub mod ifd_adi;
+pub mod ifd_adc;
 pub mod ifd_boot;
 pub mod ifd_session;
 pub mod ifd_aux;

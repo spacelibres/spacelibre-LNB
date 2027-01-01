@@ -114,11 +114,21 @@ class AdiCapture(unittest.TestCase):
         nc.update({("U8","B7"), ("U8","E7")})
         nc.update(("U6", r["pin"]) for r in rows("fpga/U6.csv") if r["function"]=="NC")
         nc.update(("U6", p) for p in ("W18","V18","J18"))
-        self.assertEqual(len(nc), 103)
+        # Routed N/P pairs 11 and 10 are physical SERDOUT 0 and 1.
+        # Pins N9/P9 through N4/P4 are intentionally unconnected.
+        for lane in range(8):
+            for row, sign in (("N","+"),("P","-")):
+                pin = row + str(11-lane)
+                self.assertEqual(self.parts["U2"]["pinInfoMap"][pin]["name"],f"SERDOUT{lane}{sign}")
+                if lane < 2:
+                    self.assertEqual(self.nets["U2",pin],f"TX{lane}_"+("P" if sign=="+" else "N"))
+                else:
+                    nc.add(("U2",pin))
+        self.assertEqual(len(nc), 115)
         self.assertTrue(nc.isdisjoint(floats))
         self.assertCountEqual(floats + list(nc), [k for k,n in self.nets.items() if n=="-"])
         self.assertEqual(Counter(r for r,_ in floats),
-                         {"U6":213,"U2":12,"U5":1,"J2":19,"J3":14,"J5":2,"J6":2,"J7":2})
+                         {"U6":213,"U5":1,"J2":19,"J3":14,"J5":2,"J6":2,"J7":2})
         # Resolve actual pin ids through the symbol library, independent of
         # EDA's grouping and naming of warnings. No flag may cover a wired pin.
         ids, numbers, marked = {}, {}, []

@@ -268,6 +268,14 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 
 tests/test_ifd_clock.py 独立列出三档寄存器、双状态脚、时间和地址要求，逐位翻转受检字段，读取原理图及 XDC。tests/test_ifd_aux.py 对照全部告警字。另运行 python tests/check_ifd_power.py，用原生网表匹配 LDO 输入并扫描两个假设峰值。合成向量和理想电路均不作为板测证据。
 
+## AD9699 冷启动与同步
+
+[U2 寄存器与时序依据](../hardware/ifd/adi/adc.md)对应 [no_std 实现](../firmware/src/ifd_adc.rs)。只读 MCP `lnb_ifd_multiband` 用同一时间轴的 clock_trace 和 adc_trace 检查 U5、U2 的先后，ilas 单独输入按物理通道排列的两组 14 字节。未提供的观测不能判为通过。
+
+Lean `adc_lane_mask` 核对八条输出中六条掉电。`adc_multiframe` 核对三个模式的串行速率范围、LMFC 和等待两个 SYSREF 周期的整数微秒上界。`adc_ddc_byte` 限定四路 NCO 地址和移位。`adc_ilas_checksum` 证明各字段之和为 63 + 4 × 子带数 + 通道号且不溢出。`adc_capture_window` 穷举表 35 的允许编码。`adc_time_guard` 证明先排除时间倒退再相减的判据。`adc_event_count` 证明逐项匹配必须等长。`adc_trace_gate` 核对三项观测的全部 27 种组合，三项通过才能报告一致。数学规格不证明 Rust 实现、寄存器表或真实器件行为。
+
+[独立 Python 回归](../tests/test_ifd_adc.py)从频率、有理数和字段表生成合成序列，检查两个中频、三种带数、时间与内容突变、256 个捕获字、ILAS 的 224 个单比特错误和网表。厂商的 0x0004、0x1262 取值有冲突。测试不涉及实际 SPI、冷启动、时钟偏差、跨域传输或运行许可。
+
 ## U2 差分端接
 
 [端接与回流](../hardware/ifd/adi/clock.md)对应 ifd_clock 的 termination_grid 和 MCP `lnb_ifd_multiband` 的 clock.adc_rx。Lean `ifd_load_ratio` 证明正电阻并联后反射系数与整数比表达等价。`ifd_load_grid` 验证九点分母、数值范围和绝对值界。`ifd_rear_geometry` 用整数微米核对焊盘间隙、跨度、宽度和短线长度区间。这些结论不涵盖真实传输线。

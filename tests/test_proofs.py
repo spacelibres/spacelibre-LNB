@@ -45,6 +45,8 @@ class ProofIndex(unittest.TestCase):
                          "clock_step_drop"} <= names)
         self.assertTrue({"ifd_load_grid","ifd_load_ratio","ifd_rear_geometry"} <= names)
         self.assertTrue({"ifd_key_nominal", "ifd_key_limit", "ifd_key_width_extremes"} <= names)
+        self.assertTrue({"adc_lane_mask", "adc_multiframe", "adc_ddc_byte", "adc_ilas_checksum",
+                         "adc_capture_window", "adc_time_guard", "adc_event_count", "adc_trace_gate"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)
