@@ -1,10 +1,12 @@
 //! HMC7044B Rev. 0, cold initialization only. Evidence replay, no bus access.
-//! A step with a write requires a subsequent read, not a cached write echo.
+//! Reset defaults allow three consecutive full writes before any SDATA read.
+//! Verify them independently. Later updates require write and readback.
 use crate::ifd_aux::{CLOCK_TEST, SDATA_OD};
 use crate::ifd_multiband::Bank;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Op {
+    ColdWrite(u16),
     Program(u16),
     Read(u16),
     Pins,
@@ -17,11 +19,13 @@ pub struct Step {
     pub value: u8,
     /// Minimum interval after the previous observation, before this action.
     pub delay_us: u32,
+    pub latest_us: u64,
 }
 
 impl Step {
     fn write(address: u16, mask: u8, value: u8) -> Self {
         Self {
+            latest_us: DEADLINE_US,
             op: Op::Program(address),
             mask,
             value,
@@ -31,6 +35,7 @@ impl Step {
 
     fn read(address: u16, mask: u8, value: u8) -> Self {
         Self {
+            latest_us: DEADLINE_US,
             op: Op::Read(address),
             mask,
             value,
@@ -40,6 +45,7 @@ impl Step {
 
     fn pins(mask: u8, value: u8) -> Self {
         Self {
+            latest_us: DEADLINE_US,
             op: Op::Pins,
             mask,
             value,
@@ -52,20 +58,30 @@ impl Step {
         self
     }
 
+    /// At 1 MHz, include a separate read before any masked update.
+    pub fn min_duration_us(&self) -> u64 {
+        match self.op {
+            Op::ColdWrite(_) | Op::Read(_) => FRAME_US,
+            Op::Program(_) if self.mask == 0xff => 2 * FRAME_US,
+            Op::Program(_) => 3 * FRAME_US,
+            Op::Pins => 0,
+        }
+    }
+
     pub fn accepts(&self, sample: Sample, previous_end: u64) -> bool {
         let pins = matches!(self.op, Op::Pins);
-        let address = match self.op {
-            Op::Program(a) | Op::Read(a) => Some(a),
-            Op::Pins => None,
-        };
-        sample.address == address
+        sample.action == self.op
             && (!pins || sample.byte <= 3)
             && sample.byte & self.mask == self.value
             && sample
                 .start_us
                 .checked_sub(previous_end)
                 .is_some_and(|d| d >= u64::from(self.delay_us))
-            && sample.start_us <= sample.end_us
+            && sample
+                .end_us
+                .checked_sub(sample.start_us)
+                .is_some_and(|d| d >= self.min_duration_us())
+            && sample.end_us <= self.latest_us
             && sample.end_us <= DEADLINE_US
     }
 }
@@ -73,7 +89,7 @@ impl Step {
 /// Times from hardware reset release, using an independent monotonic clock.
 /// None is the two sampled FPGA pins, lock + 2*phase, never an SPI address.
 pub struct Sample {
-    pub address: Option<u16>,
+    pub action: Op,
     pub byte: u8,
     pub start_us: u64,
     pub end_us: u64,
@@ -81,6 +97,65 @@ pub struct Sample {
 
 /// Watchdog policy, not a guaranteed PLL lock time.
 pub const DEADLINE_US: u64 = 100_000;
+pub const FRAME_US: u64 = 24;
+pub const PG_HOLD_US: u64 = 100_000;
+pub const STABLE_US: u64 = 10_000;
+pub const RAMP_LIMIT_US: u64 = 200_000;
+
+/// Table 2 maxima in VCC pin-group order, *all circuits* envelope.
+/// Not a four-output estimate or a measurement of simultaneous currents.
+pub const MAX_MA: [u16; 9] = [225, 250, 37, 500, 125, 80, 80, 500, 500];
+pub const OUTPUT_MA: u16 = 1000;
+
+/// A recorded interval ending at elapsed_us from ANALOG_EN. Voltage
+/// extrema must cover the whole interval at the U5 pins, with uncertainty.
+/// Flags 0..6 are slot grant, digital PG, analog enable, reference, RESET
+/// asserted, no latched fault, and preloaded bus controls. Bit 7 is ANA_PG.
+/// U6 has no local rail ADC. Never synthesize these extrema from ANA_PG.
+pub struct Interval {
+    pub elapsed_us: u64,
+    pub flags: u8,
+    pub min_uv: u32,
+    pub max_uv: u32,
+}
+
+/// The last interval ends at the proposed RESET release. Fail closed at
+/// the first bad index. Intervals before PG must show a fresh low level.
+pub fn qualify(rail: &[Interval]) -> Result<(), usize> {
+    let mut pg = None;
+    let mut last = 0;
+    let mut stable_since = None;
+    for (i, x) in rail.iter().enumerate() {
+        if (i == 0 && (x.elapsed_us != 0 || x.flags != 0x7f))
+            || (i > 0 && x.elapsed_us <= last)
+            || x.elapsed_us > RAMP_LIMIT_US
+            || x.flags & 0x7f != 0x7f
+            || x.min_uv > x.max_uv
+            || x.max_uv > 3_465_000
+        {
+            return Err(i);
+        }
+        if pg.is_some() {
+            if x.min_uv >= 3_135_000 {
+                stable_since.get_or_insert(last);
+            } else if stable_since.is_some() {
+                return Err(i);
+            }
+        }
+        if x.flags & 0x80 != 0 {
+            pg.get_or_insert(x.elapsed_us);
+        } else if pg.is_some() {
+            return Err(i);
+        }
+        last = x.elapsed_us;
+    }
+    if !pg.is_some_and(|edge| last - edge >= PG_HOLD_US)
+        || !stable_since.is_some_and(|edge| last - edge >= STABLE_US)
+    {
+        return Err(rail.len());
+    }
+    Ok(())
+}
 
 /// Differential, purely resistive sensitivity points [Z0, Rt, numerator,
 /// denominator] for Gamma at the ADC. The 18 kOhm parallel load is typical.
@@ -122,14 +197,30 @@ impl Plan {
     pub fn walk<E>(&self, mut step: impl FnMut(Step) -> Result<(), E>) -> Result<(), E> {
         let w = Step::write;
         let r = Step::read;
-        // The first transaction is a full write of 0x01 from reset (0x03).
-        // All subsequent masked updates preserve the reserved bits.
-        step(w(0x54, 3, SDATA_OD))?;
-        step(w(1, 0xdf, 8))?;
-        step(w(4, 0x7f, 0))?;
+        // After a qualified hard reset these reserved bits are zero. Stop
+        // all seven pairs first. Mute alone leaves the dividers running.
+        // No SDATA read until open-drain mode has been explicitly written.
+        for (address, value, latest_us) in [(4, 0, 32), (1, 8, 64), (0x54, SDATA_OD, 96)] {
+            step(Step {
+                op: Op::ColdWrite(address),
+                mask: 0xff,
+                value,
+                delay_us: 0,
+                latest_us,
+            })?;
+        }
+        for (address, mask, value) in [(4, 0x7f, 0), (1, 0xdf, 8), (0x54, 3, SDATA_OD)] {
+            step(Step {
+                latest_us: 192,
+                ..r(address, mask, value)
+            })?;
+        }
+        // Ordinary masked updates require a separate source read.
+        // Apply Table 76 before shutting off the unused PLL1.
         for (address, value) in [(0x9f, 0x4d), (0xa0, 0xdf), (0xa5, 6), (0xa8, 6), (0xb0, 4)] {
             step(w(address, 0xff, value))?;
         }
+        step(w(3, 1, 0))?;
         // Table 23. Both the legacy part and B initially identify as 045201.
         for change in 0..=1 {
             if change == 1 {

@@ -20,11 +20,14 @@ def expected(n):
     def read(a,v,m=255,delay=0):
         rows.append(["read" if a is not None else "pins",a,m,v,delay])
 
-    program(84,1,3)
-    program(1,8,223)
-    program(4,0,127)
+    for a,v in [(4,0),(1,8),(84,1)]:
+        rows.append(["cold_write",a,255,v,0])
+    read(4,0,127)
+    read(1,8,223)
+    read(84,1,3)
     for a,v in zip([159,160,165,168,176],[77,223,6,6,4]):
         program(a,v)
+    program(3,0,1)
     for part in (0x045201,0x045203):
         if part & 2:
             program(7,1,1)
@@ -83,14 +86,22 @@ def expected(n):
     return rows
 
 
+def timing(steps):
+    limits = [32,64,96,192,192,192]
+    return [[24*(0 if op=="pins" else (2+(mask!=255) if op=="program_read" else 1)),
+             limits[i] if i<len(limits) else 100000]
+            for i,(op,_,mask,_,_) in enumerate(steps)]
+
+
 def synthetic(steps):
     t = 0
     data = []
-    for _,addr,mask,value,delay in steps:
+    for (op,addr,mask,value,delay),(duration,_) in zip(steps,timing(steps),strict=True):
         t += delay
         # Nonzero unrelated bits must survive a masked comparison.
-        data.append([t,t+10,addr,value if addr is None else value | (255-mask)])
-        t += 10
+        end = t + duration + 2
+        data.append([t,end,op,addr,value if addr is None else value | (255-mask)])
+        t = end
     return data
 
 
@@ -107,6 +118,8 @@ class Clock(unittest.TestCase):
             plain,replay = batch(self.exe,[c,dict(c,clock_trace=t)],TOOL)
             self.assertIsNone(plain["clock"]["trace_ok"])
             self.assertEqual(plain["clock"]["steps"],plan)
+            self.assertEqual(plain["clock"]["timing_us"],timing(plan))
+            self.assertEqual(plain["clock"]["trace_format"],2)
             self.assertTrue(replay["clock"]["trace_ok"])
             self.assertIsNone(replay["clock"]["first_failed_index"])
             self.assertEqual(replay["clock"]["deadline_us"],100000)
@@ -131,6 +144,46 @@ class Clock(unittest.TestCase):
             self.assertLess(abs(gamma),Fraction(8 if z==100 else 56,1000))
         self.assertFalse(result["clock"]["termination_verified"])
 
+    def test_fresh_pg_and_voltage_intervals(self):
+        start = [[0,127,0,0],[900,127,0,2600000],[1000,255,2600000,2800000],
+                 [91000,255,2800000,3250000],[101000,255,3135000,3465000]]
+        cfg = config(1975000000,source="J1")
+        plain,ok = batch(self.exe,[cfg,dict(cfg,ramp_trace=start)],TOOL)
+        self.assertIsNone(plain["clock"]["ramp"]["trace_ok"])
+        self.assertIsNone(ok["startup_match"])
+        r = ok["clock"]["ramp"]
+        self.assertTrue(r["trace_ok"])
+        self.assertFalse(r["hardware_reset_released"] or ok["clock"]["power_verified"])
+        self.assertEqual((r["proposed_release_us"],r["pg_hold_us"],r["stable_us"],
+                          r["deadline_us"]),(101000,100000,10000,200000))
+        self.assertEqual(r["u5_all_functions_pin_max_ma"],[225,250,37,500,125,80,80,500,500])
+        self.assertEqual((r["u5_sum_of_separate_maxima_ma"],r["u19_rated_ma"]),(2297,1000))
+        self.assertIsNone(r["four_output_worst_case_ma"])
+        # Every status combination at reset entry and the release point.
+        for i,want in ((0,127),(4,255)):
+            cases = []
+            for flags in range(256):
+                rows = [r[:] for r in start]
+                rows[i][1] = flags
+                cases.append(dict(cfg,ramp_trace=rows))
+            for j,res in enumerate(batch(self.exe,cases,TOOL)):
+                self.assertEqual(res["clock"]["ramp"]["trace_ok"],j==want)
+        faults = [(0,0,1),(1,0,1000),(2,1,127),(3,1,127),(3,0,91001),
+                  (4,0,100999),(4,0,200001),(4,2,3134999),(4,3,3465001),
+                  (3,3,3465001),(3,2,3300000),(4,0,2**64-1)]
+        cases = []
+        for i,k,v in faults:
+            rows = [r[:] for r in start]
+            rows[i][k] = v
+            cases.append(dict(cfg,ramp_trace=rows))
+        for fault in ([102000,255,3134999,3250000],[102000,127,3200000,3250000]):
+            cases.append(dict(cfg,ramp_trace=start+[fault,[120000,255,3200000,3300000]]))
+        for res in batch(self.exe,cases,TOOL):
+            self.assertFalse(res["startup_match"])
+            self.assertIsNone(res["clock"]["ramp"]["proposed_release_us"])
+        bad = [[],start*52,[[0,127,0]],[[0,127,-1,0]],[[0,256,0,0]],[[0,127,0,2**32]]]
+        batch(self.exe,[dict(cfg,ramp_trace=t) for t in bad],TOOL,invalid=True)
+
     def test_fault_is_localized(self):
         steps = expected(4)
         t = synthetic(steps)
@@ -138,11 +191,17 @@ class Clock(unittest.TestCase):
         for i,(_,addr,mask,v,delay) in enumerate(steps):
             for bit in range(8):
                 if mask & (1<<bit):
-                    faults.append((i,3,t[i][3] ^ (1<<bit)))
+                    faults.append((i,4,t[i][4] ^ (1<<bit)))
             if delay:
                 faults.append((i,0,t[i][0]-1))
-        faults.extend([(0,2,None),(2,2,5),(1,0,9),(1,1,9),(len(t)-1,1,100001),
-                       (len(t)-1,3,7),(len(t)-1,2,0)])
+        for i,(duration,latest) in enumerate(timing(steps)):
+            if duration:
+                faults.append((i,1,t[i][0]+duration-1))
+                faults.append((i,2,"read" if t[i][2]!="read" else "cold_write"))
+            if latest < 100000:
+                faults.append((i,1,latest+1))
+        faults.extend([(0,3,5),(2,3,5),(1,0,9),(1,1,9),(len(t)-1,1,100001),
+                       (len(t)-1,4,7)])
         c = config(10,20,30,40)
         for start in range(0,len(faults),64):
             chunk = faults[start:start+64]
@@ -158,9 +217,11 @@ class Clock(unittest.TestCase):
 
     def test_trace_input(self):
         t = synthetic(expected(1))
-        bad = [None,[],t[:-1],t+t[:1],[[0,0]]+t[1:]]
+        bad = [None,[],t[:-1],t+t[:1],[[0,0]]+t[1:],
+               [[0,24,4,0]]+t[1:],[[0,24,"read",None,0]]+t[1:],
+               [[0,24,"read",8192,0]]+t[1:],[[0,24,"pins",4,0]]+t[1:]]
         for v in [True, 1.5, -1, 256, None]:
-            bad.append([[0,1,84,v]]+t[1:])
+            bad.append([[0,24,"cold_write",4,v]]+t[1:])
         batch(self.exe,[dict(config(8),clock_trace=x) for x in bad],TOOL,invalid=True)
 
     def test_receivers(self):

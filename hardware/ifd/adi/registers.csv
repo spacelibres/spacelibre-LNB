@@ -2,7 +2,10 @@ device,field,V1_hex,V2_hex,review
 AD9699,0040[5:0],08,08,monitor mode FD A0 and LMFC B0 preserve PDWN bits
 AD9699,0041,00,00,monitor mode secondary selector
 AD9699,0042,FF,FF,monitor mode A1 and B1 disabled
-HMC7044B,0054[1:0],01,01,SDATA enabled open drain R88
+HMC7044B,0004 cold,00,00,first full write from hard reset - all seven output pairs off
+HMC7044B,0001 cold,08,08,second full write - mute drivers while pairs stay off
+HMC7044B,0054[1:0],01,01,third full write SDATA open drain R88 then read 0004 0001 0054
+HMC7044B,0004 run[6:0],03,03,only pairs 0 and 1 after all channels are configured
 HMC7044B,0050,29,29,GPO1 PLL2 lock open drain after pin challenge R63
 HMC7044B,0051,33,33,GPO2 clock phase status CMOS via U22 after pin challenge
 AD9699,0004,DF,DF,read candidate device-specific field only - E2 reset column conflicts - no hardware authorization

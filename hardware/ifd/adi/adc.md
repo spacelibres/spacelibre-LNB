@@ -33,7 +33,7 @@
 
 沿用 `lnb_ifd_multiband` 的 source 和 centers_hz。仅填这两项可取得 adc.steps，逐行是操作、地址、掩码、预期值和距上一帧结束的最小等待微秒。0x0128 的掩码为 null，规则为 table35。不能把此表当作观测提交。
 
-- adc_trace 为 1～256 行，每行依次是起始微秒、结束微秒、字符串 r 或 w、整数地址 0～8191、字节 0～255。必须同时输入同次 clock_trace。时间回退、缺项、多项、错序或数值不符会使 adc.trace_ok 为 false，first_failed_index 给出首个不符的零基下标。
+- adc_trace 为 1～256 行，每行依次是起始微秒、结束微秒、字符串 r 或 w、整数地址 0～8191、字节 0～255。必须同时输入同次[格式 2 的 clock_trace](clock.md#只读工具)。复位前另有 ramp_trace。startup_match 汇总这四项检查。时间回退、缺项、多项、错序或数值不符会使 adc.trace_ok 为 false，first_failed_index 给出首个不符的零基下标。
 - ilas 是两组各 14 个无符号字节。adc.expected_ilas 为期望值，ilas_ok 为比较结果，first_bad_lane_octet 为首个不符的零基通道号和字节序号。结构错误返回 -32602。
 - adc.clock_adc_ilas_match 只在三项均匹配时为 true。有一项失败即为 false，缺观测且无失败为 null。调用方须另行证明记录来源、时基、轮次和新鲜度。该字段不置位 ADC_CONFIGURED 或 LINK，不授予采集许可。
 

@@ -71,7 +71,7 @@ class AdiBoard(unittest.TestCase):
     def test_adc_receiver_terminations(self):
         devices = dict(self.objects["COMPONENT"])
         self.assertEqual({r for r,uid in self.refs.items() if devices[uid]["layerId"]==2},
-                         {"R102","R103"})
+                         {"C96","R102","R103"})
         for ref,pair,centre,angle in [("R102","SR_ADC",(54,65.91),0),
                                       ("R103","SYNCB",(48.69,71.8),270)]:
             obj = devices[self.refs[ref]]
@@ -99,6 +99,40 @@ class AdiBoard(unittest.TestCase):
                         for _,v in self.objects["VIA"] if v["netName"]==net]
                 self.assertEqual(len(vias),2)
                 self.assertTrue(any(math.dist(a,v)<1e-6 for v in vias))
+
+    def test_vco_bypass(self):
+        devices = dict(self.objects["COMPONENT"])
+        cap = devices[self.refs["C96"]]
+        chip = devices[self.refs["U5"]]
+        self.assertEqual((cap["layerId"],cap["angle"]%360),(2,180))
+        self.assertEqual((chip["layerId"],chip["angle"]%360),(1,270))
+        def xy(v,a="x",b="y"):
+            return (round(v[a]*.0254,5),round(v[b]*.0254,5))
+        self.assertEqual(xy(cap),(49.275,50.55))
+        silk, = [v for _,v in self.objects["ATTR"] if v["key"]=="Designator" and v["value"]=="C96"]
+        self.assertTrue(silk["mirror"] and silk["valueVisible"] and silk["layerId"]==4)
+        self.assertEqual(xy(silk),(49.275,51.72))
+        comp = self.sch[cap["attrs"]["Unique ID"]]
+        self.assertEqual((comp["props"]["Manufacturer Part"],comp["props"]["Value"]),
+                         ("0402B104K160NT","100nF"))
+        vco = self.sch[chip["attrs"]["Unique ID"]]
+        pad, = [v for v in self.footprints[vco["props"]["Footprint"]].values() if v["num"]=="10"]
+        x,y = xy(chip)
+        dx,dy = xy(pad,"centerX","centerY")
+        self.assertEqual((x+dy,y-dx),(49.75,50.75))
+        self.assertEqual(vco["pinInfoMap"]["10"]["net"],"V3V3_CLK")
+        wires = {(v["layerId"],v["netName"],xy(v,"startX","startY"),xy(v,"endX","endY"))
+                 for _,v in self.objects["LINE"]}
+        vias = {(v["netName"],xy(v,"centerX","centerY")) for _,v in self.objects["VIA"]}
+        self.assertIn((1,"V3V3_CLK",(49.75,50.75),(49.75,49.75)),wires)
+        for pin,net,via in [("1","V3V3_CLK",(49.75,49.75)),("2","GND",(48.8,49.61))]:
+            self.assertEqual(comp["pinInfoMap"][pin]["net"],net)
+            self.assertIn((net,via),vias)
+            self.assertIn((2,net,via,(via[0],50.55)),wires)
+            pad, = [p for p in self.footprints[comp["props"]["Footprint"]].values() if p["num"]==pin]
+            x,y = xy(cap)
+            self.assertLess(abs(x-pad["centerX"]*.0254-via[0]),.06)
+            self.assertGreater(y-via[1]-.5*pad["defaultPad"]["height"]*.0254,.50)
 
     def test_edge_fingers(self):
         edge = next(c for c in self.sch.values() if c["props"]["Designator"] == "J3")

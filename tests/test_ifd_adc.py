@@ -174,6 +174,21 @@ class AdcLink(unittest.TestCase):
                 self.assertEqual(row["first_failed_index"],i%len(sample))
                 self.assertFalse(row["clock_adc_ilas_match"])
 
+    def test_power_clock_adc_chain(self):
+        ramp = [[0,127,0,0],[5000,255,0,2900000],[95000,255,2900000,3230000],
+                [105000,255,3190000,3300000]]
+        for source,hz in (("J1",1975000000),("J1",2000000000),("J4",800000000)):
+            raw = fixture(config(hz,source=source))
+            full = dict(raw,ramp_trace=ramp)
+            bad = deepcopy(full)
+            bad["clock_trace"][0][1]=33
+            incomplete = dict(full)
+            del incomplete["ilas"]
+            cases = [raw,full,bad,incomplete,dict(full,ramp_trace=ramp[:-1])]
+            for row,want in zip(batch(self.exe,cases,TOOL),[None,True,False,None,False],strict=True):
+                self.assertIs(row["startup_match"],want)
+                self.assertFalse(row["stream_authorized"] or row["hardware_run"])
+
     def test_single_sysref_and_ilas(self):
         base = fixture(config(1975000000,source="J1"))
         cases = []
@@ -202,7 +217,7 @@ class AdcLink(unittest.TestCase):
         cases.append(dict(base,ilas=base["ilas"][::-1]))
         cases.append(dict(base,centers_hz=[1975000000]))
         bad_clock = deepcopy(base)
-        bad_clock["clock_trace"][-1][3]=0
+        bad_clock["clock_trace"][-1][4]=0
         cases.append(bad_clock)
         for row in self.check_rows(cases):
             self.assertFalse(row["clock_adc_ilas_match"])

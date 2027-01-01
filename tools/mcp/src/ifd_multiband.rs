@@ -2,7 +2,7 @@
 use serde_json::{json, Value};
 use spacelibre_lnb::ifd_adc as adc;
 use spacelibre_lnb::ifd_adi::ADC_HZ;
-use spacelibre_lnb::ifd_clock::{termination_grid, Op, Plan, Sample, DEADLINE_US};
+use spacelibre_lnb::ifd_clock::{self as u5, termination_grid, Op, Plan, Sample, DEADLINE_US};
 use spacelibre_lnb::ifd_multiband::{bank, Source};
 use spacelibre_lnb::ifd_transport::{Block, Layout};
 use spacelibre_lnb::sdr::{HEADER, RECORD};
@@ -20,30 +20,73 @@ fn bytes<const N: usize>(v: &Value) -> Option<[u8; N]> {
 }
 
 fn sample(v: &Value) -> Option<Sample> {
-    let [start, end, address, byte] = v.as_array()?.as_slice() else {
+    let [start, end, op, address, byte] = v.as_array()?.as_slice() else {
         return None;
     };
+    let addr = || u16::try_from(address.as_u64()?).ok().filter(|a| *a < 8192);
     Some(Sample {
         start_us: start.as_u64()?,
         end_us: end.as_u64()?,
-        address: if address.is_null() {
-            None
-        } else {
-            Some(u16::try_from(address.as_u64()?).ok()?)
+        action: match op.as_str()? {
+            "cold_write" => Op::ColdWrite(addr()?),
+            "read" => Op::Read(addr()?),
+            "program_read" => Op::Program(addr()?),
+            "pins" if address.is_null() => Op::Pins,
+            _ => return None,
         },
         byte: u8::try_from(byte.as_u64()?).ok()?,
     })
 }
 
+fn ramp(trace: Option<&Value>) -> Option<Value> {
+    let mut ok = None;
+    let mut failed = None;
+    let mut release = None;
+    if let Some(trace) = trace {
+        let rows = trace.as_array()?;
+        if !(1..=256).contains(&rows.len()) {
+            return None;
+        }
+        let mut intervals = Vec::with_capacity(rows.len());
+        for row in rows {
+            let [time, flags, low, high] = row.as_array()?.as_slice() else {
+                return None;
+            };
+            intervals.push(u5::Interval {
+                elapsed_us: time.as_u64()?,
+                flags: u8::try_from(flags.as_u64()?).ok()?,
+                min_uv: u32::try_from(low.as_u64()?).ok()?,
+                max_uv: u32::try_from(high.as_u64()?).ok()?,
+            });
+        }
+        failed = u5::qualify(&intervals).err();
+        ok = Some(failed.is_none());
+        if failed.is_none() {
+            release = Some(intervals.last()?.elapsed_us);
+        }
+    }
+    Some(
+        json!({"trace_ok":ok,"first_failed_index":failed,"proposed_release_us":release,
+          "pg_hold_us":u5::PG_HOLD_US,"stable_us":u5::STABLE_US,"deadline_us":u5::RAMP_LIMIT_US,
+          "u5_all_functions_pin_max_ma":u5::MAX_MA,
+          "u5_sum_of_separate_maxima_ma":u5::MAX_MA.iter().sum::<u16>(),
+          "u19_rated_ma":u5::OUTPUT_MA,"four_output_worst_case_ma":null,
+          "hardware_reset_released":false}),
+    )
+}
+
 fn clock(plan: &Plan, trace: Option<&Value>) -> Option<Value> {
     let mut rows = Vec::new();
+    let mut timing = Vec::new();
     plan.walk(|step| {
         let (op, addr) = match step.op {
+            Op::ColdWrite(a) => ("cold_write", Some(a)),
             Op::Program(a) => ("program_read", Some(a)),
             Op::Read(a) => ("read", Some(a)),
             Op::Pins => ("pins", None),
         };
         rows.push(json!([op, addr, step.mask, step.value, step.delay_us]));
+        timing.push([step.min_duration_us(), step.latest_us]);
         Ok::<(), ()>(())
     })
     .ok()?;
@@ -71,13 +114,12 @@ fn clock(plan: &Plan, trace: Option<&Value>) -> Option<Value> {
             .is_ok(),
         );
     }
-    Some(
-        json!({"steps":rows, "deadline_us":DEADLINE_US, "trace_ok":accepted,
+    Some(json!({"steps":rows, "timing_us":timing, "trace_format":2,
+        "deadline_us":DEADLINE_US, "trace_ok":accepted,
         "first_failed_index":failed_index, "expansion_enabled":false,
         "sysref":"continuous_lvds","power_verified":false,"termination_verified":false,
         "adc_rx":{"SR_ADC":"R102","SYNCB":"R103","side":"bottom","nominal_ohm":100,
-        "typical_input_ohm":18000,"resistive_gamma_grid":termination_grid()}}),
-    )
+        "typical_input_ohm":18000,"resistive_gamma_grid":termination_grid()}}))
 }
 
 fn adc_sample(v: &Value) -> Option<adc::Sample> {
@@ -168,7 +210,14 @@ pub fn check(args: &Value) -> Option<Value> {
     if a.keys().any(|k| {
         !matches!(
             k.as_str(),
-            "source" | "centers_hz" | "headers" | "rx_word" | "clock_trace" | "adc_trace" | "ilas"
+            "source"
+                | "centers_hz"
+                | "headers"
+                | "rx_word"
+                | "clock_trace"
+                | "adc_trace"
+                | "ilas"
+                | "ramp_trace"
         )
     }) {
         return None;
@@ -185,8 +234,17 @@ pub fn check(args: &Value) -> Option<Value> {
     let centers: Vec<u64> = freqs.iter().map(Value::as_u64).collect::<Option<_>>()?;
     let b = bank(source, &centers)?;
     let plan = Plan::new(&b)?;
-    let u5 = clock(&plan, a.get("clock_trace"))?;
+    let mut u5 = clock(&plan, a.get("clock_trace"))?;
+    u5["ramp"] = ramp(a.get("ramp_trace"))?;
     let u2 = converter(adc::Plan::new(&b)?, args, &u5)?;
+    let startup_match = match (
+        u5["ramp"]["trace_ok"].as_bool(),
+        u2["clock_adc_ilas_match"].as_bool(),
+    ) {
+        (Some(false), _) | (_, Some(false)) => Some(false),
+        (Some(true), Some(true)) => Some(true),
+        _ => None,
+    };
     let layout = Layout::new(centers.len())?;
     let mut transport = json!({"version":3,"record_bytes":RECORD,
         "frames_per_record":layout.frames(),"ticks_per_record":layout.frames()*layout.stride(),
@@ -236,6 +294,7 @@ pub fn check(args: &Value) -> Option<Value> {
         .collect();
     Some(
         json!({"sel_lnb":b.source==Source::Lnb,"ddcs":channels,"slif3":transport,
+        "startup_match":startup_match,
         "chip_mode_low6":b.mode,"chip_decimation_low4":b.chip_decimation,
         "ticks_per_sample":b.decimation,"iq_hz":[ADC_HZ,b.decimation],
         "jesd":{"L":2,"M":2*b.count,"F":2*b.count,"S":1,"K":32,"HD":0,"NP":16,
@@ -263,12 +322,18 @@ pub fn schema() -> Value {
         "description":"Two independent 14-byte JESD204B ILAS configuration fields, physical lanes 0 then 1.",
         "items":{"type":"array","minItems":14,"maxItems":14,
           "items":{"type":"integer","minimum":0,"maximum":255}}},
-      "clock_trace":{"type":"array","minItems":1,"maxItems":160,
-        "description":"One observation per clock.steps entry [op,address,mask,value,min_wait_us]. Times since RESET release. Null address for lock + 2*phase pins.",
+      "ramp_trace":{"type":"array","minItems":1,"maxItems":256,
+        "description":"[end_us from ANALOG_EN,flags,min_uV,max_uV] over each interval at U5. Bits 0..7: grant, DIG_PG, enable, reference, asserted RESET, no fault, bus ready, ANA_PG. Start at zero with PG low.",
         "items":{"type":"array","minItems":4,"maxItems":4,
-          "description":"[start_us,end_us,address_or_null,observed_byte]",
+          "prefixItems":[{"type":"integer","minimum":0},{"type":"integer","minimum":0,"maximum":255},
+          {"type":"integer","minimum":0,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX}]}},
+      "clock_trace":{"type":"array","minItems":1,"maxItems":160,
+        "description":"Format 2. Since U5 RESET release. Cold writes are captured on the bus. For program_read record the final readback. Pins are lock + 2*phase.",
+        "items":{"type":"array","minItems":5,"maxItems":5,
+          "description":"[start_us,end_us,operation,address_or_null,observed_byte]",
           "prefixItems":[{"type":"integer","minimum":0},{"type":"integer","minimum":0},
-          {"type":["integer","null"],"minimum":0,"maximum":65535},{"type":"integer","minimum":0,"maximum":255}]}},
+          {"enum":["cold_write","program_read","read","pins"]},
+          {"type":["integer","null"],"minimum":0,"maximum":8191},{"type":"integer","minimum":0,"maximum":255}]}},
       "rx_word":{"type":"array","minItems":16,"maxItems":16,"items":{"type":"integer","minimum":0,"maximum":255}},
       "headers":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"array","minItems":64,"maxItems":64,
         "items":{"type":"integer","minimum":0,"maximum":255}}},

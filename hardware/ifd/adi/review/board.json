@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "b2dbf6f68b89d5f104033944e21f1797f7878a948ec9cc5a946119dcb6d9e3c4",
+  "projectId": "3c2b559136009cee0fc74942a67e106ca6dcaa3cb3cb9e5d80384d895095db9e",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -10719,7 +10719,7 @@
         "DeviceName": "SL_PASSIVE_100n",
         "FootprintName": "C0402",
         "Device": "ad27000000000098",
-        "PCB Layer": "TopLayer",
+        "PCB Layer": "BottomLayer",
         "Convert to PCB": "yes"
       },
       "footprintAttrKeys": [

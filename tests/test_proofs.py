@@ -47,6 +47,9 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"ifd_key_nominal", "ifd_key_limit", "ifd_key_width_extremes"} <= names)
         self.assertTrue({"adc_lane_mask", "adc_multiframe", "adc_ddc_byte", "adc_ilas_checksum",
                          "adc_capture_window", "adc_time_guard", "adc_event_count", "adc_trace_gate"} <= names)
+        self.assertTrue({"clk_set_range","clk_decay","clk_tail","clk_rail_gate","clk_ramp_fault",
+                         "clk_spi_guard","clk_pair_gate","clk_combined_gate","clk_charge_deficit",
+                         "clk_vco_placement"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

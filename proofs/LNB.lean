@@ -1194,4 +1194,87 @@ theorem adc_trace_gate (u5 adc ilas : Option Bool) :
      (u5 = some true ∧ adc = some true ∧ ilas = some true)) := by
   rcases u5 with _ | (_|_) <;> rcases adc with _ | (_|_) <;> rcases ilas with _ | (_|_) <;> decide
 
+-- U19 SET tail after the PGFB transition. Time in us, voltage in mV.
+-- This bounds an ideal first-order model, conditional on the stated limits.
+theorem clk_set_range :
+    (33000 : ℚ) * (1001/1000) * (10025/10000) * (1265/1000) ≤ 42000 ∧
+    (3253 : ℚ) ≤ 33000 * (999/1000) * (9975/10000) * (99/1000) - 2 ∧
+    (33000 : ℚ) * (1001/1000) * (10025/10000) * (101/1000) + 2 ≤ 3347 ∧
+    (2770 : ℚ) ≤ 292 * (1 + 887/100 * (99/101)^2) - 25 * 88700 * (101/100)^2 / 1000000 ∧
+    (312 : ℚ) * (1 + 887/100 * (101/99)^2) + 25 * 88700 * (101/100)^2 / 1000000 ≤ 3195 := by
+  norm_num
+
+theorem clk_decay (t τ : ℝ) (ht : 100000 ≤ t) (hpos : 0 < τ) (hτ : τ ≤ 42000) :
+    Real.exp (-(t / τ)) ≤ 1/8 := by
+  have scale : ((14 : ℕ) : ℝ) * (1/6) ≤ t / τ := by
+    rw [le_div_iff₀ hpos]
+    norm_num
+    linarith
+  have h : (8 : ℝ) ≤ Real.exp (t / τ) := by
+    calc
+      (8 : ℝ) ≤ (1/6 + (1:ℝ))^14 := by norm_num
+      _ ≤ Real.exp (1/6)^14 := pow_le_pow_left₀ (by norm_num) (Real.add_one_le_exp _) _
+      _ = Real.exp (((14 : ℕ) : ℝ) * (1/6)) := (Real.exp_nat_mul _ 14).symm
+      _ ≤ Real.exp (t / τ) := Real.exp_le_exp.mpr scale
+  rw [Real.exp_neg, ← one_div]
+  exact one_div_le_one_div_of_le (by norm_num) h
+
+theorem clk_tail (t τ trip settled drop : ℝ)
+    (ht : 100000 ≤ t) (hp : 0 < τ) (hτ : τ ≤ 42000)
+    (hg : 2770 ≤ trip ∧ trip ≤ 3195) (hv : 3253 ≤ settled ∧ settled ≤ 3347)
+    (hd : 0 ≤ drop ∧ drop ≤ 30) :
+    let pin := settled - (settled - trip) * Real.exp (-(t / τ)) - drop
+    3135 < pin ∧ pin < 3465 := by
+  have d : 0 ≤ settled - trip := by linarith
+  have a := mul_le_mul_of_nonneg_left (clk_decay t τ ht hp hτ) d
+  have b := mul_nonneg d (Real.exp_pos (-(t / τ))).le
+  dsimp
+  constructor <;> linarith
+
+theorem clk_rail_gate (pg stable finish : ℕ) (hp : pg ≤ stable) (hs : stable ≤ finish)
+    (hr : finish ≤ 200000) :
+    (100000 ≤ finish - pg ∧ 10000 ≤ finish - stable) ↔
+    (pg + 100000 ≤ finish ∧ stable + 10000 ≤ finish ∧ pg ≤ 100000 ∧ pg ≤ stable) := by
+  omega
+
+theorem clk_ramp_fault (w : Fin 256) :
+    ((w.val % 128 = 127 ∧ 128 ≤ w.val) ↔ w.val = 255) := by
+  omega
+
+theorem clk_spi_guard (start finish previous gap frames latest : ℕ)
+    (hc : previous ≤ start ∧ gap ≤ start - previous ∧ start ≤ finish)
+    (hf : frames * 24 ≤ finish - start ∧ finish ≤ latest) :
+    previous + gap + frames * 24 ≤ latest := by
+  omega
+
+theorem clk_pair_gate :
+    (225+250+37+500+125+80+80+500+500 : ℕ) = 2297 ∧
+    1000 < (2297 : ℕ) ∧ (3:ℕ)*24 ≤ 96 ∧ (6:ℕ)*24 ≤ 192 ∧
+    (∀ i : Fin 7, (3 / 2^i.val) % 2 = if i.val < 2 then 1 else 0) := by
+  decide
+
+-- A hypothetical 1 A source feeding the sum of the nine maximum currents.
+-- Ideal capacitance in uF, voltage drop in mV, excess in mA, time in us.
+theorem clk_charge_deficit (cap : ℚ) (h : 0 < cap ∧ cap ≤ 44) :
+    0 < cap * (3300 - 3135) / (2297 - 1000) ∧
+    cap * (3300 - 3135) / (2297 - 1000) < 6 := by
+  constructor <;> linarith
+
+theorem clk_combined_gate (pre link : Option Bool) :
+    (match pre, link with
+     | some false, _ | _, some false => some false
+     | some true, some true => some true
+     | _, _ => none) = some true ↔ pre = some true ∧ link = some true := by
+  rcases pre with _ | (_|_) <;> rcases link with _ | (_|_) <;> decide
+
+-- C96. Projected pad centres and via offsets in nanometres. This is not
+-- the length through the board or an inductance calculation.
+theorem clk_vco_placement :
+    (54884 : ℕ)^2 + 200000^2 < 208000^2 ∧
+    (6529884 : ℕ)^2 + 5100000^2 > 8285000^2 ∧
+    (50550000 : ℕ) - 49750000 = 800000 ∧
+    (50550000 : ℕ) - 49610000 = 940000 ∧
+    (800000 : ℕ) > 270002 + 200000 + 300000 ∧ (54884 : ℕ) < 249999 := by
+  decide
+
 end LNB

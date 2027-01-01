@@ -2,6 +2,8 @@
 from pathlib import Path
 import csv
 import json
+import math
+from itertools import product
 import re
 import shutil
 import subprocess
@@ -173,6 +175,74 @@ assert set(pre_reg)=={"PRE2V4","PRE3V0","V5_IF"}
 assert abs(pre_reg["V5_IF"]-4.992727)<1e-6
 
 
+def clock_ramp():
+    """U19 at PG transition. Sensitivity only, no claim of actual start current."""
+    assert (resistor(81),resistor(82),resistor(83))==(33000,88700,10000)
+    for r,mpn in [("R81","RT0603BRD0733KL"),("R82","RC0603FR-0788K7L"),
+                  ("R83","RC0603FR-0710KL"),("C198","GRM188R71A105KA61D"),
+                  ("C200","GRM21BR60J226ME39L"),("C201","GRM21BR60J226ME39L")]:
+        assert parts[r]["props"]["Manufacturer Part"]==mpn
+    assert pin("U19",6)=="ANA_PG" and pin("U19",7)=="GND"
+    assert pin("C198",1)==pin("U19",9)=="U19_SET"
+    assert pin("C198",2)==pin("R83",2)=="GND"
+    assert all([pin(r,1),pin(r,2)]==["V3V3_CLK","GND"] for r in ("C200","C201"))
+
+    # RC divider 1% plus 100 ppm/K x 100 K. Independent endpoint signs.
+    # PGFB bias is a +/-25 nA sensitivity, not a guaranteed bound.
+    trips = []
+    for a,b,c,d in product((-1,1),repeat=4):
+        top = resistor(82)*(1+.01*a)**2
+        bottom = resistor(83)*(1+.01*b)**2
+        trips.append((.302+.010*c)*(1+top/bottom)+d*25e-9*top)
+    assert 2.77 <= min(trips) < 3.135 < max(trips) <= 3.195
+    # Fast-start has ended. Test the RC tail only, starting from the earliest
+    # PG point. Independent current, resistor, offset and CSET corners.
+    # Subtract 30 mV at the load (1 A x 30 mOhm) for this screen.
+    results = []
+    for i,r,o,c in product((-1,1),repeat=4):
+        ohms = resistor(81)*(1+.001*r)*(1+.0025*r)
+        cap = (1+.10*c)*(1+.15*c)
+        current = (100+i)*1e-6
+        offset = .002*o
+        final = ohms*current+offset
+        assert 3.253 <= final <= 3.347 and ohms*cap < 42000
+        m = simulate(f"""U19 tail after PGFB crossing
+Iset 0 s {current}
+Rset s 0 {ohms}
+Cset s 0 {cap}u IC={min(trips)-offset}
+Ereg out 0 s 0 1
+Voff reg out {offset}
+Rpath reg pin 30m
+Iout pin 0 1
+.tran 10u 101m uic
+.meas tran mtime WHEN v(pin)=3.135 RISE=1
+.meas tran m90 FIND v(pin) AT=90m
+.meas tran m100 FIND v(pin) AT=100m""")
+        tau = ohms*cap*1e-6
+        expected = tau*math.log((final-min(trips))/(final-3.165))
+        assert abs(m["mtime"]-expected) < 2e-6
+        for ms in (90,100):
+            calc = final-.030-(final-min(trips))*math.exp(-ms*.001/tau)
+            assert abs(m["m"+str(ms)]-calc) < .00001
+        assert 3.135 <= m["m90"] <= m["m100"] < 3.465
+        results.append(m)
+    print("SIM U19 tail",len(results),"PGFB_V",round(min(trips),6),round(max(trips),6),
+          "max_to_3V135_ms",round(1000*max(m["mtime"] for m in results),4),
+          "min90_V",min(m["m90"] for m in results),"min100_V",min(m["m100"] for m in results))
+    # All-function envelope. Ideal 1 A supply contribution for this
+    # experiment only. LT3041's internal limit is NOT specified as 1 A.
+    excess = sum((225,250,37,500,125,80,80,500,500))*.001 - 1
+    for cap in (10,22,44):
+        m = simulate(f"""U19 hypothetical charge deficit
+Cbank pin 0 {cap}u IC=3.3
+Ideficit pin 0 {excess}
+.tran 1n 6u uic
+.meas tran mtime WHEN v(pin)=3.135 FALL=1""")
+        t_us = m["mtime"]*1e6
+        assert abs(t_us-cap*(3.3-3.135)/excess) < .0001
+        print("SIM U19 charge deficit only",cap,"uF","to_3V135_us",round(t_us,5))
+
+
 def clock_sweep(low, high, vmin, vmax, vin):
     # Independent synthetic *total* loads. Neither is a maximum for U5.
     assert [pin("U19", k) for k in [1,7,12,13,14]] == ["V5_IF","GND"]+["V3V3_CLK"]*3
@@ -239,6 +309,7 @@ for j,ref in enumerate(["U10","U11","U12","U13","U14","U19"]):
     vin = pre_reg[pin(ref,1)]
     assert vin > high
     if ref == "U19":
+        clock_ramp()
         clock_sweep(low,high,vmin,vmax,vin)
     if not all(row["table_max_mA"] for row in group):
         print("SKIP worst-case load missing",rail)

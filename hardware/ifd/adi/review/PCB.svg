@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 169" width="1760" height="1690" font-family="Arial, sans-serif"><title>SpaceLibre IFD ADI | PCB1 | CAD review</title><rect width="176" height="169" fill="#081222"/><g transform="translate(8 119) scale(1 -1)" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 201" width="1760" height="2010" font-family="Arial, sans-serif"><title>SpaceLibre IFD ADI | PCB1 | CAD review</title><rect width="176" height="201" fill="#081222"/><g transform="translate(8 119) scale(1 -1)" stroke-linecap="round" stroke-linejoin="round">
 <path d="M0.0,111.15L0.0,4.5L15.0,4.5L15.0,12.75L33.35,12.75L33.35,4.5L41.35,4.5L41.35,10.925A1.825,1.825 0 0 0 45.0,10.925L45.0,0.5L45.5,0.0L55.7,0.0L56.2,0.5L56.2,7.56A0.95,0.95 0 0 0 58.1,7.56L58.1,0.5L58.6,0.0L78.8,0.0L79.3,0.5L79.3,12.75L160.0,12.75L160.0,111.15L0.0,111.15Z M5.91,9.35A1.59,1.59 0 0 1 9.09,9.35A1.59,1.59 0 0 1 5.91,9.35Z M5.91,94.75A1.59,1.59 0 0 1 9.09,94.75A1.59,1.59 0 0 1 5.91,94.75Z M152.41,105A1.59,1.59 0 0 1 155.59,105A1.59,1.59 0 0 1 152.41,105Z" fill="#133873" stroke="#709ede" stroke-width=".15" fill-rule="evenodd"/>
 <g fill="none" stroke="#60a1fa">
+<path stroke-width="0.18" d="M48.8,49.61L48.8,50.55"><title>GND</title></path>
+<path stroke-width="0.17" d="M49.75,49.75L49.75,50.55"><title>V3V3_CLK</title></path>
 <path stroke-width="0.18" d="M15.65994,65.399L15.65998,69.37006"><title>DSA_OUT</title></path>
 <path stroke-width="0.18" d="M15.65998,69.37006A2.25,2.25 0 0 0 17.90994,71.62004"><title>DSA_OUT</title></path>
 <path stroke-width="0.18" d="M17.90994,71.62004L21.95,71.62012"><title>DSA_OUT</title></path>
@@ -3670,7 +3672,6 @@
 <path stroke-width="0.18" d="M57.0,36.0L58.1,36.0"><title>GND</title></path>
 <path stroke-width="0.18" d="M55.47,38.31988L55.47,37.50988"><title>GND</title></path>
 <path stroke-width="0.18" d="M60.10012,40.24L60.91012,40.24"><title>GND</title></path>
-<path stroke-width="0.18" d="M42.37988,55.85L41.56988,55.85"><title>GND</title></path>
 <path stroke-width="0.18" d="M42.97988,51.28L42.16988,51.28"><title>GND</title></path>
 <path stroke-width="0.18" d="M42.75988,48.0L41.94988,48.0"><title>GND</title></path>
 <path stroke-width="0.18" d="M42.75988,45.5L41.94988,45.5"><title>GND</title></path>
@@ -3694,7 +3695,6 @@
 <path stroke-width="0.26" d="M28.89879,75.78L30.50879,75.78"><title>V5_IF</title></path>
 <path stroke-width="0.22" d="M37.92988,23.17502L37.92988,23.75"><title>V1V8_IO</title></path>
 <path stroke-width="0.22" d="M37.92988,27.675L37.92988,28.25"><title>V1V8_IO</title></path>
-<path stroke-width="0.17" d="M43.22012,55.85L43.22012,54.99"><title>V3V3_CLK</title></path>
 <path stroke-width="0.17" d="M43.82012,50.93855L43.82012,50.42"><title>V3V3_CLK</title></path>
 <path stroke-width="0.17" d="M43.60012,47.78801L43.60012,47.14"><title>V3V3_CLK</title></path>
 <path stroke-width="0.17" d="M43.60012,45.28801L43.60012,44.64"><title>V3V3_CLK</title></path>
@@ -8134,8 +8134,6 @@
 <polygon points="57.3100,39.9700 57.3100,40.5100 56.7444,40.5100 56.7444,39.9700 57.3100,39.9700" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="60.3501,39.9700 60.3501,40.5100 59.8501,40.5100 59.8501,39.9700 60.3501,39.9700" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="59.5099,39.9700 59.5099,40.5100 59.0099,40.5100 59.0099,39.9700 59.5099,39.9700" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="42.1299,56.1200 42.1299,55.5800 42.6299,55.5800 42.6299,56.1200 42.1299,56.1200" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="42.9701,56.1200 42.9701,55.5800 43.4701,55.5800 43.4701,56.1200 42.9701,56.1200" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="42.7299,51.5500 42.7299,51.0100 43.2299,51.0100 43.2299,51.5500 42.7299,51.5500" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="43.5701,51.5500 43.5701,51.0100 44.0701,51.0100 44.0701,51.5500 43.5701,51.5500" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="42.5099,48.2700 42.5099,47.7300 43.0099,47.7300 43.0099,48.2700 42.5099,48.2700" fill="#ffcf77" stroke="none" stroke-width="0"/>
@@ -11621,7 +11619,6 @@
 <text transform="translate(56.67 38.34) rotate(90) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C105</text>
 <text transform="translate(57.86 41.24) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">R28</text>
 <text transform="translate(59.88 39.24) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C106</text>
-<text transform="translate(42.4 56.85) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C96</text>
 <text transform="translate(42.2 50.28) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C97</text>
 <text transform="translate(42.98 49.0) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C98</text>
 <text transform="translate(41.98 44.5) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C99</text>
@@ -11899,5 +11896,16 @@
 <text x="143.645" y="138.75" font-size="2.75" fill="#f5f8ff">N</text>
 <path stroke="#60a1fa" stroke-width="1.365" d="M144.645 158.4 L150 153.045"/><circle cx="144.645" cy="158.4" r="1.89" fill="#dfbb76"/><circle cx="144.645" cy="158.4" r=".84" fill="#112341"/><rect x="148.425" y="151.68" width="3.15" height="2.73" fill="#fcda99"/>
 <text x="143.645" y="163.25" font-size="2.75" fill="#f5f8ff">P</text>
+<rect x="8" y="168" width="159.5" height="28.5" rx="1.5" fill="#112341"/>
+<text x="11" y="174" font-size="3.1" fill="#ffffff">C96  /  VCC1_VCO</text>
+<text x="11" y="179.2" font-size="2.1" fill="#92c9ff">L8   ·   BOTTOM VIEW   ·   0402</text>
+<text x="11" y="184.4" font-size="2.45" fill="#dfecff">100 nF    /    U5 pin 10</text>
+<text x="11" y="189.3" font-size="2.45" fill="#dfecff">V3V3_CLK   0.80 mm     ·     GND   0.94 mm</text>
+<text x="11" y="193.6" font-size="1.85" fill="#abbfdc">X 49.275     Y 50.55 mm   (top datum)</text>
+<text x="113" y="174.3" fill="#fff" font-size="2.7" text-anchor="middle">C96</text>
+<path d="M108.25 178V186" stroke="#60a1fa" stroke-width="1.7"/><circle cx="108.25" cy="186" r="2" fill="#dfbb76"/><circle cx="108.25" cy="186" r="1" fill="#091627"/><rect x="106.2988" y="175.3" width="5" height="5.4" fill="#ffcf77"/>
+<text x="104" y="193.3" text-anchor="middle" font-size="2.4" fill="#dfecff">V3V3_CLK</text>
+<path d="M117.75 178V187.4" stroke="#60a1fa" stroke-width="1.8"/><circle cx="117.75" cy="187.4" r="2" fill="#dfbb76"/><circle cx="117.75" cy="187.4" r="1" fill="#091627"/><rect x="114.7012" y="175.3" width="5" height="5.4" fill="#ffcf77"/>
+<text x="121" y="193.3" text-anchor="middle" font-size="2.4" fill="#dfecff">GND</text>
 </g>
 </svg>
