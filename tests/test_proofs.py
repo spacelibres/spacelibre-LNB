@@ -50,7 +50,7 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"clk_set_range","clk_decay","clk_tail","clk_rail_gate","clk_ramp_fault",
                          "clk_spi_guard","clk_pair_gate","clk_combined_gate","clk_charge_deficit",
                          "clk_vco_placement","clk_wake_input","clk_wake_pull",
-                         "clk_wake_code","clk_wake_sequence"} <= names)
+                         "clk_wake_code","clk_wake_sequence","clk_pll1_quiet","cfg_pull_load"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

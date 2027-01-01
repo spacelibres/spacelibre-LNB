@@ -1,5 +1,6 @@
 """Independent board-to-constraint checks, including all 4096 Rust ROM words."""
 from pathlib import Path
+from collections import Counter
 import csv
 import json
 import re
@@ -133,6 +134,25 @@ class Boot(unittest.TestCase):
         self.assertEqual([(x["pin"],x["function"],x["net"]) for x in u6],
                          [(x["pin"],x["function"],x["net"]) for x in source if x["ref"]=="U6"])
         design = (FPGA/"board.xdc").read_text("utf8")
+        for prop,value in [("CONFIG_MODE","SPIx4"),("BITSTREAM.CONFIG.SPI_BUSWIDTH","4"),
+                           ("BITSTREAM.CONFIG.PERSIST","No"),("BITSTREAM.CONFIG.UNUSEDPIN","Pullnone"),
+                           ("BITSTREAM.CONFIG.EXTMASTERCCLK_EN","Disable")]:
+            self.assertEqual([l for l in design.splitlines() if l.startswith("set_property "+prop+" ")],
+                             [f"set_property {prop} {value} [current_design]"])
+        self.assertEqual(Counter(r["function"].split("_")[-1] for r in u6 if r["disposition"]=="unused-io"),
+                         dict(zip("64 65 66 84 85 86".split(),[46,52,31,24,10,14])))
+        # UG576. Only TX and uninstantiated reference pairs may be open.
+        unused_rx = {(row+str(n),f"MGTHRX{pol}{lane}_{quad}","GND")
+                     for row,lane,quad in [("T",2,225),("P",3,225),("M",0,226),
+                                           ("K",1,226),("H",2,226),("F",3,226)]
+                     for n,pol in enumerate("NP",1)}
+        self.assertCountEqual([(r["pin"],r["function"],r["net"]) for r in u6
+                               if r["disposition"]=="ground-unused-rx"],unused_rx)
+        unused_gt = {f"MGTHTX{pol}{i}_{bank}" for bank in (225,226) for i in range(4) for pol in "NP"}
+        unused_gt.update(f"MGTREFCLK{i}{pol}_{bank}" for bank,i in [(224,1),(225,1),(226,0),(226,1)]
+                         for pol in "NP")
+        self.assertCountEqual([(r["function"],r["net"]) for r in u6 if r["disposition"]=="unused-gt"],
+                              [(f,"-") for f in unused_gt])
         def assignments(prop):
             return re.findall(r"set_property "+prop+r" (\w+) \[get_ports \{(\w+)\}\]",design)
         package = assignments("PACKAGE_PIN")
@@ -147,8 +167,10 @@ class Boot(unittest.TestCase):
         for row in u6:
             d,f,n = (row[key] for key in ("disposition","function","net"))
             if n=="-":
-                self.assertTrue(f.startswith(("NC","IO_","MGTHT","MGTHR","MGTREFCLK","VREF_")))
+                self.assertTrue(f.startswith(("NC","IO_","MGTHT","MGTREFCLK","VREF_")))
                 self.assertTrue(d.startswith("unused-") or d=="no-connect")
+            if d=="unused-io":
+                self.assertTrue(f.startswith("IO_") and n=="-")
             if f.startswith(("GND","RSVDGND")) or f in ("DXN","DXP"):
                 self.assertEqual(n,"GND")
             if f.startswith(("VCCINT","VCCBRAM")):
@@ -170,6 +192,14 @@ class Boot(unittest.TestCase):
         check("U6","AA12 Y11 AD11 AC12 AC11 AE11","QSPI_CS_N QSPI_CCLK QSPI_D0 QSPI_D1 QSPI_D2 QSPI_D3")
         check("U9","1 6 5 2 3 7 4 8","QSPI_CS_N FLASH_CLK QSPI_D0 QSPI_D1 QSPI_D2 QSPI_D3 GND V1V8_IO")
         check("R43","1 2","QSPI_CCLK FLASH_CLK")
+        check("U6","AB9 W10 AB11","CFG_PROG_N CFG_INIT_N CFG_DONE")
+        properties = {c["props"]["Designator"]:c["props"] for c in sch.values()}
+        for i,net in enumerate("QSPI_CS_N QSPI_D2 QSPI_D3 CFG_PROG_N CFG_INIT_N CFG_DONE JTAG_TMS JTAG_TCK".split(),44):
+            ref = f"R{i}"
+            check(ref,"1 2",net+" V1V8_IO")
+            value,code = (2400,"2K4") if i in (44,47) else (4700,"4K7") if i<50 else (10000,"10K")
+            self.assertEqual(properties[ref]["Value"],str(value)+"R")
+            self.assertEqual(properties[ref]["Manufacturer Part"],f"RC0603FR-07{code}L")
         check("TP1","1 2 3 4 5 6 7 8 9 10 11 12",
               "V1V8_IO GND JTAG_TCK GND JTAG_TMS GND JTAG_TDI JTAG_TDO CFG_PROG_N CFG_DONE CFG_INIT_N GND")
         check("U15","2 3 4 5","PERST_N GND PERST_1V8_N V1V8_IO")

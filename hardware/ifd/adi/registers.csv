@@ -5,6 +5,8 @@ AD9699,0042,FF,FF,monitor mode A1 and B1 disabled
 HMC7044B,0004 cold,00,00,first full write from hard reset - all seven output pairs off
 HMC7044B,0001 cold,08,08,second full write - mute drivers while pairs stay off
 HMC7044B,0054[1:0],01,01,third full write SDATA open drain R88 then read 0004 0001 0054
+HMC7044B,0003[0] sleep,00,00,after Table 76 clear PLL1 during GPIO3 sleep then verify again after wake
+HMC7044B,0003[5:0],2E,2E,PLL1 off PLL2 on high VCO SYSREF timer RF reseed verify again before unmute
 HMC7044B,0048[4:0],09,09,keep GPI3 enabled - GPIO3 high holds sleep
 HMC7044B,0052[0],00,00,keep GPO3 off - no contention with U24
 HMC7044B,00C8+10i cold mask EF,00,00,clear all 14 channels with pairs off and GPIO3 high before asserting F_CLK_WAKE

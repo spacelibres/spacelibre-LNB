@@ -48,6 +48,28 @@ def simulate(deck):
         return {name:float(v) for name,v in re.findall(r"(?m)^(m\w+)\s*=\s*([-+\deE.]+)",log)}
 
 
+# External configuration pulls only. Start at zero volts and release with
+# no other load. 70% of the rail is a comparison level, not a pin spec.
+assert [resistor(i) for i in range(44,48)]==[2400,4700,4700,2400]
+assert [pin(f"R{i}",1) for i in range(44,48)]==["QSPI_CS_N","QSPI_D2","QSPI_D3","CFG_PROG_N"]
+assert all(pin(f"R{i}",2)=="V1V8_IO" for i in range(44,48))
+sink_ma = sum(1890/(resistor(i)*.99**2) for i in range(44,48))
+assert sink_ma<2.428
+for ohm in sorted({resistor(i) for i in range(44,48)}):
+    delays = []
+    for supply,scale,pf in product((1.71,1.89),(.99**2,1.01**2),(5,15,30)):
+        r = ohm*scale
+        obs = simulate(f"""External pull release
+Vio io 0 {supply}
+Rpull io pad {r}
+Cpad pad 0 {pf}p IC=0
+.tran 0.1n 500n UIC
+.meas tran mrise WHEN v(pad)={.7*supply} RISE=1""")
+        assert abs(obs["mrise"]+math.log(.3)*r*pf*1e-12)<1e-10
+        delays.append(obs["mrise"]*1e9)
+    print("SIM config",ohm,"ohm cases",len(delays),"release70_ns",min(delays),max(delays),
+          "four_pull_max_mA",round(sink_ma,6))
+
 # GPIO3 sensitivity only. A 1 kohm switch reproduces 0.10 V at 100 uA,
 # not the transient I/V curve of the Nexperia part. Apply the additional
 # leakage against the intended state, with the supply already established.

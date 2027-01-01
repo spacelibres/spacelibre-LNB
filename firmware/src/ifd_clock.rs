@@ -233,6 +233,12 @@ impl Plan {
         for i in 0..14 {
             step(w(0xc8 + 10 * i, 0xef, 0))?;
         }
+        // U5.32 has no PLL1 loop. SPI stays accessible in GPIO3 sleep
+        // (UG-2356). Apply Table 76 and verify PLL1 off before waking.
+        for (address, value) in [(0x9f, 0x4d), (0xa0, 0xdf), (0xa5, 6), (0xa8, 6), (0xb0, 4)] {
+            step(w(address, 0xff, value))?;
+        }
+        step(w(3, 1, 0))?;
         step(r(4, 0x7f, 0))?;
         step(sleep(2))?;
         // Observe the request and actual low level, then wait a board
@@ -240,12 +246,7 @@ impl Plan {
         step(sleep(1))?;
         step(r(0x48, 0x1f, 9).after(20))?;
         step(r(0x52, 1, 0))?;
-        // Ordinary masked updates require a separate source read.
-        // Apply Table 76 before shutting off the unused PLL1.
-        for (address, value) in [(0x9f, 0x4d), (0xa0, 0xdf), (0xa5, 6), (0xa8, 6), (0xb0, 4)] {
-            step(w(address, 0xff, value))?;
-        }
-        step(w(3, 1, 0))?;
+        step(r(3, 1, 0))?;
         // Table 23. Both the legacy part and B initially identify as 045201.
         for change in 0..=1 {
             if change == 1 {
@@ -323,6 +324,7 @@ impl Plan {
         }
         step(r(0x48, 0x1f, 9))?;
         step(r(0x52, 1, 0))?;
+        step(r(3, 0x3f, 0x2e))?;
         step(sleep(1))?;
         step(w(1, 0xdf, 0))?;
         step(r(0x7d, 0x17, 5))?;

@@ -179,16 +179,29 @@ for key, names in members.items():
     if len(seen[key[0]]) > 1:
         print(key,len(names),names[:12])
 assert len(set(aliases.values())) == len(aliases) == 265
-assert len(seen)==265 + 369 and all(len(v)==1 for v in seen.values())
+assert len(seen)==265 + 357 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
 # UG575, unused external diode pins. Verify the local L1 escape and
 # its actual plated return into L2, not only membership in the GND net.
-for ball,x,y,vx,vy in [("T13",78.5,41.5,78,41),("T14",79.5,41.5,80,42)]:
+returns = [("T13",78.5,41.5,78,41),("T14",79.5,41.5,80,42)]
+# UG576. Both polarities of each never-used RX pair must actually reach L2.
+for col,x in enumerate((66.5,67.5),1):
+    for row,y in zip("FHKMP",(51.5,49.5,47.5,45.5,43.5)):
+        returns.append((row+str(col),x,y,x+.5,y-.5))
+    returns.append(("T"+str(col),x,41.5,x-.5,43))
+for ball,x,y,vx,vy in returns:
     pin = "U6_"+ball
     probe, = [p for p in pins if p[1]==pin]
     assert probe[4]=="T" and math.dist((x,y),(probe[2]*.0254,probe[3]*.0254))<1e-5
     assert by_pin[pin]=="GND" and drill_centers.distance(sh.Point(vx,vy))<1e-5
     local = island(x,y,"GTL")
     assert local==island(vx,vy,"GTL") and groups[island(vx,vy,"G1")]==groups[local]
-    assert pieces[local].covers(sh.LineString([(x,y),(vx,vy)]).buffer(.060))
+    path = [(x,y)]
+    if ball in ("T1","T2"):
+        radius = .18 / math.tan(math.pi/8)
+        for i in range(17):
+            a = i*math.pi/64
+            path.append((x-radius+radius*math.cos(a),42.32+radius*math.sin(a)))
+    path.append((vx,vy))
+    assert pieces[local].covers(sh.LineString(path).buffer(.060)), ball
     print("U6 return",ball,"GND via mm",vx,vy)

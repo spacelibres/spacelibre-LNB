@@ -29,13 +29,14 @@ def expected(n):
     read(82,0,1)
     for base in range(200,340,10):
         program(base, 0, 239)
+    for a,v in zip([159,160,165,168,176],[77,223,6,6,4]):
+        program(a,v)
+    program(3,0,1)
     read(4,0,127)
     rows.extend([["sleep",None,3,2,0],["sleep",None,3,1,0]])
     read(72,9,31,20)
     read(82,0,1)
-    for a,v in zip([159,160,165,168,176],[77,223,6,6,4]):
-        program(a,v)
-    program(3,0,1)
+    read(3,0,1)
     for part in (0x045201,0x045203):
         if part & 2:
             program(7,1,1)
@@ -91,6 +92,7 @@ def expected(n):
         read(base,193 if base<240 else 0,239)
     read(72,9,31)
     read(82,0,1)
+    read(3,46,63)
     rows.append(["sleep",None,3,1,0])
     program(1,0,223)
     read(125,5,23)
@@ -131,7 +133,8 @@ class Clock(unittest.TestCase):
             self.assertIsNone(plain["clock"]["trace_ok"])
             self.assertEqual(plain["clock"]["steps"],plan)
             self.assertEqual(plain["clock"]["timing_us"],timing(plan))
-            self.assertEqual(plain["clock"]["trace_format"],3)
+            self.assertEqual(plain["clock"]["trace_format"],4)
+            self.assertIs(plain["clock"]["pll1_requested"],False)
             self.assertTrue(replay["clock"]["trace_ok"])
             self.assertIsNone(replay["clock"]["first_failed_index"])
             self.assertEqual(replay["clock"]["deadline_us"],100000)
@@ -226,6 +229,29 @@ class Clock(unittest.TestCase):
                 self.assertFalse(result["clock"]["trace_ok"])
                 self.assertEqual(result["clock"]["first_failed_index"],i)
                 self.assertFalse(result["stream_authorized"])
+
+    def test_pll1_interlock(self):
+        plan = expected(1)
+        cfg = config(1975000000,source="J1")
+        self.assertEqual(len(plan),139)
+        checks = [i for i,row in enumerate(plan) if row[1]==3]
+        self.assertEqual([plan[i][:4] for i in checks],[
+            ["program_read",3,1,0],["read",3,1,0],
+            ["program_read",3,63,46],["read",3,63,46]])
+        wake = plan.index(["sleep",None,3,1,0])
+        off,awake,select,last = checks
+        self.assertTrue(off<wake<awake<select<last<plan.index(["program_read",1,223,0,0]))
+        # Format 3 programmed the five fixes and PLL1 after waking, with
+        # neither of the new readbacks. Rejection must include 137-row inputs.
+        old = plan[:off-5]+plan[off+1:awake]+plan[off-5:off+1]+plan[awake+1:last]+plan[last+1:]
+        self.assertEqual(len(old),137)
+        batch(self.exe,[dict(cfg,clock_trace=synthetic(old))],TOOL,invalid=True)
+        for i in checks:
+            trace = synthetic(plan)
+            trace[i][4] |= 1
+            res, = batch(self.exe,[dict(cfg,clock_trace=trace)],TOOL)
+            self.assertEqual(res["clock"]["first_failed_index"],i)
+            self.assertFalse(res["startup_match"] or res["stream_authorized"])
 
     def test_gpio3(self):
         cfg = config(1975000000,source="J1")

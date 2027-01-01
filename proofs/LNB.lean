@@ -1276,6 +1276,26 @@ theorem clk_wake_sequence (wake next : ℕ)
   apply Fin.ext
   omega
 
+theorem clk_pll1_quiet (before afterWake enabled final : Fin 256)
+    (h : before.val % 2 = 0 ∧ afterWake.val % 2 = 0 ∧
+         enabled.val % 64 = 0x2e ∧ final.val % 64 = 0x2e) :
+    before.val % 2 + afterWake.val % 2 + enabled.val % 2 + final.val % 2 = 0 ∧
+    (final.val / 2) % 2 = 1 ∧ (final.val / 8) % 4 = 1 := by
+  omega
+
+theorem cfg_pull_load (v a b c d : ℚ)
+    (hv : 0 ≤ v ∧ v ≤ 1890)
+    (ha : 2400 * (99/100)^2 ≤ a) (hb : 4700 * (99/100)^2 ≤ b)
+    (hc : 4700 * (99/100)^2 ≤ c) (hd : 2400 * (99/100)^2 ≤ d) :
+    v/a + v/b + v/c + v/d < 2.428 := by
+  have small (r : ℚ) (hr : 2400 * (99/100)^2 ≤ r) : v/r < 0.8035 := by
+    apply (div_lt_iff₀ (by linarith : 0 < r)).mpr
+    linarith
+  have large (r : ℚ) (hr : 4700 * (99/100)^2 ≤ r) : v/r < 0.4105 := by
+    apply (div_lt_iff₀ (by linarith : 0 < r)).mpr
+    linarith
+  linarith [small a ha, large b hb, large c hc, small d hd]
+
 theorem clk_pair_gate :
     (225+250+37+500+125+80+80+500+500 : ℕ) = 2297 ∧
     1000 < (2297 : ℕ) ∧ (3:ℕ)*24 ≤ 96 ∧ (6:ℕ)*24 ≤ 192 ∧

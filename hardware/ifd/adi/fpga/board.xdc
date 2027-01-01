@@ -2,6 +2,8 @@
 set_property CONFIG_VOLTAGE 1.8 [current_design]
 set_property CONFIG_MODE SPIx4 [current_design]
 set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 4 [current_design]
+set_property BITSTREAM.CONFIG.PERSIST No [current_design]
+set_property BITSTREAM.CONFIG.EXTMASTERCCLK_EN Disable [current_design]
 set_property BITSTREAM.CONFIG.UNUSEDPIN Pullnone [current_design]
 set_property PACKAGE_PIN Y1 [get_ports {GT_RX0_N}]
 set_property PACKAGE_PIN Y2 [get_ports {GT_RX0_P}]

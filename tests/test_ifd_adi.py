@@ -82,7 +82,7 @@ class AdiCapture(unittest.TestCase):
         signals = rows("review/signal-map.csv")
         part_sizes = {"T1": 4, "U1": 33, "U2": 196, "U3": 5, "U4": 5,
                       "U20": 5, "U21": 16, "U22": 5, "U23": 8, "U24": 5, "C1": 2,
-                      "J4": 5, "J5": 26, "J6": 26, "J7": 26,
+                      "J1": 5, "J2": 26, "J3": 64, "J4": 5, "J5": 26, "J6": 26, "J7": 26,
                       "U5": 69, "U6": 676, "U7": 77, "U8": 77,
                       "U9": 8, "U15": 5, "TP1": 12, "U16": 16, "U17": 16, "U18": 16,
                       **{f"U{i}": 15 for i in (10,11,12,13,14,19)}}
@@ -90,23 +90,31 @@ class AdiCapture(unittest.TestCase):
         self.assertCountEqual([(r["ref"], r["pin"], r["net"]) for r in signals],
                               [(r, p, n) for (r, p), n in self.nets.items() if r in part_sizes])
         for r in rows("../review/pins.csv"):
-            if r["ref"] in self.parts and r["ref"] not in part_sizes:
+            if r["ref"] in self.parts and (r["ref"] not in part_sizes or r["ref"] in ("J1","J2","J3")):
                 self.assertEqual(self.nets[r["ref"], r["pin"]], r["net"])
+        for ref in ("J1","J2","J3"):
+            pins = self.parts[ref]["pinInfoMap"]
+            self.assertEqual({r["pin"]:r["function"] for r in signals if r["ref"]==ref},
+                             {p:v["name"] for p,v in pins.items()})
+        self.assertCountEqual([(r["ifd_ref"],r["ifd_pin"],r["ifd_net"]) for r in rows("../lnb-interface.csv")],
+                              [(r,p,n) for (r,p),n in self.nets.items() if r in ("J1","J2")])
+        self.assertCountEqual([(r["pin"],r["assigned"],r["net"]) for r in rows("review/contacts.csv")],
+                              [(r["pin"],r["function"],r["net"]) for r in signals if r["ref"]=="J3"])
         self.assertEqual(self.nets["J2", "18"], "REF25_IN")
         self.assertEqual(self.nets["J2", "11"], "LO_LOCK_SENSE")
         self.assertEqual(self.nets["J2", "20"], "-")
         errors = read(REVIEW / "erc.json")
         self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
-                         {("warn", "CHECKFLOATPIN"): 9,
-                          ("warn", "ATTRMATCHCODE"): 1})
+                         {("warn", "ATTRMATCHCODE"): 1})
         unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
                      for p in e["primitives"]]
         self.assertEqual(unmatched, ["U6"])
         self.assertEqual(self.parts["U6"]["props"]["Supplier Part"], "C6755022")
         floats = [(p["designator"], p["name"]) for e in errors if e["rule"] == "CHECKFLOATPIN"
                   for p in e["primitives"]]
-        # Every electrically open pin must either have an explicit and reviewed
-        # per-instance NC marker, or still be visible in the original ERC report.
+        self.assertFalse(floats)
+        # Every open pin needs a reviewed per-instance marker, including
+        # conditional omissions tied to boot mode and transceiver use.
         nc = {(r, "1") for r in ("U3","U4","U15","U20","U22","U24")}
         nc.update((r, "4") for r in ("U10","U11","U12","U13","U14","U19"))
         nc.update(("U2", p) for p in ("E1","F1","H10"))
@@ -124,18 +132,27 @@ class AdiCapture(unittest.TestCase):
                     self.assertEqual(self.nets["U2",pin],f"TX{lane}_"+("P" if sign=="+" else "N"))
                 else:
                     nc.add(("U2",pin))
-        self.assertEqual(len(nc), 116)
-        self.assertTrue(nc.isdisjoint(floats))
-        self.assertCountEqual(floats + list(nc), [k for k,n in self.nets.items() if n=="-"])
-        self.assertEqual(Counter(r for r,_ in floats),
-                         {"U6":213,"U5":1,"J2":19,"J3":14,"J5":2,"J6":2,"J7":2})
+        nc.update(("U6",r["pin"]) for r in rows("fpga/U6.csv")
+                  if r["disposition"] in ("unused-io","unused-gt"))
+        nc.add(("U5","32"))
+        self.assertEqual(self.parts["U5"]["pinInfoMap"]["32"]["name"],"CPOUT1")
+        nc.update(("J2",str(n)) for n in (2,3,4,6,7,8,9,10,12,13,14,15,16,20,21,22,23,25,26))
+        nc.update(("J3",p) for p in "B5 B6 B9 B10 B11 B12 B17 B30 A5 A6 A7 A8 A19 A32".split())
+        nc.update((r,p) for r in ("J5","J6","J7") for p in ("25","26"))
+        self.assertEqual(len(nc),357)
+        self.assertCountEqual(nc,[k for k,n in self.nets.items() if n=="-"])
         # Resolve actual pin ids through the symbol library, independent of
         # EDA's grouping and naming of warnings. No flag may cover a wired pin.
         ids, numbers, marked = {}, {}, []
+        symbols, devices = {}, {}
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
             if h["type"] == "DOCHEAD":
                 doc, uid = v["docType"], v["uuid"]
+            if doc == "SYMBOL" and h["type"] == "PIN":
+                symbols[uid,h["id"]] = v
+            if doc == "SCH_PAGE" and h["type"] == "COMPONENT":
+                devices[h["id"]] = v
             if h["type"] != "ATTR":
                 continue
             if doc == "SYMBOL" and v["key"] == "Pin Number":
@@ -145,15 +162,19 @@ class AdiCapture(unittest.TestCase):
                     ids[v["parentId"]] = v["value"]
                 if v["key"] == "NO_CONNECT":
                     self.assertEqual((v["value"],v["valueVisible"]), ("yes", True))
-                    marked.append(v["parentId"].split("-",1))
+                    marked.append((*v["parentId"].split("-",1),v))
         actual = []
-        for comp,pid in marked:
+        for comp,pid,flag in marked:
             ref = ids[comp]
             symbol = self.parts[ref]["props"]["Symbol"]
+            obj,pt = devices[comp],symbols[symbol,pid]
+            self.assertEqual((obj["rotation"],obj["isMirror"]),(0,False))
+            for axis in ("x","y"):
+                self.assertEqual(flag[axis],obj[axis]+pt[axis],(ref,pid))
             actual.append((ref,numbers[symbol,pid]))
         self.assertCountEqual(actual,nc)
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 369)
+        self.assertEqual(counts["-"], 357)
         for ball,diode in [("T13","DXN"), ("T14","DXP")]:
             self.assertEqual(self.parts["U6"]["pinInfoMap"][ball]["name"],diode)
             self.assertEqual(self.nets["U6",ball],"GND")
@@ -226,6 +247,8 @@ class AdiCapture(unittest.TestCase):
         regs = {r["field"]: r for r in rows("registers.csv")}
         for rev, f in (("V1", 1975), ("V2", 2000)):
             k = rev + "_hex"
+            self.assertEqual(regs["0003[0] sleep"][k],"00")
+            self.assertEqual(regs["0003[5:0]"][k],"2E")
             v = bytes.fromhex(regs["0316..031B"][k])
             self.assertEqual(int.from_bytes(v, "little", signed=True), round((f-2950)*2**48/2950))
             self.assertEqual(int(regs["N2"][k], 16)*25, 2950)

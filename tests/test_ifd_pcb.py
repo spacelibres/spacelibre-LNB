@@ -159,6 +159,35 @@ class AdiBoard(unittest.TestCase):
             self.assertLess(p["topPasteExpansion"], -100)
             self.assertLess(p["bottomPasteExpansion"], -100)
 
+    def test_ffvb676_and_unused_rx_returns(self):
+        u6 = dict(self.objects["COMPONENT"])[self.refs["U6"]]
+        part = self.sch[u6["attrs"]["Unique ID"]]["props"]
+        def xy(v,a,b):
+            return tuple(round(v[k]*.0254,5) for k in (a,b))
+        self.assertEqual((u6["angle"],u6["layerId"],xy(u6,"x","y")),(0,1,(79,44)))
+        rows = "A B C D E F G H J K L M N P R T U V W Y AA AB AC AD AE AF".split()
+        expected = [(row+str(col+1),(col-12.5,12.5-i)) for i,row in enumerate(rows) for col in range(26)]
+        self.assertCountEqual([(v["num"],xy(v,"centerX","centerY"))
+                               for v in self.footprints[part["Footprint"]].values()],expected)
+        routes = {(kind,xy(v,"startX","startY"),xy(v,"endX","endY"),v.get("angle") or 0)
+                  for kind in ("LINE","ARC") for _,v in self.objects[kind]
+                  if v["netName"]=="GND" and v["layerId"]==1 and abs(v["width"]*.0254-.14)<1e-6}
+        vias = {xy(v,"centerX","centerY") for _,v in self.objects["VIA"]
+                if v["netName"]=="GND" and v["viaType"]=="NORMAL" and
+                xy(v,"holeDiameter","viaDiameter")==(.2,.4)}
+        for x in (66.5,67.5):
+            for y in (51.5,49.5,47.5,45.5,43.5):
+                via = x+.5,y-.5
+                self.assertIn(("LINE",(x,y),via,0),routes)
+                self.assertIn(via,vias)
+            # Tangent to the straight and diagonal sections at the R-row pad.
+            a = x,42.32
+            b = round(x-.18/math.sqrt(2),5),round(42.5+.18/math.sqrt(2),5)
+            self.assertIn(("LINE",(x,41.5),a,0),routes)
+            self.assertIn(("ARC",a,b,45),routes)
+            self.assertIn(("LINE",b,(x-.5,43),0),routes)
+            self.assertIn((x-.5,43),vias)
+
     def test_diode_returns(self):
         # Both escapes stay on L1. The ends overlap the existing grounded
         # annular rings, with neither drill centre in the BGA land.

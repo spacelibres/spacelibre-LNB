@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "457ef3e4de11193856f75447b2dc990589d7703fe0d4141087dbcbbb7710c4e4",
+    "projectId": "cc465c6c1c23cd2fab477974db72a4511fd9124280f563034ce5417394c520f6",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -11362,7 +11362,7 @@
                 "M1": {
                     "name": "MGTHRXN0_226",
                     "number": "M1",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11372,7 +11372,7 @@
                 "K1": {
                     "name": "MGTHRXN1_226",
                     "number": "K1",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11382,7 +11382,7 @@
                 "T1": {
                     "name": "MGTHRXN2_225",
                     "number": "T1",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11392,7 +11392,7 @@
                 "H1": {
                     "name": "MGTHRXN2_226",
                     "number": "H1",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11402,7 +11402,7 @@
                 "P1": {
                     "name": "MGTHRXN3_225",
                     "number": "P1",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11412,7 +11412,7 @@
                 "F1": {
                     "name": "MGTHRXN3_226",
                     "number": "F1",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11422,7 +11422,7 @@
                 "M2": {
                     "name": "MGTHRXP0_226",
                     "number": "M2",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11432,7 +11432,7 @@
                 "K2": {
                     "name": "MGTHRXP1_226",
                     "number": "K2",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11442,7 +11442,7 @@
                 "T2": {
                     "name": "MGTHRXP2_225",
                     "number": "T2",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11452,7 +11452,7 @@
                 "H2": {
                     "name": "MGTHRXP2_226",
                     "number": "H2",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11462,7 +11462,7 @@
                 "P2": {
                     "name": "MGTHRXP3_225",
                     "number": "P2",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -11472,7 +11472,7 @@
                 "F2": {
                     "name": "MGTHRXP3_226",
                     "number": "F2",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -21262,7 +21262,7 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012f",
+                "Device": "bf0420000000000b",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
@@ -21270,12 +21270,12 @@
                 "Unique ID": "ifdad29000000000715",
                 "Name": "={Manufacturer Part}",
                 "Manufacturer": "Yageo",
-                "Manufacturer Part": "RC0603FR-0710KL",
-                "Value": "10000R",
+                "Manufacturer Part": "RC0603FR-072K4L",
+                "Value": "2400R",
                 "Group ID": "",
                 "Channel ID": "$1ad176",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R10000",
+                "DeviceName": "SL42_R2400",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -21309,7 +21309,7 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012f",
+                "Device": "ad2900000000012c",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
@@ -21317,12 +21317,12 @@
                 "Unique ID": "ifdad29000000000722",
                 "Name": "={Manufacturer Part}",
                 "Manufacturer": "Yageo",
-                "Manufacturer Part": "RC0603FR-0710KL",
-                "Value": "10000R",
+                "Manufacturer Part": "RC0603FR-074K7L",
+                "Value": "4700R",
                 "Group ID": "",
                 "Channel ID": "$1ad177",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R10000",
+                "DeviceName": "SL29_R4700",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -21356,7 +21356,7 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012f",
+                "Device": "ad2900000000012c",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
@@ -21364,12 +21364,12 @@
                 "Unique ID": "ifdad2900000000072f",
                 "Name": "={Manufacturer Part}",
                 "Manufacturer": "Yageo",
-                "Manufacturer Part": "RC0603FR-0710KL",
-                "Value": "10000R",
+                "Manufacturer Part": "RC0603FR-074K7L",
+                "Value": "4700R",
                 "Group ID": "",
                 "Channel ID": "$1I178",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R10000",
+                "DeviceName": "SL29_R4700",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
@@ -21403,7 +21403,7 @@
             "props": {
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
-                "Device": "ad2900000000012c",
+                "Device": "bf0420000000000b",
                 "Footprint": "ad29000000000125",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
@@ -21411,12 +21411,12 @@
                 "Unique ID": "ifdad2900000000073c",
                 "Name": "={Manufacturer Part}",
                 "Manufacturer": "Yageo",
-                "Manufacturer Part": "RC0603FR-074K7L",
-                "Value": "4700R",
+                "Manufacturer Part": "RC0603FR-072K4L",
+                "Value": "2400R",
                 "Group ID": "",
                 "Channel ID": "$1I179",
                 "Reuse Block": "",
-                "DeviceName": "SL29_R4700",
+                "DeviceName": "SL42_R2400",
                 "FootprintName": "SL_R0603"
             },
             "altLibs": {
