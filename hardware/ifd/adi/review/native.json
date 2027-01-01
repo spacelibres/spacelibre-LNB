@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "211299a7b78566be0946406d959f943a3725d226cec308f75bb33672015f63d4",
+    "projectId": "4b5cd615c61424a220856b0677356c435f312457215a3d7218cbdd99c13541a8",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -29747,7 +29747,7 @@
                 "13": {
                     "name": "OUT1",
                     "number": "13",
-                    "net": "VIN12_F",
+                    "net": "SW_OUT",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -29757,7 +29757,7 @@
                 "14": {
                     "name": "OUT2",
                     "number": "14",
-                    "net": "VIN12_F",
+                    "net": "SW_OUT",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -29767,7 +29767,7 @@
                 "15": {
                     "name": "OUT3",
                     "number": "15",
-                    "net": "VIN12_F",
+                    "net": "SW_OUT",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -30088,8 +30088,8 @@
                 "Unique ID": "ifdbf043000000000b5",
                 "Name": "={Manufacturer Part}",
                 "Manufacturer": "YAGEO",
-                "Manufacturer Part": "RT0603BRD072K55L",
-                "Value": "2550R",
+                "Manufacturer Part": "RT0603BRD072K49L",
+                "Value": "2490R",
                 "Tolerance": "0.1%",
                 "Group ID": "",
                 "Channel ID": "$1I309",
@@ -30201,7 +30201,7 @@
                 "1": {
                     "name": "1",
                     "number": "1",
-                    "net": "VIN12_F",
+                    "net": "SW_OUT",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -30260,6 +30260,55 @@
                     "name": "2",
                     "number": "2",
                     "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf0470000000000d": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf0470000000000c",
+                "Footprint": "bf0470000000000b",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R111",
+                "Unique ID": "ifdbf0470000000000d",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "VISHAY",
+                "Manufacturer Part": "WFMB2512R3300FEA",
+                "Value": "0.33R",
+                "Tolerance": "1%",
+                "Datasheet": "https://www.vishay.com/docs/30387/wfm.pdf",
+                "Group ID": "",
+                "Channel ID": "$1I313",
+                "Reuse Block": "",
+                "DeviceName": "SL47_WFMB2512",
+                "FootprintName": "WFMB2512_1P55x3P60_G4P40"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SW_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "VIN12_F",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -31919,6 +31968,12 @@
             },
             "SW_TSTART": {
                 "net": "SW_TSTART",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SW_OUT": {
+                "net": "SW_OUT",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }

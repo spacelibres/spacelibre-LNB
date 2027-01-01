@@ -1392,10 +1392,68 @@ theorem clk_vco_placement :
   decide
 
 -- U25. The lower 3.5% limit at maximum R110 (0.1%, 25 ppm/K,
--- 100 K excursion) is floored to whole mA for the slot monitor.
+-- 100 K excursion) is floored to whole mA. Retain the lower software limit.
 theorem entry_load_floor :
-    (4500000 : ℕ) * 965 * 10000 / (2550 * 1001 * 10025) = 1696 ∧
-    (1696 : ℕ) < 2100 := by decide
+(4500000 : ℕ) * 965 * 10000 / (2490 * 1001 * 10025) = 1737 ∧
+    ((4500000 : ℕ) * 1035 * 10000 + 2490 * 999 * 9975 - 1) /
+      (2490 * 999 * 9975) = 1878 ∧
+    (1696 : ℕ) < 1737 ∧ (1878 : ℕ) < 2100 := by decide
+
+-- Constant worst pulse, one of sixteen intervals. Monotonicity allows
+-- the rounded upper result to replace the previous exact voltage.
+theorem entry_rc_step (p v upper x : ℝ) (hv : v ≤ upper) (hp : upper ≤ p)
+    (hx : 0 ≤ x) :
+    p - (p-v)*Real.exp (-x) ≤ upper + (p-upper)*min x 1 ∧
+    upper ≤ upper + (p-upper)*min x 1 ∧ upper + (p-upper)*min x 1 ≤ p := by
+  have h : 1 - min x 1 ≤ Real.exp (-x) := by
+    rcases le_total x 1 with h|h
+    · rw [min_eq_left h]
+      linarith [Real.add_one_le_exp (-x)]
+    · rw [min_eq_right h]
+      linarith [Real.exp_pos (-x)]
+  have h₁ := mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hp)
+  have h₂ := mul_le_mul_of_nonneg_right (sub_le_sub_left hv p) (Real.exp_pos (-x)).le
+  have h₃ := mul_le_mul_of_nonneg_left (min_le_right x (1:ℝ)) (sub_nonneg.mpr hp)
+  have h₄ := le_min hx (show (0:ℝ) ≤ 1 by norm_num)
+  have h₅ := mul_nonneg (sub_nonneg.mpr hp) h₄
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+-- Charge redistribution at isolation. Both R111 and the original
+-- no-damping control are passive in this no-load idealization.
+theorem entry_rc_tail (p u b c : ℚ) (hb : 0 < b) (hc : 0 < c) :
+    u + (p-u)*c/(b+c) = (b*u+c*p)/(b+c) := by
+  have h := add_pos hb hc
+  field_simp
+  ring
+
+theorem entry_rc_round (d k a : ℕ) (ha : 0 < a) (hk : k ≤ a) :
+    d*k ≤ ((d*k+a-1)/a)*a ∧ (d*k+a-1)/a ≤ d := by
+  have h := Nat.mod_lt (d*k+a-1) ha
+  have g := Nat.div_add_mod (d*k+a-1) a
+  rw [Nat.mul_comm a] at g
+  constructor
+  · omega
+  · apply Nat.lt_succ_iff.mp
+    rw [Nat.div_lt_iff_lt_mul ha, Nat.succ_mul]
+    have := Nat.mul_le_mul_left d hk
+    omega
+
+theorem entry_rc_width (d k a : ℕ) (hd : d ≤ 60000000)
+    (hk : k ≤ a) (ha : a ≤ 5184000) :
+    d*k + a < 2^64 ∧ d + 4294967295 < 2^64 := by
+  have := Nat.mul_le_mul hd (le_trans hk ha)
+  omega
+
+-- Sum and product of the two RC time constants used in the simulator.
+theorem entry_rc_poles (r s a b t : ℚ)
+    (ht : t^2 = (r*(a+b)+s*b)^2 - 4*r*s*a*b) :
+    let slow := (r*(a+b)+s*b+t)/2
+    let fast := (r*(a+b)+s*b-t)/2
+    slow + fast = r*(a+b)+s*b ∧ slow*fast = r*s*a*b := by
+  dsimp
+  constructor
+  · ring
+  · linarith
 
 theorem entry_slot_power (hi ma other : ℕ) :
     (hi * ma + 999) / 1000 + other ≤ 25000 ↔

@@ -43,12 +43,13 @@ class Entry(unittest.TestCase):
             self.assertEqual([part["pinInfoMap"][p]["net"] for p in "12"],[a,b])
 
         pair("C218","470nF","FUSE_OUT","GND")
-        pair("C219","4.7uF","VIN12_F","GND")
+        pair("C219","4.7uF","SW_OUT","GND")
+        pair("R111","0.33R","SW_OUT","VIN12_F")
         pair("C220","22nF","SW_TSTART","GND")
         pair("R35","10000R","V1V8_IO","DIG_PG")
         for i,(r,a,b) in enumerate([(475000,"FUSE_OUT","SW_UV"),(82500,"SW_UV","GND"),
                                    (470000,"FUSE_OUT","SW_OV"),(59000,"SW_OV","GND"),
-                                   (150000,"SW_MODE","GND"),(2550,"SW_ILIM","GND")],105):
+                                   (150000,"SW_MODE","GND"),(2490,"SW_ILIM","GND")],105):
             pair("R"+str(i),str(r)+"R",a,b)
         self.assertEqual(self.parts["U6"]["pinInfoMap"]["E12"]["net"],"DIG_PG")
         # Independently enumerate initial tolerance, drift, sense and leakage.
@@ -58,8 +59,8 @@ class Entry(unittest.TestCase):
             mv = [(ref+d*30)*(1+475000*x/(rb*y))+i*.0001*475000*x
                   for x,y,d,i in product(k,k,signs,signs)]
             self.assertEqual((round(min(mv)),round(max(mv))),expected)
-        limits = [4500*(1+.035*s)/(2.55*r) for s,r in product(signs,k)]
-        self.assertEqual((int(min(limits)),round(max(limits))),(1696,1833))
+        limits = [4500*(1+.035*s)/(2.49*r) for s,r in product(signs,k)]
+        self.assertEqual((floor(min(limits)),ceil(max(limits))),(1737,1878))
         self.assertLess(max(limits),2100)
         self.assertLess(.95,150e3*.99**2*8e-6)
         self.assertLess(150e3*1.01**2*12e-6,2)
@@ -67,6 +68,66 @@ class Entry(unittest.TestCase):
                  for d,t,v,i in product(signs,repeat=4)]
         self.assertEqual((round(min(timer),3),round(max(timer),3)),(5398.755,8109.255))
         self.assertLess(220*12.96/(min(limits)/1000-1),min(timer))
+
+    def test_series_pads_and_no_bypass(self):
+        parts = self.parts
+        for source in (parts,{v["props"]["Designator"]:v for v in load("board.json").values()}):
+            self.assertEqual(source["R111"]["props"]["Manufacturer Part"],"WFMB2512R3300FEA")
+            self.assertEqual(source["R110"]["props"]["Manufacturer Part"],"RT0603BRD072K49L")
+            nodes = {(ref,pin) for ref,item in source.items() for pin,info in item["pinInfoMap"].items()
+                     if info["net"]=="SW_OUT"}
+            self.assertEqual(nodes,{("U25","13"),("U25","14"),("U25","15"),("C219","1"),("R111","1")})
+            for ref in ("U7","U8"):
+                for pin,info in source[ref]["pinInfoMap"].items():
+                    if "VIN" in info["name"]:
+                        self.assertEqual(info["net"],"VIN12_F")
+        for file in ("pcb/PCB1.epcb2","sch/Schematic1/P1.esch2"):
+            coords = []
+            for h,v in records(PROJECT/file):
+                if h["type"]=="DOCHEAD":
+                    match = v["uuid"]==parts["R111"]["props"]["Footprint"]
+                if match and h["type"]=="PAD":
+                    a = v["defaultPad"]
+                    self.assertEqual((v["hole"],v["layerId"],a["padType"]),(None,1,"RECT"))
+                    coords.append((v["num"],*[round(n*.0254,5) for n in
+                                   (v["centerX"],v["centerY"],a["width"],a["height"])]))
+            self.assertCountEqual(coords,[("1",-2.975,0,1.55,3.60),("2",2.975,0,1.55,3.60)])
+
+    def test_series_rc_pulse(self):
+        from math import exp
+        cfg = config(1975000000,source="J1")
+        hi = 2**32-1
+        vectors = [[12960,15000,t,c,l,e] for t,c,l,e in product(
+            (1,1300,5000,15000,16740,30000,hi),(1,49,69,84,176,1000),(1,6,1000),(0,25000))]
+        vectors.extend([[0,60000,hi,1000,1000,hi],[14000,14000,1,1,1,0],[0,0,1,1,1,0]])
+        results = batch(self.exe,[cfg]+[dict(cfg,series_case=v) for v in vectors],TOOL)
+        self.assertIsNone(results[0]["entry"]["damped_upper_uv"])
+        self.assertIsNone(results[0]["entry"]["damped_below_limit"])
+        for row,(start,peak,ns,b,c,extra) in zip(results[1:],vectors,strict=True):
+            entry = row["entry"]
+            self.assertEqual(entry["series_mohm"],[324,336])
+            self.assertEqual(entry["current_limit_ma"],[1737,1878])
+            self.assertEqual(entry["seti_ohm"],2490)
+            # Exact exponential for the ideal worst constant source.
+            residual = (peak-start)*1000*exp(-ns/(324*b))
+            exact = peak*1000-residual*b/(b+c)+extra
+            result = entry["damped_upper_uv"]
+            self.assertGreaterEqual(result+1e-7,exact)
+            # Independent rational bound before the sixteen ceiling errors.
+            remaining = max(Fraction(0),1-Fraction(ns,16*324*b))**16
+            model = peak*1000-(peak-start)*1000*remaining*b/(b+c)+extra
+            self.assertLessEqual(ceil(model),result)
+            self.assertLess(result,model+17)
+            self.assertIs(entry["damped_below_limit"], result<14000000)
+            self.assertIsNone(entry["power_chain_match"])
+            self.assertFalse(entry["inrush_verified"] or row["stream_authorized"])
+        invalid = [[],None,vectors[0][1:],vectors[0]+[0]]
+        for i,v in [(0,-1),(0,16000),(1,60001),(2,0),(2,hi+1),(3,0),(3,1001),
+                    (4,0),(4,1001),(5,False),(5,hi+1),(5,1.5)]:
+            bad = vectors[0].copy()
+            bad[i] = v
+            invalid.append(bad)
+        batch(self.exe,[dict(cfg,series_case=v) for v in invalid],TOOL,invalid=True)
 
     def test_divider_identity_and_sheet(self):
         # Both devices used to share a single library entry. Independently
@@ -84,7 +145,9 @@ class Entry(unittest.TestCase):
         board = {v["props"]["Designator"]: v["props"] for v in load("board.json").values()}
         for ref,value,mpn in (("R105","475000R","RT0603BRD07475KL"),
                               ("R107","470000R","RT0603BRD07470KL"),
-                              ("R108","59000R","RT0603BRD0759KL")):
+                              ("R108","59000R","RT0603BRD0759KL"),
+                              ("R110","2490R","RT0603BRD072K49L"),
+                              ("R111","0.33R","WFMB2512R3300FEA")):
             origin = devices[attrs[ref]]
             self.assertEqual(text[origin["x"]-16,origin["y"]-21],[value])
             for part in (board[ref],self.parts[ref]["props"]):

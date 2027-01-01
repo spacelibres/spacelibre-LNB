@@ -168,15 +168,16 @@ Cbulk fused 0 {22*len(cin)}u
 # one low limit and one large on-resistance. Timed enable is a stimulus.
 # A current source charges C220 until VIN - VOUT falls to 400 mV.
 # In these constant load tests a missed deadline latches the switch off.
-assert resistor(110)==2550 and resistor(109)==150000
-for ref,net,value in (("C218","FUSE_OUT","470nF"), ("C219","VIN12_F","4.7uF"),
+assert resistor(110)==2490 and resistor(109)==150000
+assert resistor(111)==.33 and [pin("R111",n) for n in (1,2)]==["SW_OUT","VIN12_F"]
+for ref,net,value in (("C218","FUSE_OUT","470nF"), ("C219","SW_OUT","4.7uF"),
                       ("C220","SW_TSTART","22nF")):
     assert pin(ref,1)==net and pin(ref,2)=="GND" and parts[ref]["props"]["Value"]==value
 assert all(pin("U25",i)=="FUSE_OUT" for i in (1,2,3))
-assert all(pin("U25",i)=="VIN12_F" for i in (13,14,15))
+assert all(pin("U25",i)=="SW_OUT" for i in (13,14,15))
 limit = 4500*.965/(resistor(110)*1.001*1.0025)
 blank_us = 22*.95*.997*1.425/5.5*1000
-for volts,cap,amps in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,1.25,1.35,1.5,2)):
+for volts,cap,amps,rd in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,1.25,1.35,1.5,2),(.324,.336)):
     stop = 16100+blank_us
     sw = simulate(f"""U25 charge / load stress
 Vslot slot 0 PWL(0 0 100u {volts})
@@ -192,8 +193,10 @@ Bcharge 0 timer I=(v(latch_n)>.5 && time>16100u && v(vin)-v(out)>.4) ? 5.5u : -v
 Btrip trip 0 V=(v(latch_n)<.5) ? 1 : 0
 Bswitch vin feed I=(v(trip)>.5) ? 0 : min(v(gate)*{limit},max(0,(v(vin)-v(out))/.230))
 Vprobe feed out 0
-Cout out 0 {cap}u
-Bload out 0 I={amps}*min(1,max(0,v(out)/5))
+C219 out 0 4.7u
+R111 out bus {rd}
+Cout bus 0 {cap-4.7}u
+Bload bus 0 I={amps}*min(1,max(0,v(bus)/5))
 Rleak out 0 1Meg
 .tran .25u 24m
 .meas tran mpeak MAX i(Vprobe)
@@ -203,7 +206,9 @@ Rleak out 0 1Meg
 .meas tran mpeakcap MAX v(timer)
 .meas tran mtrip MAX v(trip)
 .meas tran mfinish FIND v(trip) AT=24m
-.meas tran mend FIND v(out) AT=24m
+.meas tran mend FIND v(bus) AT=24m
+.meas tran mdiss INTEG par('v(vin,out)*i(Vprobe)') FROM=16.1m TO=24m
+.meas tran mrd INTEG par('v(out,bus)*v(out,bus)/{rd}') FROM=16.1m TO=24m
 .meas tran mcut FIND i(Vprobe) AT=24m""")
     assert abs(sw["mpeak"]-limit)<1e-4 and limit-1e-4 < -sw["mslot"] < limit+.001
     cut = sw["mtrip"]>.5
@@ -211,13 +216,14 @@ Rleak out 0 1Meg
     assert abs(sw["mreset"])<1e-4
     if cut:
         assert abs(sw["mpeakcap"]-1.425)<.001
-        assert amps>1 and sw["mend"]<1 and abs(sw["mcut"])<1e-6
+        assert amps>1.35 and sw["mend"]<1 and abs(sw["mcut"])<1e-6
     else:
-        assert amps<2 and sw["mgap"]<.4 and abs(sw["mend"]-(volts-amps*.28))<.002
+        assert amps<2 and sw["mgap"]<.4 and abs(sw["mend"]-(volts-amps*(.28+rd)))<.002
     print("SIM entry V uF A",volts,cap,amps,"peak_A",sw["mpeak"],"slot_A",-sw["mslot"],
-          "gap_at_deadline_V",sw["mgap"],"timer_cut",cut,"end_V",sw["mend"])
+          "gap_at_deadline_V",sw["mgap"],"timer_cut",cut,"end_V",sw["mend"],"rd",rd,
+          "U25_mJ",round(1000*sw["mdiss"],4),"R111_mJ",round(1000*sw["mrd"],4))
 
-# Actual R107/R108 drive a hysteretic detector. No scheduled turn-off.
+# Historical no-damping control. # Actual R107/R108 drive a hysteretic detector. No scheduled turn-off.
 # The voltage source is applied *after* F1, not a model of the slot.
 # A matched line delays only the detector logic. No recovery timing model.
 assert [resistor(i) for i in (107,108)]==[470000,59000]
@@ -277,6 +283,80 @@ Rdc out 0 1Meg
         assert abs(expected-res["mout"])<.002
         print("SIM OV ohm corner V/us pF delay_us uF",rt,corner,slope,pf,delay,uf,
               "trip_us",round(dt,5),"peak_V",res["mout"],"recovered_at_12V96",res["mback"]>.99)
+
+# Reuse the same comparator and delayed trip as the historical control.
+# C219 remains at U25. The eight module input capacitors follow R111.
+# Compute the two-pole response independently at isolation and include
+# charge redistribution afterwards. No reverse current or RLC parasitics.
+def series_peak(slope, trip_us, switch_ohm, rd, local, downstream):
+    b = switch_ohm*(local+downstream)+rd*downstream
+    d = math.sqrt(b*b-4*switch_ohm*rd*local*downstream)
+    slow,fast = (b+d)/2,(b-d)/2
+    def ramp(t):
+        # Unit ramp and its first derivative at the bus.
+        t = max(0,t)
+        a = -math.expm1(-t/slow)
+        c = -math.expm1(-t/fast)
+        return t-(slow**2*a-fast**2*c)/d, (slow*a-fast*c)/d
+    t0,v0 = ramp(trip_us)
+    t1,v1 = ramp(trip_us-(15-12.96)/slope)
+    bus = 12.96+slope*(t0-t1)
+    delta = rd*downstream*slope*(v0-v1)
+    return bus,bus+local/(local+downstream)*delta
+
+def check_series(corner,slope,pf,delay,cap,local,ron,rd):
+    up = resistor(107)*(1+corner*.001)*(1+corner*.0025)
+    low = resistor(108)*(1-corner*.001)*(1-corner*.0025)
+    bulk = cap-local
+    end = 5+(15-12.96)/slope
+    # Sustain the fault until charge sharing settles. Do not let a
+    # falling-edge re-enable hide the peak following disconnection.
+    m = simulate(f"""U25 split output and R111
+Vfused vin 0 PWL(0 12.96 5u 12.96 {end}u 15)
+R107 vin sense {up}
+R108 sense 0 {low}
+Ileak sense 0 {corner*100}n
+Cpar sense 0 {pf}p
+Vlogic ref 0 1
+Rpull ref ok 1k
+Sdet ok 0 sense 0 ov
+.model ov SW(Ron=.01 Roff=1e12 Vt={1.475+corner*.03} Vh=.025)
+Ebuf driver 0 ok 0 1
+Tdelay driver 0 gate 0 Z0=50 TD={delay}u
+Rend gate 0 50
+Bpass vin sw I=(v(gate)>.5) ? max(0,(v(vin)-v(sw))/{ron}) : 0
+C219 sw 0 {local}u
+R111 sw bus {rd}
+Cbus bus 0 {bulk}u
+Rdc bus 0 1Meg
+.tran {min(10,.8/slope)}n {end+60}u
+.meas tran mdet WHEN v(ok)=.5 FALL=1
+.meas tran mopen WHEN v(gate)=.5 FALL=1
+.meas tran mcut FIND v(bus) WHEN v(gate)=.5 FALL=1
+.meas tran mpeak MAX v(bus)
+.meas tran mlocal MAX v(sw)
+.meas tran mrpeak MAX par('(v(sw)-v(bus))*(v(sw)-v(bus))/{rd}')
+.meas tran menergy INTEG par('(v(sw)-v(bus))*(v(sw)-v(bus))/{rd}')""")
+    assert abs((m["mopen"]-m["mdet"])*1e6-delay)<.015
+    bus,peak = series_peak(slope,m["mopen"]*1e6-5,ron,rd,local,bulk)
+    assert abs(bus-m["mcut"])<.002 and abs(peak-m["mpeak"])<.002,(m,bus,peak)
+    assert m["mcut"]<=m["mpeak"]+.0001 and m["mpeak"]<=m["mlocal"]+.0001
+    assert 0 < m["menergy"] and 0 < m["mrpeak"]
+    print("SIM series",corner,slope,pf,delay,cap,local,ron,rd,"peak_V",m["mpeak"],
+          "open_V",m["mcut"],"local_V",m["mlocal"],"R_W",m["mrpeak"],"R_uJ",round(m["menergy"]*1e6,4))
+    return m["mpeak"]
+
+for corner,slope,pf,delay,cap in product((-1,1),(.01,.1,1),(2,20),(1.3,5,15),(90,180.7)):
+    assert check_series(corner,slope,pf,delay,cap,4.7,.13,resistor(111)) < 14
+# 1 milliohm is a stress assumption, NOT a guaranteed RON minimum.
+negative = []
+for slope,cap,ron in product((.01,.1,1),(55,65,75,90,180.7),(.001,.06,.13,.23)):
+    peak = check_series(1,slope,20,15,cap,6,ron,.324)
+    if cap>=90:
+        assert peak < 14
+    elif peak>=14:
+        negative.append((slope,cap,ron))
+assert (1,75,.001) in negative
 
 # LTM4644 nominal TRACK/SS. Comparators use 90% rising and a hypothetical
 # 12 ms host permission. Deliberately avoid attributing a PCIe timing to it.

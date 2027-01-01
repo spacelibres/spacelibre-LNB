@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "211299a7b78566be0946406d959f943a3725d226cec308f75bb33672015f63d4",
+  "projectId": "4b5cd615c61424a220856b0677356c435f312457215a3d7218cbdd99c13541a8",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -22942,21 +22942,21 @@
         "13": {
           "name": "",
           "number": "13",
-          "net": "VIN12_F",
+          "net": "SW_OUT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "14": {
           "name": "",
           "number": "14",
-          "net": "VIN12_F",
+          "net": "SW_OUT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
         "15": {
           "name": "",
           "number": "15",
-          "net": "VIN12_F",
+          "net": "SW_OUT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -23205,10 +23205,10 @@
         "Footprint": "ad29000000000125",
         "Designator": "R110",
         "Manufacturer": "YAGEO",
-        "Manufacturer Part": "RT0603BRD072K55L",
+        "Manufacturer Part": "RT0603BRD072K49L",
         "Add into BOM": "yes",
-        "Name": "RT0603BRD072K55L",
-        "Value": "2550R",
+        "Name": "RT0603BRD072K49L",
+        "Value": "2490R",
         "Tolerance": "0.1%",
         "Unique ID": "ifdbf043000000000b5",
         "Channel ID": "$1I309",
@@ -23303,7 +23303,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "VIN12_F",
+          "net": "SW_OUT",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -23355,6 +23355,46 @@
         }
       },
       "altLibs": {}
+    },
+    "ifdbf0470000000000d": {
+      "props": {
+        "Footprint": "bf0470000000000b",
+        "Designator": "R111",
+        "Manufacturer": "VISHAY",
+        "Manufacturer Part": "WFMB2512R3300FEA",
+        "Add into BOM": "yes",
+        "Name": "WFMB2512R3300FEA",
+        "Value": "0.33R",
+        "Tolerance": "1%",
+        "Datasheet": "https://www.vishay.com/docs/30387/wfm.pdf",
+        "Unique ID": "ifdbf0470000000000d",
+        "Channel ID": "$1I313",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL47_WFMB2512",
+        "FootprintName": "WFMB2512_1P55x3P60_G4P40",
+        "Device": "bf0470000000000c",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SW_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "VIN12_F",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
     }
   },
   "designRule": {
@@ -23385,6 +23425,12 @@
       }
     },
     "netRule": {
+      "SW_OUT": {
+        "net": "SW_OUT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
       "FUSE_OUT": {
         "net": "FUSE_OUT",
         "ruleMap": {

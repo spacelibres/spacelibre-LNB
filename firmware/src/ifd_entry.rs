@@ -2,9 +2,49 @@
 //! J3 measurements include U25 and its input-side loads. Aggregate other
 //! slot rails separately. Use maxima over the same uninterrupted interval.
 
-/// 2.55 kohm +/-0.1%, 25 ppm/K over 100 K. Lower edge of the
-/// MAX17613A current-limit band, rounded down to whole milliamperes.
-pub const LOAD_CEILING_MA: u32 = (4_500_000_u64 * 965 * 10_000 / (2550 * 1001 * 10_025)) as u32;
+/// The current setting and previously validated software ceiling are separate.
+/// R110 = 2.49 kohm, 0.1% initial, 25 ppm/K over 100 K. Round outwards.
+pub const SETI_OHM: u32 = 2490;
+pub const LIMIT_MA: [u32; 2] = [
+    (4_500_000_u64 * 965 * 10_000 / (SETI_OHM as u64 * 1001 * 10_025)) as u32,
+    (4_500_000_u64 * 1035 * 10_000).div_ceil(SETI_OHM as u64 * 999 * 9975) as u32,
+];
+pub const LOAD_CEILING_MA: u32 = 1696;
+const _: () = assert!(LOAD_CEILING_MA < LIMIT_MA[0] && LIMIT_MA[1] < 2100);
+pub const SERIES_MOHM: [u32; 2] = [324, 336];
+
+/// Upper bus voltage for one bounded SW_OUT pulse. At isolation, only C219
+/// may keep feeding the bus. The 16 equal substeps use 1-x <= exp(-x).
+/// Use the entire pulse, not just the time from OVLO trip to disconnect.
+/// This ideal RC screen is independent of the observed power-chain gate.
+pub fn damped_upper_uv(
+    initial_mv: u32,
+    pulse_mv: u32,
+    duration_ns: u32,
+    bus_min_uf: u32,
+    local_max_uf: u32,
+    extra_uv: u32,
+) -> Option<u64> {
+    if initial_mv > pulse_mv
+        || pulse_mv > 60_000
+        || duration_ns == 0
+        || !(1..=1000).contains(&bus_min_uf)
+        || !(1..=1000).contains(&local_max_uf)
+    {
+        return None;
+    }
+    let peak = u64::from(pulse_mv) * 1000;
+    let mut bus = u64::from(initial_mv) * 1000;
+    let bulk = u64::from(bus_min_uf);
+    let local = u64::from(local_max_uf);
+    let scale = 16 * u64::from(SERIES_MOHM[0]) * bulk;
+    let step = u64::from(duration_ns).min(scale);
+    for _ in 0..16 {
+        bus += ((peak - bus) * step).div_ceil(scale);
+    }
+    let tail = ((peak - bus) * local).div_ceil(bulk + local);
+    Some(bus + tail + u64::from(extra_uv))
+}
 
 // R107/R108, ±0.1% initial, ±25 ppm/K over 100 K. In kΩ, 100 nA
 // of leakage contributes 0.1 mV per kΩ. Round outward only at the end.

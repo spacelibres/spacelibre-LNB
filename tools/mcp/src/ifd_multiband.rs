@@ -4,7 +4,8 @@ use spacelibre_lnb::ifd_adc as adc;
 use spacelibre_lnb::ifd_adi::ADC_HZ;
 use spacelibre_lnb::ifd_clock::{self as u5, termination_grid, Op, Plan, Sample, DEADLINE_US};
 use spacelibre_lnb::ifd_entry::{
-    surge_upper_uv, Window, LOAD_CEILING_MA, RECOVERY_MV, REGULATOR_MAX_MV, SLOT_MAX_MV, TRIP_MV,
+    damped_upper_uv, surge_upper_uv, Window, LIMIT_MA, LOAD_CEILING_MA, RECOVERY_MV,
+    REGULATOR_MAX_MV, SERIES_MOHM, SETI_OHM, SLOT_MAX_MV, TRIP_MV,
 };
 use spacelibre_lnb::ifd_multiband::{bank, Source};
 use spacelibre_lnb::ifd_transport::{Block, Layout};
@@ -254,6 +255,7 @@ pub fn check(args: &Value) -> Option<Value> {
                 | "ramp_trace"
                 | "slot_window"
                 | "surge_bounds"
+                | "series_case"
         )
     }) {
         return None;
@@ -283,6 +285,22 @@ pub fn check(args: &Value) -> Option<Value> {
     };
     let window = match a.get("slot_window") {
         Some(row) => Some(slot_window(row)?),
+        None => None,
+    };
+    let damped = match a.get("series_case") {
+        Some(row) => {
+            let [start, peak, ns, bus, local, extra] = row.as_array()?.as_slice() else {
+                return None;
+            };
+            Some(damped_upper_uv(
+                field(start)?,
+                field(peak)?,
+                field(ns)?,
+                field(bus)?,
+                field(local)?,
+                field(extra)?,
+            )?)
+        }
         None => None,
     };
     let peak_uv = match a.get("surge_bounds") {
@@ -351,6 +369,9 @@ pub fn check(args: &Value) -> Option<Value> {
         json!({"sel_lnb":b.source==Source::Lnb,"ddcs":channels,"slif3":transport,
         "startup_match":startup_match,
         "entry":{"switch":"MAX17613AATP+T","load_ceiling_ma":LOAD_CEILING_MA,
+            "seti_ohm":SETI_OHM,"current_limit_ma":LIMIT_MA,"series_mohm":SERIES_MOHM,
+            "damped_upper_uv":damped,
+            "damped_below_limit":damped.map(|p| p<u64::from(REGULATOR_MAX_MV)*1000),
             "trip_mv":TRIP_MV,"recovery_mv":RECOVERY_MV,
             "normal_margin_mv":TRIP_MV[0]-SLOT_MAX_MV,
             "regulator_margin_mv":REGULATOR_MAX_MV-TRIP_MV[1],
@@ -374,6 +395,11 @@ pub fn schema() -> Value {
     "description":"Calculate AD9699 J1 or J4 plan for 1, 2 or 4 centers in Hz. Check clock, ADC transactions, two ILAS lanes, SLIF 3 headers or unpack two aligned JESD RX beats. Rates are [numerator,denominator]. No hardware or sync authorization.",
     "inputSchema":{"type":"object","additionalProperties":false,
     "required":["source","centers_hz"],"properties":{
+      "series_case":{"type":"array","minItems":6,"maxItems":6,
+        "description":"Isolated pulse model only [initial mV, SW_OUT maximum mV, full pulse ns, bus minimum uF, C219 maximum uF, other overshoot uV]. Include charge sharing. No authorization.",
+        "prefixItems":[{"type":"integer","minimum":0,"maximum":60000},{"type":"integer","minimum":0,"maximum":60000},
+            {"type":"integer","minimum":1,"maximum":u32::MAX},{"type":"integer","minimum":1,"maximum":1000},
+            {"type":"integer","minimum":1,"maximum":1000},{"type":"integer","minimum":0,"maximum":u32::MAX}]},
       "surge_bounds":{"type":"array","minItems":3,"maxItems":3,
         "description":"Conditional design calculation only [positive slew mV/us, total isolation delay ns including sensing, extra overshoot and errors uV]. Upper bounds, not slot observations. Does not grant operation.",
         "prefixItems":[{"type":"integer","minimum":1,"maximum":u32::MAX},

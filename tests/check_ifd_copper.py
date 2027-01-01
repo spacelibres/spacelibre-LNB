@@ -122,7 +122,7 @@ native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
 pins = json.loads(z.read('FlyingProbeTesting.json'))['pins']['rows']
-assert len(pins) == 2096 and set(by_pin) == {row[1] for row in pins}
+assert len(pins) == 2098 and set(by_pin) == {row[1] for row in pins}
 from check_ifd_stencil import inspect
 inspect(root, pins, objects, geometry, layer)
 # Check rear LVDS loads, VCO bypass and GPIO3 isolation. Treat
@@ -163,13 +163,13 @@ for ref,(_,_,x,y,side,kind,net,*_) in rear.items():
 # Inspect manufacturing output, including overlapping stencil flashes that
 # disappear if merged first. These are DFM screens, not assembly guarantees.
 entry = {r[1]: r for r in pins if r[1].startswith(("U25_", "C218_", "C219_", "C220_",
-                                                  "R105_", "R106_", "R107_", "R108_", "R109_", "R110_"))}
-assert len(entry) == 39
+                                                  "R105_", "R106_", "R107_", "R108_", "R109_", "R110_", "R111_"))}
+assert len(entry) == 41
 
 
 def top_near(suffix):
     return [geometry(o) for o in objects(suffix) if o.bounding_box()[0][0] < 122 and
-            o.bounding_box()[1][0] > 104 and o.bounding_box()[0][1] < 30 and o.bounding_box()[1][1] > 12]
+            o.bounding_box()[1][0] > 104 and o.bounding_box()[0][1] < 33 and o.bounding_box()[1][1] > 12]
 
 
 front_ink = sh.union_all(top_near("GTO"))
@@ -214,8 +214,8 @@ print('merged',[v[:15] for v in shorts if len(v)>1][:10])
 for key, names in members.items():
     if len(seen[key[0]]) > 1:
         print(key,len(names),names[:12])
-assert len(set(aliases.values())) == len(aliases) == 271
-assert len(seen)==271 + 363 and all(len(v)==1 for v in seen.values())
+assert len(set(aliases.values())) == len(aliases) == 272
+assert len(seen)==272 + 363 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
 # Both ends of the straight input transition and twelve return holes.
 assert {(8.81,79.4),(10.06,79.4)}.issubset(vias)
@@ -231,15 +231,24 @@ for xs,ys in [((7.95,8.85,9.70,10.55),(77.45,81.36)),((6.93,9.86),(78.32,80.47))
             assert drill_centers.distance(sh.Point(x,y))<1e-5,(x,y)
             assert groups[island(x,y,"GTL")]==groups[island(x,y,"G1")] in seen["GND"]
 print("J1 straight IF transition and twelve return holes verified")
-# No copper bypass of either the fuse or U25. Check both ends of each
+# No copper bypass of F1, U25 or R111. Check both ends of each
 # local via rather than relying on another connection to the same net.
-assert len(set.union(*(seen[k] for k in ("SLOT12","FUSE_OUT","VIN12_F"))))==3
+assert len(set.union(*(seen[k] for k in ("SLOT12","FUSE_OUT","SW_OUT","VIN12_F"))))==4
 for k in (1,2,3):
     assert by_pin["U25_"+str(k)]==by_pin["F1_2"]=="FUSE_OUT"
-    assert by_pin["U25_"+str(k+12)]=="VIN12_F"
+    assert by_pin["U25_"+str(k+12)]==by_pin["C219_1"]==by_pin["R111_1"]=="SW_OUT"
+assert by_pin["R111_2"]==by_pin["U7_B3"]==by_pin["U8_B3"]=="VIN12_F"
+for x,y0,net,w in [(111.28,26.25,"SW_OUT",1.05),(117.23,27.80,"VIN12_F",1.55)]:
+    top = island(x,30.45,"GTL")
+    assert groups[top] in seen[net]
+    assert pieces[top].covers(sh.box(x-w/2+.0001,y0,x+w/2-.0001,30.45))
+    land = sh.box(x-.775,28.65,x+.775,32.25)
+    assert pieces[top].covers(land.buffer(-.0001))
+    assert sum(g.symmetric_difference(land).area<1e-5 for g in front_paste)==1
+assert island(111.28,30.45,"GTL")==island(111.28,26.25,"GTL")==island(111,23.925,"GTL")
 for net,exit_layer,points in [
     ("GND","G1",[(x,y) for x in (110.22,113.78) for y in (20.22,23.78)]),
-    ("VIN12_F","GBL",[(x,24.96) for x in (110.55,111.18,111.81)])]:
+    ("VIN12_F","GBL",[(x,27.80) for x in (116.60,117.23,117.86)])]:
     top = island(*points[0],"GTL")
     if net=="GND":
         assert top==island(112,22,"GTL") and pieces[top].covers(ep.buffer(-.0001))
@@ -247,7 +256,7 @@ for net,exit_layer,points in [
         assert drill_centers.distance(sh.Point(x,y))<1e-5
         assert island(x,y,"GTL")==top and groups[top]==groups[island(x,y,exit_layer)]
         assert groups[top] in seen[net]
-print("entry F1 U25 separate islands, EP to L2 and output to L8 verified")
+print("entry F1 U25 R111 separate islands, EP to L2 and output to L8 verified")
 # Positive and negative checks at actual plated holes in the exported L5 copper.
 feeds = {"V5_IF":[(134.7,38.4),(32.6,38.5)],
          "V3V3_VCO":[(35.7,37.5),(49.75,49.75)],

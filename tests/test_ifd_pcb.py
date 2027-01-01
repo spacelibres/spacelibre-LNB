@@ -87,7 +87,7 @@ class AdiBoard(unittest.TestCase):
     def test_step_stencil_and_if_launch(self):
         with (ROOT/"stencil.csv").open(encoding="utf8") as f:
             self.assertEqual(list(csv.reader(f))[1:],[
-                ["T","base","120","","","","","2058","review"],
+                ["T","base","120","","","","","2060","review"],
                 ["T","J1","80","5.800","76.750","11.050","82.050","5","review"],
                 ["T","J4","80","17.700","83.900","23.000","89.100","5","review"],
                 ["B","base","100","","","","","15","review"]])
@@ -113,7 +113,7 @@ class AdiBoard(unittest.TestCase):
         self.assertEqual(prof["pcbs"][self.boards[0]]["board"], self.objects["META"][0][1]["board"])
         self.assertEqual(self.sch.keys(), self.pcb.keys())
         instances = dict(self.objects["COMPONENT"])
-        self.assertEqual(len(instances), 307)
+        self.assertEqual(len(instances), 308)
         self.assertEqual(set(instances), set(self.refs.values()))
         expected = {}
         for uid, c in self.sch.items():
@@ -130,7 +130,7 @@ class AdiBoard(unittest.TestCase):
             for pid, pad in pads.items():
                 expected[part, pad["num"], pid] = pins[pad["num"]]
         actual = self.objects["PAD_NET"]
-        self.assertEqual(len(actual), 2096)
+        self.assertEqual(len(actual), 2098)
         self.assertEqual({tuple(json.loads(i)[1:]): v["padNet"] for i, v in actual}, expected)
 
     def test_adc_receiver_terminations(self):

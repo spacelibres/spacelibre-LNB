@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 307)
-        self.assertEqual(len(self.nets), 2091)
+        self.assertEqual(len(self.parts), 308)
+        self.assertEqual(len(self.nets), 2093)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -179,7 +179,7 @@ class AdiCapture(unittest.TestCase):
         for ball,diode in [("T13","DXN"), ("T14","DXP")]:
             self.assertEqual(self.parts["U6"]["pinInfoMap"][ball]["name"],diode)
             self.assertEqual(self.nets["U6",ball],"GND")
-        self.assertEqual(len(counts) - 1, 271)
+        self.assertEqual(len(counts) - 1, 272)
         self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 
     def component(self, ref, value, a, b):

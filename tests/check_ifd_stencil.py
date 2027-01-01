@@ -67,7 +67,7 @@ def inspect(root, pins, objects, geometry, layer):
         assigned = [r for r in zones if r["side"]==side]
         apertures = objects(tag+"P")
         paste = [geometry(o) for o in apertures]
-        assert len(paste)==(2068 if side=="T" else 15)
+        assert len(paste)==(2070 if side=="T" else 15)
         tree = sh.STRtree(paste)
         exposed = sh.union_all([geometry(o) for o in objects(tag+"S")])
         sh.prepare(exposed)
@@ -116,7 +116,7 @@ def inspect(root, pins, objects, geometry, layer):
                 assert math.dist(dims,expected)<.0001,(pin,dims)
                 shape = "ObroundAperture" if ref=="U5" else "CircleAperture"
                 assert type(apertures[i].aperture).__name__==shape
-        assert len(owners)==(1997 if side=="T" else 15)
+        assert len(owners)==(1999 if side=="T" else 15)
         if side=="T":
             assert ep=={"U5_EP":1,"U25_21":1,"T1_G":6}
             rectangles = {"U5_EP":[(50.25,46,6.3,6.3)],"U25_21":[(112,22,2.85,2.85)],
