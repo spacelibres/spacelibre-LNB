@@ -10,6 +10,7 @@ pub enum Op {
     Program(u16),
     Read(u16),
     Pins,
+    Sleep,
 }
 
 #[derive(Clone, Copy)]
@@ -64,12 +65,12 @@ impl Step {
             Op::ColdWrite(_) | Op::Read(_) => FRAME_US,
             Op::Program(_) if self.mask == 0xff => 2 * FRAME_US,
             Op::Program(_) => 3 * FRAME_US,
-            Op::Pins => 0,
+            Op::Pins | Op::Sleep => 0,
         }
     }
 
     pub fn accepts(&self, sample: Sample, previous_end: u64) -> bool {
-        let pins = matches!(self.op, Op::Pins);
+        let pins = matches!(self.op, Op::Pins | Op::Sleep);
         sample.action == self.op
             && (!pins || sample.byte <= 3)
             && sample.byte & self.mask == self.value
@@ -87,7 +88,8 @@ impl Step {
 }
 
 /// Times from hardware reset release, using an independent monotonic clock.
-/// None is the two sampled FPGA pins, lock + 2*phase, never an SPI address.
+/// Pins = lock + 2*phase. Sleep = F_CLK_WAKE + 2*GPIO3 at the U5 pad.
+/// These require independent observations. U6 cannot read back U24.Y.
 pub struct Sample {
     pub action: Op,
     pub byte: u8,
@@ -197,6 +199,15 @@ impl Plan {
     pub fn walk<E>(&self, mut step: impl FnMut(Step) -> Result<(), E>) -> Result<(), E> {
         let w = Step::write;
         let r = Step::read;
+        let sleep = |value| Step {
+            op: Op::Sleep,
+            ..Step::pins(3, value)
+        };
+        // Capture at t=0, without delaying the first bus transaction.
+        step(Step {
+            latest_us: 0,
+            ..sleep(2)
+        })?;
         // After a qualified hard reset these reserved bits are zero. Stop
         // all seven pairs first. Mute alone leaves the dividers running.
         // No SDATA read until open-drain mode has been explicitly written.
@@ -215,6 +226,20 @@ impl Plan {
                 ..r(address, mask, value)
             })?;
         }
+        // UG-2356: SPI remains active during GPIO3 sleep. Keep GPI3
+        // enabled even after waking up. Never drive this pad from GPO3.
+        step(r(0x48, 0x1f, 9))?;
+        step(r(0x52, 1, 0))?;
+        for i in 0..14 {
+            step(w(0xc8 + 10 * i, 0xef, 0))?;
+        }
+        step(r(4, 0x7f, 0))?;
+        step(sleep(2))?;
+        // Observe the request and actual low level, then wait a board
+        // guard interval. This is not a guaranteed internal wake time.
+        step(sleep(1))?;
+        step(r(0x48, 0x1f, 9).after(20))?;
+        step(r(0x52, 1, 0))?;
         // Ordinary masked updates require a separate source read.
         // Apply Table 76 before shutting off the unused PLL1.
         for (address, value) in [(0x9f, 0x4d), (0xa0, 0xdf), (0xa5, 6), (0xa8, 6), (0xb0, 4)] {
@@ -230,10 +255,10 @@ impl Plan {
             step(r(0x79, 0xff, 0x52))?;
             step(r(0x7a, 0xff, 4))?;
         }
-        for a in 0x46..=0x49 {
+        for a in [0x46, 0x47, 0x49] {
             step(w(a, 1, 0))?;
         }
-        for a in 0x50..=0x53 {
+        for a in [0x50, 0x51, 0x53] {
             step(w(a, 1, 0))?;
         }
         step(w(5, 0xff, 0))?;
@@ -257,12 +282,9 @@ impl Plan {
         let [lo, hi] = self.sysref.to_le_bytes();
         step(w(0x5c, 0xff, lo))?;
         step(w(0x5d, 15, hi))?;
-        for i in 0..14 {
+        // All 14 were disabled while asleep. Configure only the four in use.
+        for i in 0..4 {
             let base = 0xc8 + i * 10;
-            step(w(base, 0xef, 0))?;
-            if i >= 4 {
-                continue;
-            }
             let [lo, hi] = [1, self.sysref, self.gt, self.sysref][i as usize].to_le_bytes();
             step(w(base + 1, 0xff, lo))?;
             step(w(base + 2, 15, hi))?;
@@ -279,6 +301,7 @@ impl Plan {
                 step(Step::pins(3, pins))?;
             }
         }
+        step(sleep(1))?;
         step(w(4, 0x7f, 3))?;
         step(w(1, 0xdf, 10).after(10_000))?;
         step(w(1, 0xdf, 8))?;
@@ -298,6 +321,9 @@ impl Plan {
         for i in 0..14 {
             step(r(0xc8 + i * 10, 0xef, if i < 4 { 0xc1 } else { 0 }))?;
         }
+        step(r(0x48, 0x1f, 9))?;
+        step(r(0x52, 1, 0))?;
+        step(sleep(1))?;
         step(w(1, 0xdf, 0))?;
         step(r(0x7d, 0x17, 5))?;
         step(Step::pins(3, 3))

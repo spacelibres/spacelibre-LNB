@@ -48,7 +48,7 @@ class AdiBoard(unittest.TestCase):
         self.assertEqual(prof["pcbs"][self.boards[0]]["board"], self.objects["META"][0][1]["board"])
         self.assertEqual(self.sch.keys(), self.pcb.keys())
         instances = dict(self.objects["COMPONENT"])
-        self.assertEqual(len(instances), 294)
+        self.assertEqual(len(instances), 297)
         self.assertEqual(set(instances), set(self.refs.values()))
         expected = {}
         for uid, c in self.sch.items():
@@ -65,13 +65,13 @@ class AdiBoard(unittest.TestCase):
             for pid, pad in pads.items():
                 expected[part, pad["num"], pid] = pins[pad["num"]]
         actual = self.objects["PAD_NET"]
-        self.assertEqual(len(actual), 2048)
+        self.assertEqual(len(actual), 2057)
         self.assertEqual({tuple(json.loads(i)[1:]): v["padNet"] for i, v in actual}, expected)
 
     def test_adc_receiver_terminations(self):
         devices = dict(self.objects["COMPONENT"])
         self.assertEqual({r for r,uid in self.refs.items() if devices[uid]["layerId"]==2},
-                         {"C96","R102","R103"})
+                         {"C96","R102","R103","C217","U24","R104"})
         for ref,pair,centre,angle in [("R102","SR_ADC",(54,65.91),0),
                                       ("R103","SYNCB",(48.69,71.8),270)]:
             obj = devices[self.refs[ref]]

@@ -14,7 +14,8 @@
 |U2.L11 ↔ U21.12/5 ↔ U6.D26|ADC_A1，DIR_A1 接 D24|NCO 选择或触发|
 |U2.L2 ↔ U21.11/6 ↔ U6.E26|ADC_B1，DIR_B1 接 D25|NCO 选择或触发|
 |U6.D23 → U21.9|AUX_OE_N|R92 拉高隔离，与 U16～U18 的使能分开。R94～R97 把方向拉低|
-|U6.H9 → U5.6，U6.J9 → U5.62|CLK_SYNC、CLK_SLEEP|R89、R90 下拉。保持低，防止意外同步或睡眠。U5.63 的 SYSREF_REQ 仍由 D13 单独驱动|
+|U6.H9 → U5.6|CLK_SYNC|R89 下拉，避免意外同步。U5.63 的 SYSREF_REQ 仍由 D13 单独驱动|
+|U6.J9 → U24.2，U24.4 → U5.62|F_CLK_WAKE、CLK_SLEEP|R90 下拉请求，R104 上拉休眠。默认休眠，J9 高请求唤醒。C217 给 U24 旁路。见[休眠顺序](clock.md#gpio3-上电休眠)|
 |U5.52 → U22 → U6.H11|CLK_STATUS → F_CLK_STATUS|GPIO2 CMOS 输出相位状态，R91 下拉。与 GPIO1 的 PLL2_LOCK 分开采样|
 
 U20、U22 用 [74LVC1G34](https://assets.nexperia.com/documents/data-sheet/74LVC1G34.pdf)，U21 用 [SN74AXC4T774](https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf)，A 侧 1.8 V，B 侧 IO1V9。C211～C214 各 100 nF。ADC 的 1.9 V 逻辑和 FPGA 之间靠 U21 隔离。开关电源和 LDO 的电流预算还缺翻转率及实际负载。还需核对掉电钳位、握手建立保持和板级逻辑电平，特别是 U5 输入要求低电平不超过 0.24 V。

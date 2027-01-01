@@ -16,6 +16,8 @@
 |[扩展自检](../auxiliary.md)|U20 接收增益移位回读。U21 独立使能，四路可逆控制 ADC 复用脚。U22 回读时钟相位状态。U6.H9、J9 驱动同步与睡眠，默认均低。新增 13 项板级端口仍须接入 FPGA 顶层|
 |采集|Quad 225 由 Y2/Y1、V2/V1 接收两路，V7/V6 为 184.375 MHz 参考。AC19/AD19 接 SYSREF，Y17/AA17 输出 SYNCB。参考 [UG576](https://docs.amd.com/api/khub/documents/X8hVhAx~JVBkxiZRAjsdRg/content) 和 [PG213](https://docs.amd.com/r/en-US/pg213-pcie4-ultrascale-plus/Artix-UltraScale-Devices-Available-GT-Quads) 核验 PLL、时钟区域和可用通道|
 
+J9 新端口名 F_CLK_WAKE，复位值及异常退出值均为 0。PUDC_B 接 V1V8_IO，配置期由外置 R90 保持 U24 输入低。硬件控制器必须在[休眠清单](../clock.md#gpio3-上电休眠)完成后才请求高。禁止沿用原同名直连的电平约定。J9 没有 U5.62 反馈通路，仿真或读取输出锁存器不能代替探测引脚。
+
 U6 有 384 个联网球，包含 207 个接地和固定低电平、89 个电源及参考或固定高电平、13 个专用配置调试和 75 个 XDC 端口。剩余 292 球为 76 个 NC、177 个未用 I/O、36 个未用收发器/参考引脚和 3 个未用 VREF。未装外部温度监控 IC，按 [UG575](https://docs.amd.com/api/khub/documents/GnuVZDIoTcrlIuu8Aok5XQ/content#page=32) 将专用 DXN、DXP 两球接地。分组见 U6.csv。闲置普通用户引脚请求 Pullnone。专用配置、SYSMON、保留脚和 GT 分开审核，不能靠该选项处理。W11 接地，W9 拉高，POR_OVERRIDE 与 VBATT 接地。需用对应速度级库核对每球属性和未用终端。禁止将所有空脚统一接地。
 
 U6.K10 以 SEL_LNB 连接 U23，Bank 66 另有 12 个 1.8 V GPIO 通到 J7，见[逐针表](../expansion.csv)。这些引脚已进入 XDC，尚无顶层驱动。配置与复位时 J7 应保持高阻。下文为 LNB 单子带。四子带须重配 JESD、时钟、约束、打包与 DMA，见[时钟与数据表](../multiband.md)。

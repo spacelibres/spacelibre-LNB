@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "3c2b559136009cee0fc74942a67e106ca6dcaa3cb3cb9e5d80384d895095db9e",
+  "projectId": "457ef3e4de11193856f75447b2dc990589d7703fe0d4141087dbcbbb7710c4e4",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -7539,7 +7539,7 @@
         "J9": {
           "name": "",
           "number": "J9",
-          "net": "CLK_SLEEP",
+          "net": "F_CLK_WAKE",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -21073,7 +21073,7 @@
         "1": {
           "name": "",
           "number": "1",
-          "net": "CLK_SLEEP",
+          "net": "F_CLK_WAKE",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         },
@@ -22675,6 +22675,155 @@
           "name": "",
           "number": "2",
           "net": "SYNCB_P",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdbf0410000000000b": {
+      "props": {
+        "Footprint": "ad2900000000010e",
+        "Designator": "U24",
+        "Manufacturer": "Nexperia",
+        "Manufacturer Part": "74LVC1G06GW,125",
+        "Add into BOM": "yes",
+        "Name": "74LVC1G06GW,125",
+        "Datasheet": "https://assets.nexperia.com/documents/data-sheet/74LVC1G06.pdf",
+        "Unique ID": "ifdbf0410000000000b",
+        "Channel ID": "$1I300",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL_OD06",
+        "FootprintName": "SL_SOT353",
+        "Device": "bf04100000000001",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "F_CLK_WAKE",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "CLK_SLEEP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdbf04100000000020": {
+      "props": {
+        "Footprint": "ad29000000000125",
+        "Designator": "R104",
+        "Manufacturer": "Yageo",
+        "Manufacturer Part": "RC0603FR-0747KL",
+        "Add into BOM": "yes",
+        "Name": "RC0603FR-0747KL",
+        "Value": "47000R",
+        "Tolerance": "1%",
+        "Unique ID": "ifdbf04100000000020",
+        "Channel ID": "$1bf301",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL_R47K",
+        "FootprintName": "SL_R0603",
+        "Device": "bf04100000000002",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "CLK_SLEEP",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "V3V3_CLK",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "ifdbf0410000000002e": {
+      "props": {
+        "Name": "100nF",
+        "Designator": "C217",
+        "Footprint": "e051fd3071ef5347",
+        "Manufacturer": "FH(风华)",
+        "Manufacturer Part": "0402B104K160NT",
+        "Add into BOM": "yes",
+        "Value": "100nF",
+        "Supplier Part": "C41851",
+        "Datasheet": "https://item.szlcsc.com/datasheet/0402B104K160NT/42839.html",
+        "Supplier": "LCSC",
+        "LCSC Part Name": "100nF ±10% 16V",
+        "Description": "容值:100nF;精度:±10%;额定电压:16V;温度系数:X7R;",
+        "Supplier Footprint": "0402",
+        "JLCPCB Part Class": "Extended Part",
+        "Tolerance": "±10%",
+        "Voltage Rating": "16V",
+        "Temperature Coefficient": "X7R",
+        "Unique ID": "ifdbf0410000000002e",
+        "Channel ID": "$1I302",
+        "Group ID": "",
+        "Reuse Block": "",
+        "DeviceName": "SL_PASSIVE_100n",
+        "FootprintName": "C0402",
+        "Device": "ad27000000000098",
+        "PCB Layer": "BottomLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Name",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "V1V8_IO",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
           "pinClass": "",
           "pinDifferentialPairClass": ""
         }
@@ -24290,6 +24439,12 @@
       },
       "TRIM12": {
         "net": "TRIM12",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "F_CLK_WAKE": {
+        "net": "F_CLK_WAKE",
         "ruleMap": {
           "TrackPhysics": ""
         }

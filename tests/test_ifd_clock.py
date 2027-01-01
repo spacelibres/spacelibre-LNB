@@ -12,7 +12,7 @@ def expected(n):
     # Tables 23, 29..34, 49..61, 70, 73..76 and 78. All clocks muted
     # through restart, phase acquisition and channel-enable verification.
     div = {1:1024, 2:2048, 4:3072}[n]
-    rows = []
+    rows = [["sleep",None,3,2,0]]
 
     def program(a,v,m=255,delay=0):
         rows.append(["program_read",a,m,v,delay])
@@ -25,6 +25,14 @@ def expected(n):
     read(4,0,127)
     read(1,8,223)
     read(84,1,3)
+    read(72,9,31)
+    read(82,0,1)
+    for base in range(200,340,10):
+        program(base, 0, 239)
+    read(4,0,127)
+    rows.extend([["sleep",None,3,2,0],["sleep",None,3,1,0]])
+    read(72,9,31,20)
+    read(82,0,1)
     for a,v in zip([159,160,165,168,176],[77,223,6,6,4]):
         program(a,v)
     program(3,0,1)
@@ -33,7 +41,7 @@ def expected(n):
             program(7,1,1)
         for a,v in enumerate(part.to_bytes(3,"little"),120):
             read(a,v)
-    for a in [70,71,72,73,80,81,82,83]:
+    for a in [70,71,73,80,81,83]:
         program(a,0,1)
     program(5,0)
     for a in range(10,14):
@@ -50,7 +58,7 @@ def expected(n):
     program(93,div//256,15)
     channels = [1,div,12 if n==4 else 16,div]
     for i,base in enumerate(range(200,340,10)):
-        program(base,0,239)
+        # The individual enables are already clear.
         if i<4:
             d = channels[i]
             program(base+1,d%256)
@@ -65,6 +73,7 @@ def expected(n):
         program(81,b)
         if pins:
             read(None,pins,3)
+    rows.append(["sleep",None,3,1,0])
     program(4,3,127)
     program(1,10,223,10000)
     program(1,8,223)
@@ -80,6 +89,9 @@ def expected(n):
     read(4,3,127)
     for base in range(200,340,10):
         read(base,193 if base<240 else 0,239)
+    read(72,9,31)
+    read(82,0,1)
+    rows.append(["sleep",None,3,1,0])
     program(1,0,223)
     read(125,5,23)
     read(None,3,3)
@@ -87,8 +99,8 @@ def expected(n):
 
 
 def timing(steps):
-    limits = [32,64,96,192,192,192]
-    return [[24*(0 if op=="pins" else (2+(mask!=255) if op=="program_read" else 1)),
+    limits = [0,32,64,96,192,192,192]
+    return [[24*(0 if op in ("sleep","pins") else (2+(mask!=255) if op=="program_read" else 1)),
              limits[i] if i<len(limits) else 100000]
             for i,(op,_,mask,_,_) in enumerate(steps)]
 
@@ -99,7 +111,7 @@ def synthetic(steps):
     for (op,addr,mask,value,delay),(duration,_) in zip(steps,timing(steps),strict=True):
         t += delay
         # Nonzero unrelated bits must survive a masked comparison.
-        end = t + duration + 2
+        end = t + duration + (2 if data else 0)
         data.append([t,end,op,addr,value if addr is None else value | (255-mask)])
         t = end
     return data
@@ -119,7 +131,7 @@ class Clock(unittest.TestCase):
             self.assertIsNone(plain["clock"]["trace_ok"])
             self.assertEqual(plain["clock"]["steps"],plan)
             self.assertEqual(plain["clock"]["timing_us"],timing(plan))
-            self.assertEqual(plain["clock"]["trace_format"],2)
+            self.assertEqual(plain["clock"]["trace_format"],3)
             self.assertTrue(replay["clock"]["trace_ok"])
             self.assertIsNone(replay["clock"]["first_failed_index"])
             self.assertEqual(replay["clock"]["deadline_us"],100000)
@@ -200,7 +212,7 @@ class Clock(unittest.TestCase):
                 faults.append((i,2,"read" if t[i][2]!="read" else "cold_write"))
             if latest < 100000:
                 faults.append((i,1,latest+1))
-        faults.extend([(0,3,5),(2,3,5),(1,0,9),(1,1,9),(len(t)-1,1,100001),
+        faults.extend([(1,3,5),(3,3,5),(2,0,9),(2,1,9),(len(t)-1,1,100001),
                        (len(t)-1,4,7)])
         c = config(10,20,30,40)
         for start in range(0,len(faults),64):
@@ -214,6 +226,31 @@ class Clock(unittest.TestCase):
                 self.assertFalse(result["clock"]["trace_ok"])
                 self.assertEqual(result["clock"]["first_failed_index"],i)
                 self.assertFalse(result["stream_authorized"])
+
+    def test_gpio3(self):
+        cfg = config(1975000000,source="J1")
+        trace = synthetic(expected(1))
+        self.assertLessEqual(len(trace),160)
+        for i,(_,_,action,_,level) in enumerate(trace):
+            if action!="sleep":
+                continue
+            for bad in (0,1,2,3,4+level,255):
+                if bad==level:
+                    continue
+                t = [row[:] for row in trace]
+                t[i][4]=bad
+                res, = batch(self.exe,[dict(cfg,clock_trace=t)],TOOL)
+                self.assertFalse(res["startup_match"])
+                self.assertEqual(res["clock"]["first_failed_index"],i)
+                self.assertFalse(res["clock"]["sleep_feedback_on_fpga"])
+        # Design envelope, not a report of measured leakage or pad swing.
+        for r in [47000*Fraction(99,100)**2,47000*Fraction(101,100)**2]:
+            self.assertGreater(3135-20*r/1000,1220)
+            self.assertLess(3465000/r+20,100)
+        for bank in (1710,1890):
+            for gate in (1710,1890):
+                self.assertGreaterEqual(100*(bank-450)-65*gate,3150)
+                self.assertGreaterEqual(35*gate-45000,14850)
 
     def test_trace_input(self):
         t = synthetic(expected(1))

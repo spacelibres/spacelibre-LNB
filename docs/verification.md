@@ -184,7 +184,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-524 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+526 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 
@@ -268,7 +268,7 @@ Lean 证明给定前提下的数学关系。未形式化证明 Rust 编译产物
 
 tests/test_ifd_clock.py 独立列出三档寄存器、双状态脚、时间和地址要求，逐位翻转受检字段，读取原理图及 XDC。tests/test_ifd_aux.py 对照全部告警字。另运行 python tests/check_ifd_power.py，用原生网表匹配 LDO 输入并扫描两个假设峰值。合成向量和理想电路均不作为板测证据。
 
-[时钟供电与复位](../hardware/ifd/adi/clock.md#时钟供电与复位)对应 Rust `ifd_clock`、MCP `lnb_ifd_multiband` 的 ramp_trace 和格式 2 的 clock_trace。Lean `clk_set_range` 核对 SET 电压、时间常数及分压端点。`clk_decay` 证明 100 ms 后指定模型剩余比例不大于八分之一，`clk_tail` 将此界应用于 U5 引脚电压。`clk_rail_gate` 核对非回退时间的等待与截止期，`clk_ramp_fault` 核对 PG 拉高后的完整资格字。`clk_spi_guard` 给出事务最小持续时间的必要条件，`clk_pair_gate` 核对分组开关、最短事务与全开电流总和。`clk_charge_deficit` 核对理想电容放电压力边界。`clk_combined_gate` 证明电源与时钟采集组合均通过时才报告一致。`clk_vco_placement` 核对 C96 投影与线长。证明不包括总线控制器或器件物理行为。
+[时钟供电与复位](../hardware/ifd/adi/clock.md#时钟供电与复位)对应 Rust `ifd_clock`、MCP `lnb_ifd_multiband` 的 ramp_trace 和格式 3 的 clock_trace。Lean `clk_set_range` 核对 SET 电压、时间常数及分压端点。`clk_decay` 证明 100 ms 后指定模型剩余比例不大于八分之一，`clk_tail` 将此界应用于 U5 引脚电压。`clk_rail_gate` 核对非回退时间的等待与截止期，`clk_ramp_fault` 核对 PG 拉高后的完整资格字。`clk_spi_guard` 给出事务最小持续时间的必要条件，`clk_pair_gate` 核对分组开关、最短事务与全开电流总和。`clk_charge_deficit` 核对理想电容放电压力边界。`clk_combined_gate` 证明电源与时钟采集组合均通过时才报告一致。`clk_vco_placement` 核对 C96 投影与线长。`clk_wake_input` 和 `clk_wake_pull` 在给定电源角点与附加漏电预算下验证 U24 两侧电平余量。`clk_wake_code` 核验两种合法的独立电平观测，`clk_wake_sequence` 核验 20 µs 等待和 14 个通道基址的上界及唯一性。Python 独立构造每一步掩码、次序、时限和故障注入，覆盖旧观测缺项与错误极性。证明不包括总线控制器或器件物理行为。
 
 tests/test_ifd_clock.py 核对时间边界、操作、状态变化及两端点的各 256 种状态字。tests/test_ifd_adc.py 联检两个中频与 J4。tests/test_ifd_pcb.py 和 tests/check_ifd_copper.py 分别从原生焊盘、成品铜图核对 C96、背面丝印和钢网。tests/check_ifd_power.py 从网表验证元件值，独立比较 16 组 RC 仿真与指数函数及三组理想电容放电。不能把合成序列作为实测输入。
 

@@ -91,14 +91,19 @@ class Auxiliary(unittest.TestCase):
             check("U1","14 15 16 24 25 26 27","DSA_ECHO GND GND V5_IF DSA_CLK DSA_DATA DSA_LE")
             check("U2","L9 L4 L11 L2","ADC_A0 ADC_B0 ADC_A1 ADC_B1")
             check("U5","6 20 31 52 62 63","CLK_SYNC CLK_SDIO PLL2_LOCK CLK_STATUS CLK_SLEEP SYSREF_REQ")
+            check("U24","2 3 4 5","F_CLK_WAKE GND CLK_SLEEP V1V8_IO")
+            check("R104","1 2","CLK_SLEEP V3V3_CLK")
+            check("C217","1 2","V1V8_IO GND")
+            self.assertEqual(chips["U24"]["props"]["Manufacturer Part"],"74LVC1G06GW,125")
+            self.assertEqual(chips["R104"]["props"]["Value"],"47000R")
             check("U20","2 3 4 5","DSA_ECHO GND F_DSA_ECHO V1V8_IO")
             check("U22","2 3 4 5","CLK_STATUS GND F_CLK_STATUS V1V8_IO")
             check("U21","1 2 7 8 9 10 15 16","DIR_A0 DIR_B0 DIR_A1 DIR_B1 AUX_OE_N GND IO1V9 V1V8_IO")
             check("U21","3 4 5 6 14 13 12 11","F_ADC_A0 F_ADC_B0 F_ADC_A1 F_ADC_B1 ADC_A0 ADC_B0 ADC_A1 ADC_B1")
             check("U6","B26 C26 D26 E26 B25 C24 D24 D25 D23 G11 H11 H9 J9",
-                  "F_ADC_A0 F_ADC_B0 F_ADC_A1 F_ADC_B1 DIR_A0 DIR_B0 DIR_A1 DIR_B1 AUX_OE_N F_DSA_ECHO F_CLK_STATUS CLK_SYNC CLK_SLEEP")
+                  "F_ADC_A0 F_ADC_B0 F_ADC_A1 F_ADC_B1 DIR_A0 DIR_B0 DIR_A1 DIR_B1 AUX_OE_N F_DSA_ECHO F_CLK_STATUS CLK_SYNC F_CLK_WAKE")
             for i, pin in zip([63,88,89,90,91,92,93,94,95,96,97],
-                              "PLL2_LOCK CLK_SDIO CLK_SYNC CLK_SLEEP CLK_STATUS AUX_OE_N DSA_ECHO DIR_A0 DIR_B0 DIR_A1 DIR_B1".split(),strict=True):
+                              "PLL2_LOCK CLK_SDIO CLK_SYNC F_CLK_WAKE CLK_STATUS AUX_OE_N DSA_ECHO DIR_A0 DIR_B0 DIR_A1 DIR_B1".split(),strict=True):
                 ref = f"R{i}"
                 check(ref,"1 2", pin+" "+("V3V3_CLK" if i in (63,88) else "V1V8_IO" if i==92 else "GND"))
                 self.assertEqual(chips[ref]["props"]["Value"],"1000R" if i in (63,88) else "10000R")

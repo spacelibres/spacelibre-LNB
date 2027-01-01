@@ -1,6 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 201" width="1760" height="2010" font-family="Arial, sans-serif"><title>SpaceLibre IFD ADI | PCB1 | CAD review</title><rect width="176" height="201" fill="#081222"/><g transform="translate(8 119) scale(1 -1)" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 239" width="1760" height="2390" font-family="Arial, sans-serif"><title>SpaceLibre IFD ADI | PCB1 | CAD review</title><rect width="176" height="239" fill="#081222"/><g transform="translate(8 119) scale(1 -1)" stroke-linecap="round" stroke-linejoin="round">
 <path d="M0.0,111.15L0.0,4.5L15.0,4.5L15.0,12.75L33.35,12.75L33.35,4.5L41.35,4.5L41.35,10.925A1.825,1.825 0 0 0 45.0,10.925L45.0,0.5L45.5,0.0L55.7,0.0L56.2,0.5L56.2,7.56A0.95,0.95 0 0 0 58.1,7.56L58.1,0.5L58.6,0.0L78.8,0.0L79.3,0.5L79.3,12.75L160.0,12.75L160.0,111.15L0.0,111.15Z M5.91,9.35A1.59,1.59 0 0 1 9.09,9.35A1.59,1.59 0 0 1 5.91,9.35Z M5.91,94.75A1.59,1.59 0 0 1 9.09,94.75A1.59,1.59 0 0 1 5.91,94.75Z M152.41,105A1.59,1.59 0 0 1 155.59,105A1.59,1.59 0 0 1 152.41,105Z" fill="#133873" stroke="#709ede" stroke-width=".15" fill-rule="evenodd"/>
 <g fill="none" stroke="#60a1fa">
+<path stroke-width="0.13" d="M57.6,47L57.6,47.49"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M57.6,47.49A0.43456,0.43456 0 0 1 57.47272,47.79728"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M57.47272,47.79728L57.04,48.23"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M57.04,48.23L56.58298,48.68702"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M56.58298,48.68702A0.43456,0.43456 0 0 0 56.4557,48.9943"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M56.4557,48.9943L56.4557,50.33"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.15" d="M58.6,48.23L57.72332,49.10668"><title>V3V3_CLK</title></path>
+<path stroke-width="0.15" d="M57.72332,49.10668A0.28448,0.28448 0 0 1 57.52216,49.19"><title>V3V3_CLK</title></path>
+<path stroke-width="0.15" d="M57.52216,49.19L57.3299,49.19"><title>V3V3_CLK</title></path>
+<path stroke-width="0.18" d="M58.1443,50.33L58.5495,50.33"><title>GND</title></path>
+<path stroke-width="0.18" d="M58.5495,50.33A0.36343,0.36343 0 0 0 58.80644,50.2236"><title>GND</title></path>
+<path stroke-width="0.18" d="M58.80644,50.2236L58.9801,50.05"><title>GND</title></path>
+<path stroke-width="0.13" d="M58.1443,50.98L58.87,50.98"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M58.87,50.98A0.43456,0.43456 0 0 0 59.17728,50.85272"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.17728,50.85272L59.47272,50.55728"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.47272,50.55728A0.43456,0.43456 0 0 0 59.6,50.25"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.6,50.25L59.6,49.3"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.2" d="M56.4557,51.63L56.4557,52.85"><title>V1V8_IO</title></path>
+<path stroke-width="0.2" d="M56.4557,52.85L56.4557,53.54"><title>V1V8_IO</title></path>
+<path stroke-width="0.2" d="M57.2959,52.85L58.1,52.85"><title>GND</title></path>
 <path stroke-width="0.18" d="M48.8,49.61L48.8,50.55"><title>GND</title></path>
 <path stroke-width="0.17" d="M49.75,49.75L49.75,50.55"><title>V3V3_CLK</title></path>
 <path stroke-width="0.18" d="M15.65994,65.399L15.65998,69.37006"><title>DSA_OUT</title></path>
@@ -887,39 +907,39 @@
 <path stroke-width="0.13" d="M75.5,54.93894L75.5,56.66106"><title>CLK_SYNC</title></path>
 <path stroke-width="0.13" d="M75.5,56.66106A0.094,0.094 0 0 1 75.47247,56.72753"><title>CLK_SYNC</title></path>
 <path stroke-width="0.13" d="M75.47247,56.72753L74.5,57.7"><title>CLK_SYNC</title></path>
-<path stroke-width="0.13" d="M74.0,46.9L73.52753,46.42753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M73.52753,46.42753A0.094,0.094 0 0 1 73.5,46.36106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M73.5,46.36106L73.5,43.83894"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M73.5,43.83894A0.094,0.094 0 0 0 73.47247,43.77247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M73.47247,43.77247L73.22753,43.52753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M73.22753,43.52753A0.094,0.094 0 0 0 73.16106,43.5"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M73.16106,43.5L72.83894,43.5"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M72.83894,43.5A0.094,0.094 0 0 1 72.77247,43.47247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M72.77247,43.47247L71.52753,42.22753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M71.52753,42.22753A0.094,0.094 0 0 1 71.5,42.16106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M71.5,42.16106L71.5,42.03894"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M71.5,42.03894A0.094,0.094 0 0 0 71.47247,41.97247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M71.47247,41.97247L71.12753,41.62753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M71.12753,41.62753A0.094,0.094 0 0 0 71.06106,41.6"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M71.06106,41.6L70.93894,41.6"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M70.93894,41.6A0.094,0.094 0 0 0 70.87247,41.62753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M70.87247,41.62753L70.52753,41.97247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M70.52753,41.97247A0.094,0.094 0 0 0 70.5,42.03894"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M70.5,42.03894L70.5,43.16106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M70.5,43.16106A0.094,0.094 0 0 1 70.47247,43.22753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M70.47247,43.22753L68.22753,45.47247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M68.22753,45.47247A0.094,0.094 0 0 1 68.16106,45.5"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M68.16106,45.5L67.83894,45.5"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M67.83894,45.5A0.094,0.094 0 0 0 67.77247,45.52753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M67.77247,45.52753L67.52753,45.77247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M67.52753,45.77247A0.094,0.094 0 0 0 67.5,45.83894"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M67.5,45.83894L67.5,47.76106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M67.5,47.76106A0.094,0.094 0 0 1 67.47247,47.82753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M67.47247,47.82753L66.52753,48.77247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M66.52753,48.77247A0.094,0.094 0 0 0 66.5,48.83894"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M66.5,48.83894L66.5,49.16106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M66.5,49.16106A0.094,0.094 0 0 1 66.47247,49.22753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M66.47247,49.22753L65.8,49.9"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M74.0,46.9L73.52753,46.42753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M73.52753,46.42753A0.094,0.094 0 0 1 73.5,46.36106"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M73.5,46.36106L73.5,43.83894"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M73.5,43.83894A0.094,0.094 0 0 0 73.47247,43.77247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M73.47247,43.77247L73.22753,43.52753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M73.22753,43.52753A0.094,0.094 0 0 0 73.16106,43.5"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M73.16106,43.5L72.83894,43.5"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M72.83894,43.5A0.094,0.094 0 0 1 72.77247,43.47247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M72.77247,43.47247L71.52753,42.22753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M71.52753,42.22753A0.094,0.094 0 0 1 71.5,42.16106"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M71.5,42.16106L71.5,42.03894"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M71.5,42.03894A0.094,0.094 0 0 0 71.47247,41.97247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M71.47247,41.97247L71.12753,41.62753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M71.12753,41.62753A0.094,0.094 0 0 0 71.06106,41.6"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M71.06106,41.6L70.93894,41.6"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M70.93894,41.6A0.094,0.094 0 0 0 70.87247,41.62753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M70.87247,41.62753L70.52753,41.97247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M70.52753,41.97247A0.094,0.094 0 0 0 70.5,42.03894"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M70.5,42.03894L70.5,43.16106"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M70.5,43.16106A0.094,0.094 0 0 1 70.47247,43.22753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M70.47247,43.22753L68.22753,45.47247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M68.22753,45.47247A0.094,0.094 0 0 1 68.16106,45.5"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M68.16106,45.5L67.83894,45.5"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M67.83894,45.5A0.094,0.094 0 0 0 67.77247,45.52753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M67.77247,45.52753L67.52753,45.77247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M67.52753,45.77247A0.094,0.094 0 0 0 67.5,45.83894"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M67.5,45.83894L67.5,47.76106"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M67.5,47.76106A0.094,0.094 0 0 1 67.47247,47.82753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M67.47247,47.82753L66.52753,48.77247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M66.52753,48.77247A0.094,0.094 0 0 0 66.5,48.83894"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M66.5,48.83894L66.5,49.16106"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M66.5,49.16106A0.094,0.094 0 0 1 66.47247,49.22753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M66.47247,49.22753L65.8,49.9"><title>F_CLK_WAKE</title></path>
 <path stroke-width="0.13" d="M76.0,49.0L75.52753,48.52753"><title>F_CLK_STATUS</title></path>
 <path stroke-width="0.13" d="M75.52753,48.52753A0.094,0.094 0 0 1 75.5,48.46106"><title>F_CLK_STATUS</title></path>
 <path stroke-width="0.13" d="M75.5,48.46106L75.5,45.63894"><title>F_CLK_STATUS</title></path>
@@ -1850,6 +1870,9 @@
 <path stroke-width="0.13" d="M107.83894,70.2L108.5,70.2"><title>XIO11</title></path>
 </g>
 <g fill="none" stroke="#d3b0ef">
+<path stroke-width="0.2" d="M56.4557,53.54L61.88842,58.97272"><title>V1V8_IO</title></path>
+<path stroke-width="0.2" d="M61.88842,58.97272A0.43456,0.43456 0 0 0 62.1957,59.1"><title>V1V8_IO</title></path>
+<path stroke-width="0.2" d="M62.1957,59.1L71.2,59.1"><title>V1V8_IO</title></path>
 <path stroke-width="0.6" d="M46.15,8.35L46.50312,7.785"><title>SLOT12</title></path>
 <path stroke-width="0.6" d="M46.50312,7.785A0.5,0.5 0 0 1 46.92712,7.55"><title>SLOT12</title></path>
 <path stroke-width="0.6" d="M46.92712,7.55L47.65,7.55"><title>SLOT12</title></path>
@@ -2220,11 +2243,11 @@
 <path stroke-width="0.25" d="M97.6,25.77308A0.065,0.065 0 0 0 97.61904,25.81904"><title>V1V8_IO</title></path>
 <path stroke-width="0.25" d="M80.04596,34.04596A0.065,0.065 0 0 0 79.95404,34.04596"><title>V1V8_IO</title></path>
 <path stroke-width="0.25" d="M62.01096,28.58904A0.065,0.065 0 0 0 62.05692,28.7"><title>V1V8_IO</title></path>
-<path stroke-width="0.13" d="M65.8,49.9L63.82753,51.87247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M63.82753,51.87247A0.094,0.094 0 0 1 63.76106,51.9"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M63.76106,51.9L62.23894,51.9"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M62.23894,51.9A0.094,0.094 0 0 1 62.17247,51.87247"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M62.17247,51.87247L59.6,49.3"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M65.8,49.9L63.82753,51.87247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M63.82753,51.87247A0.094,0.094 0 0 1 63.76106,51.9"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M63.76106,51.9L62.23894,51.9"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M62.23894,51.9A0.094,0.094 0 0 1 62.17247,51.87247"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M62.17247,51.87247L59.6,49.3"><title>F_CLK_WAKE</title></path>
 <path stroke-width="0.13" d="M82.0,53.0L80.52753,54.47247"><title>F_DSA_ECHO</title></path>
 <path stroke-width="0.13" d="M80.52753,54.47247A0.094,0.094 0 0 1 80.46106,54.5"><title>F_DSA_ECHO</title></path>
 <path stroke-width="0.13" d="M80.46106,54.5L79.83894,54.5"><title>F_DSA_ECHO</title></path>
@@ -3252,6 +3275,8 @@
 <path stroke-width="0.13" d="M20.35,86.09L20.35,84.84"><title>RF_EXT</title></path>
 </g>
 <g fill="none" stroke="#ff9466">
+<path stroke-width="0.13" d="M55,47L57.6,47"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M59,48.66106L59,47.7"><title>F_CLK_WAKE</title></path>
 <path stroke-width="0.18" d="M13.18492,79.4L11.66,79.4"><title>IF_IN</title></path>
 <path stroke-width="0.16" d="M20.35,71.20988L20.24884,67.80006"><title>DSA_IN</title></path>
 <path stroke-width="0.16" d="M21.74998,67.80006L21.95,69.57988"><title>AMP_IN</title></path>
@@ -6357,9 +6382,6 @@
 <path stroke-width="0.13" d="M84.52753,67.92753L85.15404,68.55404"><title>AUX_OE_N</title></path>
 <path stroke-width="0.13" d="M51.8,50.8L51.8,51.9"><title>CLK_SYNC</title></path>
 <path stroke-width="0.13" d="M59.7,57.8L60.57308,57.8"><title>CLK_SYNC</title></path>
-<path stroke-width="0.13" d="M55.0,47.0L58.26106,47.0"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M58.26106,47.0A0.094,0.094 0 0 1 58.32753,47.02753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M58.32753,47.02753L58.98096,47.68096"><title>CLK_SLEEP</title></path>
 <path stroke-width="0.13" d="M33.2,58.5L31.53894,58.5"><title>CLK_STATUS</title></path>
 <path stroke-width="0.13" d="M31.53894,58.5A0.094,0.094 0 0 0 31.47247,58.52753"><title>CLK_STATUS</title></path>
 <path stroke-width="0.13" d="M31.47247,58.52753L30.5,59.5"><title>CLK_STATUS</title></path>
@@ -6418,12 +6440,11 @@
 <path stroke-width="0.13" d="M60.96106,57.9L60.73894,57.9"><title>CLK_SYNC</title></path>
 <path stroke-width="0.13" d="M60.73894,57.9A0.094,0.094 0 0 1 60.67247,57.87247"><title>CLK_SYNC</title></path>
 <path stroke-width="0.13" d="M60.67247,57.87247L60.61904,57.81904"><title>CLK_SYNC</title></path>
-<path stroke-width="0.13" d="M74.5,48.5L74.02753,48.02753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M74.02753,48.02753A0.094,0.094 0 0 1 74.0,47.96106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M74.0,47.96106L74.0,46.9"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M59.6,49.3L59.02753,48.72753"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M59.02753,48.72753A0.094,0.094 0 0 1 59.0,48.66106"><title>CLK_SLEEP</title></path>
-<path stroke-width="0.13" d="M59.0,48.66106L59.0,47.72692"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M74.5,48.5L74.02753,48.02753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M74.02753,48.02753A0.094,0.094 0 0 1 74.0,47.96106"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M74.0,47.96106L74.0,46.9"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.6,49.3L59.02753,48.72753"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.02753,48.72753A0.094,0.094 0 0 1 59.0,48.66106"><title>F_CLK_WAKE</title></path>
 <path stroke-width="0.13" d="M85.4,67.7L85.4,68.36106"><title>AUX_OE_N</title></path>
 <path stroke-width="0.13" d="M85.4,68.36106A0.094,0.094 0 0 1 85.37247,68.42753"><title>AUX_OE_N</title></path>
 <path stroke-width="0.13" d="M85.37247,68.42753L85.24596,68.55404"><title>AUX_OE_N</title></path>
@@ -6538,7 +6559,6 @@
 <path stroke-width="0.25" d="M33.21904,56.31904A0.065,0.065 0 0 0 33.17308,56.3"><title>V1V8_IO</title></path>
 <path stroke-width="0.13" d="M85.15404,68.55404A0.065,0.065 0 0 0 85.24596,68.55404"><title>AUX_OE_N</title></path>
 <path stroke-width="0.13" d="M60.57308,57.8A0.065,0.065 0 0 1 60.61904,57.81904"><title>CLK_SYNC</title></path>
-<path stroke-width="0.13" d="M58.98096,47.68096A0.065,0.065 0 0 1 59.0,47.72692"><title>CLK_SLEEP</title></path>
 <path stroke-width="0.13" d="M88.9,75.365A0.065,0.065 0 0 1 88.965,75.3"><title>DIR_B1</title></path>
 <path stroke-width="0.13" d="M89.94701,74.25299A0.065,0.065 0 0 1 90.04497,74.25996"><title>DIR_A1</title></path>
 <path stroke-width="0.18" d="M20.35,84.84L20.35,82.02012"><title>RF_EXT</title></path>
@@ -11182,6 +11202,21 @@
 <circle cx="74.0" cy="46.9" r="0.0800" fill="#091627"/>
 <circle cx="65.8" cy="49.9" r="0.1800" fill="#8bc1d9"/>
 <circle cx="65.8" cy="49.9" r="0.0800" fill="#091627"/>
+<circle cx="57.6" cy="47" r="0.18" fill="#8bc1d9"/>
+<circle cx="57.6" cy="47" r="0.08" fill="#091627"/>
+<circle cx="56.4557" cy="53.54" r="0.18" fill="#8bc1d9"/>
+<circle cx="56.4557" cy="53.54" r="0.08" fill="#091627"/>
+<circle cx="58.1" cy="52.85" r="0.18" fill="#8bc1d9"/>
+<circle cx="58.1" cy="52.85" r="0.08" fill="#091627"/>
+<rect x="57.72505" y="51.47248" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.1 NC</title></rect>
+<rect x="57.72505" y="50.82249" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.2 F_CLK_WAKE</title></rect>
+<rect x="57.72505" y="50.17251" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.3 GND</title></rect>
+<rect x="56.03645" y="50.17251" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.4 CLK_SLEEP</title></rect>
+<rect x="56.03645" y="51.47248" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.5 V1V8_IO</title></rect>
+<rect x="56.61500" y="47.76500" width="0.85" height="0.93" fill="#f1c87d"><title>R104.1 CLK_SLEEP</title></rect>
+<rect x="58.17500" y="47.76500" width="0.85" height="0.93" fill="#f1c87d"><title>R104.2 V3V3_CLK</title></rect>
+<rect x="57.04592" y="52.58000" width="0.5" height="0.54" fill="#f1c87d"><title>C217.2 GND</title></rect>
+<rect x="56.20568" y="52.58000" width="0.5" height="0.54" fill="#f1c87d"><title>C217.1 V1V8_IO</title></rect>
 <circle cx="59.6" cy="49.3" r="0.1800" fill="#8bc1d9"/>
 <circle cx="59.6" cy="49.3" r="0.0800" fill="#091627"/>
 <circle cx="85.4" cy="67.7" r="0.1800" fill="#8bc1d9"/>
@@ -11908,4 +11943,52 @@
 <path d="M117.75 178V187.4" stroke="#60a1fa" stroke-width="1.8"/><circle cx="117.75" cy="187.4" r="2" fill="#dfbb76"/><circle cx="117.75" cy="187.4" r="1" fill="#091627"/><rect x="114.7012" y="175.3" width="5" height="5.4" fill="#ffcf77"/>
 <text x="121" y="193.3" text-anchor="middle" font-size="2.4" fill="#dfecff">GND</text>
 </g>
+<rect x="8" y="200" width="159.5" height="34.5" rx="1.5" fill="#112341"/>
+<text x="11" y="206" font-size="3.1" fill="#ffffff">U24  /  GPIO3 SLEEP</text>
+<text x="11" y="211" font-size="2.1" fill="#92c9ff">L8   ·   BOTTOM VIEW   ·   SOT353-1</text>
+<text x="11" y="217" font-size="2.45" fill="#dfecff">U6.J9   →   U24.2      /      U24.4   →   U5.62</text>
+<text x="11" y="222" font-size="2.25" fill="#dfecff">R90   10 kΩ   ↓   GND    ·    R104   47 kΩ   ↑   V3V3_CLK</text>
+<text x="11" y="227" font-size="2.25" fill="#dfecff">C217   100 nF    /    V1V8_IO</text>
+<text x="11" y="231.5" font-size="1.85" fill="#abbfdc">F_CLK_WAKE = 0    /    CLK_SLEEP = 1    /    CHECK AT U5</text>
+<g transform="translate(338.4 414.6) scale(-3.9 -3.9)" stroke-linecap="round">
+<g fill="none" stroke="#60a1fa">
+<path stroke-width="0.13" d="M57.6,47L57.6,47.49"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M57.6,47.49A0.43456,0.43456 0 0 1 57.47272,47.79728"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M57.47272,47.79728L57.04,48.23"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M57.04,48.23L56.58298,48.68702"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M56.58298,48.68702A0.43456,0.43456 0 0 0 56.4557,48.9943"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.13" d="M56.4557,48.9943L56.4557,50.33"><title>CLK_SLEEP</title></path>
+<path stroke-width="0.15" d="M58.6,48.23L57.72332,49.10668"><title>V3V3_CLK</title></path>
+<path stroke-width="0.15" d="M57.72332,49.10668A0.28448,0.28448 0 0 1 57.52216,49.19"><title>V3V3_CLK</title></path>
+<path stroke-width="0.15" d="M57.52216,49.19L57.3299,49.19"><title>V3V3_CLK</title></path>
+<path stroke-width="0.18" d="M58.1443,50.33L58.5495,50.33"><title>GND</title></path>
+<path stroke-width="0.18" d="M58.5495,50.33A0.36343,0.36343 0 0 0 58.80644,50.2236"><title>GND</title></path>
+<path stroke-width="0.18" d="M58.80644,50.2236L58.9801,50.05"><title>GND</title></path>
+<path stroke-width="0.13" d="M58.1443,50.98L58.87,50.98"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M58.87,50.98A0.43456,0.43456 0 0 0 59.17728,50.85272"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.17728,50.85272L59.47272,50.55728"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.47272,50.55728A0.43456,0.43456 0 0 0 59.6,50.25"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.13" d="M59.6,50.25L59.6,49.3"><title>F_CLK_WAKE</title></path>
+<path stroke-width="0.2" d="M56.4557,51.63L56.4557,52.85"><title>V1V8_IO</title></path>
+<path stroke-width="0.2" d="M56.4557,52.85L56.4557,53.54"><title>V1V8_IO</title></path>
+<path stroke-width="0.2" d="M57.2959,52.85L58.1,52.85"><title>GND</title></path>
+</g>
+<rect x="57.72505" y="51.47248" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.1 NC</title></rect>
+<rect x="57.72505" y="50.82249" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.2 F_CLK_WAKE</title></rect>
+<rect x="57.72505" y="50.17251" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.3 GND</title></rect>
+<rect x="56.03645" y="50.17251" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.4 CLK_SLEEP</title></rect>
+<rect x="56.03645" y="51.47248" width="0.8385" height="0.31501" fill="#f1c87d"><title>U24.5 V1V8_IO</title></rect>
+<rect x="56.61500" y="47.76500" width="0.85" height="0.93" fill="#f1c87d"><title>R104.1 CLK_SLEEP</title></rect>
+<rect x="58.17500" y="47.76500" width="0.85" height="0.93" fill="#f1c87d"><title>R104.2 V3V3_CLK</title></rect>
+<rect x="57.04592" y="52.58000" width="0.5" height="0.54" fill="#f1c87d"><title>C217.2 GND</title></rect>
+<rect x="56.20568" y="52.58000" width="0.5" height="0.54" fill="#f1c87d"><title>C217.1 V1V8_IO</title></rect>
+<circle cx="57.6" cy="47" r="0.18" fill="#8bc1d9"/>
+<circle cx="57.6" cy="47" r="0.08" fill="#091627"/>
+<circle cx="56.4557" cy="53.54" r="0.18" fill="#8bc1d9"/>
+<circle cx="56.4557" cy="53.54" r="0.08" fill="#091627"/>
+<circle cx="58.1" cy="52.85" r="0.18" fill="#8bc1d9"/>
+<circle cx="58.1" cy="52.85" r="0.08" fill="#091627"/>
+<circle cx="57.33" cy="49.19" r=".18" fill="#8bc1d9"/><circle cx="59.6" cy="49.3" r=".18" fill="#8bc1d9"/><circle cx="58.98" cy="50.05" r=".18" fill="#8bc1d9"/>
+</g>
+<g fill="#fff" font-size="2.45"><text x="126" y="209.4">C217</text><text x="126" y="216.8">U24</text><text x="126" y="227.4">R104</text></g>
 </svg>

@@ -48,6 +48,38 @@ def simulate(deck):
         return {name:float(v) for name,v in re.findall(r"(?m)^(m\w+)\s*=\s*([-+\deE.]+)",log)}
 
 
+# GPIO3 sensitivity only. A 1 kohm switch reproduces 0.10 V at 100 uA,
+# not the transient I/V curve of the Nexperia part. Apply the additional
+# leakage against the intended state, with the supply already established.
+assert parts["U24"]["props"]["Manufacturer Part"]=="74LVC1G06GW,125"
+assert [pin("U24",i) for i in range(2,6)]==["F_CLK_WAKE","GND","CLK_SLEEP","V1V8_IO"]
+assert [pin("R104",i) for i in (1,2)]==["CLK_SLEEP","V3V3_CLK"]
+assert resistor(104)==47000 and resistor(90)==10000
+events = []
+for supply,scale,pf,leak in product((3.135,3.465),(.99**2,1.01**2),(5,20,100),(0,20)):
+    r = resistor(104)*scale
+    obs = simulate(f"""GPIO3 sleep / wake / sleep
+Vclk rail 0 {supply}
+Vwake wake 0 PULSE(0 1.8 2u 2n 2n 24u 60u)
+R104 rail pad {r}
+Cpad pad 0 {pf}p
+S24 pad 0 wake 0 od
+.model od SW(Ron=1000 Roff=1e12 Vt=0.9 Vh=0)
+Iextra pad 0 PULSE({leak}u {-leak}u 2u 2n 2n 24u 60u)
+.tran 2n 48u
+.meas tran minitial FIND v(pad) AT=1u
+.meas tran mrun FIND v(pad) AT=22u
+.meas tran mreturn FIND v(pad) AT=46u
+.meas tran mwake WHEN v(pad)=0.24 FALL=1
+.meas tran msleep WHEN v(pad)=1.22 RISE=1""")
+    assert obs["minitial"]>=1.22 and obs["mreturn"]>=1.22 and obs["mrun"]<=.1
+    down,up = obs["mwake"]*1e6-2,obs["msleep"]*1e6-26
+    assert 0 < down < 20 and 0 < up < 20
+    events.append((down,up,obs["mrun"],obs["mreturn"]))
+print("SIM GPIO3 cases",len(events),"max_wake_us max_sleep_us max_low_V min_return_V",
+      *(round(f(v),6) for f,v in zip((max,max,max,min),zip(*events),strict=True)))
+
+
 # Normalized differential step, hypothetical matched source and lossless
 # 500 ps line. First return at the sending end occurs 1 ns after launch.
 # Do not use this fixture as a model of the LVDS driver or measured S11.

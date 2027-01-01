@@ -181,7 +181,7 @@ class AdcLink(unittest.TestCase):
             raw = fixture(config(hz,source=source))
             full = dict(raw,ramp_trace=ramp)
             bad = deepcopy(full)
-            bad["clock_trace"][0][1]=33
+            bad["clock_trace"][1][1]=33
             incomplete = dict(full)
             del incomplete["ilas"]
             cases = [raw,full,bad,incomplete,dict(full,ramp_trace=ramp[:-1])]

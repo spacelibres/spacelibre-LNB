@@ -32,6 +32,7 @@ fn sample(v: &Value) -> Option<Sample> {
             "read" => Op::Read(addr()?),
             "program_read" => Op::Program(addr()?),
             "pins" if address.is_null() => Op::Pins,
+            "sleep" if address.is_null() => Op::Sleep,
             _ => return None,
         },
         byte: u8::try_from(byte.as_u64()?).ok()?,
@@ -84,6 +85,7 @@ fn clock(plan: &Plan, trace: Option<&Value>) -> Option<Value> {
             Op::Program(a) => ("program_read", Some(a)),
             Op::Read(a) => ("read", Some(a)),
             Op::Pins => ("pins", None),
+            Op::Sleep => ("sleep", None),
         };
         rows.push(json!([op, addr, step.mask, step.value, step.delay_us]));
         timing.push([step.min_duration_us(), step.latest_us]);
@@ -114,7 +116,8 @@ fn clock(plan: &Plan, trace: Option<&Value>) -> Option<Value> {
             .is_ok(),
         );
     }
-    Some(json!({"steps":rows, "timing_us":timing, "trace_format":2,
+    Some(json!({"steps":rows, "timing_us":timing, "trace_format":3,
+        "sleep_feedback_on_fpga":false, "wake_guard_us":20,
         "deadline_us":DEADLINE_US, "trace_ok":accepted,
         "first_failed_index":failed_index, "expansion_enabled":false,
         "sysref":"continuous_lvds","power_verified":false,"termination_verified":false,
@@ -328,11 +331,11 @@ pub fn schema() -> Value {
           "prefixItems":[{"type":"integer","minimum":0},{"type":"integer","minimum":0,"maximum":255},
           {"type":"integer","minimum":0,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX}]}},
       "clock_trace":{"type":"array","minItems":1,"maxItems":160,
-        "description":"Format 2. Since U5 RESET release. Cold writes are captured on the bus. For program_read record the final readback. Pins are lock + 2*phase.",
+        "description":"Format 3. Since U5 RESET release. Sleep is observed F_CLK_WAKE + 2*GPIO3 (external probe, null address). Cold writes are captured on the bus. For program_read record the final readback. Pins are lock + 2*phase.",
         "items":{"type":"array","minItems":5,"maxItems":5,
           "description":"[start_us,end_us,operation,address_or_null,observed_byte]",
           "prefixItems":[{"type":"integer","minimum":0},{"type":"integer","minimum":0},
-          {"enum":["cold_write","program_read","read","pins"]},
+          {"enum":["cold_write","program_read","read","pins","sleep"]},
           {"type":["integer","null"],"minimum":0,"maximum":8191},{"type":"integer","minimum":0,"maximum":255}]}},
       "rx_word":{"type":"array","minItems":16,"maxItems":16,"items":{"type":"integer","minimum":0,"maximum":255}},
       "headers":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"array","minItems":64,"maxItems":64,

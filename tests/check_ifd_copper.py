@@ -117,27 +117,38 @@ for x,y in vias:
     cols.append(island(x,y,'G1'))
 n,groups=connected_components(coo_matrix(([1]*len(rows),(rows,cols)),shape=(len(pieces),)*2),directed=False)
 
-assert len(rows) == 1284 * 7 + 4
+assert len(rows) == 1287 * 7 + 4
 native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
 pins = json.loads(z.read('FlyingProbeTesting.json'))['pins']['rows']
-assert len(pins) == 2048 and set(by_pin) == {row[1] for row in pins}
-# All six rear paste flashes must match the LVDS loads and VCO bypass. Treat
+assert len(pins) == 2057 and set(by_pin) == {row[1] for row in pins}
+# Check rear LVDS loads, VCO bypass and GPIO3 isolation. Treat
 # J3 A fingers separately. They are copper contacts, never solder-paste pads.
 paste = [geometry(o) for o in objects("GBP")]
 mask = sh.union_all([geometry(o) for o in objects("GBS")])
 ink = sh.union_all([geometry(o) for o in objects("GBO")])
-assert len(paste)==6 and not ink.is_empty
+assert len(paste)==15 and not ink.is_empty
 rear = {r[1]:r for r in pins if r[4]=="B" and not r[1].startswith("J3_")}
-assert set(rear)=={"R102_1","R102_2","R103_1","R103_2","C96_1","C96_2"}
+assert set(rear)=={f"U24_{i}" for i in range(1,6)} | {"R104_1","R104_2","C217_1","C217_2"} | {"R102_1","R102_2","R103_1","R103_2","C96_1","C96_2"}
 drill_centers = sh.MultiPoint([(float(x),float(y)) for x,y in
                                re.findall(r"X(-?[.0-9]+)Y(-?[.0-9]+)",layer("Drill_PTH_Through.DRL"))])
 for ref,(_,_,x,y,side,kind,net,*_) in rear.items():
-    assert side=="B" and kind=="SMD" and net==by_pin[ref]
+    assert side=="B" and kind=="SMD"
+    if ref=="U24_1":
+        assert not by_pin[ref] and re.fullmatch(r"NET_\d+",net)
+        assert sum(r[6]==net for r in pins)==1
+    else:
+        assert net==by_pin[ref]
     pt = sh.Point(x*.0254,y*.0254)
     flash, = [g for g in paste if g.contains(pt)]
     area = .26*.30
+    if ref.startswith("C217_"):
+        area = .50*.54
+    elif ref.startswith("R104_"):
+        area = .85*.93
+    elif ref.startswith("U24_"):
+        area = .8385*.31501  # 5-decimal Gerber aperture for SOT353-1
     if ref.startswith("C96_"):
         area = .50*.54
         assert pt.distance(sh.Point(49.695116 if ref=="C96_1" else 48.854884,50.55))<.0001
@@ -167,8 +178,8 @@ print('merged',[v[:15] for v in shorts if len(v)>1][:10])
 for key, names in members.items():
     if len(seen[key[0]]) > 1:
         print(key,len(names),names[:12])
-assert len(set(aliases.values())) == len(aliases) == 264
-assert len(seen)==264 + 368 and all(len(v)==1 for v in seen.values())
+assert len(set(aliases.values())) == len(aliases) == 265
+assert len(seen)==265 + 369 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
 # UG575, unused external diode pins. Verify the local L1 escape and
 # its actual plated return into L2, not only membership in the GND net.

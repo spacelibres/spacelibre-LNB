@@ -1,6 +1,6 @@
 //! IFD board pin mux and offline evidence checks. No peripheral access.
-//! Never change DIR while either end can drive. CLK_SYNC and CLK_SLEEP
-//! are held low during qualification, independently of these controls.
+//! Never change DIR while either end can drive. CLK_SYNC and F_CLK_WAKE
+//! are held low during qualification. U24 releases GPIO3 to R104 (sleep).
 
 #[derive(Clone, Copy)]
 #[non_exhaustive]

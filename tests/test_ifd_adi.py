@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 294)
-        self.assertEqual(len(self.nets), 2043)
+        self.assertEqual(len(self.parts), 297)
+        self.assertEqual(len(self.nets), 2052)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -81,7 +81,7 @@ class AdiCapture(unittest.TestCase):
     def test_pin_table_and_boundaries(self):
         signals = rows("review/signal-map.csv")
         part_sizes = {"T1": 4, "U1": 33, "U2": 196, "U3": 5, "U4": 5,
-                      "U20": 5, "U21": 16, "U22": 5, "U23": 8, "C1": 2,
+                      "U20": 5, "U21": 16, "U22": 5, "U23": 8, "U24": 5, "C1": 2,
                       "J4": 5, "J5": 26, "J6": 26, "J7": 26,
                       "U5": 69, "U6": 676, "U7": 77, "U8": 77,
                       "U9": 8, "U15": 5, "TP1": 12, "U16": 16, "U17": 16, "U18": 16,
@@ -107,7 +107,7 @@ class AdiCapture(unittest.TestCase):
                   for p in e["primitives"]]
         # Every electrically open pin must either have an explicit and reviewed
         # per-instance NC marker, or still be visible in the original ERC report.
-        nc = {(r, "1") for r in ("U3","U4","U15","U20","U22")}
+        nc = {(r, "1") for r in ("U3","U4","U15","U20","U22","U24")}
         nc.update((r, "4") for r in ("U10","U11","U12","U13","U14","U19"))
         nc.update(("U2", p) for p in ("E1","F1","H10"))
         nc.update((r,p) for r in ("U7","U8") for p in ("H7","L7","F3","J3"))
@@ -124,7 +124,7 @@ class AdiCapture(unittest.TestCase):
                     self.assertEqual(self.nets["U2",pin],f"TX{lane}_"+("P" if sign=="+" else "N"))
                 else:
                     nc.add(("U2",pin))
-        self.assertEqual(len(nc), 115)
+        self.assertEqual(len(nc), 116)
         self.assertTrue(nc.isdisjoint(floats))
         self.assertCountEqual(floats + list(nc), [k for k,n in self.nets.items() if n=="-"])
         self.assertEqual(Counter(r for r,_ in floats),
@@ -153,11 +153,11 @@ class AdiCapture(unittest.TestCase):
             actual.append((ref,numbers[symbol,pid]))
         self.assertCountEqual(actual,nc)
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 368)
+        self.assertEqual(counts["-"], 369)
         for ball,diode in [("T13","DXN"), ("T14","DXP")]:
             self.assertEqual(self.parts["U6"]["pinInfoMap"][ball]["name"],diode)
             self.assertEqual(self.nets["U6",ball],"GND")
-        self.assertEqual(len(counts) - 1, 264)
+        self.assertEqual(len(counts) - 1, 265)
         self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 
     def component(self, ref, value, a, b):

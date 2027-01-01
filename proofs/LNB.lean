@@ -1247,6 +1247,35 @@ theorem clk_spi_guard (start finish previous gap frames latest : ℕ)
     previous + gap + frames * 24 ≤ latest := by
   omega
 
+-- U24 input margins (mV), allowing independent IO and gate supply corners.
+theorem clk_wake_input (bank gate : ℚ) (hb : 1710 ≤ bank)
+    (hg : 1710 ≤ gate ∧ gate ≤ 1890) :
+    31.5 ≤ bank - 450 - 0.65 * gate ∧ 148.5 ≤ 0.35 * gate - 450 := by
+  constructor <;> linarith
+
+-- R104 in ohms. Conditional on at most 20 uA aggregate additional load
+-- and the U24 low-output guarantee at 100 uA. Not a leakage measurement.
+theorem clk_wake_pull (r : ℚ)
+    (hr : 47000 * 0.99^2 ≤ r ∧ r ≤ 47000 * 1.01^2) :
+    1220 < 3135 - 20 * r / 1000 ∧ 3465000 / r + 20 < 100 ∧ (100 : ℚ) < 240 := by
+  refine ⟨by linarith, ?_, by norm_num⟩
+  rw [← lt_sub_iff_add_lt, div_lt_iff₀ (by linarith : 0 < r)]
+  linarith
+
+theorem clk_wake_code (request feedback : Fin 2) :
+    (request.val + 2 * feedback.val = 2 ↔ request.val = 0 ∧ feedback.val = 1) ∧
+    (request.val + 2 * feedback.val = 1 ↔ request.val = 1 ∧ feedback.val = 0) := by
+  omega
+
+theorem clk_wake_sequence (wake next : ℕ)
+    (h : wake ≤ next ∧ 20 ≤ next - wake) :
+    wake + 20 ≤ next ∧
+    (∀ i : Fin 14, 0xc8 + 10 * i.val ≤ 0x14a) ∧
+    (∀ i j : Fin 14, 0xc8 + 10 * i.val = 0xc8 + 10 * j.val → i = j) := by
+  refine ⟨by omega, fun i => by omega, fun i j e => ?_⟩
+  apply Fin.ext
+  omega
+
 theorem clk_pair_gate :
     (225+250+37+500+125+80+80+500+500 : ℕ) = 2297 ∧
     1000 < (2297 : ℕ) ∧ (3:ℕ)*24 ≤ 96 ∧ (6:ℕ)*24 ≤ 192 ∧
