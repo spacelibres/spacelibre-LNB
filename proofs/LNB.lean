@@ -1112,6 +1112,34 @@ theorem ifd_rear_geometry :
     250 ≤ (300 : ℕ) ∧ (300 : ℕ) ≤ 350 ∧
     (721 : ℕ)^2 < 510^2+510^2 ∧ (510 : ℕ)^2+510^2 < 722^2 := by decide
 
+-- Foil and dimensions in micrometres. Equality at either threshold fails.
+theorem ifd_stencil_ratios (a p w t : ℚ) (hp : 0 < p) (ht : 0 < t) :
+    (a / (p*t) > 33/50 ∧ w/t > 3/2) ↔ (50*a > 33*(p*t) ∧ 2*w > 3*t) := by
+  change ((33:ℚ)/50 < a/(p*t) ∧ (3:ℚ)/2 < w/t) ↔ _
+  rw [lt_div_iff₀ (mul_pos hp ht), lt_div_iff₀ ht]
+  constructor <;> rintro ⟨x,y⟩ <;> constructor <;> linarith
+
+theorem ifd_stencil_bound (a p w t : ℕ) (ha : a ≤ 4294967295)
+    (hp : p ≤ 4294967295) (hw : w ≤ 4294967295) (ht : t ≤ 1000) :
+    50*a < 2^48 ∧ p*t < 2^48 ∧ 33*(p*t) < 2^48 ∧ 2*w < 2^48 ∧ 3*t < 2^48 := by
+  have h := Nat.mul_le_mul hp ht
+  omega
+
+-- A parallel strip retaining a core after two conservative wall offsets
+-- satisfies the strict ratio. Polygon offsets are checked separately.
+theorem ifd_stencil_neck (w t : ℚ) (ht : 0 < t) (h : 2*(3*t/4 + 1) ≤ w) :
+    w/t > 3/2 := by
+  change (3:ℚ)/2 < w/t
+  rw [lt_div_iff₀ ht]
+  linarith
+
+theorem ifd_stencil_step (l r : ℤ) :
+    (∃ x : ℤ, 1500 ≤ x-l ∧ 1500 ≤ r-x) ↔ 3000 ≤ r-l := by
+  constructor
+  · rintro ⟨x,hx,hy⟩
+    omega
+  · exact fun h => ⟨l+1500, by omega, by omega⟩
+
 -- Slot width and independent pad widths in micrometres. Positive offset
 -- moves the slot to the right. Signed nanometres also represent overlap.
 def ifdKeyLeft (l s d : ℤ) := (3000 - s - l + 2*d) * 500

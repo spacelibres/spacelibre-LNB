@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "projectId": "df423c290ddf7adc9d7b966564c6f9186d23840750b3633617a42c3c1e723bac",
+  "projectId": "211299a7b78566be0946406d959f943a3725d226cec308f75bb33672015f63d4",
   "components": {
     "sleda2800000000004": {
       "props": {
@@ -4359,7 +4359,11 @@
         "Supplier": "LCSC",
         "Supplier Footprint": "FCBGA-676(27x27)",
         "LCSC Part Name": "UltraScale架构及产品概述",
-        "Datasheet": "https://item.szlcsc.com/7713126.html",
+        "Datasheet": "https://item.szlcsc.com/datasheet/XCAU15P-2FFVB676I/7713126.html",
+        "JLCPCB Part Class": "Extended Part",
+        "3D Model": "beebddd0c70e4b42a3c21ca05d8ac78e|0819f05c4eef4c71ace90d822a990e87",
+        "3D Model Title": "FCBGA-676_L27.0-W27.0-R26-C26-P1.00-TL-1",
+        "3D Model Transform": "1062.99,1062.99,0,0,0,0,0,0,0",
         "Unique ID": "ifdad270000000003f4",
         "Channel ID": "$1I50",
         "Group ID": "",

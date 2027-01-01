@@ -117,12 +117,14 @@ for x,y in vias:
     cols.append(island(x,y,'G1'))
 n,groups=connected_components(coo_matrix(([1]*len(rows),(rows,cols)),shape=(len(pieces),)*2),directed=False)
 
-assert len(rows) == 1298 * 7 + 4
+assert len(rows) == 1302 * 7 + 4
 native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
 pins = json.loads(z.read('FlyingProbeTesting.json'))['pins']['rows']
 assert len(pins) == 2096 and set(by_pin) == {row[1] for row in pins}
+from check_ifd_stencil import inspect
+inspect(root, pins, objects, geometry, layer)
 # Check rear LVDS loads, VCO bypass and GPIO3 isolation. Treat
 # J3 A fingers separately. They are copper contacts, never solder-paste pads.
 paste = [geometry(o) for o in objects("GBP")]
@@ -215,6 +217,20 @@ for key, names in members.items():
 assert len(set(aliases.values())) == len(aliases) == 271
 assert len(seen)==271 + 363 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
+# Both ends of the straight input transition and twelve return holes.
+assert {(8.81,79.4),(10.06,79.4)}.issubset(vias)
+launch = island(8.81,79.4,"G1")
+assert launch==island(10.06,79.4,"G1") and groups[launch] in seen["IF_IN"]
+for tag,x0,x1,radius in (("G1",8.81,10.06,.064),("GTL",10.06,13.18492,.089)):
+    index = island(x0,79.4,tag)
+    assert groups[index] in seen["IF_IN"]
+    assert pieces[index].covers(sh.LineString([(x0,79.4),(x1,79.4)]).buffer(radius,cap_style="flat"))
+for xs,ys in [((7.95,8.85,9.70,10.55),(77.45,81.36)),((6.93,9.86),(78.32,80.47))]:
+    for x in xs:
+        for y in ys:
+            assert drill_centers.distance(sh.Point(x,y))<1e-5,(x,y)
+            assert groups[island(x,y,"GTL")]==groups[island(x,y,"G1")] in seen["GND"]
+print("J1 straight IF transition and twelve return holes verified")
 # No copper bypass of either the fuse or U25. Check both ends of each
 # local via rather than relying on another connection to the same net.
 assert len(set.union(*(seen[k] for k in ("SLOT12","FUSE_OUT","VIN12_F"))))==3

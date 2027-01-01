@@ -3,7 +3,9 @@ from collections import Counter, defaultdict
 import csv
 import json
 import math
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 import unittest
 
@@ -41,6 +43,69 @@ class AdiBoard(unittest.TestCase):
                 cls.objects[h["type"]].append((h.get("id"), v))
         cls.refs = {v["value"]: v["parentId"] for _, v in cls.objects["ATTR"]
                     if v["key"] == "Designator" and v["valueVisible"]}
+
+    def test_paste_library_and_supplier(self):
+        props = {c["props"]["Designator"]:c["props"] for c in self.sch.values()}
+        for export in (self.sch,self.pcb):
+            u6 = export[props["U6"]["Unique ID"]]["props"]
+            self.assertEqual((u6["Supplier"],u6["Supplier Part"],u6["Manufacturer Part"]),
+                             ("LCSC","C6755022","XCAU15P-2FFVB676I"))
+            self.assertEqual(u6["3D Model"],"beebddd0c70e4b42a3c21ca05d8ac78e|0819f05c4eef4c71ace90d822a990e87")
+            self.assertEqual(u6["3D Model Transform"],"1062.99,1062.99,0,0,0,0,0,0,0")
+        # Check both embedded libraries. A stale schematic copy can undo the
+        # repair on the next transfer to PCB even if the last Gerber was good.
+        ids = {props[k]["Footprint"]: k for k in ("U2","U5","U6","T1","U25")}
+        for path in (PROJECT/"pcb/PCB1.epcb2",PROJECT/"sch/Schematic1/P1.esch2"):
+            ordinary,split,windows = Counter(),Counter(),Counter()
+            ref = None
+            for h,v in records(path):
+                if h["type"]=="DOCHEAD":
+                    ref = ids.get(v["uuid"])
+                if not ref:
+                    continue
+                if h["type"]=="FILL" and v["layerId"]==7:
+                    self.assertEqual(v["fillStyle"],"SOLID")
+                    windows[ref]+=1
+                if h["type"]!="PAD":
+                    continue
+                paste = v["topPasteExpansion"],v["bottomPasteExpansion"]
+                if (ref,v["num"]) in (("T1","G"),("U5","EP"),("U25","21")):
+                    self.assertEqual(paste,(-3937,-3937))
+                    split[ref]+=1
+                elif ref!="U25":
+                    self.assertEqual(paste,(0,0),(ref,v["num"]))
+                    ordinary[ref]+=1
+                    if ref=="U6":
+                        self.assertEqual(v["defaultPad"]["padType"],"OVAL")
+                        for k in ("width","height"):
+                            self.assertAlmostEqual(v["defaultPad"][k]*.0254,.50)
+                        self.assertAlmostEqual(v["topSolderExpansion"]*.0254,.075)
+            self.assertEqual(ordinary,{"U2":196,"U5":68,"U6":676,"T1":3})
+            self.assertEqual(split,{"T1":6,"U5":1,"U25":1})
+            self.assertEqual(windows,{"T1":42,"U5":25,"U25":4})
+
+    def test_step_stencil_and_if_launch(self):
+        with (ROOT/"stencil.csv").open(encoding="utf8") as f:
+            self.assertEqual(list(csv.reader(f))[1:],[
+                ["T","base","120","","","","","2058","review"],
+                ["T","J1","80","5.800","76.750","11.050","82.050","5","review"],
+                ["T","J4","80","17.700","83.900","23.000","89.100","5","review"],
+                ["B","base","100","","","","","15","review"]])
+        def mm(v,*keys):
+            return tuple(round(v[k]*.0254,5) for k in keys)
+        j1 = dict(self.objects["COMPONENT"])[self.refs["J1"]]
+        self.assertEqual((j1["layerId"],j1["angle"],mm(j1,"x","y")),(1,90,(8.4,79.4)))
+        self.assertCountEqual([(v["layerId"],mm(v,"startX","startY","endX","endY","width"))
+                               for _,v in self.objects["LINE"] if v["netName"]=="IF_IN"],
+                              [(15,(8.81,79.4,10.06,79.4,.13)),(1,(13.18492,79.4,10.06,79.4,.18))])
+        self.assertFalse(any(v["netName"]=="IF_IN" for _,v in self.objects["ARC"]))
+        self.assertCountEqual([mm(v,"centerX","centerY") for _,v in self.objects["VIA"]
+                               if v["netName"]=="IF_IN" and v["ruleName"]=="L1-L2"],
+                              [(8.81,79.4),(10.06,79.4)])
+        grounds = {mm(v,"centerX","centerY") for _,v in self.objects["VIA"]
+                   if v["netName"]=="GND" and not v["ruleName"]}
+        for xs,ys in [((7.95,8.85,9.70,10.55),(77.45,81.36)),((6.93,9.86),(78.32,80.47))]:
+            self.assertTrue({(x,y) for x in xs for y in ys} <= grounds)
 
     def test_physical_pad_to_schematic(self):
         prof = json.loads((PROJECT / (PROJECT.name + ".eprj3")).read_bytes())["profile"]
@@ -320,9 +385,14 @@ class AdiBoard(unittest.TestCase):
             self.assertGreater(min(totals), 0)
             self.assertLess(abs(totals[0]-totals[1]), .05, stems)
 
+        env = os.environ.copy()
+        if not env.get("CARGO_TARGET_DIR"):
+            work = tempfile.TemporaryDirectory(prefix="ifd-pcb-")
+            self.addCleanup(work.cleanup)
+            env.update(CARGO_TARGET_DIR=work.name, CARGO_INCREMENTAL="0")
         output = subprocess.check_output(
             ["cargo", "build", "--locked", "--features", "mcp", "--bin", "lnb-mcp",
-             "--message-format=json"], cwd=ROOT.parents[2], text=True)
+             "--message-format=json"], cwd=ROOT.parents[2], text=True, env=env)
         exe = next(obj["executable"] for obj in map(json.loads, output.splitlines())
                    if obj.get("executable") and obj["target"]["name"] == "lnb-mcp")
         req = [dict(jsonrpc="2.0", id=0, method="initialize", params=dict(

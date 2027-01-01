@@ -1,0 +1,5 @@
+side,zone,foil_um,x_min_mm,y_min_mm,x_max_mm,y_max_mm,apertures,status
+T,base,120,,,,,2058,review
+T,J1,80,5.800,76.750,11.050,82.050,5,review
+T,J4,80,17.700,83.900,23.000,89.100,5,review
+B,base,100,,,,,15,review

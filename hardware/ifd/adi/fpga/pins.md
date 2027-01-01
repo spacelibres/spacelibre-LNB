@@ -4,6 +4,10 @@
 
 ## 封装与证据
 
+用嘉立创器件库复查 [C6755022](https://item.szlcsc.com/7713126.html) 的 XCAU15P-2FFVB676I。原库 676 个盘号及中心对齐本卡网格，最大偏差小于 0.001 mm。两侧网表已同步供应商、型号、料号和该器件的 3D 资源及变换。绑定不证明模型方向、净空或实物可贴装。保留自建符号及封装，未套用原库标识，ERC 的 ATTRMATCHCODE 仍待人工核准。
+
+原库铜盘 Ø0.45 mm、阻焊 Ø0.55 mm、八边形钢网，与本卡不同。按 [AMD UG575 v1.23 第 541～542 页](https://docs.amd.com/api/khub/documents/GnuVZDIoTcrlIuu8Aok5XQ/content#page=541)复核 1 mm 节距方案，保留本卡 Ø0.50 mm NSMD 铜盘、Ø0.65 mm 阻焊、Ø0.50 mm 圆形锡膏开口。文档讨论的 5 mil 为 0.127 mm，本卡候选 0.12 mm，需按[双面钢网](../stencil.md)复核共面度与印刷。原库封装导出 FCBGA-676.efoo 的 SHA-256 为 `3049dea89f671d0c237e7e623caf2fe34daab9ba7787b123a63b4584ff72f422`。
+
 用 [AMD 原厂管脚库](https://www.amd.com/en/developer/resources/adaptive-socs-and-fpgas/package-pinout-files/ultrascale-package-device-pinout-files.html)的 Artix UltraScale+ 归档执行 `python tests/check_ifd_package.py <本地ZIP路径>`。该独立检查固定了本次文件的 SHA-256，其他版本要先复核差异。原包不随仓库分发。
 
 |输入|SHA-256|

@@ -44,6 +44,7 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"clock_mode","clock_interval","clock_alarm","clock_trace",
                          "clock_step_drop"} <= names)
         self.assertTrue({"ifd_load_grid","ifd_load_ratio","ifd_rear_geometry"} <= names)
+        self.assertTrue({"ifd_stencil_ratios", "ifd_stencil_bound", "ifd_stencil_neck", "ifd_stencil_step"} <= names)
         self.assertTrue({"ifd_key_nominal", "ifd_key_limit", "ifd_key_width_extremes"} <= names)
         self.assertTrue({"adc_lane_mask", "adc_multiframe", "adc_ddc_byte", "adc_ilas_checksum",
                          "adc_capture_window", "adc_time_guard", "adc_event_count", "adc_trace_gate"} <= names)

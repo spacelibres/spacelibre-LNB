@@ -59,6 +59,18 @@ class McpTests(unittest.TestCase):
         uncertain = block(2)
         uncertain[-1] = 500000
         continuity([block(0),block(1),uncertain], ["Invalid","Acquire","Uncertain"])
+        # Independent rational reference, including strict equality and max operands.
+        for area,perimeter,width in [(60000,1000,200),(78000,1120,260),(66000,1000,150),
+                                      (66001,1000,151),(65999,1000,149),(1,4,1),
+                                      (2**32-1,2**32-1,2**32-1)]:
+            for foil in (1,80,100,120,127,150,1000):
+                request("tools/call",dict(name="lnb_ifd_stencil",arguments=dict(
+                    area_um2=area,perimeter_um=perimeter,width_um=width,foil_um=foil)))
+                release = Fraction(area,perimeter*foil)>Fraction(66,100)
+                aspect = Fraction(width,foil)>Fraction(3,2)
+                expected.append(dict(area_ratio=[area,perimeter*foil],aspect_ratio=[width,foil],
+                                     area_ok=release,aspect_ok=aspect,geometry_ok=release and aspect,
+                                     production_approved=False))
         # Geometric fixtures, not PCB traces. Positive angles are CCW in y-up axes.
         # Independent edge coordinates in nanometres, including a shifted slot,
         # unequal pad widths, a half-micron boundary and a physical overlap.
@@ -194,6 +206,13 @@ class McpTests(unittest.TestCase):
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "write": True}),
             ("lnb_sdr", {"slot": 0, "lnb_revision": "V1"}),
             ("lnb_sdr", {"slot": 9, "lnb_revision": "V2"}),
+            ("lnb_ifd_stencil", {}),
+            ("lnb_ifd_stencil", dict(area_um2=60000,perimeter_um=1000,width_um=0,foil_um=80)),
+            ("lnb_ifd_stencil", dict(area_um2=2**32,perimeter_um=1000,width_um=200,foil_um=80)),
+            ("lnb_ifd_stencil", dict(area_um2=60000,perimeter_um=1000,width_um=200,foil_um=1001)),
+            ("lnb_ifd_stencil", dict(area_um2=60000,perimeter_um=-1,width_um=200,foil_um=80)),
+            ("lnb_ifd_stencil", dict(area_um2=1.1,perimeter_um=1000,width_um=200,foil_um=80)),
+            ("lnb_ifd_stencil", dict(area_um2=60000,perimeter_um=1000,width_um=200,foil_um=80,x=0)),
             ("lnb_ifd_key", {}),
             ("lnb_ifd_key", dict(left_um=700,right_um=0,slot_um=1900,offset_um=1)),
             ("lnb_ifd_key", dict(left_um=700,right_um=700,slot_um=1900,offset_um=1501)),
@@ -258,7 +277,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_key", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot", "lnb_ifd_session", "lnb_ifd_aux", "lnb_ifd_multiband"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_key", "lnb_ifd_stencil", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot", "lnb_ifd_session", "lnb_ifd_aux", "lnb_ifd_multiband"])
         ifd = next(t for t in replies[2]["result"]["tools"] if t["name"] == "lnb_ifd")
         self.assertEqual(ifd["inputSchema"]["properties"]["lnb_revision"],
                          dict(type="string", enum=["V1", "V2"], default="V1"))

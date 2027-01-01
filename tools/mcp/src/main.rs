@@ -13,6 +13,7 @@ mod analysis;
 mod ifd;
 mod ifd_key;
 mod ifd_routes;
+mod ifd_stencil;
 #[path = "../../sdr/src/profile.rs"]
 mod profile;
 #[path = "../../sdr/src/ddc.rs"]
@@ -76,6 +77,9 @@ fn call(params: &Value) -> Option<Value> {
     }
     if name == "lnb_ifd_key" {
         return calculated(ifd_key::check(&params["arguments"])?);
+    }
+    if name == "lnb_ifd_stencil" {
+        return calculated(ifd_stencil::check(&params["arguments"])?);
     }
     if name == "lnb_ifd_routes" {
         return calculated(ifd_routes::check(&params["arguments"])?);
@@ -258,6 +262,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                     "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));
             tools.push(sdr::schema());
             tools.push(ifd_key::schema());
+            tools.push(ifd_stencil::schema());
             tools.push(ifd_routes::schema());
             tools.push(receiver::schema());
             tools.push(json!({"name":"lnb_ifd_boot","annotations":{"readOnlyHint":true},

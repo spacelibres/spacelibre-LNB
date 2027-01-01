@@ -3212,7 +3212,7 @@
 <path stroke-width="0.13" d="M88.47247,53.62753L88.1,54.0"><title>XIO11</title></path>
 </g>
 <g fill="none" stroke="#f2cf6a">
-<path stroke-width="0.13" d="M10.41,79.4L11.66,79.4"><title>IF_IN</title></path>
+<path stroke-width="0.13" d="M8.81,79.4L10.06,79.4"><title>IF_IN</title></path>
 <path stroke-width="0.13" d="M20.35,86.09L20.35,84.84"><title>RF_EXT</title></path>
 </g>
 <g fill="none" stroke="#ff9466">
@@ -3286,7 +3286,7 @@
 <path stroke-width="0.14" d="M67.37272,42.62728L67,43"><title>GND</title></path>
 <path stroke-width="0.13" d="M55,47L57.6,47"><title>CLK_SLEEP</title></path>
 <path stroke-width="0.13" d="M59,48.66106L59,47.7"><title>F_CLK_WAKE</title></path>
-<path stroke-width="0.18" d="M13.18492,79.4L11.66,79.4"><title>IF_IN</title></path>
+<path stroke-width="0.18" d="M13.18492,79.4L10.06,79.4"><title>IF_IN</title></path>
 <path stroke-width="0.16" d="M20.35,71.20988L20.24884,67.80006"><title>DSA_IN</title></path>
 <path stroke-width="0.16" d="M21.74998,67.80006L21.95,69.57988"><title>AMP_IN</title></path>
 <path stroke-width="0.16" d="M17.34994,65.399L15.65994,65.399"><title>DSA_OUT</title></path>
@@ -3603,10 +3603,10 @@
 <path stroke-width="0.14" d="M45.1,58.82L43.85,58.82"><title>CLK_BY3</title></path>
 <path stroke-width="0.16" d="M55.0,36.0L53.9,36.0"><title>CLK_BY7</title></path>
 <path stroke-width="0.136" d="M53.25,41.25L53.315,40.32"><title>CLK_BY7</title></path>
-<path stroke-width="0.26" d="M10.45,78.475L10.45,77.45"><title>GND</title></path>
-<path stroke-width="0.26" d="M9.55,78.475L9.55,77.45"><title>GND</title></path>
-<path stroke-width="0.26" d="M10.45,80.325L10.45,81.36"><title>GND</title></path>
-<path stroke-width="0.26" d="M9.55,80.325L9.55,81.36"><title>GND</title></path>
+<path stroke-width="0.26" d="M8.85,78.475L8.85,77.45"><title>GND</title></path>
+<path stroke-width="0.26" d="M7.95,78.475L7.95,77.45"><title>GND</title></path>
+<path stroke-width="0.26" d="M8.85,80.325L8.85,81.36"><title>GND</title></path>
+<path stroke-width="0.26" d="M7.95,80.325L7.95,81.36"><title>GND</title></path>
 <path stroke-width="0.26" d="M15.0,80.41498L14.55,81.36"><title>GND</title></path>
 <path stroke-width="0.26" d="M15.0,78.38502L14.55,77.45"><title>GND</title></path>
 <path stroke-width="0.3" d="M29.66,60.85L29.66,61.98"><title>GND</title></path>
@@ -7022,11 +7022,11 @@
 <polygon points="77.0000,1.4000 77.0000,5.6000 76.3000,5.6000 76.3000,1.4000 77.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="78.0000,2.4000 78.0000,5.6000 77.3000,5.6000 77.3000,2.4000 78.0000,2.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="79.0000,1.4000 79.0000,5.6000 78.3000,5.6000 78.3000,1.4000 79.0000,1.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="11.0500,79.4000 11.0500,80.5000 10.0000,80.5000 10.0000,80.1500 10.4000,80.1500 10.6500,79.9500 10.6500,79.7200 10.8000,79.5700 10.8000,79.4000 11.0500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="8.9500,79.4000 8.9500,80.5000 10.0000,80.5000 10.0000,80.1500 9.6000,80.1500 9.3500,79.9500 9.3500,79.4000 8.9500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="11.0500,79.4000 11.0500,78.3000 10.0000,78.3000 10.0000,78.6500 10.4000,78.6500 10.6500,78.8500 10.6500,79.0800 10.8000,79.2300 10.8000,79.4000 11.0500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="10.2000,79.2700 10.2000,79.5300 10.6200,79.5300 10.6200,79.2700 10.2000,79.2700" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<polygon points="8.9500,79.4000 8.9500,78.3000 10.0000,78.3000 10.0000,78.6500 9.6000,78.6500 9.3500,78.8500 9.3500,79.4000 8.9500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="9.4500,79.4000 9.4500,80.5000 8.4000,80.5000 8.4000,80.1500 8.8000,80.1500 9.0500,79.9500 9.0500,79.7200 9.2000,79.5700 9.2000,79.4000 9.4500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="7.3500,79.4000 7.3500,80.5000 8.4000,80.5000 8.4000,80.1500 8.0000,80.1500 7.7500,79.9500 7.7500,79.4000 7.3500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="9.4500,79.4000 9.4500,78.3000 8.4000,78.3000 8.4000,78.6500 8.8000,78.6500 9.0500,78.8500 9.0500,79.0800 9.2000,79.2300 9.2000,79.4000 9.4500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="8.6000,79.2700 8.6000,79.5300 9.0200,79.5300 9.0200,79.2700 8.6000,79.2700" fill="#ffcf77" stroke="none" stroke-width="0"/>
+<polygon points="7.3500,79.4000 7.3500,78.3000 8.4000,78.3000 8.4000,78.6500 8.0000,78.6500 7.7500,78.8500 7.7500,79.4000 7.3500,79.4000" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="15.8750,77.8900 15.8750,78.8800 14.1250,78.8800 14.1250,77.8900 15.8750,77.8900" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="15.8750,79.9200 15.8750,80.9100 14.1250,80.9100 14.1250,79.9200 15.8750,79.9200" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="17.3101,79.0950 17.3101,79.7050 16.3201,79.7050 16.3201,79.0950 17.3101,79.0950" fill="#ffcf77" stroke="none" stroke-width="0"/>
@@ -9071,10 +9071,10 @@
 <polygon points="73.1550,87.8350 73.1550,88.7650 72.3050,88.7650 72.3050,87.8350 73.1550,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="93.5950,87.8350 93.5950,88.7650 92.7450,88.7650 92.7450,87.8350 93.5950,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
 <polygon points="95.1550,87.8350 95.1550,88.7650 94.3050,88.7650 94.3050,87.8350 95.1550,87.8350" fill="#ffcf77" stroke="none" stroke-width="0"/>
-<circle cx="10.41" cy="79.4" r="0.1300" fill="#8bc1d9"/>
-<circle cx="10.41" cy="79.4" r="0.0500" fill="#091627"/>
-<circle cx="11.66" cy="79.4" r="0.1300" fill="#8bc1d9"/>
-<circle cx="11.66" cy="79.4" r="0.0500" fill="#091627"/>
+<circle cx="8.81" cy="79.4" r="0.1300" fill="#8bc1d9"/>
+<circle cx="8.81" cy="79.4" r="0.0500" fill="#091627"/>
+<circle cx="10.06" cy="79.4" r="0.1300" fill="#8bc1d9"/>
+<circle cx="10.06" cy="79.4" r="0.0500" fill="#091627"/>
 <circle cx="15.65994" cy="65.399" r="0.2250" fill="#8bc1d9"/>
 <circle cx="15.65994" cy="65.399" r="0.1000" fill="#091627"/>
 <circle cx="21.95" cy="71.62012" r="0.2250" fill="#8bc1d9"/>
@@ -9301,14 +9301,22 @@
 <circle cx="53.9" cy="36.0" r="0.1000" fill="#091627"/>
 <circle cx="53.315" cy="40.32" r="0.2000" fill="#8bc1d9"/>
 <circle cx="53.315" cy="40.32" r="0.1000" fill="#091627"/>
-<circle cx="9.3" cy="77.45" r="0.2000" fill="#8bc1d9"/>
-<circle cx="9.3" cy="77.45" r="0.1000" fill="#091627"/>
-<circle cx="9.3" cy="81.36" r="0.2000" fill="#8bc1d9"/>
-<circle cx="9.3" cy="81.36" r="0.1000" fill="#091627"/>
-<circle cx="10.35" cy="77.45" r="0.2000" fill="#8bc1d9"/>
-<circle cx="10.35" cy="77.45" r="0.1000" fill="#091627"/>
-<circle cx="10.35" cy="81.36" r="0.2000" fill="#8bc1d9"/>
-<circle cx="10.35" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="9.7" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="9.7" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="9.7" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="9.7" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="10.55" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="10.55" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="10.55" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="10.55" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="7.95" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="7.95" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="7.95" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="7.95" cy="81.36" r="0.1000" fill="#091627"/>
+<circle cx="8.85" cy="77.45" r="0.2000" fill="#8bc1d9"/>
+<circle cx="8.85" cy="77.45" r="0.1000" fill="#091627"/>
+<circle cx="8.85" cy="81.36" r="0.2000" fill="#8bc1d9"/>
+<circle cx="8.85" cy="81.36" r="0.1000" fill="#091627"/>
 <circle cx="11.4" cy="77.45" r="0.2000" fill="#8bc1d9"/>
 <circle cx="11.4" cy="77.45" r="0.1000" fill="#091627"/>
 <circle cx="11.4" cy="81.36" r="0.2000" fill="#8bc1d9"/>
@@ -9333,14 +9341,14 @@
 <circle cx="17.7" cy="81.36" r="0.1000" fill="#091627"/>
 <circle cx="18.75" cy="81.36" r="0.2000" fill="#8bc1d9"/>
 <circle cx="18.75" cy="81.36" r="0.1000" fill="#091627"/>
-<circle cx="8.53" cy="78.32" r="0.2000" fill="#8bc1d9"/>
-<circle cx="8.53" cy="78.32" r="0.1000" fill="#091627"/>
-<circle cx="11.46" cy="78.32" r="0.2000" fill="#8bc1d9"/>
-<circle cx="11.46" cy="78.32" r="0.1000" fill="#091627"/>
-<circle cx="8.53" cy="80.47" r="0.2000" fill="#8bc1d9"/>
-<circle cx="8.53" cy="80.47" r="0.1000" fill="#091627"/>
-<circle cx="11.46" cy="80.47" r="0.2000" fill="#8bc1d9"/>
-<circle cx="11.46" cy="80.47" r="0.1000" fill="#091627"/>
+<circle cx="6.93" cy="78.32" r="0.2000" fill="#8bc1d9"/>
+<circle cx="6.93" cy="78.32" r="0.1000" fill="#091627"/>
+<circle cx="9.86" cy="78.32" r="0.2000" fill="#8bc1d9"/>
+<circle cx="9.86" cy="78.32" r="0.1000" fill="#091627"/>
+<circle cx="6.93" cy="80.47" r="0.2000" fill="#8bc1d9"/>
+<circle cx="6.93" cy="80.47" r="0.1000" fill="#091627"/>
+<circle cx="9.86" cy="80.47" r="0.2000" fill="#8bc1d9"/>
+<circle cx="9.86" cy="80.47" r="0.1000" fill="#091627"/>
 <circle cx="29.66" cy="60.85" r="0.2000" fill="#8bc1d9"/>
 <circle cx="29.66" cy="60.85" r="0.1000" fill="#091627"/>
 <circle cx="30.66" cy="60.85" r="0.2000" fill="#8bc1d9"/>
@@ -11653,7 +11661,7 @@
 <circle cx="95.5" cy="88.3" r="0.1800" fill="#8bc1d9"/>
 <circle cx="95.5" cy="88.3" r="0.0800" fill="#091627"/>
 <text transform="translate(61.15 11.25) rotate(0) scale(1 -1)" y="0.378" text-anchor="middle" font-weight="bold" font-size="1.350" fill="#f4f8ff">J3</text>
-<text transform="translate(8.0 79.4) rotate(0) scale(1 -1)" y="0.350" text-anchor="middle" font-weight="bold" font-size="1.250" fill="#f4f8ff">J1</text>
+<text transform="translate(6.4 79.4) rotate(0) scale(1 -1)" y="0.350" text-anchor="middle" font-weight="bold" font-size="1.250" fill="#f4f8ff">J1</text>
 <text transform="translate(15.0 82.4) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">FL1</text>
 <text transform="translate(15.8 62.75) rotate(0) scale(1 -1)" y="0.350" text-anchor="middle" font-weight="bold" font-size="1.250" fill="#f4f8ff">U1</text>
 <text transform="translate(21.55 72.63) rotate(0) scale(1 -1)" y="0.273" text-anchor="middle" font-weight="bold" font-size="0.975" fill="#f4f8ff">C1</text>
@@ -11957,7 +11965,7 @@
 <text transform="translate(30.0 101.0) rotate(0) scale(1 -1)" y="1.592" text-anchor="middle" font-weight="bold" font-size="5.688" fill="#f4f8ff">spacelibre</text>
 <text transform="translate(61.0 101.0) rotate(0) scale(1 -1)" y="1.015" text-anchor="middle" font-weight="bold" font-size="3.625" fill="#f4f8ff">IFD    /    ADI</text>
 <text transform="translate(95.0 100.0) rotate(0) scale(1 -1)" y="0.399" text-anchor="middle" font-weight="bold" font-size="1.425" fill="#f4f8ff">1 ADC   /   4 DDC   /   PCIe GEN3 x4</text>
-<text transform="translate(10.0 83.75) rotate(0) scale(1 -1)" y="0.402" text-anchor="middle" font-weight="bold" font-size="1.438" fill="#f4f8ff">J1 LNB</text>
+<text transform="translate(8.4 83.75) rotate(0) scale(1 -1)" y="0.402" text-anchor="middle" font-weight="bold" font-size="1.438" fill="#f4f8ff">J1 LNB</text>
 <text transform="translate(20.35 91.2) rotate(0) scale(1 -1)" y="0.402" text-anchor="middle" font-weight="bold" font-size="1.438" fill="#f4f8ff">J4 EXT</text>
 <text transform="translate(14.5 29.0) rotate(0) scale(1 -1)" y="0.413" text-anchor="middle" font-weight="bold" font-size="1.475" fill="#f4f8ff">J2  REF</text>
 <text transform="translate(14.5 26.3) rotate(0) scale(1 -1)" y="0.367" text-anchor="middle" font-weight="bold" font-size="1.312" fill="#f4f8ff">25 MHz / LOCK</text>
