@@ -299,6 +299,18 @@ Lean `patch_log_step` 证明首版为零时，若条目数为补丁号加一，�
 
 ## 插槽入口判据
 
+### U25 启动消隐与充电
+
+只读 `lnb_ifd_multiband` 可传 `charge_case`，依次为 C219 与模块侧总电容上界（1～1000 µF）、5 V 处负载上界（0～1735 mA）、进入保证供电电流前的时间上界（0～4294967295 µs）。三项均为整数。缺少该组输入时，`entry.charge_upper_us` 和 `entry.charge_before_timer` 为 null。不能用下游电容的最小值核算启动，也不能用总电容最大值核算过压。
+
+[Rust](../firmware/src/ifd_entry.rs) 将 39 nF ±2%、温度系数 30 ppm/K 和 100 K 偏移与 TSTART 比较器及充电电流的上下端组合，向外取整得 9872～13965 µs。达到 9872 µs 也不判提前完成。在压差仍大于 400 mV 且导通电阻不超过 230 mΩ 的假设下，限流下界取 1737 mA，另留 1 mA 给寄生负载。仅适用于正向充电，源端不超过 12.96 V，负载不超过峰值乘以 min(VIN12_F / 5 V, 1)。
+
+用总电荷除以总容量得两端电压的加权平均值。正向充电时该值不低于 VIN12_F 且不高于 SW_OUT。均值达到 12.56 V 前应已首次满足压差复位条件。按 0、1、2、3、4、5、12.56 V 分段，把各段上端的负载向上取整至 mA。容量上界乘各段宽度（mV），除以 1736 mA 扣除该段负载后的净电流，向上取整至 µs 后求和，再加起始延迟。采用 230 µF、1500 mA 和 60 µs 可得 9473 µs。超过预算表示无法由此证明通过。不得反推必然锁断。
+
+[Lean](../proofs/LNB.lean) 的 `entry_charge_mean`、`entry_charge_time`、`entry_charge_demand`、`entry_charge_round`、`entry_charge_six`、`entry_charge_width` 与 `entry_charge_230` 证明均值次序、每段供电和电荷条件下的时间界、负载舍入、正分母、分段相加、整数范围和 230 µF 示例。[Python](../tests/test_ifd_entry.py) 用分数独立复算并拒绝非法输入。这里只证明条件模型，不证明电路满足假设、复位后不再跌落、短路耐受、实物过流动作或可以采集。[ngspice 对照与限制](../hardware/ifd/adi/entry.md#启动和锁断)。
+
+### 运行许可与过压
+
 [U25 硬件和模型](../hardware/ifd/adi/entry.md)由 [no_std Rust](../firmware/src/ifd_entry.rs) 核查供电建立后的观测窗口。只读 MCP `lnb_ifd_multiband` 的 `slot_window` 与启动轨迹同轮提供，缺测字段不补值。原 `startup_match` 只判断启动轨迹，加入插槽条件的结论见 `entry.power_chain_match`。任何结果均不许自动启动。
 
 - `entry_load_floor` 证明 R110 = 2490 Ω 的限流包络向外取整为 1737～1878 mA。软件继续按 1696 mA 检查，未因硬件改动上调。`entry_slot_power` 证明先乘后向上取整的判定与 µW 整数比较等价。`entry_bounds` 覆盖五个 u32 输入中参与功率算术的三项和 u64 中间量。

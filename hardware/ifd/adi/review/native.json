@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "4b5cd615c61424a220856b0677356c435f312457215a3d7218cbdd99c13541a8",
+    "projectId": "f7c006d70f3817d66b321bcbb24e9bf6e1437aff2139df2a45e756f42c9e09fe",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -30129,7 +30129,7 @@
                 "Add into BOM": "yes",
                 "Convert to PCB": "yes",
                 "Device": "bf04300000000013",
-                "Footprint": "ad29000000000142",
+                "Footprint": "bf04800000000002",
                 "PCB Layer": "Default",
                 "Symbol": "ad29000000000128",
                 "Designator": "C218",
@@ -30143,7 +30143,7 @@
                 "Channel ID": "$1I310",
                 "Reuse Block": "",
                 "DeviceName": "SL43_C218",
-                "FootprintName": "SL_C0805"
+                "FootprintName": "SL_C0805_K"
             },
             "altLibs": {
                 "devices": [],
@@ -30231,10 +30231,10 @@
                 "Designator": "C220",
                 "Unique ID": "ifdbf043000000000dc",
                 "Name": "={Manufacturer Part}",
-                "Manufacturer": "KEMET",
-                "Manufacturer Part": "C0805C223J5GACTU",
-                "Value": "22nF",
-                "Tolerance": "5%",
+                "Manufacturer": "Murata",
+                "Manufacturer Part": "GCM21B5C2A393GE02L",
+                "Value": "39nF",
+                "Tolerance": "2%",
                 "Group ID": "",
                 "Channel ID": "$1I312",
                 "Reuse Block": "",

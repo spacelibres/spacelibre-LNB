@@ -45,7 +45,7 @@ class Entry(unittest.TestCase):
         pair("C218","470nF","FUSE_OUT","GND")
         pair("C219","4.7uF","SW_OUT","GND")
         pair("R111","0.33R","SW_OUT","VIN12_F")
-        pair("C220","22nF","SW_TSTART","GND")
+        pair("C220","39nF","SW_TSTART","GND")
         pair("R35","10000R","V1V8_IO","DIG_PG")
         for i,(r,a,b) in enumerate([(475000,"FUSE_OUT","SW_UV"),(82500,"SW_UV","GND"),
                                    (470000,"FUSE_OUT","SW_OV"),(59000,"SW_OV","GND"),
@@ -64,10 +64,84 @@ class Entry(unittest.TestCase):
         self.assertLess(max(limits),2100)
         self.assertLess(.95,150e3*.99**2*8e-6)
         self.assertLess(150e3*1.01**2*12e-6,2)
-        timer = [22000*(1+.05*d)*(1+.003*t)*(1.5+.075*v)/(5+.5*i)
+        timer = [39000*(1+.02*d)*(1+.003*t)*(1.5+.075*v)/(5+.5*i)
                  for d,t,v,i in product(signs,repeat=4)]
-        self.assertEqual((round(min(timer),3),round(max(timer),3)),(5398.755,8109.255))
+        self.assertEqual((round(min(timer),3),round(max(timer),3)),(9872.747,13964.769))
         self.assertLess(220*12.96/(min(limits)/1000-1),min(timer))
+
+    def test_charge_deadline(self):
+        cfg = config(1975000000,source="J1")
+        hi = 2**32-1
+        vectors = list(product((1,181,220,230,239,240,1000),
+                               (0,1,1250,1350,1500,1501,1696,1735),(0,60,hi)))
+        vectors += [(230,1500,458),(230,1500,459)]
+        rows = batch(self.exe,[cfg]+[dict(cfg,charge_case=v) for v in vectors],TOOL)
+        for key in ("charge_upper_us","charge_before_timer"):
+            self.assertIsNone(rows[0]["entry"][key])
+        for row,(cap,ma,ramp) in zip(rows[1:],vectors,strict=True):
+            e = row["entry"]
+            self.assertEqual(e["c220_pf"],39000)
+            self.assertEqual(e["timer_us"],[9872,13965])
+            # Independent charge balance in nC. Bound the switched load by
+            # the top of each interval, rounding available mA down.
+            ticks = ramp
+            for low,high in zip((0,1000,2000,3000,4000,5000),(1000,2000,3000,4000,5000,12560)):
+                net = floor(1736 - ma * min(Fraction(high,5000),1))
+                charge = cap*(high-low)
+                span = ceil(Fraction(charge,net))
+                self.assertLess((span-1)*net,charge)
+                self.assertGreaterEqual(span*net,charge)
+                ticks += span
+            self.assertEqual(e["charge_upper_us"],ticks)
+            self.assertIs(e["charge_before_timer"],ticks<9872)
+            self.assertIsNone(e["power_chain_match"])
+            self.assertFalse(e["inrush_verified"] or row["stream_authorized"])
+        self.assertTrue(rows[-2]["entry"]["charge_before_timer"])
+        self.assertFalse(rows[-1]["entry"]["charge_before_timer"])
+        invalid = [None,[],[1,0],[230,1500,60,0],[0,1,2],[1001,1,2],[230,1736,60],
+                   [230,-1,60],[230,1500,hi+1],[True,1,2],[1,1.5,2],[1,1,False]]
+        batch(self.exe,[dict(cfg,charge_case=v) for v in invalid],TOOL,invalid=True)
+
+    def test_charge_and_surge_limits(self):
+        cfg = config(1975000000,source="J1")
+        # One illustrative sweep only. For a qualified part use *different*
+        # min and max capacitances for the two checks below.
+        bounds = [(94,94),(95,95),(233,233),(234,234),(95,233),(94,234)]
+        cases = [dict(cfg,charge_case=[hi+6,1500,60],
+                      series_case=[12960,15000,16740,lo,6,100000]) for lo,hi in bounds]
+        rows = batch(self.exe,cases,TOOL)
+        for row,(lo,hi) in zip(rows,bounds,strict=True):
+            e = row["entry"]
+            self.assertIs(e["charge_before_timer"],hi<=233)
+            self.assertIs(e["damped_below_limit"],lo>=95)
+            self.assertFalse(row["hardware_run"] or row["stream_authorized"] or e["inrush_verified"])
+            self.assertIsNone(e["power_chain_match"])
+
+    def test_murata_reflow_lands(self):
+        codes = {"GRM21BR60J226ME39L","GRM21BR71E475KA73L","GCM21B5C2A393GE02L"}
+        for parts in (self.parts,{v["props"]["Designator"]:v for v in load("board.json").values()}):
+            cap = parts["C220"]["props"]["Footprint"]
+            original = parts["C218"]["props"]["Footprint"]
+            self.assertNotEqual(cap,original)
+            owners = {ref for ref,c in parts.items() if c["props"]["Footprint"]==cap}
+            self.assertEqual(len(owners),42)
+            self.assertEqual(owners,{ref for ref,c in parts.items()
+                                     if c["props"].get("Manufacturer Part") in codes})
+            self.assertEqual([ref for ref,c in parts.items() if c["props"]["Footprint"]==original],
+                             ["C218"])
+        for file in ("pcb/PCB1.epcb2","sch/Schematic1/P1.esch2"):
+            expected = {cap:(.76,1.30),original:(1.02,1.42)}
+            coords = {k:[] for k in expected}
+            for h,v in records(PROJECT/file):
+                if h["type"]=="DOCHEAD":
+                    uid = v["uuid"]
+                if h["type"]=="PAD" and uid in expected:
+                    p = v["defaultPad"]
+                    self.assertEqual((v["layerId"],v["hole"],p["padType"]),(1,None,"RECT"))
+                    coords[uid].append((v["num"],*[round(n*.0254,5) for n in
+                                      (v["centerX"],v["centerY"],p["width"],p["height"])]))
+            for uid,dim in expected.items():
+                self.assertCountEqual(coords[uid],[("1",-.98,0,*dim),("2",.98,0,*dim)])
 
     def test_series_pads_and_no_bypass(self):
         parts = self.parts
@@ -143,7 +217,10 @@ class Entry(unittest.TestCase):
             if page and h["type"]=="TEXT":
                 text.setdefault((v["x"],v["y"]),[]).append(v["value"])
         board = {v["props"]["Designator"]: v["props"] for v in load("board.json").values()}
-        for ref,value,mpn in (("R105","475000R","RT0603BRD07475KL"),
+        for part in (board["C220"],self.parts["C220"]["props"]):
+            self.assertEqual((part["Manufacturer"],part["Tolerance"]),("Murata","2%"))
+        for ref,value,mpn in (("C220","39nF","GCM21B5C2A393GE02L"),
+                              ("R105","475000R","RT0603BRD07475KL"),
                               ("R107","470000R","RT0603BRD07470KL"),
                               ("R108","59000R","RT0603BRD0759KL"),
                               ("R110","2490R","RT0603BRD072K49L"),

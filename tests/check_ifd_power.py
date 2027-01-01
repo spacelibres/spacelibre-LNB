@@ -171,57 +171,99 @@ Cbulk fused 0 {22*len(cin)}u
 assert resistor(110)==2490 and resistor(109)==150000
 assert resistor(111)==.33 and [pin("R111",n) for n in (1,2)]==["SW_OUT","VIN12_F"]
 for ref,net,value in (("C218","FUSE_OUT","470nF"), ("C219","SW_OUT","4.7uF"),
-                      ("C220","SW_TSTART","22nF")):
+                      ("C220","SW_TSTART","39nF")):
     assert pin(ref,1)==net and pin(ref,2)=="GND" and parts[ref]["props"]["Value"]==value
 assert all(pin("U25",i)=="FUSE_OUT" for i in (1,2,3))
 assert all(pin("U25",i)=="SW_OUT" for i in (13,14,15))
 limit = 4500*.965/(resistor(110)*1.001*1.0025)
-blank_us = 22*.95*.997*1.425/5.5*1000
-for volts,cap,amps,rd in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,1.25,1.35,1.5,2),(.324,.336)):
+assert parts["C220"]["props"]["Manufacturer Part"]=="GCM21B5C2A393GE02L"
+assert parts["C220"]["props"]["Tolerance"]=="2%"
+high_limit = 4500*1.035/(resistor(110)*.999*.9975)
+# Compare timing only. CLMODE, operation blanking and load limits do not change.
+def charge(volts,cap,amps,rd,nf,tol,longest=False,short=None,staged=False):
+    ct = nf*((1+tol)*1.003 if longest else (1-tol)*.997)
+    vt,ua,ilim = (1.575,4.5,high_limit) if longest else (1.425,5.5,limit)
+    blank_us = ct*vt/ua*1000
+    shunt = f"Rshort {short} 0 .001" if short else ""
+    # A test stimulus, not a claim that RUN1/2 are independently switchable.
+    # Ramp from 1.5 A to the operating ceiling only after 12 ms.
+    load = "PWL(0 1.50 28.1m 1.50 28.2m 1.696)" if staged else str(amps)
     stop = 16100+blank_us
     sw = simulate(f"""U25 charge / load stress
 Vslot slot 0 PWL(0 0 100u {volts})
 Rsource slot vin 0.05
 C218 vin 0 .47u
 Vgate gate 0 PWL(0 0 16100u 0 16160u 1)
-C220 timer 0 {22*.95*.997}n
+C220 timer 0 {ct}n
 Vbias bias 0 1
 Rpull bias latch_n 10k
 Sfault latch_n 0 timer 0 latched OFF
-.model latched SW(Ron=.1 Roff=1e12 Vt=.6625 Vh=.7625)
-Bcharge 0 timer I=(v(latch_n)>.5 && time>16100u && v(vin)-v(out)>.4) ? 5.5u : -v(timer)/260
+.model latched SW(Ron=.1 Roff=1e12 Vt={(vt-.1)/2} Vh={(vt+.1)/2})
+Bcharge 0 timer I=(v(latch_n)>.5 && time>16100u && v(vin)-v(out)>.4) ? {ua}u : -v(timer)/260
 Btrip trip 0 V=(v(latch_n)<.5) ? 1 : 0
-Bswitch vin feed I=(v(trip)>.5) ? 0 : min(v(gate)*{limit},max(0,(v(vin)-v(out))/.230))
+Bswitch vin feed I=(v(trip)>.5) ? 0 : min(v(gate)*{ilim},max(0,(v(vin)-v(out))/.230))
 Vprobe feed out 0
 C219 out 0 4.7u
 R111 out bus {rd}
 Cout bus 0 {cap-4.7}u
-Bload bus 0 I={amps}*min(1,max(0,v(bus)/5))
+Vload load 0 {load}
+{shunt}
+Bload bus 0 I=v(load)*min(1,max(0,v(bus)/5))
 Rleak out 0 1Meg
-.tran .25u 24m
+.tran .25u 34m
 .meas tran mpeak MAX i(Vprobe)
 .meas tran mslot MIN i(Vslot)
 .meas tran mgap FIND par('v(vin)-v(out)') AT={stop-.1}u
-.meas tran mreset FIND v(timer) AT=24m
+.meas tran mreset FIND v(timer) AT=34m
 .meas tran mpeakcap MAX v(timer)
 .meas tran mtrip MAX v(trip)
-.meas tran mfinish FIND v(trip) AT=24m
-.meas tran mend FIND v(bus) AT=24m
-.meas tran mdiss INTEG par('v(vin,out)*i(Vprobe)') FROM=16.1m TO=24m
-.meas tran mrd INTEG par('v(out,bus)*v(out,bus)/{rd}') FROM=16.1m TO=24m
-.meas tran mcut FIND i(Vprobe) AT=24m""")
-    assert abs(sw["mpeak"]-limit)<1e-4 and limit-1e-4 < -sw["mslot"] < limit+.001
+.meas tran mfinish FIND v(trip) AT=34m
+.meas tran mend FIND v(bus) AT=34m
+.meas tran mdiss INTEG par('v(vin,out)*i(Vprobe)') FROM=16.1m TO=34m
+.meas tran mrd INTEG par('v(out,bus)*v(out,bus)/{rd}') FROM=16.1m TO=34m
+.meas tran mcut FIND i(Vprobe) AT=34m""")
+    assert abs(sw["mpeak"]-ilim)<1e-4 and ilim-1e-4 < -sw["mslot"] < ilim+.001
     cut = sw["mtrip"]>.5
     assert cut==(sw["mfinish"]>.5)==(sw["mgap"]>.4)
     assert abs(sw["mreset"])<1e-4
+    if staged:
+        assert not cut and sw["mpeakcap"]<vt
     if cut:
-        assert abs(sw["mpeakcap"]-1.425)<.001
-        assert amps>1.35 and sw["mend"]<1 and abs(sw["mcut"])<1e-6
+        assert abs(sw["mpeakcap"]-vt)<.001
+        assert (short or amps>1.35) and sw["mend"]<1 and abs(sw["mcut"])<1e-6
     else:
         assert amps<2 and sw["mgap"]<.4 and abs(sw["mend"]-(volts-amps*(.28+rd)))<.002
-    print("SIM entry V uF A",volts,cap,amps,"peak_A",sw["mpeak"],"slot_A",-sw["mslot"],
+    assert sw["mgap"]>0 and sw["mdiss"]>0
+    print("SIM", "entry" if nf==39 and not (short or staged) else "comparison", "V uF A",volts,cap,amps,"peak_A",sw["mpeak"],"slot_A",-sw["mslot"],
           "gap_at_deadline_V",sw["mgap"],"timer_cut",cut,"end_V",sw["mend"],"rd",rd,
-          "U25_mJ",round(1000*sw["mdiss"],4),"R111_mJ",round(1000*sw["mrd"],4))
+          "U25_mJ",round(1000*sw["mdiss"],4),"R111_mJ",round(1000*sw["mrd"],4),
+          "C220_nF",nf,"deadline_us",round(blank_us,3),"short",short,"staged",staged,
+          "timer_peak_V",sw["mpeakcap"])
+    return cut,sw
+
+
+for volts,cap,amps,rd in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,1.25,1.35,1.5,2),(.324,.336)):
+    cut,_ = charge(volts,cap,amps,rd,39,.02)
+    assert cut == (amps==2)
+    if amps==1.5:
+        prior,_ = charge(volts,cap,amps,rd,22,.05)
+        assert prior == (volts!=11.04 or cap==220)
+
+# Stress above the original bulk capacitance, including a delayed load.
+for volts,rd in product((11.04,12,12.96),(.324,.336)):
+    assert not charge(volts,230,1.5,rd,39,.02)[0]
+    assert charge(volts,230,1.696,rd,39,.02)[0]
+    assert not charge(volts,230,1.696,rd,39,.02,staged=True)[0]
+# Hard short before and after R111 at the opposite timer and ILIM corner.
+# No thermal shutdown, fast-trip dynamics or pulse rating assumed here.
+for rd,node in product((.324,.336),("out","bus")):
+    before = None
+    for nf,tol in ((22,.05),(39,.02)):
+        cut,sw = charge(12.96,230,0,rd,nf,tol,longest=True,short=node)
+        assert cut and sw["mend"]<.001
+        if before is not None:
+            assert sw["mdiss"] > before
+        before = sw["mdiss"]
 
 # Historical no-damping control. # Actual R107/R108 drive a hysteretic detector. No scheduled turn-off.
 # The voltage source is applied *after* F1, not a model of the slot.

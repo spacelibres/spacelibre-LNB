@@ -13,6 +13,41 @@ pub const LOAD_CEILING_MA: u32 = 1696;
 const _: () = assert!(LOAD_CEILING_MA < LIMIT_MA[0] && LIMIT_MA[1] < 2100);
 pub const SERIES_MOHM: [u32; 2] = [324, 336];
 
+/// C220, C0G ±2%, 30 ppm/K over 100 K. TSTART in us, rounded out.
+pub const TIMER_PF: u64 = 39_000;
+pub const TIMER_US: [u64; 2] = [
+    TIMER_PF * 98 * 997 * 1425 / (100 * 1000 * 5500),
+    (TIMER_PF * 102 * 1003 * 1575).div_ceil(100 * 1000 * 4500),
+];
+// Conditional model only. Reserve 1 mA for leakage. While VIN - SW_OUT
+// exceeds 400 mV, even a 230 milliohm switch allows the chosen floor.
+const CHARGE_MA: u32 = LIMIT_MA[0] - 1;
+const RESET_GAP_MV: u32 = 400;
+const _: () = assert!(LIMIT_MA[0] * 230 <= RESET_GAP_MV * 1000);
+
+/// Time to first timer reset, assuming a load bounded by
+/// load_ma * min(VIN12_F / 5 V, 1). The charge-weighted mean voltage
+/// lies between VIN12_F and SW_OUT. Bound each band's load at its top.
+/// ramp_us covers the entire interval until guaranteed source current.
+/// Not valid for arbitrary constant-power loads or fast current trips.
+pub fn charge_upper_us(total_uf: u32, load_ma: u32, ramp_us: u32) -> Option<u64> {
+    if !(1..=1000).contains(&total_uf) || load_ma >= CHARGE_MA {
+        return None;
+    }
+    let mut elapsed = u64::from(ramp_us);
+    for band in 1..=6 {
+        let width_mv = if band == 6 {
+            SLOT_MAX_MV - RESET_GAP_MV - 5000
+        } else {
+            1000
+        };
+        let demand_ma = (load_ma * band.min(5)).div_ceil(5);
+        let budget_ma = CHARGE_MA - demand_ma;
+        elapsed += u64::from((total_uf * width_mv).div_ceil(budget_ma));
+    }
+    Some(elapsed)
+}
+
 /// Upper bus voltage for one bounded SW_OUT pulse. At isolation, only C219
 /// may keep feeding the bus. The 16 equal substeps use 1-x <= exp(-x).
 /// Use the entire pulse, not just the time from OVLO trip to disconnect.

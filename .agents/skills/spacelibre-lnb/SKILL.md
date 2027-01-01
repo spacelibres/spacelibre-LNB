@@ -5,6 +5,8 @@ description: 审查 ADI 主版与国产备选、国产控制 SoC 的 LNB V2 和 
 
 从仓库根目录读取 AGENTS.md、docs/quality.md 和 docs/verification.md。硬件版号读取 hardware/lnb-v1/V1.lock.json，见 hardware/lnb-v1/README.md。软件版本以 Cargo.toml 为准。先核对冻结清单，严格区分询价、首板下单、上电和整机验收。
 
+- 评审 U25 启动时核 C220 为村田 GCM21B5C2A393GE02L、39 nF ±2%。核对 42 颗村田 0805 的 84 个钢网开口，C218 独立复核。只读 lnb_ifd_multiband 的 charge_case 按顺序给总电容上界 µF、5 V 后负载 mA 和建立供电电流前的总延迟 µs。仅在线性升至 5 V 后恒流的负载上界适用，条件缺失则省略。核对 entry.timer_us、charge_upper_us、charge_before_timer。对照原 22 nF、上电直载、分段加载及两处短路。不能把软件运行上限 1696 mA 当作启动保证，不能把延长消隐当作实板保护合格。
+
 - 按 docs/quality.md 的编译与清理规则执行。统一用 python tests/verify.py 生成唯一一套最新成果，核对 target/verified.json 版本和散列。失败保留上一套。临时 Cargo 调试使用专用输出目录，结束及时清理。禁止清理计算记录、原始录波、验证证据或其他工程的缓存。
 
 - 每次提交都核对 HEAD 的软件版本，只将补丁号加 1。同步 Cargo.toml、Cargo.lock 和 CHANGELOG.md，顶部只增一条中文记录，依次列出变更、验证和限制。暂存后执行 python tests/check_version.py --staged、python tests/verify.py 及 README 交叉构建。核对 MCP 初始化响应的 serverInfo.version 和工具结果中的 version。补写验证结果后再次暂存检查。提交后报告版本、提交号和记录链接。硬件标签和发布授权单独管理。

@@ -4,8 +4,8 @@ use spacelibre_lnb::ifd_adc as adc;
 use spacelibre_lnb::ifd_adi::ADC_HZ;
 use spacelibre_lnb::ifd_clock::{self as u5, termination_grid, Op, Plan, Sample, DEADLINE_US};
 use spacelibre_lnb::ifd_entry::{
-    damped_upper_uv, surge_upper_uv, Window, LIMIT_MA, LOAD_CEILING_MA, RECOVERY_MV,
-    REGULATOR_MAX_MV, SERIES_MOHM, SETI_OHM, SLOT_MAX_MV, TRIP_MV,
+    charge_upper_us, damped_upper_uv, surge_upper_uv, Window, LIMIT_MA, LOAD_CEILING_MA, RECOVERY_MV,
+    REGULATOR_MAX_MV, SERIES_MOHM, SETI_OHM, SLOT_MAX_MV, TIMER_PF, TIMER_US, TRIP_MV,
 };
 use spacelibre_lnb::ifd_multiband::{bank, Source};
 use spacelibre_lnb::ifd_transport::{Block, Layout};
@@ -256,6 +256,7 @@ pub fn check(args: &Value) -> Option<Value> {
                 | "slot_window"
                 | "surge_bounds"
                 | "series_case"
+                | "charge_case"
         )
     }) {
         return None;
@@ -285,6 +286,15 @@ pub fn check(args: &Value) -> Option<Value> {
     };
     let window = match a.get("slot_window") {
         Some(row) => Some(slot_window(row)?),
+        None => None,
+    };
+    let charge = match a.get("charge_case") {
+        Some(row) => {
+            let [total, load, ramp] = row.as_array()?.as_slice() else {
+                return None;
+            };
+            Some(charge_upper_us(field(total)?, field(load)?, field(ramp)?)?)
+        }
         None => None,
     };
     let damped = match a.get("series_case") {
@@ -370,6 +380,8 @@ pub fn check(args: &Value) -> Option<Value> {
         "startup_match":startup_match,
         "entry":{"switch":"MAX17613AATP+T","load_ceiling_ma":LOAD_CEILING_MA,
             "seti_ohm":SETI_OHM,"current_limit_ma":LIMIT_MA,"series_mohm":SERIES_MOHM,
+            "c220_pf":TIMER_PF,"timer_us":TIMER_US,
+            "charge_upper_us":charge,"charge_before_timer":charge.map(|t| t<TIMER_US[0]),
             "damped_upper_uv":damped,
             "damped_below_limit":damped.map(|p| p<u64::from(REGULATOR_MAX_MV)*1000),
             "trip_mv":TRIP_MV,"recovery_mv":RECOVERY_MV,
@@ -395,6 +407,10 @@ pub fn schema() -> Value {
     "description":"Calculate AD9699 J1 or J4 plan for 1, 2 or 4 centers in Hz. Check clock, ADC transactions, two ILAS lanes, SLIF 3 headers or unpack two aligned JESD RX beats. Rates are [numerator,denominator]. No hardware or sync authorization.",
     "inputSchema":{"type":"object","additionalProperties":false,
     "required":["source","centers_hz"],"properties":{
+      "charge_case":{"type":"array","minItems":3,"maxItems":3,
+        "description":"U25 startup model only [C219 plus bus upper uF, peak mA linear to 5 V then flat, delay to guaranteed charge current us]. Assumes 400 mV reset, 1736 mA net supply before load. No startup or stream authorization.",
+        "prefixItems":[{"type":"integer","minimum":1,"maximum":1000},
+          {"type":"integer","minimum":0,"maximum":1735},{"type":"integer","minimum":0,"maximum":u32::MAX}]},
       "series_case":{"type":"array","minItems":6,"maxItems":6,
         "description":"Isolated pulse model only [initial mV, SW_OUT maximum mV, full pulse ns, bus minimum uF, C219 maximum uF, other overshoot uV]. Include charge sharing. No authorization.",
         "prefixItems":[{"type":"integer","minimum":0,"maximum":60000},{"type":"integer","minimum":0,"maximum":60000},

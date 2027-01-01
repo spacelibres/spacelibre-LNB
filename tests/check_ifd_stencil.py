@@ -43,6 +43,10 @@ def check_neck(opening, foil):
 
 
 def inspect(root, pins, objects, geometry, layer):
+    with (root/"review/bom.csv").open(encoding="utf8") as f:
+        murata = {r["ref"] for r in csv.DictReader(f)
+                  if r["mpn"] in {"GRM21BR60J226ME39L","GRM21BR71E475KA73L","GCM21B5C2A393GE02L"}}
+    assert len(murata)==42 and {"C219","C220"} <= murata
     with (root/"stencil.csv").open(encoding="utf8") as f:
         zones = list(csv.DictReader(f))
     assert [(r["side"],r["zone"],int(r["foil_um"])) for r in zones] == [
@@ -108,6 +112,13 @@ def inspect(root, pins, objects, geometry, layer):
             i, = hits
             assert i not in owners,(pin,owners.get(i))
             owners[i] = pin
+            if ref in murata or ref=="C218":
+                assert side=="T"
+                p = paste[i]
+                assert pt.distance(p.centroid)<.0001,pin
+                dims = sorted((p.bounds[2]-p.bounds[0],p.bounds[3]-p.bounds[1]))
+                expected = (1.02,1.42) if ref=="C218" else (.76,1.30)
+                assert math.dist(dims,expected)<.0001 and p.equals(p.envelope),pin
             if ref in ("U2","U6","U5","T1"):
                 p = paste[i]
                 assert pt.distance(p.centroid)<.0001,pin
@@ -118,6 +129,11 @@ def inspect(root, pins, objects, geometry, layer):
                 assert type(apertures[i].aperture).__name__==shape
         assert len(owners)==(1999 if side=="T" else 15)
         if side=="T":
+            mlcc = {v:paste[i] for i,v in owners.items() if v.split("_")[0] in murata}
+            assert len(mlcc)==84
+            for ref in murata:
+                assert abs(mlcc[ref+"_1"].distance(mlcc[ref+"_2"])-1.2)<.0001,ref
+            print("Murata 0805 paste",len(mlcc),"gap mm",1.2)
             assert ep=={"U5_EP":1,"U25_21":1,"T1_G":6}
             rectangles = {"U5_EP":[(50.25,46,6.3,6.3)],"U25_21":[(112,22,2.85,2.85)],
                           "T1_G":[(32.65,65.4,6,8.128),(29.118,62.838,1.064,3.004),

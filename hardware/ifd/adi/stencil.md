@@ -1,6 +1,6 @@
 # ADI 接收卡双面钢网评审
 
-**状态为待工艺复核。禁止用 0.0.45 的正面钢网。** 本轮在同一 P1、PCB1 修订封装，保留双面机贴。板厂需将[厚度与坐标](stencil.csv)和同版原生 GTP、GBP 一起复核。Gerber 的二维开口不携带阶梯厚度。禁止直接用默认等厚钢网替代。
+**状态为待工艺复核。旧版钢网与本版 42 颗电容的开口不符，禁止混用。** 本轮在同一 P1、PCB1 修订封装，保留双面机贴。板厂需将[厚度与坐标](stencil.csv)和同版原生 GTP、GBP 一起复核。Gerber 的二维开口不携带阶梯厚度。禁止直接用默认等厚钢网替代。
 
 ## 发现与修复
 
@@ -14,10 +14,17 @@
 |T1 BAL-0006SMG|3 + 42|信号盘 Ø1.0668 mm。地窗覆盖六块地铜总面积的 53.009%。[Marki Rev H 第 11 页](https://markimicrowave.com/assets/e61dd0e3-ab2d-47ee-8f1a-5fe1b314458b/BAL-0006SMG-SURFACE-MOUNT%20BROADBAND%20BALUN.pdf#page=11)用于核对铜盘。分窗为本卡设计，需验证侧地焊接、空洞和射频损耗。|
 |U25|20 + 4|EP 分窗面积比 59.588%。保留四角外侧地孔，需 X 光复核。|
 |R111|2|两个 1.55 × 3.60 mm 的等大矩形。见[限压与启动](entry.md)。|
-|其余正面|1034|含 J1、J4 各 5 个开口。|
+|村田 0805|84|每个开口为 0.76 × 1.30 mm，两窗之间 1.20 mm。|
+|其余正面|950|含 J1、J4 各 5 个开口。|
 |背面|15|R102、R103、C96、U24、R104、C217。两只 100 Ω 端接位于 U2 背面，每段支线约 0.721 mm。|
 
 2098 个飞针落点扣除 J3 的 64 指和 TP1 的 12 个触点，剩 2022 个贴装焊盘。其中 2014 个各有一个开口，另 8 个大焊盘分成 71 窗。正面 2070 个，背面 15 个。禁止把位号数、逻辑脚数或焊盘数直接当成钢网开口数。
+
+### 村田回流焊尺寸
+
+原 SL_C0805 每个焊盘 1.02 × 1.42 mm，内距 0.94 mm。按 [GCM21B5C2A393GE02 第 27 页](https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCM21B5C2A393GE02-01A-EN_PDF_CERAMICCAPACITORSMD#page=27)、[GRM21BR71E475KA73 第 26 页](https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM21BR71E475KA73-01.pdf#page=26)和 [GRM21BR60J226ME39 第 27 页](https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GRM21BR60J226ME39-01A-EN_PDF_CERAMICCAPACITORSMD#page=27)表 2，三种料号长宽公差为 ±0.15 mm。内距 a 取 1.20 mm，焊盘长度 b 允许 0.60～0.80 mm，宽度 c 允许 1.20～1.40 mm。保留中心距 1.96 mm，令 b 为 0.76 mm，c 为 1.30 mm。适用于 C219、C220 和 40 颗 GRM21BR60J226ME39L。C218 为 KEMET，分离到 SL_C0805_K 保留原铜盘，仍须单独确认贴装窗口。
+
+[双端封装核对](../../../tests/test_ifd_entry.py)读取 P1、PCB1 及网表。[钢网核对](../../../tests/check_ifd_stencil.py)按物料和飞针逐个检查 84 个窗口的位置、形状、尺寸及两窗内距，另查 C218 两窗。阻焊、锡膏量、贴装公差、两端热不平衡和回流立碑需工厂验证。
 
 ## 厚度与过渡
 

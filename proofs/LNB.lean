@@ -1399,6 +1399,60 @@ theorem entry_load_floor :
       (2490 * 999 * 9975) = 1878 ∧
     (1696 : ℕ) < 1737 ∧ (1878 : ℕ) < 2100 := by decide
 
+-- U25 startup. The mean potential defined by the stored charge sits
+-- between the two rails whenever current through R111 is forward.
+theorem entry_charge_mean (a b u v : ℚ) (ha : 0 < a) (hb : 0 < b) (h : v ≤ u) :
+    v ≤ (a*u+b*v)/(a+b) ∧ (a*u+b*v)/(a+b) ≤ u := by
+  rw [le_div_iff₀ (add_pos ha hb), div_le_iff₀ (add_pos ha hb)]
+  constructor
+  · linarith [mul_le_mul_of_nonneg_left h ha.le]
+  · linarith [mul_le_mul_of_nonneg_left h hb.le]
+
+-- A positive floor for the net input current gives a bound on time
+-- spent in each voltage interval. This also covers a partial interval.
+theorem entry_charge_time (q i t budget width cap : ℚ)
+    (ht : 0 ≤ t) (hi : 0 < budget) (hfloor : budget ≤ i)
+    (hcharge : i*t ≤ q) (hcap : q ≤ cap*width) :
+    t ≤ cap*width/budget := by
+  rw [le_div_iff₀ hi, mul_comm]
+  exact (mul_le_mul_of_nonneg_right hfloor ht).trans (hcharge.trans hcap)
+
+theorem entry_charge_demand (m k : ℕ) (hm : m < 1736) (hk : k ≤ 5) :
+    m*k ≤ ((m*k+4)/5)*5 ∧ (m*k+4)/5 < 1736 := by
+  have := Nat.mul_le_mul_left m hk
+  omega
+
+def chargeSpan (cap width budget : ℕ) : ℕ :=
+  (cap*width + budget - 1) / budget
+
+theorem entry_charge_round (cap width budget : ℕ) (h : 0 < budget) :
+    cap*width ≤ chargeSpan cap width budget * budget ∧
+    chargeSpan cap width budget * budget < cap*width + budget := by
+  unfold chargeSpan
+  have hr := Nat.mod_lt (cap*width+budget-1) h
+  have he := Nat.div_add_mod (cap*width+budget-1) budget
+  rw [Nat.mul_comm budget] at he
+  omega
+
+theorem entry_charge_six (actual bound : Fin 6 → ℚ) (ramp delay : ℚ)
+    (hr : ramp ≤ delay) (h : ∀ j, actual j ≤ bound j) :
+    ramp + ∑ j, actual j ≤ delay + ∑ j, bound j :=
+  add_le_add hr (Finset.sum_le_sum fun j _ => h j)
+
+theorem entry_charge_width (cap width : ℕ) (hc : cap ≤ 1000) (hw : width ≤ 7560) :
+    cap*width + 1736 < 2^32 ∧ 4294967295 + 6*(cap*width+1736) < 2^64 := by
+  have := Nat.mul_le_mul hc hw
+  omega
+
+theorem entry_charge_230 :
+    (1737 : ℕ)*230 ≤ 400*1000 ∧
+    (39000 : ℕ)*98*997*1425 / (100*1000*5500) = 9872 ∧
+    ((39000 : ℕ)*102*1003*1575 + 450000000 - 1) / 450000000 = 13965 ∧
+    60 + chargeSpan 230 1000 1436 + chargeSpan 230 1000 1136 +
+    chargeSpan 230 1000 836 + chargeSpan 230 1000 536 +
+    chargeSpan 230 1000 236 + chargeSpan 230 7560 236 = 9473 ∧
+    (9473 : ℕ) < 9872 := by decide
+
 -- Constant worst pulse, one of sixteen intervals. Monotonicity allows
 -- the rounded upper result to replace the previous exact voltage.
 theorem entry_rc_step (p v upper x : ℝ) (hv : v ≤ upper) (hp : upper ≤ p)
