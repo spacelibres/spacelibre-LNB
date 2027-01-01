@@ -1326,4 +1326,33 @@ theorem clk_vco_placement :
     (800000 : ℕ) > 270002 + 200000 + 300000 ∧ (54884 : ℕ) < 249999 := by
   decide
 
+-- U25. The lower 3.5% limit at maximum R110 (0.1%, 25 ppm/K,
+-- 100 K excursion) is floored to whole mA for the slot monitor.
+theorem entry_load_floor :
+    (4500000 : ℕ) * 965 * 10000 / (2550 * 1001 * 10025) = 1696 ∧
+    (1696 : ℕ) < 2100 := by decide
+
+theorem entry_slot_power (hi ma other : ℕ) :
+    (hi * ma + 999) / 1000 + other ≤ 25000 ↔
+    hi * ma + 1000 * other ≤ 25000000 := by omega
+
+theorem entry_bounds (hi ma other : ℕ) (hv : hi ≤ 4294967295)
+    (hi' : ma ≤ 4294967295) (hp : other ≤ 4294967295) :
+    hi * ma + 999 < 18446744073709551616 ∧
+    (hi * ma + 999) / 1000 + other < 18446744073709551616 := by
+  have hm := Nat.mul_le_mul hv hi'
+  omega
+
+theorem entry_chain (slot ramp link : Option Bool) :
+    let start := match ramp, link with
+      | some false, _ | _, some false => some false
+      | some true, some true => some true
+      | _, _ => none
+    (match slot, start with
+     | some false, _ | _, some false => some false
+     | some true, some true => some true
+     | _, _ => none) = some true ↔
+    slot = some true ∧ ramp = some true ∧ link = some true := by
+  exact (clk_combined_gate _ _).trans (and_congr_right fun _ => clk_combined_gate ramp link)
+
 end LNB

@@ -117,12 +117,12 @@ for x,y in vias:
     cols.append(island(x,y,'G1'))
 n,groups=connected_components(coo_matrix(([1]*len(rows),(rows,cols)),shape=(len(pieces),)*2),directed=False)
 
-assert len(rows) == 1287 * 7 + 4
+assert len(rows) == 1302 * 7 + 4
 native = json.loads((root/'review/native.json').read_bytes())['components']
 by_pin = {part['props']['Designator']+'_'+pin:info['net']
           for part in native.values() for pin,info in part['pinInfoMap'].items()}
 pins = json.loads(z.read('FlyingProbeTesting.json'))['pins']['rows']
-assert len(pins) == 2057 and set(by_pin) == {row[1] for row in pins}
+assert len(pins) == 2096 and set(by_pin) == {row[1] for row in pins}
 # Check rear LVDS loads, VCO bypass and GPIO3 isolation. Treat
 # J3 A fingers separately. They are copper contacts, never solder-paste pads.
 paste = [geometry(o) for o in objects("GBP")]
@@ -158,6 +158,40 @@ for ref,(_,_,x,y,side,kind,net,*_) in rear.items():
     assert drill_centers.distance(flash)>.28
     print("rear",ref,net,"ink_to_paste_mm",round(ink.distance(flash),3),
           "nearest_drill_center_mm",round(drill_centers.distance(flash),3))
+# Inspect manufacturing output, including overlapping stencil flashes that
+# disappear if merged first. These are DFM screens, not assembly guarantees.
+entry = {r[1]: r for r in pins if r[1].startswith(("U25_", "C218_", "C219_", "C220_",
+                                                  "R105_", "R106_", "R107_", "R108_", "R109_", "R110_"))}
+assert len(entry) == 39
+
+
+def top_near(suffix):
+    return [geometry(o) for o in objects(suffix) if o.bounding_box()[0][0] < 122 and
+            o.bounding_box()[1][0] > 104 and o.bounding_box()[0][1] < 30 and o.bounding_box()[1][1] > 12]
+
+
+front_ink = sh.union_all(top_near("GTO"))
+front_mask = sh.union_all(top_near("GTS"))
+front_paste = top_near("GTP")
+ep = sh.box(112-1.425,22-1.425,112+1.425,22+1.425)
+windows = [g for g in front_paste if g.intersects(ep)]
+expected_windows = [sh.box(x-.55,y-.55,x+.55,y+.55) for x in (111.3,112.7) for y in (21.3,22.7)]
+assert len(windows)==4 and all(any(g.symmetric_difference(w).area<1e-5 for g in windows) for w in expected_windows)
+assert not front_ink.is_empty and front_mask.covers(ep)
+gaps = []
+for key, (_,_,x,y,side,kind,*_) in entry.items():
+    assert side=="T" and kind=="SMD"
+    pt = sh.Point(x*.0254,y*.0254)
+    opening, = [g for g in sh.get_parts(front_mask) if g.contains(pt)]
+    gaps.append(opening.distance(front_ink))
+    flashes = [g for g in front_paste if opening.intersects(g)]
+    assert len(flashes)==(4 if key=="U25_21" else 1)
+    assert all(opening.covers(g) and drill_centers.distance(g)>.28 for g in flashes)
+    if key!="U25_21":
+        assert flashes[0].centroid.distance(pt)<1e-5
+assert min(gaps)>.15
+print("entry stencil windows",len(windows),"coverage_pct",round(sum(g.area for g in windows)/ep.area*100,3),
+      "ink_to_mask_mm",round(min(gaps),4))
 seen = defaultdict(set)
 aliases = {}
 members = defaultdict(list)
@@ -178,9 +212,26 @@ print('merged',[v[:15] for v in shorts if len(v)>1][:10])
 for key, names in members.items():
     if len(seen[key[0]]) > 1:
         print(key,len(names),names[:12])
-assert len(set(aliases.values())) == len(aliases) == 265
-assert len(seen)==265 + 357 and all(len(v)==1 for v in seen.values())
+assert len(set(aliases.values())) == len(aliases) == 271
+assert len(seen)==271 + 363 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
+# No copper bypass of either the fuse or U25. Check both ends of each
+# local via rather than relying on another connection to the same net.
+assert len(set.union(*(seen[k] for k in ("SLOT12","FUSE_OUT","VIN12_F"))))==3
+for k in (1,2,3):
+    assert by_pin["U25_"+str(k)]==by_pin["F1_2"]=="FUSE_OUT"
+    assert by_pin["U25_"+str(k+12)]=="VIN12_F"
+for net,exit_layer,points in [
+    ("GND","G1",[(x,y) for x in (110.22,113.78) for y in (20.22,23.78)]),
+    ("VIN12_F","GBL",[(x,24.96) for x in (110.55,111.18,111.81)])]:
+    top = island(*points[0],"GTL")
+    if net=="GND":
+        assert top==island(112,22,"GTL") and pieces[top].covers(ep.buffer(-.0001))
+    for x,y in points:
+        assert drill_centers.distance(sh.Point(x,y))<1e-5
+        assert island(x,y,"GTL")==top and groups[top]==groups[island(x,y,exit_layer)]
+        assert groups[top] in seen[net]
+print("entry F1 U25 separate islands, EP to L2 and output to L8 verified")
 # UG575, unused external diode pins. Verify the local L1 escape and
 # its actual plated return into L2, not only membership in the GND net.
 returns = [("T13",78.5,41.5,78,41),("T14",79.5,41.5,80,42)]

@@ -10,7 +10,7 @@
 |---|---|
 |配置和调试|AA10、AA9、AF12 设 M[2:0]=001，Master SPI。U9 为 W25Q128JWSIQ，1.8 V，128 Mbit。Y11 经 R43 送 CCLK。AA12 为片选，AD11、AC12、AC11、AE11 为 D0～3。按 [UG570](https://docs.amd.com/r/en-US/ug570-ultrascale-configuration/Configuration-Pin-Definitions) 核对复用、配置速率和上电状态。容量、加载时间和镜像完整性未实测|
 |TP1|按 1～12 顺序为 1.8 V 参考、地、TCK、地、TMS、地、TDI、TDO、PROGRAM_B、DONE、INIT_B、地。用 1.8 V 调试器和弹针夹具，禁止由调试器反向供电|
-|插槽与数字域|Quad 224 接 PCIe RX/TX 四对各四路，AB7/AB6 接主机 100 MHz。PERST_N 经 U15 至 AF17，断言复位及跨域释放需单独实现。E12 读 DIG_PG，F13 读 ANA_PG，D14 控模拟启动，C12 控低有效总线使能|
+|插槽与数字域|Quad 224 接 PCIe RX/TX 四对各四路，AB7/AB6 接主机 100 MHz。PERST_N 经 U15 至 AF17，断言复位及跨域释放需单独实现。E12 读 DIG_PG（含 [U25](../entry.md) 两路开漏故障，只能判合并状态），F13 读 ANA_PG，D14 控模拟启动，C12 控低有效总线使能|
 |时钟与增益|U17 驱动 HMC7044B，U18 驱动 HMC625B 并回送 PLL2_LOCK。D13 经 R65 到 SYSREF_REQ，需核对 GPIO4 电平、关断钳位与模式。Y18 读 LNB 锁定。LO 锁定不可代替 25 MHz 参考有效检测|
 |ADC 与同步|U16 驱动 AD9699。U16～U18 三片 [SN74AXC4T774](https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf#page=3) 共用低有效使能。传输前先配置片选、时钟空闲态、PDWN 和方向。F_ADC_WRITE 或 F_CLK_WRITE 为高时写，读数据前先将 FPGA 输出设为高阻再转向，禁止两端争用|
 |[扩展自检](../auxiliary.md)|U20 接收增益移位回读。U21 独立使能，四路可逆控制 ADC 复用脚。U22 回读时钟相位状态。U6.H9、J9 驱动同步与睡眠，默认均低。新增 13 项板级端口仍须接入 FPGA 顶层|

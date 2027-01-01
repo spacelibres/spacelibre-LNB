@@ -184,7 +184,7 @@ V1 的 Rust 回放沿用 ABCD 规格与 mathlib 证明，仅计L1 覆阻焊主�
 
 [原生 PCB](../hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2) 与单页原理图位于同一工程。运行 `python -m unittest discover -s tests -p "test_ifd_*.py"`，由 Python 核对两个嘉立创导出、逐个实体焊盘、双面金手指、盲孔、铺铜及原生图元。0.0.28 复用 `copper_arc_length` 及上文 IFD 的切向规格和 Rust MCP，没有新增产品算法。每对按铜线中心累计，跨耦合电容分段合计，不包含焊盘、器件、孔桶和封装内部。0.05 mm 是本项目几何回归上限，不代表电气时延公差。
 
-526 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
+532 组检查保留 42 个分支记录。31 个地孔汇聚，其余 11 处固定到对应网络及位置。任何新分支或折角都要复核。此回归不放行整板。另查看[未豁免的 DRC](../hardware/ifd/adi/review/pcb-drc.json) 和[板图说明](../hardware/ifd/adi/PCB.md)。
 
 ### ADI 主版启动和电源
 
@@ -291,6 +291,14 @@ tests/test_ifd_clock.py 用有理数和原理图核对极性及九点计算。te
 ## 版本和历史记录
 
 Lean `patch_log_step` 证明首版为零时，若条目数为补丁号加一，前插一项后条目数和下一补丁号仍满足同一关系，去掉新项可原样恢复之前的列表。该证明不验证 Git 文件和日志陈述。实际文件由 [Python 版本检查](../tests/check_version.py)和[临时仓库回归](../tests/test_version.py)核对。MCP 沿用初始化响应 serverInfo.version 和结果 version 字段，tests/test_mcp.py 以 Cargo.toml 版本独立比对。
+
+## 插槽入口判据
+
+[U25 硬件和模型](../hardware/ifd/adi/entry.md)由 [no_std Rust](../firmware/src/ifd_entry.rs) 核查供电建立后的观测窗口。只读 MCP `lnb_ifd_multiband` 的 `slot_window` 与启动轨迹同轮提供，缺测字段不补值。原 `startup_match` 只判断启动轨迹，加入插槽条件的结论见 `entry.power_chain_match`。任何结果均不许自动启动。
+
+- `entry_load_floor` 证明取整后的 1696 mA 上限低于 2100 mA。`entry_slot_power` 证明先乘后向上取整的判定与 µW 整数比较等价。`entry_bounds` 覆盖五个 u32 输入中参与功率算术的三项和 u64 中间量。
+- `entry_chain` 用 `clk_combined_gate` 证明插槽、供电斜坡和时钟至 ILAS 三者都明确通过才返回真。任意明确失败优先于缺测。
+- [独立回归](../tests/test_ifd_entry.py)枚举容差、核对封装与实网、测试边界、畸形数据和四种接收配置。Lean 不证明 Rust 与模型自动等价，不证明输入真实、保护动作、散热、插槽时序或采集连续。
 
 ## 接收卡三路 0.975 V 供电调整
 

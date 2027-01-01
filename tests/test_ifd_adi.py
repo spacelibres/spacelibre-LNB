@@ -42,8 +42,8 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(set(hashes), expected)
         for name, digest in hashes.items():
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(len(self.parts), 297)
-        self.assertEqual(len(self.nets), 2052)
+        self.assertEqual(len(self.parts), 307)
+        self.assertEqual(len(self.nets), 2091)
         refs, pads, pages = [], defaultdict(set), []
         for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
             h, v = map(json.loads, line.removesuffix("|").split("||", 1))
@@ -81,7 +81,7 @@ class AdiCapture(unittest.TestCase):
     def test_pin_table_and_boundaries(self):
         signals = rows("review/signal-map.csv")
         part_sizes = {"T1": 4, "U1": 33, "U2": 196, "U3": 5, "U4": 5,
-                      "U20": 5, "U21": 16, "U22": 5, "U23": 8, "U24": 5, "C1": 2,
+                      "U20": 5, "U21": 16, "U22": 5, "U23": 8, "U24": 5, "U25": 21, "C1": 2,
                       "J1": 5, "J2": 26, "J3": 64, "J4": 5, "J5": 26, "J6": 26, "J7": 26,
                       "U5": 69, "U6": 676, "U7": 77, "U8": 77,
                       "U9": 8, "U15": 5, "TP1": 12, "U16": 16, "U17": 16, "U18": 16,
@@ -139,7 +139,8 @@ class AdiCapture(unittest.TestCase):
         nc.update(("J2",str(n)) for n in (2,3,4,6,7,8,9,10,12,13,14,15,16,20,21,22,23,25,26))
         nc.update(("J3",p) for p in "B5 B6 B9 B10 B11 B12 B17 B30 A5 A6 A7 A8 A19 A32".split())
         nc.update((r,p) for r in ("J5","J6","J7") for p in ("25","26"))
-        self.assertEqual(len(nc),357)
+        nc.update(("U25",str(i)) for i in (9,16,17,18,19,20))
+        self.assertEqual(len(nc),363)
         self.assertCountEqual(nc,[k for k,n in self.nets.items() if n=="-"])
         # Resolve actual pin ids through the symbol library, independent of
         # EDA's grouping and naming of warnings. No flag may cover a wired pin.
@@ -174,11 +175,11 @@ class AdiCapture(unittest.TestCase):
             actual.append((ref,numbers[symbol,pid]))
         self.assertCountEqual(actual,nc)
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 357)
+        self.assertEqual(counts["-"], 363)
         for ball,diode in [("T13","DXN"), ("T14","DXP")]:
             self.assertEqual(self.parts["U6"]["pinInfoMap"][ball]["name"],diode)
             self.assertEqual(self.nets["U6",ball],"GND")
-        self.assertEqual(len(counts) - 1, 265)
+        self.assertEqual(len(counts) - 1, 271)
         self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 
     def component(self, ref, value, a, b):

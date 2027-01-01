@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "cc465c6c1c23cd2fab477974db72a4511fd9124280f563034ce5417394c520f6",
+    "projectId": "ab7b4abb87539afcb67695631e8e242808d72d7fc29cdce5ad7602e2fec05d87",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -16021,7 +16021,7 @@
                 "2": {
                     "name": "2",
                     "number": "2",
-                    "net": "VIN12_F",
+                    "net": "FUSE_OUT",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -29594,6 +29594,675 @@
                     }
                 }
             }
+        },
+        "ifdbf0430000000003a": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf0430000000000d",
+                "Footprint": "bf0430000000000c",
+                "PCB Layer": "Default",
+                "Symbol": "bf0430000000000b",
+                "Designator": "U25",
+                "Unique ID": "ifdbf0430000000003a",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Analog Devices",
+                "Manufacturer Part": "MAX17613AATP+T",
+                "Datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/max17613a-max17613c.pdf",
+                "Group ID": "",
+                "Channel ID": "$1I303",
+                "Reuse Block": "",
+                "DeviceName": "SL43_MAX17613A",
+                "FootprintName": "SL43_T2044_4C"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "IN1",
+                    "number": "1",
+                    "net": "FUSE_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "IN2",
+                    "number": "2",
+                    "net": "FUSE_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "IN3",
+                    "number": "3",
+                    "net": "FUSE_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "UVLO",
+                    "number": "4",
+                    "net": "SW_UV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "OVLO",
+                    "number": "5",
+                    "net": "SW_OV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "CLMODE",
+                    "number": "6",
+                    "net": "SW_MODE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "SETI",
+                    "number": "7",
+                    "net": "SW_ILIM",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "GND",
+                    "number": "8",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                },
+                "9": {
+                    "name": "EN",
+                    "number": "9",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "9"
+                    }
+                },
+                "10": {
+                    "name": "UVOV_N",
+                    "number": "10",
+                    "net": "DIG_PG",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "10"
+                    }
+                },
+                "11": {
+                    "name": "FLAG_N",
+                    "number": "11",
+                    "net": "DIG_PG",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "11"
+                    }
+                },
+                "12": {
+                    "name": "TSTART",
+                    "number": "12",
+                    "net": "SW_TSTART",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "12"
+                    }
+                },
+                "13": {
+                    "name": "OUT1",
+                    "number": "13",
+                    "net": "VIN12_F",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "13"
+                    }
+                },
+                "14": {
+                    "name": "OUT2",
+                    "number": "14",
+                    "net": "VIN12_F",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "14"
+                    }
+                },
+                "15": {
+                    "name": "OUT3",
+                    "number": "15",
+                    "net": "VIN12_F",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "15"
+                    }
+                },
+                "16": {
+                    "name": "NC",
+                    "number": "16",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "16"
+                    }
+                },
+                "17": {
+                    "name": "NC",
+                    "number": "17",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "17"
+                    }
+                },
+                "18": {
+                    "name": "NC",
+                    "number": "18",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "18"
+                    }
+                },
+                "19": {
+                    "name": "NC",
+                    "number": "19",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "19"
+                    }
+                },
+                "20": {
+                    "name": "NC",
+                    "number": "20",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "20"
+                    }
+                },
+                "21": {
+                    "name": "EP",
+                    "number": "21",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "21"
+                    }
+                }
+            }
+        },
+        "ifdbf04300000000074": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf0430000000000e",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R105",
+                "Unique ID": "ifdbf04300000000074",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "YAGEO",
+                "Manufacturer Part": "RT0603BRD07475KL",
+                "Value": "475000R",
+                "Tolerance": "0.1%",
+                "Group ID": "",
+                "Channel ID": "$1bf304",
+                "Reuse Block": "",
+                "DeviceName": "SL43_R105",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "FUSE_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "SW_UV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf04300000000081": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf0430000000000f",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R106",
+                "Unique ID": "ifdbf04300000000081",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "YAGEO",
+                "Manufacturer Part": "RT0603BRD0782K5L",
+                "Value": "82500R",
+                "Tolerance": "0.1%",
+                "Group ID": "",
+                "Channel ID": "$1bf305",
+                "Reuse Block": "",
+                "DeviceName": "SL43_R106",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SW_UV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf0430000000008e": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf0430000000000e",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R107",
+                "Unique ID": "ifdbf0430000000008e",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "YAGEO",
+                "Manufacturer Part": "RT0603BRD07475KL",
+                "Value": "475000R",
+                "Tolerance": "0.1%",
+                "Group ID": "",
+                "Channel ID": "$1I306",
+                "Reuse Block": "",
+                "DeviceName": "SL43_R105",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "FUSE_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "SW_OV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf0430000000009b": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf04300000000010",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R108",
+                "Unique ID": "ifdbf0430000000009b",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "YAGEO",
+                "Manufacturer Part": "RT0603BRD0759KL",
+                "Value": "59000R",
+                "Tolerance": "0.1%",
+                "Group ID": "",
+                "Channel ID": "$1I307",
+                "Reuse Block": "",
+                "DeviceName": "SL43_R108",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SW_OV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf043000000000a8": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf04300000000011",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R109",
+                "Unique ID": "ifdbf043000000000a8",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "YAGEO",
+                "Manufacturer Part": "RC0603FR-07150KL",
+                "Value": "150000R",
+                "Tolerance": "1%",
+                "Group ID": "",
+                "Channel ID": "$1I308",
+                "Reuse Block": "",
+                "DeviceName": "SL43_R109",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SW_MODE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf043000000000b5": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf04300000000012",
+                "Footprint": "ad29000000000125",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "R110",
+                "Unique ID": "ifdbf043000000000b5",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "YAGEO",
+                "Manufacturer Part": "RT0603BRD072K55L",
+                "Value": "2550R",
+                "Tolerance": "0.1%",
+                "Group ID": "",
+                "Channel ID": "$1I309",
+                "Reuse Block": "",
+                "DeviceName": "SL43_R110",
+                "FootprintName": "SL_R0603"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SW_ILIM",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf043000000000c2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf04300000000013",
+                "Footprint": "ad29000000000142",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "C218",
+                "Unique ID": "ifdbf043000000000c2",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "KEMET",
+                "Manufacturer Part": "C0805C474K5RACTU",
+                "Value": "470nF",
+                "Tolerance": "10%",
+                "Group ID": "",
+                "Channel ID": "$1I310",
+                "Reuse Block": "",
+                "DeviceName": "SL43_C218",
+                "FootprintName": "SL_C0805"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "FUSE_OUT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf043000000000cf": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf04300000000014",
+                "Footprint": "ad29000000000142",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "C219",
+                "Unique ID": "ifdbf043000000000cf",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "Murata",
+                "Manufacturer Part": "GRM21BR71E475KA73L",
+                "Value": "4.7uF",
+                "Tolerance": "10%",
+                "Group ID": "",
+                "Channel ID": "$1I311",
+                "Reuse Block": "",
+                "DeviceName": "SL43_C219",
+                "FootprintName": "SL_C0805"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "VIN12_F",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ifdbf043000000000dc": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "bf04300000000015",
+                "Footprint": "ad29000000000142",
+                "PCB Layer": "Default",
+                "Symbol": "ad29000000000128",
+                "Designator": "C220",
+                "Unique ID": "ifdbf043000000000dc",
+                "Name": "={Manufacturer Part}",
+                "Manufacturer": "KEMET",
+                "Manufacturer Part": "C0805C223J5GACTU",
+                "Value": "22nF",
+                "Tolerance": "5%",
+                "Group ID": "",
+                "Channel ID": "$1I312",
+                "Reuse Block": "",
+                "DeviceName": "SL43_C220",
+                "FootprintName": "SL_C0805"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "1",
+                    "number": "1",
+                    "net": "SW_TSTART",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
         }
     },
     "designRule": {
@@ -30566,8 +31235,8 @@
                     "TrackPhysics": ""
                 }
             },
-            "VIN12_F": {
-                "net": "VIN12_F",
+            "FUSE_OUT": {
+                "net": "FUSE_OUT",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }
@@ -30580,6 +31249,12 @@
             },
             "U7_FB1": {
                 "net": "U7_FB1",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "VIN12_F": {
+                "net": "VIN12_F",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }
@@ -31210,6 +31885,36 @@
             },
             "TRIM12": {
                 "net": "TRIM12",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SW_UV": {
+                "net": "SW_UV",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SW_OV": {
+                "net": "SW_OV",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SW_MODE": {
+                "net": "SW_MODE",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SW_ILIM": {
+                "net": "SW_ILIM",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SW_TSTART": {
+                "net": "SW_TSTART",
                 "ruleMap": {
                     "TrackPhysics": ""
                 }

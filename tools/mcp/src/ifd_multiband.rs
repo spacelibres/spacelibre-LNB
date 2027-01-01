@@ -3,6 +3,7 @@ use serde_json::{json, Value};
 use spacelibre_lnb::ifd_adc as adc;
 use spacelibre_lnb::ifd_adi::ADC_HZ;
 use spacelibre_lnb::ifd_clock::{self as u5, termination_grid, Op, Plan, Sample, DEADLINE_US};
+use spacelibre_lnb::ifd_entry::{Window, LOAD_CEILING_MA};
 use spacelibre_lnb::ifd_multiband::{bank, Source};
 use spacelibre_lnb::ifd_transport::{Block, Layout};
 use spacelibre_lnb::sdr::{HEADER, RECORD};
@@ -209,6 +210,21 @@ fn converter(plan: adc::Plan, args: &Value, clock: &Value) -> Option<Value> {
     }))
 }
 
+fn slot_window(row: &Value) -> Option<Window> {
+    let [low, high, peak, slew, other, held] = row.as_array()?.as_slice() else {
+        return None;
+    };
+    let field = |v: &Value| u32::try_from(v.as_u64()?).ok();
+    Some(Window {
+        min_mv: field(low)?,
+        max_mv: field(high)?,
+        peak_ma: field(peak)?,
+        abs_slew_ma_per_us: field(slew)?,
+        other_mw: field(other)?,
+        dig_pg_held: held.as_bool()?,
+    })
+}
+
 pub fn check(args: &Value) -> Option<Value> {
     let a = args.as_object()?;
     if a.keys().any(|k| {
@@ -222,6 +238,7 @@ pub fn check(args: &Value) -> Option<Value> {
                 | "adc_trace"
                 | "ilas"
                 | "ramp_trace"
+                | "slot_window"
         )
     }) {
         return None;
@@ -245,6 +262,16 @@ pub fn check(args: &Value) -> Option<Value> {
         u5["ramp"]["trace_ok"].as_bool(),
         u2["clock_adc_ilas_match"].as_bool(),
     ) {
+        (Some(false), _) | (_, Some(false)) => Some(false),
+        (Some(true), Some(true)) => Some(true),
+        _ => None,
+    };
+    let window = match a.get("slot_window") {
+        Some(row) => Some(slot_window(row)?),
+        None => None,
+    };
+    let slot_ok = window.map(Window::within_limits);
+    let power_chain_match = match (slot_ok, startup_match) {
         (Some(false), _) | (_, Some(false)) => Some(false),
         (Some(true), Some(true)) => Some(true),
         _ => None,
@@ -299,6 +326,9 @@ pub fn check(args: &Value) -> Option<Value> {
     Some(
         json!({"sel_lnb":b.source==Source::Lnb,"ddcs":channels,"slif3":transport,
         "startup_match":startup_match,
+        "entry":{"switch":"MAX17613AATP+T","load_ceiling_ma":LOAD_CEILING_MA,
+            "upper_mw":window.map(Window::upper_mw),"window_ok":slot_ok,
+            "power_chain_match":power_chain_match,"inrush_verified":false},
         "chip_mode_low6":b.mode,"chip_decimation_low4":b.chip_decimation,
         "ticks_per_sample":b.decimation,"iq_hz":[ADC_HZ,b.decimation],
         "jesd":{"L":2,"M":2*b.count,"F":2*b.count,"S":1,"K":32,"HD":0,"NP":16,
@@ -315,6 +345,12 @@ pub fn schema() -> Value {
     "description":"Calculate AD9699 J1 or J4 plan for 1, 2 or 4 centers in Hz. Check clock, ADC transactions, two ILAS lanes, SLIF 3 headers or unpack two aligned JESD RX beats. Rates are [numerator,denominator]. No hardware or sync authorization.",
     "inputSchema":{"type":"object","additionalProperties":false,
     "required":["source","centers_hz"],"properties":{
+      "slot_window":{"type":"array","minItems":6,"maxItems":6,
+        "description":"One post-DIG_PG interval at J3 [12V min mV, max mV, peak mA, max absolute slew mA/us, other slot rails peak mW, DIG_PG held high boolean]. Include uncertainty. Does not check initial inrush.",
+        "prefixItems":[{"type":"integer","minimum":0,"maximum":u32::MAX},
+          {"type":"integer","minimum":0,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX},
+          {"type":"integer","minimum":0,"maximum":u32::MAX},{"type":"integer","minimum":0,"maximum":u32::MAX},
+          {"type":"boolean"}]},
       "source":{"type":"string","enum":["J1","J4"]},
       "adc_trace":{"type":"array","minItems":1,"maxItems":256,
         "description":"Requires clock_trace. ADC events [start_us,end_us,r or w,address,byte] on the U5 timebase. Plan rows [r or w,address,mask,expected,min_wait_us]. Table35 is a status range.",

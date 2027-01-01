@@ -152,8 +152,8 @@ Sout line 0 ctrl 0 drain
                 edges.append((result["medge"]-1e-6)*1e9)
     print("SIM OD",net,"corners",len(edges),"max_to_VIH_ns",round(max(edges),2))
 
-# Capacitive branch only. 50 milliohm lumped fixture is a sensitivity input.
-cin = [r for r in parts if r.startswith("C") and pin(r,1)=="VIN12_F"]
+# Prior unprotected capacitive branch only. 50 milliohm lumped fixture is a sensitivity input.
+cin = [r for r in parts if r.startswith("C") and r!="C219" and pin(r,1)=="VIN12_F"]
 assert len(cin)==8 and all(parts[r]["props"]["Value"]=="22uF" and pin(r,2)=="GND" for r in cin)
 for us in (100,1000,5000):
     z = simulate(f"""12V source ramp {us}us
@@ -163,6 +163,44 @@ Cbulk fused 0 {22*len(cin)}u
 .tran 0.2u 6m
 .meas tran minput MIN i(V1)""")
     print("SIM input-only ramp_us",us,"peak_A",-z["minput"])
+
+# Separate branch with U25. One smooth reference ramp (typical only),
+# one low limit and one large on-resistance. Gate time and overload
+# cut-off are imposed stimuli. No feedback loop or silicon model here.
+assert resistor(110)==2550 and resistor(109)==150000
+for ref,net,value in (("C218","FUSE_OUT","470nF"), ("C219","VIN12_F","4.7uF"),
+                      ("C220","SW_TSTART","22nF")):
+    assert pin(ref,1)==net and pin(ref,2)=="GND" and parts[ref]["props"]["Value"]==value
+assert all(pin("U25",i)=="FUSE_OUT" for i in (1,2,3))
+assert all(pin("U25",i)=="VIN12_F" for i in (13,14,15))
+limit = 4500*.965/(resistor(110)*1.001*1.0025)
+blank_us = 22*.95*.997*1.425/5.5*1000
+for volts,cap,amps in product((11.04,12,12.96),(22*len(cin)+4.7,220),(0,1,2)):
+    stop = 16100+blank_us
+    cut = f"{stop}u 1 {stop+.1}u 0" if amps==2 else ""
+    sw = simulate(f"""U25 charge / load stress
+Vslot slot 0 PWL(0 0 100u {volts})
+Rsource slot vin 0.05
+C218 vin 0 .47u
+Vgate gate 0 PWL(0 0 16100u 0 16160u 1 {cut})
+Bswitch vin feed I=min(v(gate)*{limit},max(0,(v(vin)-v(out))/.230))
+Vprobe feed out 0
+Cout out 0 {cap}u
+Bload out 0 I={amps}*min(1,max(0,v(out)/5))
+Rleak out 0 1Meg
+.tran .25u 24m
+.meas tran mpeak MAX i(Vprobe)
+.meas tran mslot MIN i(Vslot)
+.meas tran mgap FIND par('v(vin)-v(out)') AT={stop-.1}u
+.meas tran mend FIND v(out) AT=24m
+.meas tran mcut FIND i(Vprobe) AT=24m""")
+    assert abs(sw["mpeak"]-limit)<1e-4 and limit-1e-4 < -sw["mslot"] < limit+.001
+    if amps==2:
+        assert sw["mgap"]>.6 and sw["mend"]<.1 and abs(sw["mcut"])<1e-6
+    else:
+        assert sw["mgap"]<.4 and abs(sw["mend"]-(volts-amps*.28))<.002
+    print("SIM entry V uF A",volts,cap,amps,"peak_A",sw["mpeak"],"slot_A",-sw["mslot"],
+          "gap_at_deadline_V",sw["mgap"],"forced_cut",amps==2,"end_V",sw["mend"])
 
 # LTM4644 nominal TRACK/SS. Comparators use 90% rising and a hypothetical
 # 12 ms host permission. Deliberately avoid attributing a PCIe timing to it.

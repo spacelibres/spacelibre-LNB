@@ -19,4 +19,5 @@ U6 GTH,F_MGTVCCAUX_R,1.8,,,,U8 CH1 FB2,DC drop unverified
 U6 SYSMON,SYSMON_1V8,1.8,,,,U8 CH1 FB1,DC drop unverified
 U10 U11 U12,PRE2V4,2.4,,,,U8 CH2,nominal pre-regulator
 U13 U14,PRE3V0,3,,,,U8 CH3,nominal pre-regulator
-U7 U8,VIN12_F,12,,,,J3 SLOT12 F1,no active inrush control
+U25,FUSE_OUT,12,11.04,12.96,,J3 SLOT12 F1,slot limits at J3 before fuse and copper drop / see entry.md
+U7 U8,VIN12_F,12,,,,U25 MAX17613A,current limit not an input power guarantee / see entry.md
