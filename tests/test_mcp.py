@@ -60,6 +60,20 @@ class McpTests(unittest.TestCase):
         uncertain[-1] = 500000
         continuity([block(0),block(1),uncertain], ["Invalid","Acquire","Uncertain"])
         # Geometric fixtures, not PCB traces. Positive angles are CCW in y-up axes.
+        # Independent edge coordinates in nanometres, including a shifted slot,
+        # unequal pad widths, a half-micron boundary and a physical overlap.
+        for l, r, slot, d in itertools.product((650,700,701,750,751), (650,700,750),
+                                               (1800,1840,1900,1960), (-300,-1,0,1,300)):
+            request("tools/call", dict(name="lnb_ifd_key", arguments=dict(
+                left_um=l, right_um=r, slot_um=slot, offset_um=d)))
+            key_left = 1000*d - 500*slot
+            key_right = 1000*d + 500*slot
+            a = key_left - (-1500000+500*l)
+            b = (1500000-500*r) - key_right
+            expected.append(dict(left_nm=a,right_nm=b,minimum_nm=min(a,b),
+                                 widths_in_range=650<=l<=750 and 650<=r<=750 and 1840<=slot<=1960,
+                                 at_least_200um=a>=200000 and b>=200000,
+                                 at_least_300um=a>=300000 and b>=300000,approved=False))
         def junction(rows, joins, tips=2, failures=()):
             request("tools/call", dict(name="lnb_ifd_routes", arguments={"segments": rows}))
             expected.append(dict(segments=len(rows), arcs=sum(r[4] != 0 for r in rows),
@@ -180,6 +194,11 @@ class McpTests(unittest.TestCase):
             ("lnb_sdr", {"slot": 4, "lnb_revision": "V1", "write": True}),
             ("lnb_sdr", {"slot": 0, "lnb_revision": "V1"}),
             ("lnb_sdr", {"slot": 9, "lnb_revision": "V2"}),
+            ("lnb_ifd_key", {}),
+            ("lnb_ifd_key", dict(left_um=700,right_um=0,slot_um=1900,offset_um=1)),
+            ("lnb_ifd_key", dict(left_um=700,right_um=700,slot_um=1900,offset_um=1501)),
+            ("lnb_ifd_key", dict(left_um=700,right_um=700,slot_um=1900,offset_um=1.25)),
+            ("lnb_ifd_key", dict(left_um=700,right_um=700,slot_um=1900,offset_um=0,extra=1)),
             ("lnb_ifd_routes", {"segments": []}),
             ("lnb_ifd_routes", {"segments": [[1, 2, 1, 2, 1]]}),
             ("lnb_ifd_routes", {"segments": [[0, 0, 1, 2, 360000000]]}),
@@ -239,7 +258,7 @@ class McpTests(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["serverInfo"]["version"], version)
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
                          ["lnb_v2", "lnb_ifd", "lnb_channel", "lnb_attenuation", "lnb_lock", "lnb_budget", "lnb_iq",
-                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot", "lnb_ifd_session", "lnb_ifd_aux", "lnb_ifd_multiband"])
+                          "lnb_v1", "lnb_thermal", "lnb_wav", "lnb_section", "lnb_continuity", "lnb_sdr", "lnb_ifd_key", "lnb_ifd_routes", "lnb_receiver", "lnb_ifd_boot", "lnb_ifd_session", "lnb_ifd_aux", "lnb_ifd_multiband"])
         ifd = next(t for t in replies[2]["result"]["tools"] if t["name"] == "lnb_ifd")
         self.assertEqual(ifd["inputSchema"]["properties"]["lnb_revision"],
                          dict(type="string", enum=["V1", "V2"], default="V1"))

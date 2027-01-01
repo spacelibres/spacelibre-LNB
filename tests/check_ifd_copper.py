@@ -45,11 +45,54 @@ from scipy.sparse.csgraph import connected_components
 
 indexes = {}
 pieces = []
+# The three 3.18 mm internal cutouts are pairs of clockwise GKO semicircles.
+# Read the cutter centreline, not the aperture stroke used to display it.
+cutouts = [(7.5, 9.35), (7.5, 94.75), (154., 105.)]
+outline = objects("GKO")
+arcs = [o for o in outline if type(o).__name__ == "Arc"]
+assert len(arcs) == 8
+for x, y in cutouts:
+    sides = [o for o in arcs if math.dist((o.x1+o.cx, o.y1+o.cy), (x,y)) < 1e-5]
+    assert len(sides) == 2
+    for sign in (-1, 1):
+        assert any(o.clockwise and math.dist((o.x1, o.y1), (x+sign*1.59, y)) < 1e-5
+                   and math.dist((o.x2, o.y2), (x-sign*1.59, y)) < 1e-5 for o in sides)
+assert any(o.clockwise is False and math.dist((o.x1,o.y1),(58.1,7.56)) < 1e-5
+           and math.dist((o.x2,o.y2),(56.2,7.56)) < 1e-5
+           and math.dist((o.cx,o.cy),(-.95,0)) < 1e-5 for o in arcs)
+# Compare the 64 contiguous contact rectangles to the actual union of copper.
+# A slanting feed protruding from a pad also fails this check.
+entry = sh.box(45,0,79.3,5.60)
+windows = sh.union_all([sh.box(45,0,56.2,5.66),sh.box(58.1,0,79.3,5.66)])
+hole_gaps = []
 for name in ('GTL', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'GBL'):
     poly = sh.union_all([geometry(o) for o in objects(name)])
+    hole_gaps.extend(poly.distance(sh.Point(x, y))-1.59 for x,y in cutouts)
+    if name in ("GTL", "GBL"):
+        side = "B" if name=="GTL" else "A"
+        lands = []
+        for i in range(1,33):
+            x = 45.65 + i-1 + (2 if i >= 12 else 0)
+            y = 2.40 if side+str(i) in ("A1","B31") else 1.40
+            lands.append(sh.box(x-.35,y,x+.35,5.60))
+        assert poly.intersection(entry).symmetric_difference(sh.union_all(lands)).area < 1e-5, side
+        # At the heel only a 60 um strip of centred feed can emerge.
+        assert poly.intersection(windows).difference(sh.union_all(
+            [sh.box(a, b, c, 5.66) for a,b,c,_ in (p.bounds for p in lands)])).area < 1e-5
+        for suffix in ("S","P","O"):
+            near = [geometry(o) for o in objects(name[:2]+suffix) if o.bounding_box()[0][1] < 5.7]
+            exposed = sh.union_all(near).intersection(sh.box(44.9,0,79.4,5.7))
+            if suffix == "S":
+                assert exposed.symmetric_difference(windows).area < 1e-5
+            else:
+                assert exposed.is_empty, (side, suffix)
+    else:
+        assert poly.disjoint(windows), name
     parts = sh.get_parts(poly)
     indexes[name] = len(pieces), sh.STRtree(parts)
     pieces.extend(parts)
+assert len(hole_gaps) == 24 and min(hole_gaps) >= .25
+print("J3", "64 lands, 4 windows, 3 tooling positions, minimum hole clearance mm", round(min(hole_gaps),5))
 def island(x,y,s):
     offset,tree=indexes[s]
     matches=tree.query(sh.Point(x,y),predicate='intersects')
@@ -120,5 +163,16 @@ for key, names in members.items():
     if len(seen[key[0]]) > 1:
         print(key,len(names),names[:12])
 assert len(set(aliases.values())) == len(aliases) == 264
-assert len(seen)==264 + 370 and all(len(v)==1 for v in seen.values())
+assert len(seen)==264 + 368 and all(len(v)==1 for v in seen.values())
 assert all(len(v)==1 for v in shorts), "orphan or merged copper island"
+# UG575, unused external diode pins. Verify the local L1 escape and
+# its actual plated return into L2, not only membership in the GND net.
+for ball,x,y,vx,vy in [("T13",78.5,41.5,78,41),("T14",79.5,41.5,80,42)]:
+    pin = "U6_"+ball
+    probe, = [p for p in pins if p[1]==pin]
+    assert probe[4]=="T" and math.dist((x,y),(probe[2]*.0254,probe[3]*.0254))<1e-5
+    assert by_pin[pin]=="GND" and drill_centers.distance(sh.Point(vx,vy))<1e-5
+    local = island(x,y,"GTL")
+    assert local==island(vx,vy,"GTL") and groups[island(vx,vy,"G1")]==groups[local]
+    assert pieces[local].covers(sh.LineString([(x,y),(vx,vy)]).buffer(.060))
+    print("U6 return",ball,"GND via mm",vx,vy)

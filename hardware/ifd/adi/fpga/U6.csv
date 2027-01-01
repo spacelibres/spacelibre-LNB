@@ -314,8 +314,8 @@ AC12,D01_DIN_0,QSPI_D1,dedicated
 AC11,D02_0,QSPI_D2,dedicated
 AE11,D03_0,QSPI_D3,dedicated
 AB11,DONE_0,CFG_DONE,dedicated
-T13,DXN,-,unused-temperature
-T14,DXP,-,unused-temperature
+T13,DXN,GND,ground
+T14,DXP,GND,ground
 N13,GNDADC,GND,ground
 W10,INIT_B_0,CFG_INIT_N,dedicated
 A9,IO_L10N_AD10N_85,F_DSA_CLK,LVCMOS18

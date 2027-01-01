@@ -29,6 +29,8 @@ description: 审查 ADI 主版与国产备选、国产控制 SoC 的 LNB V2 和 
 - 先读 hardware/ifd/adi/startup.md、fpga/README.md 和 U6.csv。只读 lnb_ifd_boot 的 steps 是 1～256 个 0～511 整数，从关闭态开始。按位核对请求、数字 PG、模拟 PG、参考、时钟配置、ADC 配置、链路、DMA、故障。未知状态不能填通过。位 8 的诊断 FIFO 许可禁止当作实采授权。重跑 test_ifd_boot.py、check_ifd_power.py。新导出的同版 ZIP 交 check_ifd_copper.py 和 check_ifd_dc.py 核对。不得把离线仿真、XDC 或 Tcl 当作硬件验证或可烧录文件。
 - 联检用只读 lnb_ifd_session，按 docs/verification.md 的单轮诊断联检传 slot、lnb_revision、epoch、timeout_ticks 和 1～256 组 tick、word、health、header。逐项核复位、PCIe、功率、温度、LO、采样时钟、跟踪、DMA 空间。未观测位清零。无块填 null，不把故障后的块拼回上一轮。核对首故障、计数和三个放行标志始终为 false。对照 test_ifd_session.py、check_sdr_recordings.py 的独立负例，严禁把合成块或掩模结果标为实板接收。
 - ADI 板图在 hardware/ifd/adi/SpaceLibre-IFD-ADI/pcb/PCB1.epcb2，与同工程 sch 联动。按 PCB.md 复查 J3 定义、两份导出网表、铺铜和未豁免的 pcb-drc.json。执行 tests/test_ifd_pcb.py 对应的 unittest 发现测试。电源分区接通不表示有稳压和正确时序。禁止把板图预览用作制造文件。
+- 接收卡 P1 有 368 个未联网引脚。按 hardware/ifd/adi/PCB.md 配置边界核对 103 个 NO_CONNECT 和 ERC 剩余 265 脚，任何差集都要复查。U2 H10 必须使用内部参考。U6 若增加需要 VREF 的输入标准则重新设计。U6 无外部温度传感 IC 时 T13、T14 必须分别经已有地孔接地。U7 并联补偿不可断开。
+- 接收卡 J3 的 11、12 号指中心距固定 3000 µm。用 lnb_ifd_key 输入 left_um、right_um、slot_um、offset_um 四个整数。标称 700、700、1900、0 对应两侧各 200000 nm，未达 300000 nm 工程规则。核对硬件 PCB.md、三孔 GKO 轮廓和原始 Gerber。检查两面各两段通窗、64 根触指轮廓、内层避空、短指无引条及禁钢网，禁止用名义尺寸替代精锣、斜边或板厂签核。
 - IFD 所有线网转弯只能用相切圆弧。按 docs/verification.md 向只读 lnb_ifd_routes 分网分层提交完整线段及真实弧段，坐标为 nm，逆时针角为正，单位为百万分之一度。缺 PCB、存在违规、尖角、未解释的端点或覆盖不全时不能宣称整板通过。另查回流、过孔、阻抗与回波。
 - V1 单槽计算优先调用 MCP 的 lnb_channel，slot 为 1～8 的整数。先列 before_tuning 的失锁静音与 MUXOUT 配置，再按 writes 顺序列出十六进制地址和数据，0x200 最后写。CH4 校核点为 RF 11575 MHz、LO 9600 MHz、IF 1975 MHz。
 - 单组预算调用 lnb_budget，先核对 docs/verification.md 中的 scenario 及假设。报告输入损耗、增益档、NF 和 240 MHz 噪声功率，标明计算值。不得把不在模型中的条件套入最相近的情景。

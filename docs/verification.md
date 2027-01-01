@@ -24,6 +24,8 @@
 
 [电路回归](../tests/test_ifd_hardware.py)核对[同次采集的图纸及导出](../hardware/ifd/review/README.md)。测试读取嘉立创原生网表、元件属性、焊盘编号、网络和警告归属，在离线 CI 中不启动 EDA。重新导出后才可更新散列。引脚映射通过不代表实体封装方向、阻抗或制造工艺通过。
 
+[J3 槽边检查](../tools/mcp/src/ifd_key.rs)固定两指中心距 3000 µm。指宽和槽宽各限 1～3000 µm，槽中心偏移限 ±1500 µm。正值朝第 12 指。左、右净距分别为 (3000 − 槽宽 − 左指宽 + 2 × 偏移) × 500 和 (3000 − 槽宽 − 右指宽 − 2 × 偏移) × 500 nm。widths_in_range 只判宽度，两个距离标志均以较小值判定。所有输出均保持 approved=false。没有测量则输入只代表情景。Lean 的 `ifd_key_nominal`、`ifd_key_limit`、`ifd_key_width_extremes` 分别证明偏移关系、给定中心距和最小宽度下的上界及端点算术。[MCP 回归](../tests/test_mcp.py)用独立边坐标枚举 300 组。板图测试核对原生轮廓，另用 [Gerber 回归](../tests/check_ifd_copper.py)核对实际图层。证明不包含成品尺寸、加工误差分布和电气性能。
+
 [只读几何检查](../tools/mcp/src/ifd_routes.rs)每次输入一个线网在单层的全部线段。segments 为 1～16384 行，每行五个整数 [x0, y0, x1, y1, sweep]，坐标采用右手系，Y 向上，单位 nm，绝对值不超过 2 000 000 000。端点不得相同。圆弧采用有符号圆心角，逆时针为正，单位百万分之一度，绝对值小于 360 000 000，零表示直线。不得将弧离散后检查，也不得拆开相连段规避检查。
 
 - 按精确公共端点分组，反向遍历时圆心角变号。`ifd_tangent` 证明弦向量旋转半角的模长及反向关系。`ifd_straight` 证明直线判据等价于两个出射方向共线且反向。Rust 对两条直线用 i128 点积和行列式，任何折角或原路折返均拒绝。
@@ -143,6 +145,7 @@ lake env lean -DwarningAsError=true LNB.lean
 
 |工具|arguments|返回的 result|
 |---|---|---|
+|lnb_ifd_key|{"left_um":700,"right_um":700,"slot_um":1900,"offset_um":0}|J3 槽两侧直边净距，输入单位 µm，正偏移向 12 号指。输出带符号 nm，负值表示重叠。只检查指定位置的几何量。|
 |lnb_ifd_routes|{"segments":[[0,0,100000,0,0],[100000,0,200000,100000,90000000]]}|单网单层公共端点几何检查，示例为相切四分之一圆弧|
 |lnb_v2|{"slot":4}|V2 中频 2000 MHz，科塔目录候选及八槽计算|
 |lnb_sdr|{"variant":"ADI","lnb_revision":"V1","slot":4}|ADI 主版，两路 JESD204B、片内 DDC、格式 2。支持 headers，拒绝 raw_words。省略 variant 沿用 CN。|

@@ -147,9 +147,9 @@ class Boot(unittest.TestCase):
         for row in u6:
             d,f,n = (row[key] for key in ("disposition","function","net"))
             if n=="-":
-                self.assertTrue(f.startswith(("NC","IO_","MGTHT","MGTHR","MGTREFCLK","VREF_","DX")))
+                self.assertTrue(f.startswith(("NC","IO_","MGTHT","MGTHR","MGTREFCLK","VREF_")))
                 self.assertTrue(d.startswith("unused-") or d=="no-connect")
-            if f.startswith(("GND","RSVDGND")):
+            if f.startswith(("GND","RSVDGND")) or f in ("DXN","DXP"):
                 self.assertEqual(n,"GND")
             if f.startswith(("VCCINT","VCCBRAM")):
                 self.assertEqual(n,"F_VCCINT")

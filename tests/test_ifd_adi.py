@@ -97,7 +97,7 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(self.nets["J2", "20"], "-")
         errors = read(REVIEW / "erc.json")
         self.assertEqual(Counter((e["type"], e["rule"]) for e in errors),
-                         {("warn", "CHECKFLOATPIN"): 13,
+                         {("warn", "CHECKFLOATPIN"): 9,
                           ("warn", "ATTRMATCHCODE"): 1})
         unmatched = [p["name"].split("(")[0] for e in errors if e["rule"] == "ATTRMATCHCODE"
                      for p in e["primitives"]]
@@ -105,9 +105,48 @@ class AdiCapture(unittest.TestCase):
         self.assertEqual(self.parts["U6"]["props"]["Supplier Part"], "C6755022")
         floats = [(p["designator"], p["name"]) for e in errors if e["rule"] == "CHECKFLOATPIN"
                   for p in e["primitives"]]
-        self.assertCountEqual(floats, [k for k, n in self.nets.items() if n == "-"])
+        # Every electrically open pin must either have an explicit and reviewed
+        # per-instance NC marker, or still be visible in the original ERC report.
+        nc = {(r, "1") for r in ("U3","U4","U15","U20","U22")}
+        nc.update((r, "4") for r in ("U10","U11","U12","U13","U14","U19"))
+        nc.update(("U2", p) for p in ("E1","F1","H10"))
+        nc.update((r,p) for r in ("U7","U8") for p in ("H7","L7","F3","J3"))
+        nc.update({("U8","B7"), ("U8","E7")})
+        nc.update(("U6", r["pin"]) for r in rows("fpga/U6.csv") if r["function"]=="NC")
+        nc.update(("U6", p) for p in ("W18","V18","J18"))
+        self.assertEqual(len(nc), 103)
+        self.assertTrue(nc.isdisjoint(floats))
+        self.assertCountEqual(floats + list(nc), [k for k,n in self.nets.items() if n=="-"])
+        self.assertEqual(Counter(r for r,_ in floats),
+                         {"U6":213,"U2":12,"U5":1,"J2":19,"J3":14,"J5":2,"J6":2,"J7":2})
+        # Resolve actual pin ids through the symbol library, independent of
+        # EDA's grouping and naming of warnings. No flag may cover a wired pin.
+        ids, numbers, marked = {}, {}, []
+        for line in (PROJ / "sch/Schematic1/P1.esch2").read_text("utf8").splitlines():
+            h, v = map(json.loads, line.removesuffix("|").split("||", 1))
+            if h["type"] == "DOCHEAD":
+                doc, uid = v["docType"], v["uuid"]
+            if h["type"] != "ATTR":
+                continue
+            if doc == "SYMBOL" and v["key"] == "Pin Number":
+                numbers[uid,v["parentId"]] = v["value"]
+            if doc == "SCH_PAGE":
+                if v["key"] == "Designator":
+                    ids[v["parentId"]] = v["value"]
+                if v["key"] == "NO_CONNECT":
+                    self.assertEqual((v["value"],v["valueVisible"]), ("yes", True))
+                    marked.append(v["parentId"].split("-",1))
+        actual = []
+        for comp,pid in marked:
+            ref = ids[comp]
+            symbol = self.parts[ref]["props"]["Symbol"]
+            actual.append((ref,numbers[symbol,pid]))
+        self.assertCountEqual(actual,nc)
         counts = Counter(self.nets.values())
-        self.assertEqual(counts["-"], 370)
+        self.assertEqual(counts["-"], 368)
+        for ball,diode in [("T13","DXN"), ("T14","DXP")]:
+            self.assertEqual(self.parts["U6"]["pinInfoMap"][ball]["name"],diode)
+            self.assertEqual(self.nets["U6",ball],"GND")
         self.assertEqual(len(counts) - 1, 264)
         self.assertEqual({n for n, count in counts.items() if count == 1}, set())
 

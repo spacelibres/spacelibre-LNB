@@ -1112,4 +1112,27 @@ theorem ifd_rear_geometry :
     250 ≤ (300 : ℕ) ∧ (300 : ℕ) ≤ 350 ∧
     (721 : ℕ)^2 < 510^2+510^2 ∧ (510 : ℕ)^2+510^2 < 722^2 := by decide
 
+-- Slot width and independent pad widths in micrometres. Positive offset
+-- moves the slot to the right. Signed nanometres also represent overlap.
+def ifdKeyLeft (l s d : ℤ) := (3000 - s - l + 2*d) * 500
+def ifdKeyRight (r s d : ℤ) := (3000 - s - r - 2*d) * 500
+
+theorem ifd_key_nominal (d : ℤ) :
+    min (ifdKeyLeft 700 1900 d) (ifdKeyRight 700 1900 d) = 200000 - 1000 * |d| := by
+  unfold ifdKeyLeft ifdKeyRight
+  rcases le_total 0 d with hd|hd
+  · rw [abs_of_nonneg hd, min_eq_right (by omega)]
+    omega
+  · rw [abs_of_nonpos hd, min_eq_left (by omega)]
+    omega
+
+theorem ifd_key_limit (l r s d : ℤ) (hl : 650 ≤ l) (hr : 650 ≤ r) (hs : 1840 ≤ s) :
+    min (ifdKeyLeft l s d) (ifdKeyRight r s d) ≤ 255000 := by
+  unfold ifdKeyLeft ifdKeyRight
+  omega
+
+theorem ifd_key_width_extremes :
+    ifdKeyLeft 750 1960 0 = 145000 ∧ ifdKeyRight 650 1840 0 = 255000 ∧
+    (7560 : ℤ) + 950 - 100 ≥ 8400 ∧ (9100 : ℤ) - 280 - (7560+950) ≥ 300 := by decide
+
 end LNB

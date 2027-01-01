@@ -44,6 +44,7 @@ class ProofIndex(unittest.TestCase):
         self.assertTrue({"clock_mode","clock_interval","clock_alarm","clock_trace",
                          "clock_step_drop"} <= names)
         self.assertTrue({"ifd_load_grid","ifd_load_ratio","ifd_rear_geometry"} <= names)
+        self.assertTrue({"ifd_key_nominal", "ifd_key_limit", "ifd_key_width_extremes"} <= names)
         doc = (root / "docs/verification.md").read_text("utf8")
         for name in names:
             self.assertIn(f"`{name}`", doc)

@@ -1,6 +1,6 @@
 {
     "version": "2.0.0",
-    "projectId": "b21625b7593a51c4ceba1733bade992e8138055793f70fecf10421e8d86c9375",
+    "projectId": "b2dbf6f68b89d5f104033944e21f1797f7878a948ec9cc5a946119dcb6d9e3c4",
     "components": {
         "ifd1fd700000000001f": {
             "props": {
@@ -9052,7 +9052,7 @@
                 "T13": {
                     "name": "DXN",
                     "number": "T13",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -9062,7 +9062,7 @@
                 "T14": {
                     "name": "DXP",
                     "number": "T14",
-                    "net": "",
+                    "net": "GND",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {

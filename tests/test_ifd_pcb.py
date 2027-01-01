@@ -125,11 +125,61 @@ class AdiBoard(unittest.TestCase):
             self.assertLess(p["topPasteExpansion"], -100)
             self.assertLess(p["bottomPasteExpansion"], -100)
 
+    def test_diode_returns(self):
+        # Both escapes stay on L1. The ends overlap the existing grounded
+        # annular rings, with neither drill centre in the BGA land.
+        def coord(v,a,b):
+            return tuple(round(v[k]*.0254,5) for k in (a,b))
+        for start,end,via in [((78.5,41.5),(78.046,41.046),(78,41)),
+                              ((79.5,41.5),(79.954,41.954),(80,42))]:
+            seg, = [v for _,v in self.objects["LINE"] if v["layerId"]==1
+                    and coord(v,"startX","startY")==start]
+            self.assertEqual(seg["netName"],"GND")
+            self.assertEqual(coord(seg,"endX","endY"),end)
+            self.assertAlmostEqual(seg["width"]*.0254,.13,places=5)
+            drill, = [v for _,v in self.objects["VIA"] if coord(v,"centerX","centerY")==via]
+            self.assertEqual(drill["netName"],"GND")
+            self.assertEqual(coord(drill,"holeDiameter","viaDiameter"),(.2,.4))
+            self.assertLess(math.dist(end,via),.1)
+
+    def test_keyway_and_nonplated_tooling(self):
+        def mm(path):
+            return [x if i and path[i-1]=="ARC" or isinstance(x,str) else round(x*.0254, 5)
+                    for i,x in enumerate(path)]
+        loops = [v for _,v in self.objects["POLY"] if v["layerId"] == 11]
+        self.assertTrue(all(v["locked"] and not v["netName"] for v in loops))
+        edge, *holes = sorted(loops, key=lambda v: -len(v["path"]))
+        self.assertEqual(mm(edge["path"][28:39]), [56.2,.5,56.2,7.56,"ARC",-180,
+                                                   58.1,7.56,"L",58.1,.5])
+        self.assertCountEqual([mm(h["path"]) for h in holes], [
+            [a,y,"ARC",180,b,y,"ARC",180,a,y]
+            for a,b,y in [(5.91,9.09,9.35),(5.91,9.09,94.75),(152.41,155.59,105)]])
+        openings = []
+        for _,v in self.objects["FILL"]:
+            if v["layerId"] in (5,6):
+                self.assertTrue(v["locked"] and v["fillStyle"]=="SOLID")
+                self.assertEqual(len(v["path"]),1)
+                openings.append((v["layerId"],mm(v["path"][0])))
+        self.assertCountEqual(openings, [(layer,[a,0,"L",b,0,b,5.66,a,5.66,a,0])
+                                         for layer in (5,6) for a,b in [(45,56.2),(58.1,79.3)]])
+        # Straight exit followed by opposite-sweep tangent arcs. The full
+        # endpoint audit below also checks the transition to the next line.
+        for net,layer,x,y,dx,dy in (("SLOT12",1,45.65,5.3,.5,2),("GND",2,77.65,5.075,.48,1.35)):
+            def select(kind,sx,sy):
+                one, = [v for _,v in self.objects[kind]
+                        if v["layerId"]==layer and v["netName"]==net
+                        and mm([v["startX"],v["startY"]])==[round(sx,5),round(sy,5)]]
+                return one
+            for w,px,py in [(select("LINE",x,3.5),x,y),
+                            (select("ARC",x,y),x+dx/2,y+dy/2),
+                            (select("ARC",x+dx/2,y+dy/2),x+dx,y+dy)]:
+                self.assertEqual(mm([w["endX"],w["endY"]]),[round(px,5),round(py,5)])
+
     def test_stack_and_copper(self):
         layers = {v["layerId"] for _, v in self.objects["LAYER"]
                   if v["use"] and 15 <= v["layerId"] <= 46}
         self.assertEqual(layers, set(range(15, 21)))
-        self.assertEqual(len([v for _, v in self.objects["POLY"] if v["layerId"] == 11]), 3)
+        self.assertEqual(len([v for _, v in self.objects["POLY"] if v["layerId"] == 11]), 4)
         self.assertEqual({v["layerId"] for _, v in self.objects["POUR"] if v["netName"] == "GND"},
                          {1, 15, 17, 20})
         self.assertEqual(len(self.objects["POUR"]), len(self.objects["POURED"]))

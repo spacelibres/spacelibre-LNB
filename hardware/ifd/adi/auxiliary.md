@@ -52,7 +52,7 @@ U20、U22 用 [74LVC1G34](https://assets.nexperia.com/documents/data-sheet/74LVC
 |U1、U2|IF 增益与回读，ADC 时钟、同步、SPI、四个复用脚和两条数据通道|其余六条 SERDOUT 差分对未接，不能切八路原始采集。内部基准时 H10 悬空，E1/F1 禁接|
 |U5|PLL2、25 MHz 输入、ADC 与 FPGA 时钟及两对 SYSREF、四个 GPIO、SYNC、SPI|[J5/J6](multiband.md) 引出另十对输出、四对 PLL1 参考和 OSCOUT1。CPOUT1 仍开路，PLL1 旁路，未用输出须关闭|
 |U3、U4、U15、U20、U22|参考、锁定、复位和诊断缓冲|各自 1 脚 NC|
-|U6、U9|QSPI、JTAG、供电许可、同步、控制、GTH 与 PCIe 端点引脚|U6 的 294 个空球按 [U6.csv](fpga/U6.csv) 分类。仍缺 Vivado 实现、固件烧录、驱动与传输验证|
+|U6、U9|QSPI、JTAG、供电许可、同步、控制、GTH 与 PCIe 端点引脚|U6 的 292 个空球按 [U6.csv](fpga/U6.csv) 分类。仍缺 Vivado 实现、固件烧录、驱动与传输验证|
 |U7、U8|八个电源通道含核心并联、反馈、软启动及 PG|TEMP、CLKOUT 未引出，独立通道保留内部补偿，不强接 COMP。无实时电源温度回读|
 |U10～U14、U19|输入、使能、设定、输出、感测及 PG|上游为固定输出，VIOC 悬空。没有独立反向掉电和主动浪涌限制|
 |U16～U18、U21|电平转换、方向和使能全接|实际切换延迟、争用窗口、空闲与掉电后的钳位待测|

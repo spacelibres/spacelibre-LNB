@@ -11,6 +11,7 @@ mod model;
 mod analysis;
 
 mod ifd;
+mod ifd_key;
 mod ifd_routes;
 #[path = "../../sdr/src/profile.rs"]
 mod profile;
@@ -72,6 +73,9 @@ fn call(params: &Value) -> Option<Value> {
     }
     if name == "lnb_sdr" {
         return calculated(sdr::check(&params["arguments"])?);
+    }
+    if name == "lnb_ifd_key" {
+        return calculated(ifd_key::check(&params["arguments"])?);
     }
     if name == "lnb_ifd_routes" {
         return calculated(ifd_routes::check(&params["arguments"])?);
@@ -253,6 +257,7 @@ fn handle(line: &str, phase: &mut u8) -> Option<Value> {
                 "properties":{"blocks":{"type":"array","minItems":1,"maxItems":128,
                     "items":{"type":"array","minItems":9,"maxItems":9,"items":{"type":["integer","null"]}}}}}}));
             tools.push(sdr::schema());
+            tools.push(ifd_key::schema());
             tools.push(ifd_routes::schema());
             tools.push(receiver::schema());
             tools.push(json!({"name":"lnb_ifd_boot","annotations":{"readOnlyHint":true},

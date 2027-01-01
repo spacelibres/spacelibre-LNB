@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 169" width="1760" height="1690" font-family="Arial, sans-serif"><title>SpaceLibre IFD ADI | PCB1 | CAD review</title><rect width="176" height="169" fill="#081222"/><g transform="translate(8 119) scale(1 -1)" stroke-linecap="round" stroke-linejoin="round">
-<path d="M0.0,111.15L0.0,4.5L15.0,4.5L15.0,12.75L33.35,12.75L33.35,4.5L41.35,4.5L41.35,10.925A1.825,1.825 0 0 0 45.0,10.925L45.0,0.5L45.5,0.0L55.7,0.0L56.2,0.5L56.2,7.45A0.95,0.95 0 0 0 58.1,7.45L58.1,0.5L58.6,0.0L78.8,0.0L79.3,0.5L79.3,12.75L160.0,12.75L160.0,111.15L0.0,111.15Z M5.91,9.35A1.59,1.59 0 0 1 9.09,9.35A1.59,1.59 0 0 1 5.91,9.35Z M5.91,94.75A1.59,1.59 0 0 1 9.09,94.75A1.59,1.59 0 0 1 5.91,94.75Z" fill="#133873" stroke="#709ede" stroke-width=".15" fill-rule="evenodd"/>
+<path d="M0.0,111.15L0.0,4.5L15.0,4.5L15.0,12.75L33.35,12.75L33.35,4.5L41.35,4.5L41.35,10.925A1.825,1.825 0 0 0 45.0,10.925L45.0,0.5L45.5,0.0L55.7,0.0L56.2,0.5L56.2,7.56A0.95,0.95 0 0 0 58.1,7.56L58.1,0.5L58.6,0.0L78.8,0.0L79.3,0.5L79.3,12.75L160.0,12.75L160.0,111.15L0.0,111.15Z M5.91,9.35A1.59,1.59 0 0 1 9.09,9.35A1.59,1.59 0 0 1 5.91,9.35Z M5.91,94.75A1.59,1.59 0 0 1 9.09,94.75A1.59,1.59 0 0 1 5.91,94.75Z M152.41,105A1.59,1.59 0 0 1 155.59,105A1.59,1.59 0 0 1 152.41,105Z" fill="#133873" stroke="#709ede" stroke-width=".15" fill-rule="evenodd"/>
 <g fill="none" stroke="#60a1fa">
 <path stroke-width="0.18" d="M15.65994,65.399L15.65998,69.37006"><title>DSA_OUT</title></path>
 <path stroke-width="0.18" d="M15.65998,69.37006A2.25,2.25 0 0 0 17.90994,71.62004"><title>DSA_OUT</title></path>
@@ -85,9 +85,10 @@
 <path stroke-width="0.2" d="M70.65,3.5L70.65,6.76"><title>GND</title></path>
 <path stroke-width="0.2" d="M73.65,3.5L73.65,6.76"><title>GND</title></path>
 <path stroke-width="0.2" d="M74.65,3.5L74.65,6.76"><title>GND</title></path>
-<path stroke-width="0.2" d="M77.65,3.5L78.12371,6.30277"><title>GND</title></path>
-<path stroke-width="0.2" d="M78.12371,6.30277A0.44998,0.44998 0 0 1 78.13,6.37776"><title>GND</title></path>
-<path stroke-width="0.2" d="M78.13,6.37776L78.13,7.1181"><title>GND</title></path>
+<path stroke-width="0.2" d="M77.65,3.5L77.65,5.075"><title>GND</title></path>
+<path stroke-width="0.2" d="M77.65,5.075A1.06922,1.06922 0 0 0 77.89,5.75"><title>GND</title></path>
+<path stroke-width="0.2" d="M77.89,5.75A1.06922,1.06922 0 0 1 78.13,6.425"><title>GND</title></path>
+<path stroke-width="0.2" d="M78.13,6.425L78.13,7.1181"><title>GND</title></path>
 <path stroke-width="0.2" d="M78.13,7.1181A0.45,0.45 0 0 1 78.03794,7.39082"><title>GND</title></path>
 <path stroke-width="0.2" d="M78.03794,7.39082L77.65,7.9"><title>GND</title></path>
 <path stroke-width="0.29" d="M46.65,3.5L46.65,7.55"><title>SLOT12</title></path>
@@ -3406,9 +3407,10 @@
 <path stroke-width="0.2" d="M72.65,3.5L72.65,6.76"><title>GND</title></path>
 <path stroke-width="0.2" d="M75.65,3.5L75.65,6.76"><title>GND</title></path>
 <path stroke-width="0.2" d="M78.65,3.5L78.65,6.76"><title>GND</title></path>
-<path stroke-width="0.21" d="M45.65,3.5L46.18884,5.99826"><title>SLOT12</title></path>
-<path stroke-width="0.21" d="M46.18884,5.99826A0.45001,0.45001 0 0 1 46.19885,6.10292"><title>SLOT12</title></path>
-<path stroke-width="0.21" d="M46.19885,6.10292L46.15,8.35"><title>SLOT12</title></path>
+<path stroke-width="0.21" d="M45.65,3.5L45.65,5.3"><title>SLOT12</title></path>
+<path stroke-width="0.21" d="M45.65,5.3A2.125,2.125 0 0 0 45.9,6.3"><title>SLOT12</title></path>
+<path stroke-width="0.21" d="M45.9,6.3A2.125,2.125 0 0 1 46.15,7.3"><title>SLOT12</title></path>
+<path stroke-width="0.21" d="M46.15,7.3L46.15,8.35"><title>SLOT12</title></path>
 <path stroke-width="0.29" d="M46.65,3.5L46.65,7.55"><title>SLOT12</title></path>
 <path stroke-width="0.29" d="M47.65,3.5L47.65,7.55"><title>SLOT12</title></path>
 <path stroke-width="0.29" d="M52.65,3.5L52.65,7.55"><title>SLOT3V3</title></path>
@@ -4357,6 +4359,8 @@
 <path stroke-width="0.13" d="M79.5,43.5L80.0,44.0"><title>GND</title></path>
 <path stroke-width="0.13" d="M78.5,43.5L78.04596,43.04596"><title>GND</title></path>
 <path stroke-width="0.13" d="M79.5,42.5L79.95404,42.04596"><title>GND</title></path>
+<path stroke-width="0.13" d="M78.5,41.5L78.046,41.046"><title>GND</title></path>
+<path stroke-width="0.13" d="M79.5,41.5L79.954,41.954"><title>GND</title></path>
 <path stroke-width="0.13" d="M107.0,49.4L106.5,49.9"><title>GND</title></path>
 <path stroke-width="0.13" d="M108.3,49.4L108.3,50.1"><title>GND</title></path>
 <path stroke-width="0.13" d="M103.2,48.1L102.7,48.6"><title>GND</title></path>
