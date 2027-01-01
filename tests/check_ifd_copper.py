@@ -60,13 +60,50 @@ for x, y in cutouts:
 assert any(o.clockwise is False and math.dist((o.x1,o.y1),(58.1,7.56)) < 1e-5
            and math.dist((o.x2,o.y2),(56.2,7.56)) < 1e-5
            and math.dist((o.cx,o.cy),(-.95,0)) < 1e-5 for o in arcs)
+# Use the actual routed perimeter, including both open-ended notches.
+# Check the six circular cutter arcs separately, without chord error.
+rim = []
+for o in outline:
+    if type(o).__name__ == "Arc":
+        if any(math.dist((o.x1+o.cx, o.y1+o.cy), c) < 1e-5 for c in cutouts):
+            continue
+        # Keep both recorded endpoints exact. Trigonometric reconstruction
+        # of the last chord can leave a floating-point gap in a closed loop.
+        chords = list(o.approximate(max_error=.0001))
+        rim.append(sh.LineString([(o.x1, o.y1)] + [(i.x2, i.y2) for i in chords[:-1]]
+                                 + [(o.x2, o.y2)]))
+    else:
+        assert type(o).__name__ == "Line"
+        rim.append(sh.LineString([(o.x1, o.y1), (o.x2, o.y2)]))
+perimeter = sh.line_merge(sh.MultiLineString(rim))
+assert perimeter.is_ring
+board = sh.Polygon(perimeter)
+assert board.bounds == (0, 0, 160, 111.15)
+
+# A matching library title alone cannot establish the U6 assembly geometry.
+# Require one positive, circular flash at every ball on each physical film.
+ball_centres = {(66.5+i, 31.5+j) for i in range(26) for j in range(26)}
+for film, diameter in (("GTL", .50), ("GTS", .65), ("GTP", .50)):
+    found = set()
+    for o in objects(film):
+        if type(o).__name__ != "Flash" or (o.x, o.y) not in ball_centres:
+            continue
+        assert (o.x, o.y) not in found and o.polarity_dark
+        assert type(o.aperture).__name__ == "CircleAperture" and not o.aperture.hole_dia
+        assert o.aperture.diameter == diameter, (film, o.x, o.y, o.aperture)
+        found.add((o.x, o.y))
+    assert found == ball_centres, (film, len(found))
+print("U6 676 circular flashes per film, GTL/GTS/GTP mm 0.50/0.65/0.50")
 # Compare the 64 contiguous contact rectangles to the actual union of copper.
 # A slanting feed protruding from a pad also fails this check.
 entry = sh.box(45,0,79.3,5.60)
 windows = sh.union_all([sh.box(45,0,56.2,5.66),sh.box(58.1,0,79.3,5.66)])
 hole_gaps = []
+edge_gaps = []
 for name in ('GTL', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'GBL'):
     poly = sh.union_all([geometry(o) for o in objects(name)])
+    assert board.covers(poly), name
+    rest = poly
     hole_gaps.extend(poly.distance(sh.Point(x, y))-1.59 for x,y in cutouts)
     if name in ("GTL", "GBL"):
         side = "B" if name=="GTL" else "A"
@@ -76,6 +113,10 @@ for name in ('GTL', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'GBL'):
             y = 2.40 if side+str(i) in ("A1","B31") else 1.40
             lands.append(sh.box(x-.35,y,x+.35,5.60))
         assert poly.intersection(entry).symmetric_difference(sh.union_all(lands)).area < 1e-5, side
+        # Record the known failing contacts, never exempt their entire region.
+        for i in (10, 11):
+            assert abs(poly.intersection(lands[i]).distance(perimeter)-.20) < 1e-6
+        rest = poly.difference(sh.union_all(lands[10:12]))
         # At the heel only a 60 um strip of centred feed can emerge.
         assert poly.intersection(windows).difference(sh.union_all(
             [sh.box(a, b, c, 5.66) for a,b,c,_ in (p.bounds for p in lands)])).area < 1e-5
@@ -88,10 +129,14 @@ for name in ('GTL', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'GBL'):
                 assert exposed.is_empty, (side, suffix)
     else:
         assert poly.disjoint(windows), name
+    edge_gaps.append(rest.distance(perimeter))
+    assert edge_gaps[-1] >= .30-1e-6, (name, edge_gaps[-1])
     parts = sh.get_parts(poly)
     indexes[name] = len(pieces), sh.STRtree(parts)
     pieces.extend(parts)
-assert len(hole_gaps) == 24 and min(hole_gaps) >= .25
+assert len(hole_gaps) == 24 and min(hole_gaps) >= .35, hole_gaps
+print("GKO to copper mm, J3 A11/A12/B11/B12 FAIL 0.20 < 0.30, remaining L1-L8",
+      *(round(g, 4) for g in edge_gaps))
 print("J3", "64 lands, 4 windows, 3 tooling positions, minimum hole clearance mm", round(min(hole_gaps),5))
 def island(x,y,s):
     offset,tree=indexes[s]

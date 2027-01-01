@@ -50,6 +50,7 @@ class AdiBoard(unittest.TestCase):
             u6 = export[props["U6"]["Unique ID"]]["props"]
             self.assertEqual((u6["Supplier"],u6["Supplier Part"],u6["Manufacturer Part"]),
                              ("LCSC","C6755022","XCAU15P-2FFVB676I"))
+            self.assertEqual(u6["Footprint"], "ad27100000000001")
             self.assertEqual(u6["3D Model"],"beebddd0c70e4b42a3c21ca05d8ac78e|0819f05c4eef4c71ace90d822a990e87")
             self.assertEqual(u6["3D Model Transform"],"1062.99,1062.99,0,0,0,0,0,0,0")
         # Check both embedded libraries. A stale schematic copy can undo the
@@ -63,6 +64,10 @@ class AdiBoard(unittest.TestCase):
                     ref = ids.get(v["uuid"])
                 if not ref:
                     continue
+                if h["type"]=="META" and ref=="U6":
+                    # The library's similarly named package has a different
+                    # land and stencil. Do not relabel this as the stock part.
+                    self.assertEqual((v["title"], v["source"]), ("SL_FFVB676_REVIEW", ""))
                 if h["type"]=="FILL" and v["layerId"]==7:
                     self.assertEqual(v["fillStyle"],"SOLID")
                     windows[ref]+=1
@@ -303,6 +308,18 @@ class AdiBoard(unittest.TestCase):
                             (select("ARC",x+dx/2,y+dy/2),x+dx,y+dy)]:
                 self.assertEqual(mm([w["endX"],w["endY"]]),[round(px,5),round(py,5)])
 
+    def test_outline_clearance_matrix(self):
+        # JLCEDA Pro 4.1.140 stores the SAFE matrix in mil. The board
+        # outline / pour intersection is distinct from the SMD clearance.
+        rule, = [v for key, v in self.objects["RULE"]
+                 if json.loads(key) == ["RULE", "SAFE", "copperThickness1oz"]]
+        self.assertEqual(rule["ruleState"], "DEFAULT")
+        context = rule["ruleContext"]
+        self.assertEqual(context["isForAll"], "ALL")
+        spacing, = context["safeSpacing"]
+        self.assertTrue(spacing["isOpen"])
+        self.assertEqual(spacing["content"][11], [11.8]*7 + [14] + [11.8]*3)
+
     def test_stack_and_copper(self):
         layers = {v["layerId"] for _, v in self.objects["LAYER"]
                   if v["use"] and 15 <= v["layerId"] <= 46}
@@ -338,17 +355,18 @@ class AdiBoard(unittest.TestCase):
             self.assertLessEqual({stem+"_P", stem+"_N"}, routed)
         reports = json.loads((REVIEW / "pcb-drc.json").read_bytes())
         self.assertIsInstance(reports, list)
+        reported = []
         for group in reports:
             self.assertEqual(group["name"], "Clearance Error")
             for category in group["list"]:
                 self.assertEqual(category["name"], "Board Outline to SMD Pad")
                 for item in category["list"]:
                     # Still on hold. Fail on any issue outside the documented keyway.
-                    self.assertIn(item["obj2"]["suffix"].split()[-1],
-                                  {"J3_A11", "J3_A12", "J3_B11", "J3_B12"})
+                    reported.append(item["obj2"]["suffix"].split()[-1])
                     self.assertEqual(item["explanation"]["param"]["minDistance"], "0.2mm")
                     self.assertEqual(item["explanation"]["param"]["shouldBe"], ">= 0.3mm")
                     self.assertTrue(item["visible"])
+        self.assertCountEqual(reported, ["J3_A11", "J3_A12", "J3_B11", "J3_B12"])
 
     def test_routes_by_net_and_layer(self):
         groups = defaultdict(list)

@@ -26,6 +26,8 @@
 
 [钢网筛查](../tools/mcp/src/ifd_stencil.rs)按面积 A、周长 P、有效宽度 W 和厚度 T 核对 A/(PT) > 33/50 与 W/T > 3/2。`ifd_stencil_ratios` 证明正分母下的交叉乘等价，`ifd_stencil_bound` 证明输入范围内各乘积小于 2⁴⁸。`ifd_stencil_step` 证明同一直线上两侧各留 1500 µm 等价于净距至少 3000 µm。`ifd_stencil_neck` 证明平行条带两侧各减 0.75T + 1 µm 后仍有余量时满足宽厚比。独立 [Python 分数回归](../tests/test_mcp.py)检查严格等号和输入界限，[原生封装](../tests/test_ifd_pcb.py)检查两份库，[钢网几何检查](../tests/check_ifd_stencil.py)另需导出 ZIP。多边形内缩回扩、圆弧离散、公差和可制造性不在证明范围内。见[适用边界](../hardware/ifd/adi/stencil.md)。
 
+[接收卡板框与贴装回归](../hardware/ifd/adi/PCB.md#八层板边与孔边复核)从导出 GKO 重建闭合外轮廓，圆弧折线化误差参数 0.0001 mm，内孔单独按圆处理。原生 PCB 检查固定 14 mil 铺铜退距和四个可见的 J3 报错。导出图检查将三孔跨八层的最低筛查值从 0.25 提到 0.35 mm。四个触指的 0.20 mm 单独报为不合格，剩余铜逐层检查 0.30 mm。用旧版铜图作反例。U6 另查两端本地封装标识及三张图层的全部 676 个圆形图元。本次只更改 PCB 参数和独立回归，未更改 Rust 计算或数学规格。
+
 [J3 槽边检查](../tools/mcp/src/ifd_key.rs)固定两指中心距 3000 µm。指宽和槽宽各限 1～3000 µm，槽中心偏移限 ±1500 µm。正值朝第 12 指。左、右净距分别为 (3000 − 槽宽 − 左指宽 + 2 × 偏移) × 500 和 (3000 − 槽宽 − 右指宽 − 2 × 偏移) × 500 nm。widths_in_range 只判宽度，两个距离标志均以较小值判定。所有输出均保持 approved=false。没有测量则输入只代表情景。Lean 的 `ifd_key_nominal`、`ifd_key_limit`、`ifd_key_width_extremes` 分别证明偏移关系、给定中心距和最小宽度下的上界及端点算术。[MCP 回归](../tests/test_mcp.py)用独立边坐标枚举 300 组。板图测试核对原生轮廓，另用 [Gerber 回归](../tests/check_ifd_copper.py)核对实际图层。证明不包含成品尺寸、加工误差分布和电气性能。
 
 [只读几何检查](../tools/mcp/src/ifd_routes.rs)每次输入一个线网在单层的全部线段。segments 为 1～16384 行，每行五个整数 [x0, y0, x1, y1, sweep]，坐标采用右手系，Y 向上，单位 nm，绝对值不超过 2 000 000 000。端点不得相同。圆弧采用有符号圆心角，逆时针为正，单位百万分之一度，绝对值小于 360 000 000，零表示直线。不得将弧离散后检查，也不得拆开相连段规避检查。
